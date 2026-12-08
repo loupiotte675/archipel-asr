@@ -1,0 +1,54 @@
+// Simulateur de l'« Invite de commandes » de Windows 10.
+import { h, wait } from '../ui.js';
+
+const ICON = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="1.5" width="15" height="13" fill="#0c0c0c" stroke="#777"/><rect x="0.5" y="1.5" width="15" height="2.5" fill="#c6c6c6"/><path d="M3 7l2.5 2L3 11" stroke="#ddd" fill="none"/><path d="M7 11h4" stroke="#ddd"/></svg>`;
+
+export function createCmd({ user, onCommand }) {
+  const prompt = `C:\\Users\\${user}>`;
+  const out = h('pre', { class: 'cmd-out' });
+  const input = h('input', {
+    class: 'cmd-in', type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off',
+    spellcheck: 'false', enterkeyhint: 'send', 'aria-label': 'Tape une commande',
+  });
+  const form = h('form', { class: 'cmd-line', onsubmit: submit }, h('span', { class: 'cmd-prompt' }, prompt), input);
+  const body = h('div', { class: 'cmd-body', onclick: () => { if (!getSelection().toString()) input.focus({ preventScroll: true }); } }, out, form);
+  const titleBar = h('div', { class: 'win-title', html: `${ICON}<span>Invite de commandes</span><span class="ctl"><span>&#x2014;</span><span>&#x2610;</span><span>&#x2715;</span></span>` });
+  const el = h('div', { class: 'win' }, titleBar, body);
+
+  const hist = [];
+  let hi = 0, busy = false, cleared = false;
+  const scroll = () => { body.scrollTop = body.scrollHeight; };
+  const io = {
+    print(t) { out.append(t); scroll(); },
+    clear() { out.textContent = ''; cleared = true; },
+    wait,
+  };
+  io.print('Microsoft Windows [version 10.0.19045.5247]\n(c) Microsoft Corporation. Tous droits réservés.\n\n');
+
+  async function submit(e) {
+    e.preventDefault();
+    if (busy) return;
+    const raw = input.value;
+    input.value = '';
+    io.print(prompt + raw + '\n');
+    if (raw.trim()) { hist.push(raw); hi = hist.length; }
+    busy = true; cleared = false;
+    form.classList.add('busy'); input.readOnly = true;
+    try { await onCommand(raw.trim(), io); } finally {
+      busy = false;
+      form.classList.remove('busy'); input.readOnly = false;
+      if (raw.trim() && !cleared) io.print('\n');
+      scroll();
+    }
+  }
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' && hi > 0) { input.value = hist[--hi]; e.preventDefault(); }
+    if (e.key === 'ArrowDown') { hi = Math.min(hist.length, hi + 1); input.value = hist[hi] || ''; e.preventDefault(); }
+  });
+
+  return {
+    el,
+    focus: () => input.focus({ preventScroll: true }),
+    setInput(text) { input.value = text; input.focus({ preventScroll: true }); },
+  };
+}
