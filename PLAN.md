@@ -1,0 +1,66 @@
+# PLAN — Archipel ASR
+
+Appli pour passer de TSSR à ASR en partant de zéro. PWA hors ligne, en ligne sur
+https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr`).
+
+## Règles (demandées par l'utilisateur)
+- Le modèle validé est le même partout : **Ticket → Schéma → Simulateur → Question → Bilan (3 lignes)**.
+- Indices par étapes : indice 1, puis indice 2, puis la solution (avec « L'écrire pour moi » si c'est une commande).
+- Mode flemme (2 min) sur chaque mission. Aucune culpabilité, pas de série à garder.
+- Simulateurs en 2D, **fidèles aux vraies interfaces** (sans logo copié), rien d'exagéré.
+- Tout expliquer **comme à un enfant de 11 ans** : une image simple (« Pour comprendre »), des mots courts.
+- **Une zone à la fois**, testée par Claude dans le navigateur avant de passer à la suivante.
+- Mise en ligne **à la fin de chaque île**, puis prévenir l'utilisateur pour qu'il teste sur Android.
+- Outils du travail à utiliser : NinjaOne, Microsoft 365, UniFi, SentinelOne, Wazo, 3CX.
+
+## Comment c'est construit
+- `js/engine.js` : le moteur commun (ticket, schéma, objectifs, indices, questions, bilan, mode flemme).
+- `js/missions/<île>-<zone>-<nom>.js` : une mission = des données + un simulateur. À ajouter dans `js/missions/index.js`.
+- `js/sim/` : les simulateurs réutilisables (invite de commandes, fenêtres Windows, UniFi, etc.).
+- `js/schema.js` : les dessins des vrais appareils.
+- `js/data.js` : les îles, leurs zones, les mots du carnet.
+- Mise en ligne : `powershell -File tools/release.ps1` (liste les fichiers dans `sw.js` et change la version), puis `git commit` + `git push`.
+- Test local : serveur `archipel-asr` dans `.claude/launch.json` (port 8081). Le service worker est coupé sur localhost sauf avec `?sw`.
+
+## Avancement
+Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
+
+### 1. Réseau — l'île des câbles
+- ✅ Z1 IP, masque, passerelle — « Donner une adresse fixe au PC de l'accueil » (fenêtre Propriétés IPv4 de Windows)
+- ✅ Z2 Tester une connexion — « Plus rien ne marche ! » (ping box, ping internet, tracert, diagnostic ; 3 pannes au hasard : câble, box, FAI ; `?cause=` pour tester)
+- ✅ Z3 DHCP et DNS — « Le PC qui n'a pas internet » (APIPA, ipconfig /renew, ping) — *mission d'origine*
+- ✅ Z3 DHCP et DNS — « L'intranet est introuvable » (DNS 8.8.8.8 forcé ; ipconfig /all, propriétés IPv4, nslookup)
+- ✅ Z4 Switch et VLAN — « Un réseau à part pour les téléphones » (UniFi Network : réseau VLAN + profil de port)
+
+### 2. Windows & GPO — l'île du château
+- ⬜ Z1 Active Directory — « Une nouvelle arrivée » (créer un compte) + « Compte verrouillé » (déverrouiller, réinitialiser)
+- ⬜ Z2 OU et groupes — « Ranger le compte et lui donner les bons groupes »
+- ⬜ Z3 GPO — « Un lecteur réseau pour toute la compta » (GPMC + gpupdate /force)
+- ⬜ Z4 Dossiers partagés et NTFS — « Donner accès au dossier Compta » (onglets Partage et Sécurité)
+
+### 3. Imprimantes — l'île de l'atelier
+- ⬜ Z1 Page web de l'imprimante — « Donner une adresse fixe à l'imprimante »
+- ⬜ Z2 Serveur d'impression — « Ajouter l'imprimante sur le serveur » (Gestion de l'impression)
+- ⬜ Z3 Déploiement par GPO — « L'imprimante pour tout le service »
+- ⬜ Z4 Dépannage — « Rien ne sort ! » (file d'attente, service Spouleur)
+
+### 4. Téléphonie — l'île des antennes
+- ⬜ Z1 Le chemin d'un appel — « Le téléphone affiche Pas de service » (écran Yealink, statut)
+- ⬜ Z2 Wazo — « Un poste pour le nouvel arrivant » (utilisateur + ligne SIP)
+- ⬜ Z3 Yealink — « Brancher et configurer le téléphone » (interface web, compte SIP)
+- ⬜ Z4 Groupes, renvois, messagerie, menu vocal — Wazo (groupe d'appel) + 3CX (renvoi)
+
+### Îles suivantes (après les 4 premières)
+5. **Poste de travail & déploiement** (NinjaOne) — préparer un PC et le joindre au domaine · trouver un PC dans NinjaOne · déployer un logiciel / des mises à jour · prise en main à distance et script
+6. **Windows Server** — Gestionnaire de serveur et rôles · console DHCP (étendue, réservation) · console DNS (enregistrement) · Observateur d'événements
+7. **Virtualisation** (Hyper-V) — hôte et VM · créer une VM · commutateur virtuel · points de contrôle
+8. **Linux** — se déplacer (ls, cd) · fichiers et droits · services (systemctl) · paquets, journaux et SSH
+9. **PowerShell** — premiers pas · le pipeline · Active Directory · un petit script
+10. **Sécurité** — pare-feu UniFi · VPN · SentinelOne (menace détectée) · MFA et hameçonnage
+11. **Microsoft 365** — utilisateur et licence · mot de passe et MFA · boîte partagée · Teams et SharePoint
+12. **Support utilisateur** — bien prendre un ticket · aide à distance (NinjaOne) · priorités et escalade · documenter et clôturer
+
+## Journal
+- 2026-12-08 : étape 1 validée (carte), étape 2 en ligne (carte 3D, Port, mode flemme, mission « PC sans internet »).
+- 2026-12-08 : l'utilisateur valide le modèle et lance la construction complète.
+- 2026-12-08 : île Réseau terminée (Z1 à Z4, simulateurs PC Windows et UniFi Network), mise en ligne (cache archipel-v2).

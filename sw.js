@@ -1,11 +1,32 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v1';
+const CACHE = 'archipel-v2';
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/app.js', 'js/data.js', 'js/map3d.js', 'js/store.js', 'js/ui.js', 'js/schema.js',
-  'js/sim/cmd.js', 'js/missions/index.js', 'js/missions/reseau-ipconfig.js',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'css/style.css',
+  'js/app.js',
+  'js/data.js',
+  'js/engine.js',
+  'js/map3d.js',
+  'js/missions/common.js',
+  'js/missions/index.js',
+  'js/missions/reseau-dns.js',
+  'js/missions/reseau-ipconfig.js',
+  'js/missions/reseau-ip-fixe.js',
+  'js/missions/reseau-panne.js',
+  'js/missions/reseau-vlan.js',
+  'js/schema.js',
+  'js/sim/cmd.js',
+  'js/sim/netpc.js',
+  'js/sim/unifi.js',
+  'js/sim/win.js',
+  'js/store.js',
+  'js/ui.js',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (e) => {

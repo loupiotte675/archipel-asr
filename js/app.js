@@ -74,6 +74,7 @@ function startMission(def, flemme) {
   missionEl.hidden = false;
   const ctx = {
     flemme,
+    islandName: byId[def.island].label,
     onExit: back,
     replay: () => run(),
     complete: () => { store.markMission(def.id); return store.addWords(def.words).map((w) => WORDS[w].t); },
@@ -112,3 +113,7 @@ const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 if ('serviceWorker' in navigator && (!local || location.search.includes('sw'))) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+// Raccourci de test : #m=<id> ouvre directement une mission (#f=<id> en mode flemme).
+const direct = location.hash.match(/^#([mf])=(.+)$/);
+if (direct) { const m = MISSIONS.find((x) => x.id === direct[2]); history.replaceState(null, '', location.pathname + location.search); if (m) startMission(m, direct[1] === 'f'); }
