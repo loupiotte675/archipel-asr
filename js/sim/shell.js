@@ -313,7 +313,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
 
   // ---------- Gestionnaire de serveur (sur un serveur, il s'ouvre tout seul à la connexion) ----------
   if (server) {
-    const TOOLS = ['Centre d’administration Active Directory', 'DNS', 'Domaines et approbations Active Directory', 'Gestion de l’ordinateur', 'Gestion de stratégie de groupe', 'Modification ADSI', 'Observateur d’événements', 'Services', 'Sites et services Active Directory', 'Utilisateurs et ordinateurs Active Directory', 'Windows PowerShell'];
+    const TOOLS = ['Centre d’administration Active Directory', 'DNS', 'Domaines et approbations Active Directory', 'Gestion de l’impression', 'Gestion de l’ordinateur', 'Gestion de stratégie de groupe', 'Modification ADSI', 'Observateur d’événements', 'Services', 'Sites et services Active Directory', 'Utilisateurs et ordinateurs Active Directory', 'Windows PowerShell'];
     const drop = h('div', { class: 'smgr-drop', hidden: true });
     const toggleTools = () => {
       drop.hidden = !drop.hidden;

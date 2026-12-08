@@ -249,3 +249,39 @@ export function shareSchema(o) {
     <text x="180" y="238" text-anchor="middle" font-size="11" fill="${MUTED}">La porte la plus stricte gagne.</text>
   </svg>`;
 }
+
+// ---------- Impression : PC, serveur d'impression, imprimante ----------
+function printerDev(x, y, name, line1, line2, state, lcd = 'Prêt') {
+  const color = state === 'bad' ? BAD : state === 'ok' ? OK : MUTED;
+  return `<g transform="translate(${x},${y})">
+    <rect x="-26" y="-4" width="52" height="14" fill="#fff" stroke="#9aa5ae"/>
+    <rect x="-44" y="8" width="88" height="40" rx="6" fill="#e9ecef" stroke="#8a949c" stroke-width="1.5"/>
+    <rect x="-36" y="15" width="34" height="13" rx="2" fill="#b9d7a8" stroke="#3b4550"/><text x="-19" y="25" text-anchor="middle" font-size="7.5" font-family="monospace" fill="#17301a">${lcd}</text>
+    <circle cx="10" cy="21" r="3" fill="#cfd6dc" stroke="#7d868e"/><circle cx="20" cy="21" r="3" fill="#2d7dd2"/><circle cx="34" cy="21" r="2.5" fill="${state === 'bad' ? '#e07a2e' : '#3ddc72'}"/>
+    <rect x="-30" y="38" width="60" height="6" rx="1" fill="#c9cfd4"/>
+    <rect x="-22" y="44" width="44" height="12" fill="#fff" stroke="#9aa5ae"/><path d="M-16 49h32M-16 53h22" stroke="#cfd6dc"/>
+    <text x="0" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="${INK}">${name}</text>
+    <text x="0" y="89" text-anchor="middle" font-size="11" fill="${color}" font-family="monospace">${line1}</text>
+    <text x="0" y="103" text-anchor="middle" font-size="11" fill="${color}">${line2}</text></g>`;
+}
+// o = { pcs: [{ name, l1, l2, state }] (1 ou 2), server: { name, l1, l2, state } | null, printer: { name, l1, l2, state, lcd },
+//       cables: { pc: 'ok'|'bad'|'off', srv: 'ok'|'bad'|'off' }, flow: true, extra }
+export function printSchema(o) {
+  const pcsX = o.pcs.length === 1 ? [180] : [95, 265];
+  const srv = o.server ? [180, 168] : null, prn = [180, 318];
+  const col = (s) => (s === 'bad' ? BAD : s === 'off' ? '#b9c6ce' : CABLE);
+  const dash = (s) => (s === 'bad' || s === 'off' ? 'stroke-dasharray="6 6"' : '');
+  const to = srv ? [srv[0] + 27, srv[1]] : [prn[0], prn[1] - 6];
+  const down = `M${srv ? srv[0] + 47 : 0} ${srv ? srv[1] + 32 : 0} C290 ${srv ? srv[1] + 32 : 0} 290 ${prn[1] + 4} ${prn[0] + 44} ${prn[1] + 26}`;
+  const pcCables = pcsX.map((x) => `<path d="${cable(x + 5, 120, to[0], to[1])}" stroke="${col(o.cables?.pc)}" stroke-width="3" fill="none" ${dash(o.cables?.pc)}/>`).join('');
+  const srvCable = srv ? `<path d="${down}" stroke="${col(o.cables?.srv)}" stroke-width="3" fill="none" ${dash(o.cables?.srv)}/>` : '';
+  const flowPath = srv ? `${cable(pcsX[0] + 5, 120, to[0], to[1])} L${srv[0] + 47} ${srv[1] + 32} ${down.replace("M", "L")}` : cable(pcsX[0] + 5, 120, to[0], to[1]);
+  return `<svg viewBox="0 0 360 440" role="img" aria-label="Schéma : des PC qui impriment${srv ? ' en passant par un serveur d’impression' : ''} sur une imprimante réseau">
+    ${pcCables}${srvCable}
+    ${o.pcs.map((p, i) => pc(pcsX[i] - 5, 8, p.name, p.l1, p.l2, p.state)).join('')}
+    ${srv ? `<g>${server(srv[0] - 5, srv[1], o.server.name, o.server.l1, o.server.l2, o.server.state)}</g>` : ''}
+    ${printerDev(prn[0], prn[1], o.printer.name, o.printer.l1, o.printer.l2, o.printer.state, o.printer.lcd)}
+    ${o.flow ? `<circle r="4.5" fill="${OK}"><animateMotion dur="2.6s" repeatCount="indefinite" path="${flowPath}"/></circle>` : ''}
+    ${o.extra || ''}
+  </svg>`;
+}

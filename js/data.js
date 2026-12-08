@@ -69,4 +69,13 @@ export const WORDS = {
   ncpa: { t: 'ncpa.cpl', d: 'Le raccourci des techniciens pour ouvrir « Connexions réseau » : ⊞ Windows + R, puis ncpa.cpl.' },
   executer: { t: 'Exécuter (⊞ Windows + R)', d: 'La petite fenêtre où l’on tape le nom d’un outil pour l’ouvrir directement : cmd, ncpa.cpl, control…' },
   ping: { t: 'ping', d: 'Envoie un petit message à une machine pour voir si elle répond, et en combien de temps.' },
+  ews: { t: 'Page web de l’imprimante (EWS)', d: 'Le « serveur web intégré » : on tape l’adresse IP de l’imprimante dans le navigateur pour la régler.' },
+  plageimp: { t: 'Plage d’adresses', d: 'Une suite de numéros réservée à un type d’appareil, par exemple .20 à .29 pour les imprimantes. Le DHCP ne les distribue pas.' },
+  serveurimp: { t: 'Serveur d’impression', d: 'Un serveur qui partage les imprimantes : les PC lui envoient leurs documents, il les range dans la file et les donne à l’imprimante.' },
+  pilote: { t: 'Pilote (driver)', d: 'Le « traducteur » qui explique à Windows comment parler à un modèle d’imprimante précis.' },
+  printmgmt: { t: 'Gestion de l’impression', d: 'La console du serveur pour ajouter, partager et surveiller les imprimantes (printmanagement.msc).' },
+  gpoimp: { t: 'Imprimante par GPO', d: 'Une règle (préférence « Imprimante partagée ») qui installe toute seule l’imprimante sur les PC d’une OU.' },
+  fileattente: { t: 'File d’attente', d: 'La liste des documents qui attendent leur tour pour être imprimés. Un document bloqué en tête bloque tous les autres.' },
+  spouleur: { t: 'Spouleur d’impression', d: 'Le service Windows qui gère les files d’attente. S’il est arrêté, plus rien ne s’imprime.' },
+  servicesmsc: { t: 'Services (services.msc)', d: 'La console qui liste les services Windows : on peut les démarrer, les arrêter ou les redémarrer.' },
 };

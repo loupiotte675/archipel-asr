@@ -27,6 +27,8 @@ https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr
 - `js/missions/common.js` : `PATHS` (chemins cmd, ncpa.cpl), `openObj()` (objectif « ouvre X par le chemin du jour »), `deskCoach()` (conseils communs du bureau).
 - Moteur : `compare(v)` (comparaisons de la vie courante), `paths(v)` (les deux chemins ; celui du jour = `v.route`), `text` d'objectif peut être une fonction.
 - `js/sim/` : les simulateurs réutilisables (invite de commandes, fenêtres Windows, UniFi, console Active Directory `aduc.js`, etc.).
+- `js/sim/printing.js` : panneau de l'imprimante (écran + boutons), sa page web (EWS), serveur d'impression (Gestion de l'impression, assistant d'ajout, file d'attente, Services) et « Périphériques et imprimantes » du PC. `printVariant` / `printModel` (dans `missions/imprimantes-serveur.js`) servent aux zones 2, 3 et 4.
+- CSS : l'attribut `hidden` cache toujours (règle globale en haut de `style.css`).
 - `js/schema.js` : les dessins des vrais appareils.
 - `js/data.js` : les îles, leurs zones, les mots du carnet.
 - Mise en ligne : `powershell -File tools/release.ps1` (liste les fichiers dans `sw.js` et change la version), puis `git commit` + `git push`.
@@ -56,10 +58,10 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - ✅ Z4 Dossiers partagés et NTFS — « Un dossier pour le service » (Partage avancé + onglet Sécurité, test depuis le PC)
 
 ### 3. Imprimantes — l'île de l'atelier
-- ⬜ Z1 Page web de l'imprimante — « Donner une adresse fixe à l'imprimante » (en pause : reprise des missions d’abord)
-- ⬜ Z2 Serveur d'impression — « Ajouter l'imprimante sur le serveur » (Gestion de l'impression)
-- ⬜ Z3 Déploiement par GPO — « L'imprimante pour tout le service »
-- ⬜ Z4 Dépannage — « Rien ne sort ! » (file d'attente, service Spouleur)
+- ✅ Z1 Page web de l'imprimante — « Une adresse fixe pour l'imprimante » (panneau de l'imprimante, ipconfig /all, ping d'une adresse libre .20–.29, page web par Edge ou ⊞+R http://adresse, mot de passe = n° de série)
+- ✅ Z2 Serveur d'impression — « L'imprimante sur le serveur » (Gestion de l'impression : ajout par IP, pilote du modèle exact à trouver, nom selon la règle IMP-SERVICE-étage, partage, page de test)
+- ✅ Z3 Déploiement par GPO — « L'imprimante pour tout le service » (GPO › Imprimantes › Imprimante partagée par défaut, chemin \\SRV-PRINT01\… à écrire, gpupdate /force, Périphériques et imprimantes ou ⊞+R control printers)
+- ✅ Z4 Dépannage — « Rien ne sort ! » (d'abord l'écran de l'imprimante ; 2 pannes : document bloqué à annuler seul, ou spouleur arrêté à démarrer dans services.msc ; `?cause=job|spooler`)
 
 ### 4. Téléphonie — l'île des antennes
 - ⬜ Z1 Le chemin d'un appel — « Le téléphone affiche Pas de service » (écran Yealink, statut)
@@ -85,3 +87,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-08 : nouvelles règles de l'utilisateur (partir du bureau, 2 chemins en alternance, comprendre par comparaison, trouver les valeurs). Bureau Windows complet (shell.js). Mission « IP fixe » refaite, mise en ligne pour test (cache archipel-v4). Île Imprimantes en pause.
 - 2026-12-08 : île Réseau entièrement reprise avec les nouvelles règles (Z1 à Z4, navigateur Edge pour UniFi), mise en ligne (cache archipel-v5).
 - 2026-12-08 : île Windows entièrement reprise avec les nouvelles règles (5 missions, Gestionnaire de serveur, ⊞+E, chemins UNC à écrire soi-même), mise en ligne (cache archipel-v6).
+- 2026-12-08 : île Imprimantes construite avec les nouvelles règles (Z1 à Z4 : panneau + page web, serveur d'impression, GPO imprimante, file bloquée / spouleur), mise en ligne (cache archipel-v7).

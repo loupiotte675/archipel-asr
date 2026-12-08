@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 :root {
   --sky: #b4d8e8;
   --ink: #1f2d3a;
@@ -592,3 +593,75 @@ button.uf-row:hover, .uf-row.sel { background: #f0f6ff; }
 .smgr-steps { background: #1e6fb8; color: #fff; padding: 8px; }
 .smgr-steps div { display: flex; gap: 8px; align-items: center; padding: 4px 0; font-size: 12px; }
 .smgr-steps b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: #1e6fb8; font-size: 11px; flex: none; }
+
+/* ---------- Île Imprimantes ---------- */
+/* Panneau de l'imprimante */
+.pp { padding: 12px; background: #e9eef2; display: grid; gap: 10px; }
+.pp-body { background: linear-gradient(#f4f5f6, #dcdfe2); border: 1px solid #b9c0c6; border-radius: 12px; padding: 10px; box-shadow: 0 3px 8px rgba(0,0,0,.15); }
+.pp-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.pp-brand { font-weight: 800; letter-spacing: .5px; color: #1f2d3a; }
+.pp-model { font-size: 12px; color: #5b6b78; }
+.pp-front { display: grid; gap: 8px; }
+.pp-lcd { min-height: 78px; padding: 6px 8px; background: #b9d7a8; border: 3px solid #3b4550; border-radius: 6px; font: 13px/1.35 ui-monospace, Consolas, monospace; color: #17301a; box-shadow: inset 0 2px 4px rgba(0,0,0,.25); }
+.pp-l1 { font-weight: 700; border-bottom: 1px solid rgba(23,48,26,.35); margin-bottom: 2px; }
+.pp-it { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pp-it.on { background: #17301a; color: #b9d7a8; }
+.pp-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.pp-key { min-height: 40px; border: 1px solid #8a949c; border-radius: 8px; background: #fff; font: 600 13px system-ui, sans-serif; color: #1f2d3a; box-shadow: 0 2px 0 #9aa5ae; }
+.pp-key:active { transform: translateY(2px); box-shadow: none; }
+.pp-key.ok { background: #2d7dd2; color: #fff; border-color: #1e5fa3; }
+.pp-tray { margin-top: 8px; height: 18px; background: #c9cfd4; border-radius: 4px; font-size: 10px; color: #5b6b78; text-align: center; }
+.pp-sticker { background: #fffbe0; border: 1px dashed #c9b54a; border-radius: 6px; padding: 6px 8px; font-size: 12.5px; color: #4a4320; }
+.pp-tip { margin: 0; font-size: 12px; color: #5b6b78; }
+/* Page web de l'imprimante */
+.ews { font: 13px system-ui, sans-serif; color: #1f2d3a; background: #fff; min-height: 300px; }
+.ews-head { display: flex; gap: 12px; align-items: center; padding: 8px 10px; background: #1f2d3a; color: #fff; }
+.ews-head small { color: #b9c6ce; }
+.ews-logo { font-weight: 800; padding: 4px 8px; border: 2px solid #fff; border-radius: 4px; }
+.ews-nav { display: flex; gap: 2px; align-items: center; padding: 0 6px; background: #eef1f4; border-bottom: 1px solid #d0d7dd; flex-wrap: wrap; }
+.ews-nav button { border: 0; background: transparent; padding: 8px 10px; font: inherit; color: #1f2d3a; border-bottom: 3px solid transparent; }
+.ews-nav button.on { border-bottom-color: #2d7dd2; font-weight: 700; }
+.ews-nav .grow { flex: 1; }
+.ews-anon { font-size: 12px; color: #5b6b78; padding: 0 6px; }
+.ews-sec, .ews-login { padding: 10px 12px; }
+.ews-sec h3, .ews-login h3 { margin: 4px 0 8px; font-size: 15px; }
+.ews-kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+.ews-kv span:nth-child(odd) { color: #5b6b78; }
+.ews-ok { color: #2f8a4c; font-weight: 700; }
+.ews-err { color: #b8483c; min-height: 1em; margin: 6px 0; }
+.ews-radios { display: grid; gap: 4px; margin-bottom: 6px; }
+.ews-fields { display: grid; gap: 0; max-width: 320px; }
+.ews-btn { min-height: 32px; padding: 4px 14px; border: 0; border-radius: 4px; background: #2d7dd2; color: #fff; font: 600 13px system-ui, sans-serif; }
+.ews-btn.sec { background: #e1e6ea; color: #1f2d3a; }
+.ews-wait { padding: 20px 12px; color: #5b6b78; }
+/* Gestion de l'impression, file d'attente, Services */
+.ad-row.pm4 { grid-template-columns: minmax(120px, 1.4fr) 60px 46px minmax(110px, 1.3fr); }
+.ad-row.q5 { grid-template-columns: minmax(110px, 1.4fr) minmax(80px, 1fr) minmax(70px, .8fr) 40px; }
+.ad-row.svc4 { grid-template-columns: minmax(130px, 1.3fr) minmax(110px, 1.3fr) minmax(90px, 1fr) 80px; }
+.pm-err { color: #b8483c; font-weight: 600; }
+.pm-down { color: #b8483c; }
+.pm-wiz h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.pm-wiz .wcheck { display: block; margin: 5px 0; }
+.pm-wiz .wcheck select { display: block; margin: 4px 0 0 20px; width: calc(100% - 20px); }
+.q-body { position: relative; min-height: 180px; }
+.q-list { max-height: 220px; }
+.svc-panes { position: relative; display: grid; grid-template-columns: 120px 1fr; height: 330px; }
+.svc-side { padding: 8px; border-right: 1px solid #d9d9d9; font-size: 12px; overflow: auto; }
+.svc-side a { color: #0066cc; text-decoration: underline; cursor: pointer; }
+.svc-list { overflow: auto; }
+.svc-panes .ctxmenu { min-width: 170px; }
+/* Périphériques et imprimantes */
+.dp { position: relative; min-height: 300px; }
+.dp-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 8px 10px; }
+.dp-tile { position: relative; width: 104px; display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border: 1px solid transparent; background: transparent; font: 12px "Segoe UI", system-ui, sans-serif; color: #000; text-align: center; }
+.dp-tile:hover, .dp-tile.sel { background: #e5f3ff; border-color: #cce8ff; }
+.dp-tile b { font-weight: 400; overflow-wrap: anywhere; }
+.dp-tile small { color: #666; }
+.dp-ico { position: relative; }
+.dp-def { position: absolute; left: -4px; bottom: 0; width: 18px; height: 18px; border-radius: 50%; background: #2f8a4c; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+@media (max-width: 420px) {
+  .ad-row.pm4 { grid-template-columns: minmax(110px, 1.4fr) 50px 34px minmax(80px, 1fr); }
+  .svc-panes { grid-template-columns: 90px 1fr; }
+  .ad-row.svc4 { grid-template-columns: minmax(120px, 1.4fr) 0 minmax(70px, 1fr) 0; }
+  .ad-row.svc4 > span:nth-child(2), .ad-row.svc4 > span:nth-child(4) { display: none; }
+}

@@ -9,5 +9,9 @@ import windowsVerrouille from './windows-verrouille.js';
 import windowsOuGroupes from './windows-ou-groupes.js';
 import windowsGpoLecteur from './windows-gpo-lecteur.js';
 import windowsPartage from './windows-partage.js';
+import imprimantesIp from './imprimantes-ip.js';
+import imprimantesServeur from './imprimantes-serveur.js';
+import imprimantesGpo from './imprimantes-gpo.js';
+import imprimantesPanne from './imprimantes-panne.js';
 
-export const MISSIONS = [reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage];
+export const MISSIONS = [reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage, imprimantesIp, imprimantesServeur, imprimantesGpo, imprimantesPanne];

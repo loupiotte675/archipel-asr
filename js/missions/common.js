@@ -50,6 +50,9 @@ export const PATHS = {
   aduc: { goal: 'Ouvrir « Utilisateurs et ordinateurs Active Directory »', clic: ['Gestionnaire de serveur', 'Outils (en haut à droite)', 'Utilisateurs et ordinateurs Active Directory'], raccourci: ['⊞ Windows + R', 'taper dsa.msc', 'OK'], run: 'dsa.msc', where: 'le Gestionnaire de serveur › Outils', folder: 'Outils d’administration Windows' },
   gpmc: { goal: 'Ouvrir « Gestion de stratégie de groupe »', clic: ['Gestionnaire de serveur', 'Outils (en haut à droite)', 'Gestion de stratégie de groupe'], raccourci: ['⊞ Windows + R', 'taper gpmc.msc', 'OK'], run: 'gpmc.msc', where: 'le Gestionnaire de serveur › Outils', folder: 'Outils d’administration Windows' },
   explorer: { goal: 'Ouvrir l’Explorateur de fichiers', clic: ['⊞ Démarrer', 'Système Windows', 'Explorateur de fichiers'], raccourci: ['⊞ Windows + E (E comme Explorateur)'], key: 'E' },
+  pm: { goal: 'Ouvrir « Gestion de l’impression »', clic: ['Gestionnaire de serveur', 'Outils (en haut à droite)', 'Gestion de l’impression'], raccourci: ['⊞ Windows + R', 'taper printmanagement.msc', 'OK'], run: 'printmanagement.msc', where: 'le Gestionnaire de serveur › Outils', folder: 'Outils d’administration Windows' },
+  services: { goal: 'Ouvrir la console « Services »', clic: ['Gestionnaire de serveur', 'Outils (en haut à droite)', 'Services'], raccourci: ['⊞ Windows + R', 'taper services.msc', 'OK'], run: 'services.msc', where: 'le Gestionnaire de serveur › Outils', folder: 'Outils d’administration Windows' },
+  printers: { goal: 'Ouvrir « Périphériques et imprimantes »', clic: ['⊞ Démarrer', 'Système Windows', 'Panneau de configuration', 'Afficher les périphériques et imprimantes (sous Matériel et audio)'], raccourci: ['⊞ Windows + R', 'taper control printers', 'OK'], run: 'control printers', where: 'le Panneau de configuration' },
 };
 const CLICK_VIA = ['menu', 'search', 'cp', 'desktop'];
 export const viaOk = (via, route) => via === 'hint' || (route === 'clic' ? CLICK_VIA.includes(via) : via === 'run' || via === 'key');
@@ -61,7 +64,7 @@ export function openObj(app, name, path) {
     solution: (v) => way(path[v.route]) + '.',
     hints: [
       (v) => (v.route === 'clic'
-        ? (path.where ? 'Sur un serveur, le Gestionnaire de serveur s’ouvre tout seul (sinon : barre des tâches). En haut à droite, il y a le menu « Outils ».' : 'Tout commence par le bouton Démarrer : le logo ⊞, en bas à gauche de la barre des tâches.')
+        ? (path.folder ? 'Sur un serveur, le Gestionnaire de serveur s’ouvre tout seul (sinon : barre des tâches). En haut à droite, il y a le menu « Outils ».' : 'Tout commence par le bouton Démarrer : le logo ⊞, en bas à gauche de la barre des tâches.')
         : `Un raccourci = deux touches ensemble. Sous le bureau, il y a un clavier : touche « ⊞ Windows » puis « ${path.key || 'R'} ».`),
       (v) => (v.route === 'clic' ? `Le chemin : ${way(path.clic)}.` : path.key ? `Touche « ⊞ Windows », puis la lettre « ${path.key} ».` : `Dans la fenêtre « Exécuter », tape ${path.run} puis OK.`),
     ],
@@ -83,6 +86,11 @@ export function deskCoach(e, v, st, S, apps) {
   }
   if (e.type === 'sh-run' && !e.ok) { S.coach(`Windows ne connaît pas « ${e.text} ». Vérifie l’orthographe, lettre par lettre.`); return true; }
   if (e.type === 'app-open' && e.id === 'control' && next === 'net') { S.coach(r === 'clic' ? 'Voici le Panneau de configuration. Touche « Réseau et Internet » (le titre vert).' : 'Le Panneau de configuration marche aussi, mais aujourd’hui on s’entraîne au raccourci : ⊞ Windows + R.'); return true; }
+  if (e.type === 'app-open' && e.id === 'control' && next === 'printers') { S.coach(r === 'clic' ? 'Voici le Panneau de configuration. Sous « Matériel et audio » (le titre violet), touche « Afficher les périphériques et imprimantes ».' : 'Le Panneau de configuration marche aussi, mais aujourd’hui on s’entraîne au raccourci : ⊞ Windows + R.'); return true; }
+  if (e.type === 'cp-page' && next === 'printers') {
+    const t = { home: 'Sous « Matériel et audio », touche « Afficher les périphériques et imprimantes ».', hw: 'Touche « Périphériques et imprimantes ».' }[e.page];
+    if (t) { S.coach(t); return true; }
+  }
   if (e.type === 'cp-page' && next === 'net') {
     const t = { home: 'Touche « Réseau et Internet ».', net: 'Touche « Centre Réseau et partage ».', nsc: 'Regarde la colonne de gauche : « Modifier les paramètres de la carte ».' }[e.page];
     if (t) { S.coach(t); return true; }
