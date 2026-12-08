@@ -4,5 +4,10 @@ import reseauPanne from './reseau-panne.js';
 import reseauIpconfig from './reseau-ipconfig.js';
 import reseauDns from './reseau-dns.js';
 import reseauVlan from './reseau-vlan.js';
+import windowsNouveau from './windows-nouveau.js';
+import windowsVerrouille from './windows-verrouille.js';
+import windowsOuGroupes from './windows-ou-groupes.js';
+import windowsGpoLecteur from './windows-gpo-lecteur.js';
+import windowsPartage from './windows-partage.js';
 
-export const MISSIONS = [reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan];
+export const MISSIONS = [reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage];

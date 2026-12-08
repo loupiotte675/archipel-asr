@@ -43,6 +43,19 @@ export function desktop(apps, { start } = {}) {
   };
 }
 
+// Petite boîte de message Windows (information, avertissement, erreur). Renvoie une promesse : le bouton choisi.
+export function msgBox(desk, { title, text, icon = 'info', buttons = ['OK'] }) {
+  const ico = { info: 'ℹ️', warn: '⚠️', err: '⛔', ask: '❓' }[icon];
+  return new Promise((resolve) => {
+    const close = desk.openDialog(winFrame({
+      title, dialog: true, cls: 'msgbox', onClose: () => { close(); resolve(null); },
+      body: h('div', { class: 'win-body dlg-body' },
+        h('div', { class: 'wmsg-txt' }, h('span', { class: 'wmsg-ico' }, ico), h('div', {}, text)),
+        h('div', { class: 'brow end' }, buttons.map((b, i) => btn(b, () => { close(); resolve(b); }, { primary: i === 0 })))),
+    }));
+  });
+}
+
 export const btn = (label, onclick, opts = {}) => h('button', { class: 'wbtn' + (opts.primary ? ' def' : ''), type: 'button', onclick, disabled: opts.disabled }, label);
 
 // Champ d'adresse IP à 4 cases, comme dans Windows.

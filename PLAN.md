@@ -16,7 +16,7 @@ https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr
 ## Comment c'est construit
 - `js/engine.js` : le moteur commun (ticket, schéma, objectifs, indices, questions, bilan, mode flemme).
 - `js/missions/<île>-<zone>-<nom>.js` : une mission = des données + un simulateur. À ajouter dans `js/missions/index.js`.
-- `js/sim/` : les simulateurs réutilisables (invite de commandes, fenêtres Windows, UniFi, etc.).
+- `js/sim/` : les simulateurs réutilisables (invite de commandes, fenêtres Windows, UniFi, console Active Directory `aduc.js`, etc.).
 - `js/schema.js` : les dessins des vrais appareils.
 - `js/data.js` : les îles, leurs zones, les mots du carnet.
 - Mise en ligne : `powershell -File tools/release.ps1` (liste les fichiers dans `sw.js` et change la version), puis `git commit` + `git push`.
@@ -33,10 +33,10 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - ✅ Z4 Switch et VLAN — « Un réseau à part pour les téléphones » (UniFi Network : réseau VLAN + profil de port)
 
 ### 2. Windows & GPO — l'île du château
-- ⬜ Z1 Active Directory — « Une nouvelle arrivée » (créer un compte) + « Compte verrouillé » (déverrouiller, réinitialiser)
-- ⬜ Z2 OU et groupes — « Ranger le compte et lui donner les bons groupes »
-- ⬜ Z3 GPO — « Un lecteur réseau pour toute la compta » (GPMC + gpupdate /force)
-- ⬜ Z4 Dossiers partagés et NTFS — « Donner accès au dossier Compta » (onglets Partage et Sécurité)
+- ✅ Z1 Active Directory — « Une nouvelle arrivée » (créer un compte, mot de passe refusé si trop simple) + « Compte verrouillé » (homonyme piège ; `?cause=locked|forgot`)
+- ✅ Z2 OU et groupes — « Le nouveau service » (créer une OU, Déplacer…, groupe GG_ Global/Sécurité, Ajouter à un groupe ou onglet Membres)
+- ✅ Z3 GPO — « Un lecteur réseau pour tout le service » (GPMC, éditeur GPO › Mappages de lecteurs, 2 machines, gpupdate /force, gpresult /r, Explorateur)
+- ✅ Z4 Dossiers partagés et NTFS — « Un dossier pour le service » (Partage avancé + onglet Sécurité, test depuis le PC)
 
 ### 3. Imprimantes — l'île de l'atelier
 - ⬜ Z1 Page web de l'imprimante — « Donner une adresse fixe à l'imprimante »
@@ -64,3 +64,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-08 : étape 1 validée (carte), étape 2 en ligne (carte 3D, Port, mode flemme, mission « PC sans internet »).
 - 2026-12-08 : l'utilisateur valide le modèle et lance la construction complète.
 - 2026-12-08 : île Réseau terminée (Z1 à Z4, simulateurs PC Windows et UniFi Network), mise en ligne (cache archipel-v2).
+- 2026-12-08 : île Windows & GPO terminée (Z1 à Z4 : console ADUC, GPMC + éditeur GPO, serveur de fichiers, PC client), mise en ligne (cache archipel-v3).

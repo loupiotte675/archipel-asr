@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v2';
+const CACHE = 'archipel-v3';
 const FILES = [
   './',
   'index.html',
@@ -17,11 +17,20 @@ const FILES = [
   'js/missions/reseau-ip-fixe.js',
   'js/missions/reseau-panne.js',
   'js/missions/reseau-vlan.js',
+  'js/missions/windows-gpo-lecteur.js',
+  'js/missions/windows-nouveau.js',
+  'js/missions/windows-ou-groupes.js',
+  'js/missions/windows-partage.js',
+  'js/missions/windows-verrouille.js',
   'js/schema.js',
+  'js/sim/aduc.js',
   'js/sim/cmd.js',
+  'js/sim/fileserver.js',
+  'js/sim/gpmc.js',
   'js/sim/netpc.js',
   'js/sim/unifi.js',
   'js/sim/win.js',
+  'js/sim/winpc.js',
   'js/store.js',
   'js/ui.js',
   'icons/icon-192.png',

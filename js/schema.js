@@ -144,3 +144,108 @@ export function vlanSchema(o) {
     ${cables}${devs}${legend}
   </svg>`;
 }
+
+// ---------- Active Directory : le serveur « annuaire » et les PC qui s'y connectent ----------
+function loginPc(x, y, p) {
+  const col = p.state === 'bad' ? BAD : p.state === 'ok' ? OK : MUTED;
+  const badge = p.state === 'bad' ? `<rect x="22" y="29" width="11" height="9" rx="1.5" fill="${BAD}"/><path d="M24 29v-3a3.5 3.5 0 0 1 7 0v3" stroke="${BAD}" stroke-width="1.8" fill="none"/>`
+    : p.state === 'ok' ? `<circle cx="27" cy="33" r="6" fill="${OK}"/><path d="M24 33l2.2 2.2L30.5 30.8" stroke="#fff" stroke-width="1.8" fill="none"/>` : '';
+  return `<g transform="translate(${x},${y})">
+    <rect x="-38" y="0" width="76" height="48" rx="3" fill="#2a2f35"/><rect x="-35" y="3" width="70" height="40" fill="#1d4f86"/>
+    <circle cx="0" cy="15" r="7" fill="#d9e4ef"/><circle cx="0" cy="13" r="2.6" fill="#1d4f86"/><path d="M-4.5 20a4.5 4 0 0 1 9 0z" fill="#1d4f86"/>
+    <text x="0" y="31" text-anchor="middle" font-size="6.5" fill="#fff">${p.login}</text>
+    <rect x="-20" y="34" width="40" height="5" rx="1" fill="#fff" opacity=".85"/>${badge}
+    <rect x="-4" y="48" width="8" height="7" fill="#9aa1a8"/><rect x="-16" y="55" width="32" height="3" rx="1.5" fill="#9aa1a8"/>
+    <text x="0" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">${p.name}</text>
+    <text x="0" y="86" text-anchor="middle" font-size="10.5" fill="${col}">${p.line || ''}</text></g>`;
+}
+// o = { dc, domain, tree: [{ text, depth, kind: 'domain'|'ou'|'user'|'group'|'folder', hl?, ghost? }], pcs: [{ name, login, state, line }] }
+export function adSchema(o) {
+  const ico = (k, x, y) => ({
+    domain: `<rect x="${x}" y="${y - 8}" width="9" height="9" rx="1" fill="#2d7dd2"/>`,
+    ou: `<path d="M${x} ${y - 8}h4l1 1.2h5v7.8h-10z" fill="#e8b84a"/><rect x="${x + 3}" y="${y - 4}" width="5" height="4" fill="#fff"/>`,
+    folder: `<path d="M${x} ${y - 8}h4l1 1.2h5v7.8h-10z" fill="#e8b84a"/>`,
+    user: `<circle cx="${x + 5}" cy="${y - 6}" r="2.4" fill="#e6b98f"/><path d="M${x} ${y + 1}c0-3 2-4.4 5-4.4s5 1.4 5 4.4z" fill="#2d7dd2"/>`,
+    group: `<circle cx="${x + 3}" cy="${y - 6}" r="2" fill="#e6b98f"/><circle cx="${x + 7.5}" cy="${y - 5.5}" r="2" fill="#e6b98f"/><path d="M${x - 1} ${y + 1}c0-3 1.8-4 4-4s4 1 4 4zM${x + 3.5} ${y + 1.5}c0-3 1.8-4 4-4s4 1 4 4z" fill="#3a9a5b"/>`,
+  }[k] || '');
+  const lines = o.tree.map((t, i) => {
+    const y = 40 + i * 17, x = 150 + t.depth * 13;
+    return `${t.hl ? `<rect x="${x - 3}" y="${y - 11}" width="${200 - t.depth * 13}" height="15" rx="3" fill="${t.hl === 'bad' ? '#fbe3df' : '#e3f1ff'}"/>` : ''}
+      <g opacity="${t.ghost ? 0.45 : 1}">${ico(t.kind, x, y)}<text x="${x + 14}" y="${y}" font-size="10.5" fill="${INK}" ${t.ghost ? 'font-style="italic"' : ''}>${t.text}</text></g>`;
+  }).join('');
+  const h = 40 + o.tree.length * 17;
+  const n = o.pcs.length, xs = n === 1 ? [180] : n === 2 ? [100, 260] : [62, 180, 298];
+  const py = Math.max(h + 52, 230);
+  const links = o.pcs.map((p, i) => `<path d="${cable(xs[i], py, 62, 138)}" stroke="${CABLE}" stroke-width="2.5" fill="none" stroke-dasharray="${p.state === 'bad' ? '5 5' : '0'}"/>`).join('');
+  return `<svg viewBox="0 0 360 ${py + 100}" role="img" aria-label="Schéma : le serveur annuaire et les PC qui s'y connectent">
+    <rect x="138" y="18" width="214" height="${h - 6}" rx="8" fill="#fff" stroke="#b9c6ce"/>
+    <text x="146" y="14" font-size="10" fill="${MUTED}">L’annuaire (Active Directory)</text>
+    ${lines}${links}
+    ${server(30, 30, o.dc, 'Contrôleur', 'de domaine', 'neutral')}
+    <path d="M86 60 L136 60" stroke="#b9c6ce" stroke-width="1.5" stroke-dasharray="3 3"/>
+    ${o.pcs.map((p, i) => loginPc(xs[i], py, p)).join('')}
+  </svg>`;
+}
+
+// ---------- GPO : le serveur envoie une règle à tous les PC d'une OU ----------
+function scroll(x, y, color = '#8a7f55') {
+  return `<g transform="translate(${x},${y})"><rect x="-13" y="-16" width="26" height="32" rx="2" fill="#f3f0e2" stroke="${color}" stroke-width="1.4"/>
+    <path d="M-8 -9h16M-8 -3h16M-8 3h11" stroke="${color}" stroke-width="1.4"/></g>`;
+}
+function drivePc(x, y, p) {
+  const screen = p.drive
+    ? `<rect x="-14" y="10" width="28" height="13" rx="2" fill="#c9d1d8"/><text x="0" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="#1f2d3a">${p.drive}</text>`
+    : `<text x="0" y="22" text-anchor="middle" font-size="9" fill="#cfe3f5">—</text>`;
+  return `<g transform="translate(${x},${y})">
+    <rect x="-30" y="0" width="60" height="38" rx="3" fill="#2a2f35"/><rect x="-27" y="3" width="54" height="32" fill="#1d4f86"/>${screen}
+    <rect x="-4" y="38" width="8" height="6" fill="#9aa1a8"/><rect x="-14" y="44" width="28" height="3" rx="1.5" fill="#9aa1a8"/>
+    <text x="0" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="${INK}">${p.name}</text>
+    <text x="0" y="74" text-anchor="middle" font-size="9.5" fill="${p.drive ? OK : MUTED}">${p.line}</text></g>`;
+}
+// o = { dc, fs, share, gpoLabel, ouName, linked, pcs: [{ name, inOu, drive, line }] }
+export function gpoSchema(o) {
+  const inside = o.pcs.filter((p) => p.inOu), out = o.pcs.filter((p) => !p.inOu);
+  const ouX = 18, ouW = 230, ouY = 200;
+  const xs = inside.map((_, i) => ouX + 60 + i * 110);
+  return `<svg viewBox="0 0 360 330" role="img" aria-label="Schéma : une GPO envoyée par le serveur aux PC d’une OU">
+    ${server(42, 10, o.dc, 'Contrôleur', 'de domaine', 'neutral')}
+    ${scroll(112, 40)}
+    <text x="130" y="30" font-size="10" fill="${INK}" font-weight="700">GPO</text><text x="130" y="43" font-size="9.5" fill="${MUTED}">${o.gpoLabel}</text>
+    ${server(268, 10, o.fs, 'Serveur', 'de fichiers', 'neutral')}
+    <g transform="translate(250,128)"><path d="M0 0h10l3 3h17v16H0z" fill="#e8b84a"/><text x="34" y="14" font-size="9.5" fill="${MUTED}" font-family="monospace">${o.share}</text></g>
+    <rect x="${ouX}" y="${ouY - 20}" width="${ouW}" height="118" rx="10" fill="#fff8e1" stroke="#e8b84a" stroke-dasharray="${o.linked ? '0' : '5 4'}"/>
+    <text x="${ouX + 10}" y="${ouY - 6}" font-size="10.5" fill="#8a6d1f" font-weight="700">OU « ${o.ouName} »</text>
+    <path d="M74 128 C 74 160, 130 150, 130 ${ouY - 20}" stroke="${o.linked ? CABLE : '#b9c6ce'}" stroke-width="2.4" fill="none" stroke-dasharray="${o.linked ? '0' : '5 4'}"/>
+    <text x="92" y="160" font-size="9.5" fill="${o.linked ? CABLE : MUTED}">${o.linked ? 'liée ici ✓' : 'à lier ici'}</text>
+    ${inside.map((p, i) => drivePc(xs[i], ouY + 6, p)).join('')}
+    ${out.map((p) => drivePc(305, ouY + 6, p)).join('')}
+    <text x="305" y="${ouY - 6}" text-anchor="middle" font-size="9.5" fill="${MUTED}">autre service</text>
+  </svg>`;
+}
+
+// ---------- Partage + NTFS : deux portes à passer pour atteindre le dossier ----------
+function door(x, y, title, sub, state) {
+  const col = state === 'ok' ? OK : state === 'half' ? '#c98a12' : BAD;
+  return `<g transform="translate(${x},${y})">
+    <rect x="-24" y="-38" width="48" height="76" rx="3" fill="#8a5a33" stroke="#5e3b1f" stroke-width="2"/>
+    <rect x="-17" y="-31" width="34" height="28" rx="2" fill="#a06b40"/><rect x="-17" y="2" width="34" height="28" rx="2" fill="#a06b40"/>
+    <circle cx="14" cy="2" r="3" fill="#e8c35a"/>
+    <circle cx="0" cy="-48" r="9" fill="${col}"/><text x="0" y="-44" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${state === 'ok' ? '✓' : state === 'half' ? '½' : '✗'}</text>
+    <text x="0" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${title}</text>
+    <text x="0" y="67" text-anchor="middle" font-size="9.5" fill="${col}">${sub}</text></g>`;
+}
+// o = { user, share: { state, sub }, ntfs: { state, sub }, folder, server }
+export function shareSchema(o) {
+  return `<svg viewBox="0 0 360 250" role="img" aria-label="Schéma : pour atteindre le dossier, il faut passer la porte du partage puis la porte NTFS">
+    ${pc(48, 70, '', '', '', 'neutral').replace(/<text[^>]*>[^<]*<\/text>/g, '')}
+    <text x="53" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${o.user}</text><text x="53" y="162" text-anchor="middle" font-size="9.5" fill="${MUTED}">${o.group || ""}</text>
+    <path d="M108 110 H 300" stroke="${CABLE}" stroke-width="3" stroke-dasharray="6 5"/>
+    ${door(140, 110, 'Partage', o.share.sub, o.share.state)}
+    ${door(222, 110, 'NTFS', o.ntfs.sub, o.ntfs.state)}
+    <g transform="translate(300,84)"><path d="M0 8h18l5 5h27v35H0z" fill="#e8b84a"/><path d="M0 18h50v30H0z" fill="#f7d774"/></g>
+    <text x="325" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${o.folder}</text>
+    <text x="325" y="166" text-anchor="middle" font-size="9.5" fill="${MUTED}">sur ${o.server}</text>
+    <text x="180" y="222" text-anchor="middle" font-size="11" fill="${INK}">Pour entrer ET écrire, il faut que les deux portes laissent passer.</text>
+    <text x="180" y="238" text-anchor="middle" font-size="11" fill="${MUTED}">La porte la plus stricte gagne.</text>
+  </svg>`;
+}
