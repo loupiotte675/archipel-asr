@@ -3,15 +3,15 @@
 import { mission, c } from '../engine.js';
 import { lan } from '../schema.js';
 import { netPC } from '../sim/netpc.js';
-import { people, office, lanNet, officeWorld } from './common.js';
+import { people, office, lanNet, officeWorld, PATHS, openObj, deskCoach, viaOk } from './common.js';
 
 const INTRA = 'intranet.entreprise.local';
 
 export default mission({
   id: 'reseau-z3-dns',
-  island: 'reseau', zone: 2, minutes: 6,
+  island: 'reseau', zone: 2, minutes: 8,
   title: 'L’intranet est introuvable',
-  words: ['dns', 'nslookup', 'ipconfigall'],
+  words: ['dns', 'nslookup', 'ipconfigall', 'ncpa'],
 
   variant() {
     const [p] = people(1), o = office(), n = lanNet();
@@ -27,37 +27,50 @@ export default mission({
   schema: (v, st) => lan({
     gw: v.gw, routerSub: 'passerelle',
     a: { name: `PC de ${v.first}`, l1: v.ip, l2: st.fixed ? `DNS : ${v.dc} ✓` : 'DNS : ?', state: st.fixed ? 'ok' : 'neutral', flow: st.fixed },
-    b: { kind: 'server', name: 'SRV-DC01', l1: v.dc, l2: `DNS : connaît « intranet »`, state: 'neutral' },
+    b: { kind: 'server', name: 'SRV-DC01', l1: st.fixed ? v.dc : '?', l2: 'DNS : connaît « intranet »', state: 'neutral' },
     extra: '<text x="196" y="38" font-size="10.5" fill="#5b6b78">DNS de Google (8.8.8.8) :</text><text x="196" y="51" font-size="10.5" fill="#5b6b78">connaît internet,</text><text x="196" y="64" font-size="10.5" fill="#5b6b78">pas l’intranet</text>',
   }),
-  kid: () => 'Le DNS, c’est l’annuaire du réseau : on lui donne un nom, il répond avec l’adresse. L’annuaire de Google connaît tous les sites du monde, mais pas l’intranet de ton entreprise. Lui, il n’est écrit que dans l’annuaire du serveur de l’entreprise.',
-  notes: (v) => [
-    'Pour ouvrir un site, le PC demande d’abord son adresse au serveur DNS.',
-    `Dans l’entreprise, le bon serveur DNS est SRV-DC01 (${v.dc}). Il connaît les noms internes ET il sait demander les noms d’internet.`,
+  kid: () => 'Le DNS, c’est l’annuaire du réseau : on lui donne un nom, il répond avec l’adresse. Mais il existe plusieurs annuaires, et ils ne connaissent pas tous les mêmes noms.',
+  compare: () => [
+    ['📒', 'Le DNS', 'L’annuaire : tu donnes un nom (intranet.entreprise.local), il te donne l’adresse (le numéro de la maison).'],
+    ['🌍', 'Le DNS de Google (8.8.8.8)', 'L’annuaire du monde entier : il connaît tous les sites publics… mais pas les noms internes de ton entreprise.'],
+    ['🏢', 'Le DNS de l’entreprise (SRV-DC01)', 'L’annuaire de la maison : il connaît les noms internes ET il sait demander les autres à l’annuaire du monde.'],
+    ['📮', '« Obtenir le DNS automatiquement »', 'Laisser le facteur (le DHCP) donner la bonne adresse d’annuaire. C’est le réglage normal d’un PC de bureau.'],
+    ['🔎', 'nslookup', 'Ouvrir l’annuaire et chercher un nom toi-même, pour vérifier qu’il est bien trouvé.'],
+  ],
+  paths: () => [PATHS.cmd, PATHS.net, { goal: 'Changer le DNS de la carte', clic: ['clic droit sur « Ethernet »', 'Propriétés', 'Protocole Internet version 4 (TCP/IPv4)', 'Propriétés'], raccourci: 'pas de raccourci : on fait pareil, en cliquant' }],
+  notes: () => [
+    'Pour ouvrir un site, le PC demande d’abord son adresse à un serveur DNS (un annuaire).',
+    'Le stagiaire a peut-être changé l’annuaire du PC. À toi de trouver lequel il utilise : ipconfig /all.',
     'Si le PC demande au mauvais annuaire, le nom est « introuvable ».',
   ],
   start: (v) => `Aller sur le PC de ${v.first} →`,
-  where: (v) => `Sur le PC de ${v.first} (${v.host})`,
+  where: (v) => `Sur le PC de ${v.first} (${v.host}) · tu pars du bureau`,
 
   sim(v, S) {
     const pc = { host: v.host, user: v.login, mac: v.mac, ll: v.ll, cable: true, mode: 'dhcp', state: 'ok', dnsMode: 'static', dns: ['8.8.8.8'] };
     const world = officeWorld(v);
     world.hosts[v.intranet] = { name: 'SRV-INTRA', ttl: 128 };
     world.records[INTRA] = v.intranet;
-    return netPC({ S, pc, world }).el;
+    return netPC({ S, pc, world, desk: {} }).el;
   },
   react(e, v, st, S) {
+    if (deskCoach(e, v, st, S, { cmd: 'l’invite de commandes', net: '« Connexions réseau »' })) return;
+    if (e.type === 'app-open' && e.id === 'cmd' && !st.tried) S.coach(`D’abord, on reproduit le problème : ping ${INTRA}`);
+    if (e.type === 'app-open' && e.id === 'net' && viaOk(e.via, v.route)) S.coach('Touche la carte « Ethernet » › Propriétés › Protocole Internet version 4 › Propriétés.');
+    if ((e.type === 'ping' || e.type === 'nslookup') && /intranet/.test(e.name || e.target || '')) st.tried = true;
     if ((e.type === 'ping' || e.type === 'nslookup') && /intranet/.test(e.name || e.target || '') && !st.fixed) S.coach('Le nom est introuvable. Qui est chargé de trouver les noms ? Regarde avec ipconfig /all.');
     if (e.type === 'ipconfig' && e.all && !st.fixed) S.coach('Regarde la ligne « Serveurs DNS » : c’est 8.8.8.8, le DNS de Google. Ce n’est pas celui de l’entreprise !');
     if (e.type === 'ipv4-apply') {
       const k = e.cfg;
       if (k.mode !== 'dhcp') { st.fixed = false; S.coach('Attention : l’adresse IP doit rester en « automatique ». On ne change que le DNS.'); return; }
       st.fixed = k.dnsMode === 'auto' || k.dns[0] === v.dc;
-      S.coach(st.fixed ? 'Le DNS est corrigé ✓ Vérifie avec nslookup.' : `Le serveur DNS préféré doit être celui de l’entreprise : ${v.dc} (ou « automatiquement »).`);
+      S.coach(st.fixed ? 'Le DNS est corrigé ✓ Retourne dans l’invite de commandes et vérifie avec nslookup.' : 'Ce n’est toujours pas l’annuaire de l’entreprise. Qui connaît la bonne adresse ? Le facteur (DHCP) : choisis « Obtenir les adresses des serveurs DNS automatiquement ».');
     }
     if (e.type === 'nslookup' && e.ok && /intranet/.test(e.name)) S.coach(`Le DNS a trouvé l’intranet : ${e.ip} 🎉`);
   },
   objectives: [
+    openObj('cmd', 'l’invite de commandes', PATHS.cmd),
     {
       text: `Essaie de joindre l’intranet : ping ${INTRA}.`, type: 'cmd', solution: `ping ${INTRA}`,
       hints: ['On reproduit d’abord le problème : on « appelle » l’intranet par son nom.', `Tape ping, un espace, puis le nom : ${INTRA}.`],
@@ -68,10 +81,11 @@ export default mission({
       hints: ['La commande ipconfig a une option qui montre TOUT, y compris le DNS.', '« Tout » se dit « all » en anglais : ipconfig /all.'],
       done: (e) => e.type === 'ipconfig' && e.all,
     },
+    openObj('net', '« Connexions réseau »', PATHS.net),
     {
       text: 'Remets le bon DNS dans les propriétés IPv4.',
       solution: (v) => `Connexions réseau › Ethernet › Propriétés › IPv4 › « Obtenir les adresses des serveurs DNS automatiquement » (ou ${v.dc}) › OK › OK.`,
-      hints: ['Ouvre « Connexions réseau » (barre des tâches en bas), puis la carte Ethernet › Propriétés › IPv4.', (v) => `En bas, le DNS a été écrit à la main. Choisis « automatiquement » : le DHCP donnera le bon (${v.dc}).`],
+      hints: ['Dans « Connexions réseau » : la carte Ethernet › Propriétés › IPv4 › Propriétés.', 'En bas, le DNS a été écrit à la main (8.8.8.8). Qui connaît le bon annuaire ? Le DHCP : choisis « Obtenir les adresses des serveurs DNS automatiquement ».'],
       done: (e, v, st) => e.type === 'ipv4-apply' && st.fixed,
     },
     {
@@ -81,7 +95,7 @@ export default mission({
     },
   ],
   quizzes: [{
-    after: 1,
+    after: 2,
     q: () => 'Pourquoi Google marche, mais pas l’intranet ?',
     options: () => [
       { t: 'Le DNS de Google connaît internet, mais pas les noms internes de l’entreprise', ok: true, f: 'Exactement ! L’intranet n’est écrit que dans l’annuaire du serveur de l’entreprise. Il faut donc que le PC lui pose la question.' },

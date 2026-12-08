@@ -54,7 +54,7 @@ const PAGES = {
  Évènements : sh-start, sh-search, sh-run-open { via }, sh-run { text, ok }, sh-winx, cp-page { page }, app-open { id, via }
    via = 'menu' (menu Démarrer), 'search', 'run' (Windows + R), 'cp' (Panneau de configuration), 'taskbar', 'desktop', 'winx'
 */
-export function shell({ S, apps, run = {}, links = {}, server = false, start = null }) {
+export function shell({ S, apps, run = {}, links = {}, server = false, start = null, runAny = null }) {
   const list = [...apps];
   const byId = (id) => list.find((a) => a.id === id);
   const open = new Set();
@@ -143,7 +143,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
       for (const [name, kind] of top) {
         const L = name[0];
         if (!letters[L]) { letters[L] = 1; rows.push(h('div', { class: 'sm-letter' }, L)); }
-        if (kind === 'app') { rows.push(h('button', { class: 'sm-item', onclick: () => S.coach(`« ${name} » ne sert pas pour cette mission.`) }, h('span', { class: 'sm-ico' }), name)); continue; }
+        if (kind === 'app') { const real = list.find((x) => x.title === name); rows.push(h('button', { class: 'sm-item', onclick: () => (real ? show(real.id, 'menu') : S.coach(`« ${name} » ne sert pas pour cette mission.`)) }, h('span', { class: 'sm-ico', html: real ? real.icon : '' }), name)); continue; }
         if (kind === 'settings') { rows.push(h('button', { class: 'sm-item', onclick: () => S.coach('Les « Paramètres » existent aussi, mais les techniciens utilisent surtout le Panneau de configuration (dans « Système Windows »).') }, h('span', { class: 'sm-ico', html: SVG.gear }), name)); continue; }
         const isOpen = opened.has(name);
         rows.push(h('button', { class: 'sm-item sm-folder', 'data-f': name, onclick: () => { if (isOpen) opened.delete(name); else { opened.add(name); focus = name; } draw(); } }, h('span', { class: 'sm-ico fold' }, '📁'), name, h('span', { class: 'sm-chev' }, isOpen ? '˄' : '˅')));
@@ -180,9 +180,9 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
       const q = norm(inp.value);
       if (!q) { res.replaceChildren(h('p', { class: 'sr-tip' }, 'Tape le nom d’une application. Par exemple : panneau, invite…')); return; }
       const found = entries.filter((e) => e.words.some((w) => norm(w).startsWith(q) || q.startsWith(norm(w))) || norm(e.title).includes(q));
-      res.replaceChildren(found.length
+      res.replaceChildren(...(found.length
         ? [h('div', { class: 'sr-h' }, 'Meilleur résultat'), ...found.map((e) => h('button', { class: 'sr-item', onclick: () => e.go() }, h('span', { html: e.icon }), h('span', {}, h('b', {}, e.title), h('small', {}, e.sub))))]
-        : h('p', { class: 'sr-tip' }, `Aucun résultat pour « ${inp.value} ».`));
+        : [h('p', { class: 'sr-tip' }, `Aucun résultat pour « ${inp.value} ».`)]));
     }
     inp.addEventListener('input', upd);
     upd();
@@ -221,6 +221,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
       const target = run[key] ?? run[text.toLowerCase()];
       if (typeof target === 'function') { S.emit('sh-run', { text, ok: true }); return target(text); }
       if (target && byId(target)) { S.emit('sh-run', { text, ok: true, target }); return show(target, 'run'); }
+      if (runAny && runAny(text)) { S.emit('sh-run', { text, ok: true, target: 'any' }); return; }
       if (key === 'control' || key === 'control panel') { S.emit('sh-run', { text, ok: true, target: 'control' }); return show('control', 'run'); }
       S.emit('sh-run', { text, ok: false });
       msgBox(api, { title: text, icon: 'err', text: `Windows ne trouve pas « ${text} ». Vérifiez que vous avez correctement tapé le nom, puis réessayez.` });

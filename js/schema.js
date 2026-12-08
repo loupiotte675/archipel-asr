@@ -120,10 +120,10 @@ function gatewayDev(x, y, label) {
 }
 // o = { gwLabel, nets: [{ name, vlan, color, subnet }], devices: [{ kind:'pc'|'phone', name, port, net (index dans nets) }] }
 export function vlanSchema(o) {
-  const sw = switchDev(180, 212, o.devices.map((d) => d.port - 1));
+  const sw = switchDev(180, 212, o.devices.filter((d) => d.port !== '?').map((d) => d.port - 1));
   const xs = [36, 96, 200, 262, 324];
   const cables = o.devices.map((d, i) => {
-    const p = sw.pos[d.port - 1], x = xs[i], col = o.nets[d.net].color;
+    const p = d.port === '?' ? [180, 236] : sw.pos[d.port - 1], x = xs[i], col = o.nets[d.net].color;
     return `<path d="${cable(p[0], p[1], x, 300)}" stroke="${col}" stroke-width="3.2" fill="none"/>`;
   }).join('');
   const devs = o.devices.map((d, i) => {

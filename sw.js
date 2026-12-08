@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v4';
+const CACHE = 'archipel-v5';
 const FILES = [
   './',
   'index.html',
@@ -24,6 +24,7 @@ const FILES = [
   'js/missions/windows-verrouille.js',
   'js/schema.js',
   'js/sim/aduc.js',
+  'js/sim/browser.js',
   'js/sim/cmd.js',
   'js/sim/fileserver.js',
   'js/sim/gpmc.js',

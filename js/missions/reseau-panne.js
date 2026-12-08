@@ -4,7 +4,7 @@
 import { mission, c } from '../engine.js';
 import { lan } from '../schema.js';
 import { netPC } from '../sim/netpc.js';
-import { people, office, lanNet, officeWorld } from './common.js';
+import { people, office, lanNet, officeWorld, PATHS, openObj, deskCoach } from './common.js';
 import { h, pick, wait } from '../ui.js';
 
 const isPublic = (ip) => ip && !/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(ip);
@@ -16,9 +16,9 @@ const CAUSES = {
 
 export default mission({
   id: 'reseau-z2-panne',
-  island: 'reseau', zone: 1, minutes: 6,
+  island: 'reseau', zone: 1, minutes: 8,
   title: 'Plus rien ne marche !',
-  words: ['ping', 'tracert', 'passerelle', 'fai'],
+  words: ['ping', 'tracert', 'passerelle', 'fai', 'ipconfig'],
 
   variant() {
     const [p, col] = people(2), o = office(), n = lanNet();
@@ -31,11 +31,11 @@ export default mission({
     short: 'Trouve où est la panne.',
     solved: CAUSES[v.cause].done,
   }),
-  intro: () => '🧭 Pour trouver une panne, on teste du plus proche au plus loin : le PC, puis la box, puis internet.',
+  intro: () => '🧭 Pour trouver une panne, on teste du plus proche au plus loin : le PC, puis la box, puis internet. D’abord, comprenons la méthode.',
   schema: (v, st) => {
     const r = st.revealed, cause = v.cause;
     return lan({
-      gw: v.gw, routerSub: 'passerelle',
+      gw: st.seen ? v.gw : '? (à trouver)', routerSub: 'passerelle',
       internet: r && cause === 'fai' ? 'down' : 'ok',
       boxDown: r && cause === 'box' && !st.fixed,
       cableA: r && cause === 'cable' && !st.fixed ? 'cut' : 'ok',
@@ -43,20 +43,30 @@ export default mission({
       b: { name: `PC de ${v.colleague}`, l1: `${v.colIp}`, l2: r ? (cause === 'cable' ? 'Internet OK' : 'Internet ✗') : 'Internet : ?', state: r ? (cause === 'cable' ? 'ok' : 'bad') : 'neutral', flow: r && cause === 'cable' },
     });
   },
-  kid: () => 'Pour trouver une fuite d’eau, on vérifie tuyau par tuyau, du robinet jusqu’au compteur. Ici c’est pareil. « ping », c’est crier « Tu m’entends ? » à une machine. « tracert », c’est demander à chaque relais sur le chemin de lever la main : le dernier qui lève la main montre où ça coince.',
+  kid: () => 'Internet, c’est comme l’eau du robinet : elle vient de loin, par plein de tuyaux. Quand plus rien ne coule, on vérifie tuyau par tuyau, du plus proche au plus loin.',
+  compare: () => [
+    ['🔌', 'Le câble et la carte réseau', 'Le tuyau qui sort de la maison. Si ipconfig dit « Média déconnecté », le tuyau est débranché.'],
+    ['🚪', 'La box (la passerelle)', 'La porte du quartier. Si elle ne répond pas, la panne est chez nous.'],
+    ['📣', 'ping', 'Crier « Tu m’entends ? » à une machine, et attendre sa réponse.'],
+    ['🗼', '8.8.8.8', 'Un phare au loin, toujours allumé (un serveur de Google). S’il répond, internet marche.'],
+    ['🙋', 'tracert', 'Demander à chaque relais du chemin de lever la main. Le dernier qui lève la main montre où ça coince.'],
+    ['🏢', 'Le fournisseur d’accès (FAI)', 'La compagnie des eaux. Si la coupure est chez elle, on ne peut que l’appeler.'],
+  ],
+  paths: () => [PATHS.cmd],
   notes: () => [
     'Le chemin vers internet : PC → câble → switch → box (la passerelle) → fournisseur d’accès → internet.',
     'Si la box ne répond pas au ping, la panne est chez nous. Si la box répond mais pas internet, elle est plus loin.',
+    'L’adresse de la box, c’est à toi de la trouver : ipconfig, ligne « Passerelle par défaut ».',
     'tracert montre chaque étape du chemin, une par ligne.',
   ],
   start: (v) => `Aller sur le PC de ${v.first} →`,
-  where: (v) => `Sur le PC de ${v.first} (${v.host}) · passerelle ${v.gw}`,
+  where: (v) => `Sur le PC de ${v.first} (${v.host}) · tu pars du bureau`,
 
   sim(v, S) {
     const pc = { host: v.host, user: v.login, mac: v.mac, ll: v.ll, cable: v.cause !== 'cable', mode: 'dhcp', state: 'ok', dnsMode: 'auto', dns: [] };
     const world = officeWorld(v, { internet: v.cause !== 'fai' });
     if (v.cause === 'box') world.hosts[v.gw].up = false;
-    const net = netPC({ S, pc, world, show: ['cmd'] });
+    const net = netPC({ S, pc, world, show: ['cmd'], desk: {} });
 
     const box = h('div', { class: 'card diag' });
     function draw() {
@@ -81,10 +91,20 @@ export default mission({
     return h('div', { class: 'stack' }, net.el, box);
   },
   react(e, v, st, S) {
-    if (e.type === 'ping' && e.ip === v.gw) {
-      st.gwTested = true;
-      S.coach(e.ok ? 'La box répond ✓ : le chemin jusqu’à la box est bon.' : 'La box ne répond pas ✗. Regarde aussi « ipconfig » : que dit la carte réseau ?');
+    if (deskCoach(e, v, st, S, { cmd: 'l’invite de commandes' })) return;
+    if (e.type === 'app-open' && e.id === 'cmd' && !st.seen) S.coach('Premier tuyau à vérifier : la carte réseau du PC. Tape ipconfig puis Entrée.');
+    if (e.type === 'ipconfig') {
+      st.seen = true;
+      if (v.cause === 'cable') { st.media = true; S.coach('« Média déconnecté » : la carte réseau ne sent aucun câble ! Inutile de faire ping : rien ne peut sortir du PC. Donne ton diagnostic (sous l’invite de commandes).'); }
+      else S.coach('La carte a une adresse ✓ Repère la ligne « Passerelle par défaut » : c’est l’adresse de la box. Teste-la avec ping.');
     }
+    if (e.type === 'ping' && e.gw) {
+      st.gwTested = true;
+      S.coach(e.ok ? `La box répond ✓ : le chemin jusqu’à la box est bon. ${st.netTested ? 'Internet, lui, ne répondait pas : suis le chemin avec tracert.' : 'Teste plus loin : internet.'}` : 'La box ne répond pas ✗ : la panne est chez nous, entre le PC et la box (ou la box elle-même).');
+    }
+    if (e.type === 'ping' && !e.gw && !st.seen && !st.media) S.coach('Avant de pinguer, regarde ipconfig : il te donnera l’adresse de la box.');
+    if (e.type === 'ping' && isPublic(e.ip)) st.netTested = true;
+    if (e.type === 'tracert' && isPublic(e.ip)) S.coach(e.lastOk >= 3 ? 'Toutes les étapes répondent : le chemin est bon jusqu’au bout.' : e.lastOk === 1 ? 'Lis les lignes : la ligne 1 (la box) répond, puis plus rien (« Délai d’attente dépassé »). Où le chemin s’arrête-t-il ?' : 'Même la ligne 1 (la box) ne répond pas. Le chemin s’arrête tout de suite.');
     if (e.type === 'ping' && isPublic(e.ip)) S.coach(e.ok ? 'Internet répond ✓.' : 'Internet ne répond pas ✗. Où le chemin s’arrête-t-il ? Essaie tracert.');
     if (e.type === 'diag') {
       if (e.where === v.cause) { st.revealed = true; S.redraw(); S.coach('Bien trouvé ! Maintenant, agis.'); }
@@ -93,24 +113,30 @@ export default mission({
     if (e.type === 'fix' && v.cause !== 'fai') S.coach('Réparé ! Vérifie avec un ping vers internet si tu veux. 🎉');
   },
   objectives: [
+    openObj('cmd', 'l’invite de commandes', PATHS.cmd),
     {
-      text: 'Teste la box (la passerelle) avec ping.', type: 'cmd', solution: (v) => `ping ${v.gw}`,
-      hints: (v) => ['On commence par le plus proche : la box. Son adresse est la passerelle, écrite en haut.', `Tape ping suivi de l’adresse de la box : ${v.gw}.`],
-      done: (e, v) => e.type === 'ping' && e.ip === v.gw,
+      text: 'Vérifie le 1er tuyau : la carte réseau du PC.', type: 'cmd', solution: 'ipconfig',
+      hints: ['La commande qui montre l’état de la carte réseau, c’est la même que pour l’adresse IP.', 'Tape ipconfig puis Entrée.'],
+      done: (e) => e.type === 'ipconfig',
     },
     {
-      text: 'Teste internet : ping 8.8.8.8.', type: 'cmd', solution: 'ping 8.8.8.8',
-      hints: ['Maintenant, on teste plus loin : une machine sur internet.', '8.8.8.8 est un serveur de Google, toujours allumé.'],
-      done: (e) => e.type === 'ping' && isPublic(e.ip),
+      text: 'Teste la box (la passerelle) avec ping.', type: 'cmd', solution: (v) => `ping ${v.gw}`,
+      hints: ['L’adresse de la box est dans ipconfig, à la ligne « Passerelle par défaut ».', 'Tape ping, un espace, puis cette adresse.'],
+      done: (e, v, st) => (e.type === 'ping' && e.gw) || (e.type === 'ipconfig' && st.media),
+    },
+    {
+      text: 'Teste internet : ping vers le phare 8.8.8.8.', type: 'cmd', solution: 'ping 8.8.8.8',
+      hints: ['Maintenant, on teste plus loin : une machine sur internet.', '8.8.8.8 est un serveur de Google, toujours allumé : tape ping 8.8.8.8.'],
+      done: (e, v, st) => (e.type === 'ping' && isPublic(e.ip)) || (e.type === 'ipconfig' && st.media),
     },
     {
       text: 'Suis le chemin vers internet avec tracert.', type: 'cmd', solution: 'tracert 8.8.8.8',
       hints: ['La commande qui suit le chemin étape par étape s’appelle « tracert » (trace route).', 'Tape tracert suivi de 8.8.8.8. Les lignes « Délai d’attente dépassé » montrent où ça bloque.'],
-      done: (e) => e.type === 'tracert' && isPublic(e.ip),
+      done: (e, v, st) => (e.type === 'tracert' && isPublic(e.ip)) || (e.type === 'ipconfig' && st.media),
     },
     {
       text: 'Donne ton diagnostic : où est la panne ?', solution: (v) => `« ${CAUSES[v.cause].label} ».`,
-      hints: ['Si la box ne répond pas : regarde ipconfig. « Média déconnecté » veut dire câble débranché.', 'Si la box répond mais pas internet, et que tracert s’arrête juste après la box : la panne est chez le fournisseur.'],
+      hints: ['« Média déconnecté » dans ipconfig = câble débranché. Si la box ne répond pas au ping = la box.', 'Si la box répond mais pas internet, et que tracert s’arrête juste après la box : la panne est chez le fournisseur.'],
       done: (e, v) => e.type === 'diag' && e.where === v.cause,
     },
     {
@@ -120,7 +146,15 @@ export default mission({
     },
   ],
   quizzes: [{
-    after: 3,
+    after: 1,
+    q: () => 'Dans ipconfig, la ligne « Passerelle par défaut », c’est l’adresse de quoi ?',
+    options: () => [
+      { t: 'De la box : la porte du quartier', ok: true, f: 'Oui ! C’est par elle que tout passe pour sortir vers internet. C’est donc le 1er appareil à tester avec ping.' },
+      { t: 'Du PC lui-même', f: 'Non : l’adresse du PC, c’est la ligne « Adresse IPv4 ».' },
+      { t: 'D’un site internet', f: 'Non : la passerelle est chez nous, c’est la box du bureau.' },
+    ],
+  }, {
+    after: 5,
     q: () => 'Pourquoi teste-t-on la box AVANT internet ?',
     options: () => [
       { t: 'Pour savoir si la panne est chez nous ou plus loin', ok: true, f: 'Oui ! Si la box répond, notre réseau marche : la panne est plus loin. Si elle ne répond pas, inutile de chercher sur internet.' },

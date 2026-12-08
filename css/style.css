@@ -547,3 +547,26 @@ button.uf-row:hover, .uf-row.sel { background: #f0f6ff; }
 .cp-main { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .cp-netbox { grid-template-columns: 1fr; } .cp-split { grid-template-columns: 36% 1fr; } }
 .desk-dialog:has(> .run) { display: flex; align-items: flex-end; background: transparent; } .desk-dialog > .run { margin: 0; width: 100%; }
+/* ---------- Navigateur Edge (browser.js) ---------- */
+.win.edge { background: #fff; }
+.edge-tabs { background: #dfe3e8; padding-left: 4px; gap: 2px; }
+.edge-tab { display: flex; align-items: center; gap: 6px; max-width: 60%; height: 26px; margin-top: 4px; padding: 0 8px; background: #fff; border-radius: 6px 6px 0 0; font-size: 12px; overflow: hidden; white-space: nowrap; }
+.edge-tt { overflow: hidden; text-overflow: ellipsis; }
+.edge-tx, .edge-plus { cursor: pointer; padding: 0 4px; color: #555; }
+.edge-bar { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: #fff; border-bottom: 1px solid #e3e3e3; }
+.edge-nav { color: #444; padding: 0 4px; font-size: 14px; }
+.edge-lock { font-size: 11px; }
+.edge-addr { flex: 1; min-width: 0; height: 28px; border: 1px solid #ccc; border-radius: 14px; padding: 0 10px; font: 13px "Segoe UI", system-ui, sans-serif; background: #f5f6f7; }
+.edge-addr:focus { outline: 2px solid #0078d4; background: #fff; }
+.edge-favs { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px 6px; border-bottom: 1px solid #e3e3e3; background: #fff; }
+.edge-fav { border: 0; background: transparent; padding: 3px 6px; border-radius: 4px; font: 12px "Segoe UI", system-ui, sans-serif; color: #222; }
+.edge-fav:hover, .edge-fav:active { background: #eef0f2; }
+.edge-page { background: #f7f7f7; min-height: 300px; color: #000; }
+.edge-ntp { padding: 40px 14px; display: grid; gap: 10px; justify-items: center; background: linear-gradient(#cfe3f5, #f2f6fa); min-height: 300px; align-content: start; }
+.edge-qf { display: flex; align-items: center; gap: 8px; width: min(100%, 360px); height: 40px; padding: 0 14px; background: #fff; border-radius: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.edge-q { flex: 1; border: 0; outline: 0; font: 14px "Segoe UI", system-ui, sans-serif; }
+.edge-tip { color: #555; font: 12px "Segoe UI", system-ui, sans-serif; text-align: center; }
+.edge-err { padding: 40px 18px; font: 13px "Segoe UI", system-ui, sans-serif; }
+.edge-err-ico { font-size: 40px; }
+.edge-err h3 { font: 600 18px "Segoe UI", system-ui, sans-serif; margin: 8px 0; }
+.edge-page .uf { border-radius: 0; }

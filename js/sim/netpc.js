@@ -20,7 +20,7 @@ pc    : { host, user, domain, mac, ll, cable, mode: 'dhcp'|'static', ip, mask, g
 world : { suffix, dhcp: { up, lease: { ip, mask, gw, dns: [] } }, hosts: { ip: { name, ttl, up } }, internet, wan: [ip, ip],
           dnsServers: { ip: { name, internal } }, records: { 'nom.entreprise.local': ip } }
 */
-export function netPC({ S, pc, world, start = 'cmd', show = ['cmd', 'net'], desk: deskOpts = null }) {
+export function netPC({ S, pc, world, start = 'cmd', show = ['cmd', 'net'], desk: deskOpts = null, extraApps = [] }) {
   // ---------- La configuration réellement utilisée ----------
   function eff() {
     if (!pc.cable) return null;
@@ -383,7 +383,7 @@ export function netPC({ S, pc, world, start = 'cmd', show = ['cmd', 'net'], desk
   const apps = [
     { id: 'cmd', title: 'Invite de commandes', short: 'Invite de cmd', icon: ICONS.cmd, el: cmd.el, menu: 'Système Windows', search: ['cmd', 'invite de commandes', 'commandes'] },
     { id: 'net', title: 'Connexions réseau', short: 'Connexions réseau', icon: ICONS.net, el: netWin },
-  ].filter((a) => show.includes(a.id));
+  ].filter((a) => show.includes(a.id)).concat(extraApps);
   // deskOpts : le vrai bureau (menu Démarrer, Exécuter…), toutes les fenêtres fermées au départ.
   desk = deskOpts ? shell({ S, apps, run: { cmd: 'cmd', 'ncpa.cpl': 'net' }, links: { adapters: 'net' }, ...deskOpts }) : desktop(apps, { start });
   S.setInput = (t) => { desk.show('cmd', 'hint'); cmd.setInput(t); };

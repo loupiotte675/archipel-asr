@@ -41,3 +41,50 @@ export function officeWorld(v, extra = {}) {
     ...extra,
   };
 }
+
+// ---------- Partir du bureau : les deux chemins (en cliquant / au raccourci) ----------
+const way = (s) => (Array.isArray(s) ? s.join(' → ') : s);
+export const PATHS = {
+  cmd: { goal: 'Ouvrir l’invite de commandes', clic: ['⊞ Démarrer', 'Système Windows', 'Invite de commandes'], raccourci: ['⊞ Windows + R', 'taper cmd', 'OK'], run: 'cmd' },
+  net: { goal: 'Ouvrir « Connexions réseau »', clic: ['⊞ Démarrer', 'Système Windows', 'Panneau de configuration', 'Réseau et Internet', 'Centre Réseau et partage', 'Modifier les paramètres de la carte'], raccourci: ['⊞ Windows + R', 'taper ncpa.cpl', 'OK'], run: 'ncpa.cpl' },
+};
+const CLICK_VIA = ['menu', 'search', 'cp', 'desktop'];
+export const viaOk = (via, route) => via === 'hint' || (route === 'clic' ? CLICK_VIA.includes(via) : via === 'run');
+
+// Objectif « Ouvre <name> » par le chemin du jour.
+export function openObj(app, name, path) {
+  return {
+    text: (v) => (v.route === 'clic' ? `Ouvre ${name} en cliquant (menu Démarrer).` : `Ouvre ${name} avec le raccourci ⊞ Windows + R.`),
+    solution: (v) => way(path[v.route]) + '.',
+    hints: [
+      (v) => (v.route === 'clic' ? 'Tout commence par le bouton Démarrer : le logo ⊞, en bas à gauche de la barre des tâches.' : 'Un raccourci = deux touches ensemble. Sous le bureau, il y a un clavier : touche « ⊞ Windows » puis « R ».'),
+      (v) => (v.route === 'clic' ? `Le chemin : ${way(path.clic)}.` : `Dans la fenêtre « Exécuter », tape ${path.run} puis OK.`),
+    ],
+    done: (e, v, st) => { const ok = e.type === 'app-open' && e.id === app && viaOk(e.via, v.route); if (ok) (st.opened ||= {})[app] = true; return ok; },
+  };
+}
+
+// Conseils communs quand on part du bureau. apps = { cmd: 'l’invite de commandes', net: '« Connexions réseau »' } (dans l'ordre de la mission).
+export function deskCoach(e, v, st, S, apps) {
+  const r = v.route, opened = st.opened || {};
+  const next = Object.keys(apps).find((k) => !opened[k]);
+  if (!next) return false;
+  if (e.type === 'sh-start' && r === 'clic') { S.coach('Le menu Démarrer est ouvert. Ouvre le dossier « Système Windows ».'); return true; }
+  if (e.type === 'sh-run-open') {
+    S.coach(r === 'clic' ? 'Exécuter, c’est le chemin des raccourcis. Aujourd’hui, on s’entraîne en cliquant : ferme-la et passe par le menu Démarrer.' : `Tape ${PATHS[next]?.run || next} puis OK.`);
+    return true;
+  }
+  if (e.type === 'sh-run' && !e.ok) { S.coach(`Windows ne connaît pas « ${e.text} ». Vérifie l’orthographe, lettre par lettre.`); return true; }
+  if (e.type === 'app-open' && e.id === 'control' && next === 'net') { S.coach(r === 'clic' ? 'Voici le Panneau de configuration. Touche « Réseau et Internet » (le titre vert).' : 'Le Panneau de configuration marche aussi, mais aujourd’hui on s’entraîne au raccourci : ⊞ Windows + R.'); return true; }
+  if (e.type === 'cp-page' && next === 'net') {
+    const t = { home: 'Touche « Réseau et Internet ».', net: 'Touche « Centre Réseau et partage ».', nsc: 'Regarde la colonne de gauche : « Modifier les paramètres de la carte ».' }[e.page];
+    if (t) { S.coach(t); return true; }
+  }
+  if (e.type === 'app-open' && apps[e.id] && !opened[e.id] && !['taskbar', 'start'].includes(e.via) && !viaOk(e.via, r)) {
+    S.coach(r === 'clic'
+      ? `Ça marche aussi ! Mais aujourd’hui, on s’entraîne en cliquant. Ferme la fenêtre (✕ en haut à droite) et rouvre ${apps[e.id]} par le menu Démarrer.`
+      : 'Ça marche aussi ! Mais aujourd’hui, on s’entraîne au raccourci. Ferme la fenêtre (✕ en haut à droite), puis ⊞ Windows + R.');
+    return true;
+  }
+  return false;
+}
