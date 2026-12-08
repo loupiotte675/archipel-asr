@@ -4,7 +4,7 @@ import { gpoSchema } from '../schema.js';
 import { baseDirectory } from '../sim/aduc.js';
 import { gpmc, appliedGpos, GPO_DEFAULTS } from '../sim/gpmc.js';
 import { winPC } from '../sim/winpc.js';
-import { people } from './common.js';
+import { people, PATHS, openObj, deskCoach, viaOk } from './common.js';
 import { h, pick, rint } from '../ui.js';
 
 const SVCS = [
@@ -30,12 +30,12 @@ export default mission({
     from: v.boss.full, service: v.svc.name, category: 'Postes › Lecteurs réseau',
     subject: `Lecteur ${v.letter} pour tout le service`,
     message: [`Bonjour, au service ${v.svc.name}, chacun doit retrouver le dossier partagé du service en lecteur ${v.letter} sur son PC. Et pour les futurs arrivants aussi, sans qu’on te redemande à chaque fois. Merci !`, fiche(v)],
-    short: `GPO liée à l’OU ${v.svc.name} avec un lecteur ${v.letter} → ${v.path}, puis gpupdate /force.`,
+    short: `GPO liée à l’OU ${v.svc.name} avec un lecteur ${v.letter} vers le partage du service, puis gpupdate /force.`,
     solved: `Tout le service ${v.svc.name} a le lecteur ${v.letter}.`,
   }),
-  intro: () => '🧭 Cette fois, il y a deux machines : le serveur (pour créer la règle) et le PC d’un collègue (pour vérifier).',
+  intro: () => '🧭 Deux machines : le serveur (pour créer la règle) et le PC d’un collègue (pour vérifier). Sur les deux, tu pars du bureau.',
   schema: (v, st) => gpoSchema({
-    dc: 'SRV-DC01', fs: 'SRV-FS01', share: `\\${v.svc.share}`, gpoLabel: `« ${v.gpoName} »`, ouName: v.svc.name, linked: !!st.linkedOk,
+    dc: 'SRV-DC01', fs: 'SRV-FS01', share: `\\${v.svc.share}`, gpoLabel: 'du service', ouName: v.svc.name, linked: !!st.linkedOk,
     pcs: [
       { name: `PC de ${v.u.first}`, inOu: true, drive: st.pcOk ? v.letter : null, line: st.pcOk ? `lecteur ${v.letter} ✓` : 'pas de lecteur' },
       { name: `PC de ${v.c2.first}`, inOu: true, drive: st.pcOk ? v.letter : null, line: st.pcOk ? `lecteur ${v.letter} ✓` : 'pas de lecteur' },
@@ -43,9 +43,17 @@ export default mission({
     ],
   }),
   kid: (v) => `Une GPO, c’est une règle écrite une seule fois sur le serveur, qui s’applique toute seule à tous les comptes rangés dans une OU. Ici, la règle dit : « Mets le dossier ${v.svc.share} en lecteur ${v.letter} ». On la pose sur l’OU ${v.svc.name} : tous ceux du service l’ont, même les nouveaux. Les autres services ne sont pas touchés.`,
+  compare: () => [
+    ['📌', 'Une GPO', 'Le règlement punaisé sur le panneau d’un étage : tous ceux qui travaillent à cet étage le suivent, même les nouveaux.'],
+    ['🗄️', 'Lier la GPO à une OU', 'Choisir sur quel panneau on punaise le règlement. Sur le panneau du hall (le domaine), TOUT le monde le suit.'],
+    ['🗂️', 'Un lecteur mappé (S:, P:…)', 'Une étiquette collée sur le bureau, qui ouvre directement l’armoire commune du service.'],
+    ['📮', 'Le chemin UNC \\\\serveur\\partage', 'L’adresse complète de l’armoire : d’abord le bâtiment (le serveur), puis l’armoire (le partage).'],
+    ['🔄', 'gpupdate /force', 'Aller relire le panneau tout de suite, au lieu d’attendre la prochaine tournée (l’ouverture de session).'],
+  ],
+  paths: () => [PATHS.gpmc, PATHS.cmd, PATHS.explorer],
   notes: (v) => [
-    `La GPO se crée dans « Gestion de stratégie de groupe », directement sur l’OU ${v.svc.name}.`,
-    `On la « modifie » pour ajouter un lecteur mappé : ${v.letter} → ${v.path}. Ce chemin s’appelle un chemin UNC : \\\\serveur\\partage.`,
+    `La GPO se crée dans « Gestion de stratégie de groupe », directement sur l’OU du service. À toi de la trouver.`,
+    'On la « modifie » pour ajouter un lecteur mappé. Le chemin du dossier, c’est à toi de l’écrire avec la règle UNC : \\\\serveur\\partage.',
     'Les PC lisent les GPO à l’ouverture de session (et toutes les 90 minutes environ). Pour ne pas attendre : gpupdate /force.',
   ],
   start: () => 'Aller sur le serveur →',
@@ -62,7 +70,7 @@ export default mission({
     const dir = baseDirectory({ services: [v.svc, v.other].map((s) => ({ code: s.code, name: s.name })), users, groups: [{ id: 'gs', name: `GG_${v.svc.code}` }] });
     const gpos = GPO_DEFAULTS(dir);
     st.dir = dir; st.gpos = gpos;
-    const srv = gpmc({ S, dir, gpos, open: ['co', 'co-users'] });
+    const srv = gpmc({ S, dir, gpos, open: ['co', 'co-users'], desk: {} });
 
     const pc = { host: `PC-${v.svc.code}-${String(rint(1, 20)).padStart(2, '0')}`, user: v.u.login, domain: 'ENTREPRISE', drives: [] };
     let applied = appliedGpos(dir, gpos, `ou-${v.svc.code}`), last = new Date();
@@ -95,7 +103,7 @@ export default mission({
         S.emit('gpresult', { applied: applied.map((g) => g.name) });
       },
     };
-    const win = winPC({ S, pc, commands, apps: ['cmd', 'explorer'] });
+    const win = winPC({ S, pc, commands, apps: ['cmd', 'explorer'], desk: {} });
 
     // Deux machines : on passe de l'une à l'autre avec les onglets
     const tabsBar = h('div', { class: 'machines' });
@@ -112,13 +120,16 @@ export default mission({
     return wrap;
   },
   react(e, v, st, S) {
+    if (deskCoach(e, v, st, S, { gpmc: '« Gestion de stratégie de groupe »', cmd: 'l’invite de commandes', explorer: 'l’Explorateur de fichiers' })) return;
+    if (e.type === 'app-open' && e.id === 'gpmc' && viaOk(e.via, v.route) && !st.linkedOk) S.coach(`Voici la console des GPO. Ouvre Entreprise › Utilisateurs et trouve l’OU de ${v.u.first} et ses collègues.`);
+    if (e.type === 'app-open' && e.id === 'cmd' && viaOk(e.via, v.route) && !st.pcOk) S.coach('Invite de commandes ouverte ✓ Demande au PC de relire les règles tout de suite (la commande des GPO, avec l’option qui force).');
     const svcOu = `ou-${v.svc.code}`;
     const ours = () => st.gpos.find((g) => g.links.some((l) => l.ou === svcOu && l.enabled) && g.id !== 'ddp');
     const driveOk = (g) => g && g.user.drives.some((d) => low(d.path) === low(v.path) && d.letter === v.letter && d.action !== 'Supprimer');
     st.linkedOk = !!ours();
     if (e.type === 'gp-select' && e.ou === svcOu && !st.linkedOk) S.coach(`Tu es sur l’OU ${v.svc.name}. Touche-la encore : « Créer un objet GPO dans ce domaine, et le lier ici… ».`);
     if (e.type === 'gp-new-open') {
-      if (e.ou === svcOu) S.coach(`Donne-lui un nom clair : ${v.gpoName}.`);
+      if (e.ou === svcOu) S.coach(`Bonne OU ✓ Donne-lui un nom clair : ce qu’elle fait + pour qui (par exemple « Lecteur ${v.letter[0]} - … »).`);
       else if (e.ou === 'dom') S.coach('Attention : liée au domaine entier, la règle toucherait TOUT le monde. Annule et choisis l’OU du service.');
       else if (e.ou === 'co-groups') S.coach('Attention : une GPO s’applique aux comptes rangés dans l’OU. Dans « Groupes », il n’y a pas de comptes ! Choisis l’OU du service.');
       else S.coach(`Ce n’est pas l’OU ${v.svc.name}. Annule et choisis la bonne.`);
@@ -130,55 +141,58 @@ export default mission({
     if (e.type === 'gp-edit') S.coach('Dans l’éditeur : Configuration utilisateur › Préférences › Paramètres Windows › Mappages de lecteurs.');
     if (e.type === 'gpe-select' && e.id === 'drives') S.coach('Touche encore « Mappages de lecteurs » : Nouveau › Lecteur mappé.');
     if (e.type === 'gpe-select' && (e.id === 'pc-pref' || e.id === 'pc-pref-win')) S.coach('Ça, c’est la partie « ordinateur ». Un lecteur réseau se donne à l’UTILISATEUR : va dans Configuration utilisateur.');
-    if (e.type === 'gpe-new-drive') S.coach(`Action « Mettre à jour », Emplacement ${v.path}, coche Reconnecter, Nommer « ${v.svc.share} », lettre ${v.letter}.`);
+    if (e.type === 'gpe-new-drive') S.coach(`Action « Mettre à jour ». Emplacement : écris le chemin UNC (\\\\serveur\\partage). Coche Reconnecter, « Nommer en tant que » : le nom du partage, et la lettre ${v.letter}.`);
     if (e.type === 'gp-drive-saved') {
       const d = e.drive;
-      if (low(d.path) !== low(v.path)) S.coach(`Le chemin doit être exactement ${v.path} (deux barres obliques \\\\ au début).`);
+      if (low(d.path) !== low(v.path)) S.coach(pathHelp(d.path, v));
       else if (d.letter !== v.letter) S.coach(`La lettre demandée est ${v.letter}. Ouvre le lecteur (double-touche) pour corriger.`);
       else if (d.action === 'Supprimer') S.coach('« Supprimer » enlèverait le lecteur ! Choisis « Mettre à jour ».');
       else if (!e.gpo.links.some((l) => l.ou === svcOu)) S.coach('Le lecteur est bon, mais cette GPO n’est pas liée à l’OU du service.');
-      else S.coach(`Lecteur prêt ✓ Ferme l’éditeur, puis passe sur « 💻 PC de ${v.u.first} » (en haut) et tape gpupdate /force.`);
+      else S.coach(`Lecteur prêt ✓ Ferme l’éditeur, puis passe sur « 💻 PC de ${v.u.first} » (en haut) pour vérifier. Là aussi, tu pars du bureau.`);
     }
     st.gpoReady = driveOk(ours());
     if (e.type === 'machine' && e.m === 'pc' && !st.gpoReady) S.coach('Le PC ne recevra rien tant que la GPO n’est pas prête sur le serveur.');
     if (e.type === 'gpupdate') {
       st.pcOk = e.drives.some((d) => d.letter === v.letter && d.ok);
-      if (st.pcOk) S.coach(`C’est appliqué ✓ Ouvre l’« Explorateur » (barre des tâches) : le lecteur ${v.letter} est là.`);
+      if (st.pcOk) S.coach(`C’est appliqué ✓ Ouvre l’Explorateur de fichiers : le lecteur ${v.letter} doit être là.`);
       else if (e.drives.some((d) => !d.ok)) S.coach('Le lecteur arrive, mais le chemin est faux. Corrige-le dans la GPO sur le serveur, puis refais gpupdate /force.');
       else S.coach(st.gpoReady ? 'Hmm, rien reçu. La GPO est-elle bien liée et le lien activé ?' : 'Rien de nouveau : la GPO n’est pas encore prête sur le serveur.');
     }
     if (e.type === 'drive-open' && e.ok) S.coach(`Les fichiers du service sont là ✓ Et ${v.c2.first} aura la même chose à sa prochaine connexion.`);
   },
   objectives: [
+    openObj('gpmc', '« Gestion de stratégie de groupe »', PATHS.gpmc),
     {
       text: 'Serveur : crée une GPO liée à l’OU du service.',
       solution: (v) => `Gestion de stratégie de groupe › entreprise.local › Entreprise › Utilisateurs › ${v.svc.name} › menu › « Créer un objet GPO dans ce domaine, et le lier ici… » › Nom : ${v.gpoName} › OK.`,
-      hints: [(v) => `Dans l’arbre, ouvre Entreprise › Utilisateurs, puis touche « ${v.svc.name} ».`, 'Touche-la encore : « Créer un objet GPO dans ce domaine, et le lier ici… ».'],
+      hints: ['Dans l’arbre, ouvre Entreprise › Utilisateurs. Quel service a demandé le lecteur ? Touche son OU.', 'Touche-la encore : « Créer un objet GPO dans ce domaine, et le lier ici… ». Donne un nom clair : ce qu’elle fait + pour qui.'],
       done: (e, v, st) => (e.type === 'gp-created' || e.type === 'gp-linked') && st.linkedOk,
     },
     {
-      text: 'Modifie la GPO : ajoute le lecteur mappé.',
+      text: 'Modifie la GPO : ajoute le lecteur mappé (écris toi-même le chemin UNC).',
       solution: (v) => `Menu de la GPO › Modifier… › Configuration utilisateur › Préférences › Paramètres Windows › Mappages de lecteurs › Nouveau › Lecteur mappé : Mettre à jour, ${v.path}, Reconnecter, « ${v.svc.share} », ${v.letter} › OK.`,
-      hints: ['Touche la GPO (sous l’OU), puis encore une fois : « Modifier… ».', 'Configuration utilisateur › Préférences › Paramètres Windows › Mappages de lecteurs › Nouveau › Lecteur mappé.'],
+      hints: ['Touche la GPO (sous l’OU), puis encore une fois : « Modifier… ». Puis Configuration utilisateur › Préférences › Paramètres Windows › Mappages de lecteurs › Nouveau › Lecteur mappé.', (v) => `Le chemin UNC : deux barres \\\\, le nom du serveur de fichiers, une barre \\, le nom du partage. Serveur SRV-FS01, partage ${v.svc.share}.`],
       done: (e, v, st) => e.type === 'gp-drive-saved' && st.gpoReady,
     },
+    { ...openObj('cmd', 'l’invite de commandes', PATHS.cmd), text: (v) => (v.route === 'clic' ? 'Sur le PC : ouvre l’invite de commandes en cliquant (menu Démarrer).' : 'Sur le PC : ouvre l’invite de commandes avec ⊞ Windows + R.') },
     {
       type: 'cmd',
       text: 'Sur le PC : force la mise à jour des GPO.',
       solution: 'gpupdate /force',
-      hints: [(v) => `Passe sur « 💻 PC de ${v.u.first} » avec le bouton tout en haut du simulateur.`, 'Dans l’invite de commandes, la commande est gpupdate, avec l’option /force.'],
+      hints: ['La commande des GPO commence par « gp » + « update » (mise à jour).', 'gpupdate, avec l’option /force.'],
       done: (e, v, st) => e.type === 'gpupdate' && st.pcOk,
     },
+    openObj('explorer', 'l’Explorateur de fichiers', PATHS.explorer),
     {
-      text: 'Ouvre l’Explorateur et le lecteur réseau.',
-      solution: (v) => `Barre des tâches › Explorateur › « ${v.svc.share} (\\\\SRV-FS01) (${v.letter}) ».`,
-      hints: ['En bas, dans la barre des tâches : l’icône dossier jaune (Explorateur).', (v) => `Dans « Emplacements réseau », touche le lecteur ${v.letter}.`],
+      text: 'Ouvre le lecteur réseau.',
+      solution: (v) => `Dans « Ce PC » › Emplacements réseau › « ${v.svc.share} (\\\\SRV-FS01) (${v.letter}) ».`,
+      hints: ['Dans « Ce PC », regarde la partie « Emplacements réseau ».', (v) => `Touche le lecteur ${v.letter}.`],
       done: (e) => e.type === 'drive-open' && e.ok,
     },
   ],
   quizzes: [
     {
-      after: 0,
+      after: 1,
       q: () => 'Sur quoi faut-il lier la GPO pour qu’elle touche seulement le service ?',
       options: (v) => [
         { t: `Sur l’OU « ${v.svc.name} »`, ok: true, f: 'Oui : une GPO s’applique aux comptes rangés dans l’OU où elle est liée (et dans les OU en dessous).' },
@@ -187,7 +201,7 @@ export default mission({
       ],
     },
     {
-      after: 2,
+      after: 4,
       q: () => 'À quoi sert « /force » dans gpupdate /force ?',
       options: () => [
         { t: 'À relire et réappliquer TOUTES les règles maintenant, sans attendre', ok: true, f: 'Exactement. Sinon, le PC attend la prochaine ouverture de session (ou ~90 minutes).' },
@@ -206,6 +220,18 @@ export default mission({
 
 function fiche(v) {
   return h('div', { class: 'fiche' }, h('b', {}, '📋 La règle à créer'),
-    [['OU', `Entreprise › Utilisateurs › ${v.svc.name}`], ['Nom de la GPO', v.gpoName], ['Lettre', v.letter], ['Chemin (UNC)', v.path], ['Nommer en tant que', v.svc.share]]
-      .map(([k, x]) => h('div', {}, h('span', {}, k), h('code', {}, x))));
+    [['Service', v.svc.name], ['Lettre', v.letter], ['Serveur de fichiers', 'SRV-FS01'], ['Nom du partage', v.svc.share]].map(([k, x]) => h('div', {}, h('span', {}, k), h('code', {}, x))),
+    h('div', { class: 'q' }, h('span', {}, 'OU où lier la GPO'), h('code', {}, '? (celle du service)')),
+    h('div', { class: 'q' }, h('span', {}, 'Chemin (UNC)'), h('code', {}, '? (règle : \\\\serveur\\partage)')),
+    h('div', { class: 'q' }, h('span', {}, 'Nom de la GPO'), h('code', {}, '? (à toi : clair, ce qu’elle fait + pour qui)')));
+}
+// Explique ce qui cloche dans un chemin UNC, sans donner la réponse.
+function pathHelp(p, v) {
+  const t = p.trim();
+  if (!t.startsWith('\\\\')) return 'Un chemin réseau (UNC) commence par DEUX barres « \\\\ » (la barre penchée vers la gauche), puis le nom du serveur.';
+  if (t.includes('/')) return 'Attention au sens des barres : dans un chemin Windows, c’est « \\ » (penchée vers la gauche), pas « / ».';
+  const [srv, share] = t.slice(2).split('\\');
+  if ((srv || '').toLowerCase() !== 'srv-fs01') return `Le serveur n’est pas le bon : « ${srv || '(vide)'} ». Le dossier du service est sur le serveur de fichiers (regarde la fiche).`;
+  if (!share) return 'Il manque le nom du partage : après le serveur, une barre « \\ », puis le nom du partage.';
+  return `Le partage « ${share} » n’est pas celui du service ${v.svc.name}. Regarde la fiche.`;
 }

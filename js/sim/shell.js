@@ -12,6 +12,7 @@ const SVG = {
   bin: '<svg width="30" height="30" viewBox="0 0 30 30"><path d="M8 9h14l-1.5 17h-11z" fill="#e8eef3" stroke="#8a99a6"/><rect x="6" y="6" width="18" height="3" rx="1" fill="#c9d4dc" stroke="#8a99a6"/><path d="M12 12v11M15 12v11M18 12v11" stroke="#9fb0bd"/></svg>',
   gear: '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2.2 1.6"/><circle cx="8" cy="8" r="2" fill="none" stroke="#fff" stroke-width="1.4"/></svg>',
   search: '<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="5.5" cy="5.5" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 8.5L13 13" stroke="currentColor" stroke-width="1.6"/></svg>',
+  srvmgr: '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="1" width="12" height="14" rx="1" fill="#5b6770"/><rect x="4" y="3" width="8" height="2" fill="#cfd6dc"/><rect x="4" y="7" width="8" height="2" fill="#cfd6dc"/><path d="M9 11l2 2 3-4" stroke="#3ddc72" stroke-width="1.6" fill="none"/></svg>',
   admin: '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="11" rx="1" fill="#e6eef5" stroke="#5c7a94"/><circle cx="8" cy="7.5" r="3" fill="none" stroke="#5c7a94" stroke-width="1.6" stroke-dasharray="1.6 1.2"/></svg>',
 };
 export const SHELL_ICONS = SVG;
@@ -126,6 +127,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
     S.emit('sh-start');
     const folders = {};
     const add = (folder, item) => { (folders[folder] ||= []).push(item); };
+    if (byId('explorer')) add('Système Windows', { title: 'Explorateur de fichiers', icon: ICONS.folder, go: () => show('explorer', 'menu') });
     add('Système Windows', { title: 'Ce PC', icon: SVG.pc, go: () => (byId('explorer') ? show('explorer', 'menu') : S.coach('« Ce PC » ne sert pas ici.')) });
     add('Système Windows', { title: 'Exécuter', icon: SVG.run, go: () => openRun('menu') });
     if (!byId('cmd')) add('Système Windows', { title: 'Invite de commandes', icon: ICONS.cmd, go: () => S.coach('L’invite de commandes ne sert pas dans cette mission.') });
@@ -138,7 +140,8 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
     function draw() {
       const rows = [];
       const letters = {};
-      const top = [['Accessoires Windows', 'folder'], ['Calculatrice', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Outlook', 'app'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Word', 'app']]
+      const top = (server ? [['Accessoires Windows', 'folder'], ['Gestionnaire de serveur', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Windows PowerShell', 'app']]
+        : [['Accessoires Windows', 'folder'], ['Calculatrice', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Outlook', 'app'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Word', 'app']])
         .filter(([n, k]) => k !== 'folder' || folders[n] || n === 'Accessoires Windows');
       for (const [name, kind] of top) {
         const L = name[0];
@@ -307,6 +310,29 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
   const cpWin = winFrame({ title: 'Panneau de configuration', icon: SVG.cp, body: cpBody });
   list.push({ id: 'control', title: 'Panneau de configuration', short: 'Panneau de config.', icon: SVG.cp, el: cpWin, onOpen: (first) => { if (first) { hist.length = 0; cpPage = 'home'; drawCp(); } } });
   drawCp();
+
+  // ---------- Gestionnaire de serveur (sur un serveur, il s'ouvre tout seul à la connexion) ----------
+  if (server) {
+    const TOOLS = ['Centre d’administration Active Directory', 'DNS', 'Domaines et approbations Active Directory', 'Gestion de l’ordinateur', 'Gestion de stratégie de groupe', 'Modification ADSI', 'Observateur d’événements', 'Services', 'Sites et services Active Directory', 'Utilisateurs et ordinateurs Active Directory', 'Windows PowerShell'];
+    const drop = h('div', { class: 'smgr-drop', hidden: true });
+    const toggleTools = () => {
+      drop.hidden = !drop.hidden;
+      if (drop.hidden) return;
+      S.emit('smgr-tools');
+      drop.replaceChildren(...TOOLS.map((t) => { const real = list.find((x) => x.title === t); return h('button', { class: real ? 'real' : '', onclick: () => { drop.hidden = true; if (real) show(real.id, 'menu'); else S.coach(`« ${t} » ne sert pas pour cette mission.`); } }, t); }));
+    };
+    const body = h('div', { class: 'win-body smgr', onclick: (e) => { if (!e.target.closest('.smgr-menu')) drop.hidden = true; } },
+      h('div', { class: 'smgr-top' },
+        h('span', { class: 'smgr-crumb' }, '◂ ▸  Gestionnaire de serveur › ', h('b', {}, 'Tableau de bord')),
+        h('span', { class: 'smgr-menu' }, ['Gérer', 'Outils', 'Afficher', 'Aide'].map((t) => h('button', { class: t === 'Outils' ? 'tools' : '', onclick: (e) => { e.stopPropagation(); if (t === 'Outils') toggleTools(); else S.coach(`Le menu « ${t} » ne sert pas ici. Les consoles d’administration sont dans « Outils ».`); } }, t)))),
+      drop,
+      h('div', { class: 'smgr-main' },
+        h('div', { class: 'smgr-nav' }, ['Tableau de bord', 'Serveur local', 'Tous les serveurs', 'AD DS', 'DNS', 'Services de fichiers et de stockage ▸'].map((t, i) => h('div', { class: i ? '' : 'on' }, t))),
+        h('div', { class: 'smgr-dash' },
+          h('div', { class: 'smgr-welcome' }, 'BIENVENUE DANS GESTIONNAIRE DE SERVEUR'),
+          h('div', { class: 'smgr-steps' }, ['Configurer ce serveur local', 'Ajouter des rôles et des fonctionnalités', 'Ajouter d’autres serveurs à gérer', 'Créer un groupe de serveurs', 'Connecter ce serveur aux services cloud'].map((t, i) => h('div', {}, h('b', {}, String(i + 1)), t))))));
+    list.push({ id: 'srvmgr', title: 'Gestionnaire de serveur', short: 'Gestionnaire de serveur', icon: SVG.srvmgr, el: winFrame({ title: 'Gestionnaire de serveur', icon: SVG.srvmgr, body }) });
+  }
 
   // ---------- Boîtes de dialogue ----------
   function openDialog(dlgEl) { hideOverlay(); const wrap = h('div', { class: 'desk-dialog' }, dlgEl); layers.append(wrap); wrap.scrollIntoView({ block: 'nearest' }); return () => wrap.remove(); }

@@ -570,3 +570,25 @@ button.uf-row:hover, .uf-row.sel { background: #f0f6ff; }
 .edge-err-ico { font-size: 40px; }
 .edge-err h3 { font: 600 18px "Segoe UI", system-ui, sans-serif; margin: 8px 0; }
 .edge-page .uf { border-radius: 0; }
+
+/* ---------- Gestionnaire de serveur ---------- */
+.smgr { position: relative; min-height: 300px; background: #fff; }
+.smgr-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; padding: 6px 8px; background: #fff; border-bottom: 1px solid #ddd; }
+.smgr-crumb { font-size: 14px; color: #333; }
+.smgr-crumb b { font-weight: 600; }
+.smgr-menu { display: flex; gap: 2px; }
+.smgr-menu button { border: 0; background: transparent; padding: 4px 8px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #000; }
+.smgr-menu button:hover, .smgr-menu button.tools:focus { background: #e5f1fb; }
+.smgr-drop { position: absolute; right: 8px; top: 34px; z-index: 5; display: flex; flex-direction: column; min-width: 230px; max-width: 92%; background: #fff; border: 1px solid #ccc; box-shadow: 0 4px 12px rgba(0,0,0,.2); padding: 2px 0; }
+.smgr-drop[hidden] { display: none; }
+.smgr-drop button { text-align: left; border: 0; background: transparent; padding: 5px 12px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #000; }
+.smgr-drop button:hover { background: #e5f1fb; }
+.smgr-main { display: flex; min-height: 260px; }
+.smgr-nav { width: 34%; max-width: 170px; background: #f3f3f3; border-right: 1px solid #ddd; padding: 4px 0; font-size: 12px; }
+.smgr-nav div { padding: 6px 8px; color: #333; }
+.smgr-nav div.on { background: #cde4f7; font-weight: 600; }
+.smgr-dash { flex: 1; min-width: 0; padding: 10px; }
+.smgr-welcome { font-size: 11px; letter-spacing: .5px; color: #555; margin-bottom: 8px; }
+.smgr-steps { background: #1e6fb8; color: #fff; padding: 8px; }
+.smgr-steps div { display: flex; gap: 8px; align-items: center; padding: 4px 0; font-size: 12px; }
+.smgr-steps b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: #1e6fb8; font-size: 11px; flex: none; }

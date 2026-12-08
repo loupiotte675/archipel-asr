@@ -2,6 +2,7 @@
 // On crée une GPO, on la lie à une OU, on la modifie (préférences : lecteurs mappés, imprimantes…).
 import { h } from '../ui.js';
 import { winFrame, desktop, btn, msgBox } from './win.js';
+import { shell } from './shell.js';
 
 const put = (el, ...xs) => el.replaceChildren(...xs.flat(Infinity).filter((x) => x != null && x !== false));
 const I = {
@@ -27,7 +28,7 @@ const TITLE = 'Gestion de stratégie de groupe';
  Événements : gp-select, gp-menu, gp-new-open, gp-created {gpo, ou}, gp-linked, gp-edit {gpo}, gpe-select {id},
               gpe-new-drive, gp-drive-saved {gpo, drive}, gp-drive-deleted, gp-link-toggle, gp-unused
 */
-export function gpmc({ S, dir, gpos, open = [] }) {
+export function gpmc({ S, dir, gpos, open = [], desk: deskOpts = null, apps: more = [] }) {
   const ON = (id) => dir.nodes.find((n) => n.id === id);
   const dom = dir.nodes.find((n) => n.kind === 'domain');
   const ous = (parent) => dir.nodes.filter((n) => n.parent === parent && n.kind === 'ou').sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -375,7 +376,8 @@ export function gpmc({ S, dir, gpos, open = [] }) {
       panes),
   });
   render();
-  const desk = desktop([{ id: 'gpmc', title: 'Gestion de stratégie de groupe', short: 'Gestion de stratégie de groupe', icon: I.gpmc, el: win }]);
+  const app = { id: 'gpmc', title: 'Gestion de stratégie de groupe', short: 'Gestion de stratégie de groupe', icon: I.gpmc, el: win, menu: 'Outils d’administration Windows', search: ['stratégie', 'strategie', 'groupe', 'gpo', 'gpmc'] };
+  const desk = deskOpts ? shell({ S, apps: [app, ...more], run: { 'gpmc.msc': 'gpmc' }, server: true, start: 'srvmgr', ...deskOpts }) : desktop([app]);
   return { el: desk.el, desk, gpos, render };
 }
 

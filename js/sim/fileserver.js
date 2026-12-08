@@ -1,6 +1,7 @@
 // Serveur de fichiers Windows : Explorateur sur D:\Partages, Propriétés du dossier › Partage (Partage avancé, Autorisations) et Sécurité (NTFS).
 import { h } from '../ui.js';
 import { winFrame, desktop, btn, msgBox, ICONS } from './win.js';
+import { shell } from './shell.js';
 
 const put = (el, ...xs) => el.replaceChildren(...xs.flat(Infinity).filter((x) => x != null && x !== false));
 const GROUP = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="5.5" cy="5" r="2.4" fill="#e6b98f"/><path d="M1 14c0-3.4 2-5 4.5-5S10 10.6 10 14z" fill="#3a9a5b"/><circle cx="10.8" cy="6" r="2.4" fill="#e6b98f"/><path d="M6.3 15c0-3.4 2-5 4.5-5s4.5 1.6 4.5 5z" fill="#2d7dd2"/></svg>';
@@ -36,7 +37,7 @@ export function effective(folder, who) {
  Événements : fs-select, fs-menu, fs-props {folder, tab}, fs-share-adv, fs-shared {folder}, fs-unshared, fs-share-perms {folder},
               fs-sec-edit, fs-ntfs-saved {folder}, fs-add-principal {name}
 */
-export function fileServer({ S, model }) {
+export function fileServer({ S, model, desk: deskOpts = null }) {
   let sel = null;
   const ctx = h('div', { class: 'ctxmenu', hidden: true });
   const tiles = h('div', { class: 'ex-grid fs-grid' });
@@ -204,6 +205,7 @@ export function fileServer({ S, model }) {
 
   draw();
   const win = winFrame({ title: model.root, icon: ICONS.folder, body });
-  const desk = desktop([{ id: 'ex', title: 'Explorateur de fichiers', short: 'Explorateur', icon: ICONS.folder, el: win }]);
+  const app = { id: deskOpts ? 'explorer' : 'ex', title: 'Explorateur de fichiers', short: 'Explorateur', icon: ICONS.folder, el: win, search: ['explorateur', 'fichiers', 'ce pc'] };
+  const desk = deskOpts ? shell({ S, apps: [app], server: true, start: 'srvmgr', ...deskOpts }) : desktop([app]);
   return { el: desk.el, desk, model, draw };
 }

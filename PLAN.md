@@ -22,6 +22,7 @@ https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr
 - `js/engine.js` : le moteur commun (ticket, schéma, objectifs, indices, questions, bilan, mode flemme).
 - `js/missions/<île>-<zone>-<nom>.js` : une mission = des données + un simulateur. À ajouter dans `js/missions/index.js`.
 - `js/sim/shell.js` : le vrai bureau Windows (menu Démarrer, recherche, Exécuter ⊞+R avec un petit clavier, menu ⊞+X, Panneau de configuration). Toutes les fenêtres sont fermées au départ. Évènement `app-open { id, via }` pour savoir par quel chemin le joueur est passé.
+- Gestionnaire de serveur (shell `server: true`, `start: 'srvmgr'`) : menu « Outils » qui ouvre les vraies consoles. aduc / gpmc / fileServer / winPC acceptent l’option `desk: {}` pour partir du bureau.
 - `js/sim/browser.js` : Edge (onglet, barre d'adresse, favoris) pour ouvrir les consoles web ; ⊞+R accepte une adresse web (`runAny`).
 - `js/missions/common.js` : `PATHS` (chemins cmd, ncpa.cpl), `openObj()` (objectif « ouvre X par le chemin du jour »), `deskCoach()` (conseils communs du bureau).
 - Moteur : `compare(v)` (comparaisons de la vie courante), `paths(v)` (les deux chemins ; celui du jour = `v.route`), `text` d'objectif peut être une fonction.
@@ -35,11 +36,11 @@ https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr
 Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 
 ### Reprise des missions avec les nouvelles règles (bureau + 2 chemins + comprendre + trouver)
-- 🚧 Réseau Z1 « Une adresse fixe pour l'accueil » — refaite (bureau, 2 chemins, comparaisons, valeurs à trouver avec ipconfig /all) et testée par Claude ; en test chez l'utilisateur
+- ✅ Réseau Z1 « Une adresse fixe pour l'accueil » — refaite (bureau, 2 chemins, comparaisons, valeurs à trouver avec ipconfig /all), testée par Claude et validée par l'utilisateur
 - ✅ Réseau Z2 « Plus rien ne marche ! » (ouvrir cmd par le chemin du jour ; l'adresse de la box se trouve avec ipconfig ; 3 pannes testées)
 - ✅ Réseau Z3 « Le PC qui n'a pas internet » (+ ping de la box trouvée dans la réponse) et « L'intranet est introuvable » (cmd puis ncpa.cpl ; le bon DNS = « automatiquement »)
 - ✅ Réseau Z4 « Un réseau à part pour les téléphones » (Edge : favori ou ⊞+R https://passerelle ; ports à trouver dans Client Devices › Uplink ; passerelle Voix = n° 1 de la rue)
-- ⬜ Windows Z1 à Z4 (serveur : partir du bureau du serveur ; dsa.msc, gpmc.msc, Gestionnaire de serveur › Outils)
+- ✅ Windows Z1 à Z4 : bureau du serveur avec le Gestionnaire de serveur (Outils) ou ⊞+R dsa.msc / gpmc.msc ; ⊞+E pour l’Explorateur ; ⊞+R \\serveur\partage sur le PC. À trouver : identifiant (règle prénom.nom), mot de passe provisoire, quoi faire (déverrouiller ou réinitialiser), nom du groupe (règle GG_SERVICE), chemin UNC, niveau de droit.
 
 ### 1. Réseau — l'île des câbles
 - ✅ Z1 IP, masque, passerelle — « Donner une adresse fixe au PC de l'accueil » (fenêtre Propriétés IPv4 de Windows)
@@ -83,3 +84,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-08 : île Windows & GPO terminée (Z1 à Z4 : console ADUC, GPMC + éditeur GPO, serveur de fichiers, PC client), mise en ligne (cache archipel-v3).
 - 2026-12-08 : nouvelles règles de l'utilisateur (partir du bureau, 2 chemins en alternance, comprendre par comparaison, trouver les valeurs). Bureau Windows complet (shell.js). Mission « IP fixe » refaite, mise en ligne pour test (cache archipel-v4). Île Imprimantes en pause.
 - 2026-12-08 : île Réseau entièrement reprise avec les nouvelles règles (Z1 à Z4, navigateur Edge pour UniFi), mise en ligne (cache archipel-v5).
+- 2026-12-08 : île Windows entièrement reprise avec les nouvelles règles (5 missions, Gestionnaire de serveur, ⊞+E, chemins UNC à écrire soi-même), mise en ligne (cache archipel-v6).

@@ -47,18 +47,23 @@ const way = (s) => (Array.isArray(s) ? s.join(' → ') : s);
 export const PATHS = {
   cmd: { goal: 'Ouvrir l’invite de commandes', clic: ['⊞ Démarrer', 'Système Windows', 'Invite de commandes'], raccourci: ['⊞ Windows + R', 'taper cmd', 'OK'], run: 'cmd' },
   net: { goal: 'Ouvrir « Connexions réseau »', clic: ['⊞ Démarrer', 'Système Windows', 'Panneau de configuration', 'Réseau et Internet', 'Centre Réseau et partage', 'Modifier les paramètres de la carte'], raccourci: ['⊞ Windows + R', 'taper ncpa.cpl', 'OK'], run: 'ncpa.cpl' },
+  aduc: { goal: 'Ouvrir « Utilisateurs et ordinateurs Active Directory »', clic: ['Gestionnaire de serveur', 'Outils (en haut à droite)', 'Utilisateurs et ordinateurs Active Directory'], raccourci: ['⊞ Windows + R', 'taper dsa.msc', 'OK'], run: 'dsa.msc', where: 'le Gestionnaire de serveur › Outils', folder: 'Outils d’administration Windows' },
+  gpmc: { goal: 'Ouvrir « Gestion de stratégie de groupe »', clic: ['Gestionnaire de serveur', 'Outils (en haut à droite)', 'Gestion de stratégie de groupe'], raccourci: ['⊞ Windows + R', 'taper gpmc.msc', 'OK'], run: 'gpmc.msc', where: 'le Gestionnaire de serveur › Outils', folder: 'Outils d’administration Windows' },
+  explorer: { goal: 'Ouvrir l’Explorateur de fichiers', clic: ['⊞ Démarrer', 'Système Windows', 'Explorateur de fichiers'], raccourci: ['⊞ Windows + E (E comme Explorateur)'], key: 'E' },
 };
 const CLICK_VIA = ['menu', 'search', 'cp', 'desktop'];
-export const viaOk = (via, route) => via === 'hint' || (route === 'clic' ? CLICK_VIA.includes(via) : via === 'run');
+export const viaOk = (via, route) => via === 'hint' || (route === 'clic' ? CLICK_VIA.includes(via) : via === 'run' || via === 'key');
 
 // Objectif « Ouvre <name> » par le chemin du jour.
 export function openObj(app, name, path) {
   return {
-    text: (v) => (v.route === 'clic' ? `Ouvre ${name} en cliquant (menu Démarrer).` : `Ouvre ${name} avec le raccourci ⊞ Windows + R.`),
+    text: (v) => (v.route === 'clic' ? `Ouvre ${name} en cliquant (${path.where || 'menu Démarrer'}).` : `Ouvre ${name} avec le raccourci ⊞ Windows + ${path.key || 'R'}.`),
     solution: (v) => way(path[v.route]) + '.',
     hints: [
-      (v) => (v.route === 'clic' ? 'Tout commence par le bouton Démarrer : le logo ⊞, en bas à gauche de la barre des tâches.' : 'Un raccourci = deux touches ensemble. Sous le bureau, il y a un clavier : touche « ⊞ Windows » puis « R ».'),
-      (v) => (v.route === 'clic' ? `Le chemin : ${way(path.clic)}.` : `Dans la fenêtre « Exécuter », tape ${path.run} puis OK.`),
+      (v) => (v.route === 'clic'
+        ? (path.where ? 'Sur un serveur, le Gestionnaire de serveur s’ouvre tout seul (sinon : barre des tâches). En haut à droite, il y a le menu « Outils ».' : 'Tout commence par le bouton Démarrer : le logo ⊞, en bas à gauche de la barre des tâches.')
+        : `Un raccourci = deux touches ensemble. Sous le bureau, il y a un clavier : touche « ⊞ Windows » puis « ${path.key || 'R'} ».`),
+      (v) => (v.route === 'clic' ? `Le chemin : ${way(path.clic)}.` : path.key ? `Touche « ⊞ Windows », puis la lettre « ${path.key} ».` : `Dans la fenêtre « Exécuter », tape ${path.run} puis OK.`),
     ],
     done: (e, v, st) => { const ok = e.type === 'app-open' && e.id === app && viaOk(e.via, v.route); if (ok) (st.opened ||= {})[app] = true; return ok; },
   };
@@ -69,9 +74,11 @@ export function deskCoach(e, v, st, S, apps) {
   const r = v.route, opened = st.opened || {};
   const next = Object.keys(apps).find((k) => !opened[k]);
   if (!next) return false;
-  if (e.type === 'sh-start' && r === 'clic') { S.coach('Le menu Démarrer est ouvert. Ouvre le dossier « Système Windows ».'); return true; }
+  const P = PATHS[next] || {};
+  if (e.type === 'sh-start' && r === 'clic') { S.coach(`Le menu Démarrer est ouvert. Ouvre le dossier « ${P.folder || 'Système Windows'} ».`); return true; }
+  if (e.type === 'smgr-tools') { S.coach(r === 'clic' ? `Voici tous les outils du serveur. Choisis « ${P.clic?.at(-1) || ''} ».` : 'Le menu « Outils » marche aussi, mais aujourd’hui on s’entraîne au raccourci : ⊞ Windows + R.'); return true; }
   if (e.type === 'sh-run-open') {
-    S.coach(r === 'clic' ? 'Exécuter, c’est le chemin des raccourcis. Aujourd’hui, on s’entraîne en cliquant : ferme-la et passe par le menu Démarrer.' : `Tape ${PATHS[next]?.run || next} puis OK.`);
+    S.coach(r === 'clic' ? `Exécuter, c’est le chemin des raccourcis. Aujourd’hui, on s’entraîne en cliquant : ferme-la et passe par ${P.where || 'le menu Démarrer'}.` : P.key ? `Pas besoin d’Exécuter : ⊞ Windows + ${P.key} suffit.` : `Tape ${P.run || next} puis OK.`);
     return true;
   }
   if (e.type === 'sh-run' && !e.ok) { S.coach(`Windows ne connaît pas « ${e.text} ». Vérifie l’orthographe, lettre par lettre.`); return true; }
@@ -81,9 +88,10 @@ export function deskCoach(e, v, st, S, apps) {
     if (t) { S.coach(t); return true; }
   }
   if (e.type === 'app-open' && apps[e.id] && !opened[e.id] && !['taskbar', 'start'].includes(e.via) && !viaOk(e.via, r)) {
+    const Q = PATHS[e.id] || {};
     S.coach(r === 'clic'
-      ? `Ça marche aussi ! Mais aujourd’hui, on s’entraîne en cliquant. Ferme la fenêtre (✕ en haut à droite) et rouvre ${apps[e.id]} par le menu Démarrer.`
-      : 'Ça marche aussi ! Mais aujourd’hui, on s’entraîne au raccourci. Ferme la fenêtre (✕ en haut à droite), puis ⊞ Windows + R.');
+      ? `Ça marche aussi ! Mais aujourd’hui, on s’entraîne en cliquant. Ferme la fenêtre (✕ en haut à droite) et rouvre ${apps[e.id]} par ${Q.where || 'le menu Démarrer'}.`
+      : `Ça marche aussi ! Mais aujourd’hui, on s’entraîne au raccourci. Ferme la fenêtre (✕ en haut à droite), puis ⊞ Windows + ${Q.key || 'R'}.`);
     return true;
   }
   return false;

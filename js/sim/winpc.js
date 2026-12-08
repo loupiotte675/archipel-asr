@@ -3,6 +3,7 @@
 import { h } from '../ui.js';
 import { createCmd } from './cmd.js';
 import { winFrame, desktop, ICONS } from './win.js';
+import { shell } from './shell.js';
 
 const DRIVE = '<svg width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="10" width="28" height="14" rx="2" fill="#c9d1d8" stroke="#7d8790"/><rect x="5" y="19" width="24" height="3" fill="#9aa5ae"/><circle cx="27" cy="14" r="1.5" fill="#3ddc72"/></svg>';
 const NETDRIVE = '<svg width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="6" width="28" height="14" rx="2" fill="#c9d1d8" stroke="#7d8790"/><rect x="5" y="15" width="24" height="3" fill="#9aa5ae"/><path d="M17 20v5M9 28h16" stroke="#2d7dd2" stroke-width="2.4"/><circle cx="17" cy="28" r="2.6" fill="#2d7dd2"/></svg>';
@@ -14,7 +15,7 @@ export const PC_ICONS = { DRIVE, NETDRIVE, PRINTER };
  pc = { host, user, domain: 'ENTREPRISE', drives: [{ letter, label, path, files: [] }], printers: [{ name, default }] }
  apps : quelles fenêtres sur le bureau ('cmd', 'explorer')
 */
-export function winPC({ S, pc, commands = {}, apps = ['cmd', 'explorer'], start = 'cmd', extraApps = [], openPath = null }) {
+export function winPC({ S, pc, commands = {}, apps = ['cmd', 'explorer'], start = 'cmd', extraApps = [], openPath = null, desk: deskOpts = null }) {
   // ---------- Invite de commandes ----------
   async function onCommand(line, io) {
     if (!line) return;
@@ -72,7 +73,7 @@ export function winPC({ S, pc, commands = {}, apps = ['cmd', 'explorer'], start 
       const tile = (icon, title, sub, onclick, cls = '') => h('button', { class: 'ex-tile ' + cls, onclick }, h('span', { html: icon }), h('span', { class: 'ex-t' }, h('b', {}, title), sub ? h('span', {}, sub) : null));
       exBody.replaceChildren(
         openPath ? addrBar('Ce PC') : h('div', { class: 'addr' }, '🖥️  › Ce PC'),
-        openPath ? h('p', { class: 'tip' }, 'Astuce : tape un chemin réseau dans la barre d’adresse (par exemple \\\\SERVEUR\\Partage), puis Entrée.') : null,
+        openPath ? h('p', { class: 'tip' }, 'Astuce : tape un chemin réseau dans la barre d’adresse (par exemple \\\\SERVEUR\\Partage), puis Entrée.') : '',
         msgArea,
         h('div', { class: 'ex-sec' }, 'Périphériques et lecteurs (1)'),
         h('div', { class: 'ex-grid' }, tile(DRIVE, 'Disque local (C:)', '112 Go disponibles sur 237 Go', () => S.coach('C’est le disque du PC lui-même. On cherche un lecteur réseau.'))),
@@ -106,10 +107,16 @@ export function winPC({ S, pc, commands = {}, apps = ['cmd', 'explorer'], start 
   drawExplorer();
 
   const list = [
-    { id: 'cmd', title: 'Invite de commandes', short: 'Invite de cmd', icon: ICONS.cmd, el: cmd.el },
-    { id: 'explorer', title: 'Explorateur de fichiers', short: 'Explorateur', icon: ICONS.folder, el: exWin },
+    { id: 'cmd', title: 'Invite de commandes', short: 'Invite de cmd', icon: ICONS.cmd, el: cmd.el, menu: 'Système Windows', search: ['cmd', 'invite', 'commandes'] },
+    { id: 'explorer', title: 'Explorateur de fichiers', short: 'Explorateur', icon: ICONS.folder, el: exWin, search: ['explorateur', 'fichiers', 'ce pc'], onOpen: () => { where = 'pc'; drawExplorer(); S.emit('explorer-open', { drives: pc.drives }); } },
     ...extraApps,
   ].filter((a) => apps.includes(a.id) || extraApps.includes(a));
+  if (deskOpts) {
+    // Nouveau bureau : tout est fermé au départ, on ouvre en cliquant ou au raccourci.
+    const desk = shell({ S, apps: list, run: { cmd: 'cmd' }, runAny: openPath ? (t) => { if (!/^\\/.test(t)) return false; desk.show('explorer', 'run'); go(t); return true; } : null, ...deskOpts });
+    S.setInput = (t) => { desk.show('cmd', 'hint'); cmd.setInput(t); };
+    return { el: desk.el, desk, cmd, pc, refresh: drawExplorer };
+  }
   const desk = desktop(list, { start });
   const show = desk.show;
   desk.show = (id) => { show(id); if (id === 'explorer') { where = 'pc'; drawExplorer(); S.emit('explorer-open', { drives: pc.drives }); } };

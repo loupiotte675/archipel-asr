@@ -2,6 +2,7 @@
 // Arbre à gauche, contenu à droite, menu contextuel, assistants « Nouvel objet », propriétés, mot de passe, groupes.
 import { h } from '../ui.js';
 import { winFrame, desktop, btn, msgBox } from './win.js';
+import { shell } from './shell.js';
 
 const I = {
   root: '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1" fill="#6d7f8f"/><rect x="2.5" y="4.5" width="11" height="7" fill="#dfe8ef"/><circle cx="5" cy="8" r="1.6" fill="#2d7dd2"/><path d="M8 7h4M8 9h3" stroke="#2d7dd2"/></svg>',
@@ -45,7 +46,7 @@ export function passwordOk(pwd, u = {}) {
              // groupe : scope ('Globale' | 'Domaine local' | 'Universelle'), gtype ('Sécurité' | 'Distribution') }]
  }
 */
-export function aduc({ S, model, open = [], select }) {
+export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
   const N = (id) => model.nodes.find((n) => n.id === id);
   const kids = (id) => model.nodes.filter((n) => n.parent === id);
   const dom = model.nodes.find((n) => n.kind === 'domain');
@@ -535,7 +536,8 @@ export function aduc({ S, model, open = [], select }) {
       panes, status),
   });
   render();
-  const desk = desktop([{ id: 'aduc', title: 'Utilisateurs et ordinateurs Active Directory', short: 'Utilisateurs et ordinateurs AD', icon: I.root, el: win }]);
+  const app = { id: 'aduc', title: 'Utilisateurs et ordinateurs Active Directory', short: 'Utilisateurs et ordinateurs AD', icon: I.root, el: win, menu: 'Outils d’administration Windows', search: ['utilisateurs', 'ordinateurs', 'active', 'directory', 'dsa', 'annuaire'] };
+  const desk = deskOpts ? shell({ S, apps: [app], run: { 'dsa.msc': 'aduc' }, server: true, start: 'srvmgr', ...deskOpts }) : desktop([app]);
   return { el: desk.el, desk, model, N, render, select(id) { const n = N(id); if (isCont(n)) { cur = id; sel = null; } else { cur = n.parent; sel = id; focus = 'list'; } render(); } };
 }
 
