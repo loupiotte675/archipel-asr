@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v3';
+const CACHE = 'archipel-v4';
 const FILES = [
   './',
   'index.html',
@@ -28,6 +28,7 @@ const FILES = [
   'js/sim/fileserver.js',
   'js/sim/gpmc.js',
   'js/sim/netpc.js',
+  'js/sim/shell.js',
   'js/sim/unifi.js',
   'js/sim/win.js',
   'js/sim/winpc.js',

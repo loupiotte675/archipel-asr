@@ -4,6 +4,7 @@
 import { h, rint, wait } from '../ui.js';
 import { createCmd } from './cmd.js';
 import { winFrame, desktop, ICONS, btn, ipField, validIp } from './win.js';
+import { shell } from './shell.js';
 
 const toInt = (ip) => ip.split('.').reduce((a, b) => a * 256 + +b, 0) >>> 0;
 export const sameNet = (a, b, mask) => validIp(a) && validIp(b) && validIp(mask) && ((toInt(a) & toInt(mask)) >>> 0) === ((toInt(b) & toInt(mask)) >>> 0);
@@ -19,7 +20,7 @@ pc    : { host, user, domain, mac, ll, cable, mode: 'dhcp'|'static', ip, mask, g
 world : { suffix, dhcp: { up, lease: { ip, mask, gw, dns: [] } }, hosts: { ip: { name, ttl, up } }, internet, wan: [ip, ip],
           dnsServers: { ip: { name, internal } }, records: { 'nom.entreprise.local': ip } }
 */
-export function netPC({ S, pc, world, start = 'cmd', show = ['cmd', 'net'] }) {
+export function netPC({ S, pc, world, start = 'cmd', show = ['cmd', 'net'], desk: deskOpts = null }) {
   // ---------- La configuration réellement utilisée ----------
   function eff() {
     if (!pc.cable) return null;
@@ -380,11 +381,12 @@ export function netPC({ S, pc, world, start = 'cmd', show = ['cmd', 'net'] }) {
   // ---------- Le bureau ----------
   const cmd = createCmd({ user: pc.user, onCommand });
   const apps = [
-    { id: 'cmd', title: 'Invite de commandes', short: 'Invite de cmd', icon: ICONS.cmd, el: cmd.el },
+    { id: 'cmd', title: 'Invite de commandes', short: 'Invite de cmd', icon: ICONS.cmd, el: cmd.el, menu: 'Système Windows', search: ['cmd', 'invite de commandes', 'commandes'] },
     { id: 'net', title: 'Connexions réseau', short: 'Connexions réseau', icon: ICONS.net, el: netWin },
   ].filter((a) => show.includes(a.id));
-  desk = desktop(apps, { start });
-  S.setInput = (t) => { desk.show('cmd'); cmd.setInput(t); };
+  // deskOpts : le vrai bureau (menu Démarrer, Exécuter…), toutes les fenêtres fermées au départ.
+  desk = deskOpts ? shell({ S, apps, run: { cmd: 'cmd', 'ncpa.cpl': 'net' }, links: { adapters: 'net' }, ...deskOpts }) : desktop(apps, { start });
+  S.setInput = (t) => { desk.show('cmd', 'hint'); cmd.setInput(t); };
   return { el: desk.el, desk, cmd, eff, pc, sync: () => { sync(); drawTiles(); } };
 }
 

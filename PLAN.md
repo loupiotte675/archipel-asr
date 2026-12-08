@@ -12,10 +12,17 @@ https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr
 - **Une zone à la fois**, testée par Claude dans le navigateur avant de passer à la suivante.
 - Mise en ligne **à la fin de chaque île**, puis prévenir l'utilisateur pour qu'il teste sur Android.
 - Outils du travail à utiliser : NinjaOne, Microsoft 365, UniFi, SentinelOne, Wazo, 3CX.
+- **Toujours partir du bureau Windows** (ou de l'écran d'accueil de l'outil). Jamais au milieu du chemin.
+- **Deux façons d'y aller, à chaque manipulation** : le chemin complet en cliquant (ex. Panneau de configuration → Réseau et Internet → Centre Réseau et partage → Modifier les paramètres de la carte) ET le raccourci des techniciens (ex. Windows + R → ncpa.cpl). Les deux sont montrés à chaque fois ; on **pratique l'un puis l'autre, en alternant d'une partie à l'autre** (`v.route` = 'clic' | 'raccourci', calculé par le moteur ; `?route=` pour tester).
+- **Comprendre avant de manipuler** : chaque notion est expliquée par une comparaison de la vie courante (`compare` : l'IP = l'adresse de la maison, la passerelle = la porte du quartier, le DNS = l'annuaire…).
+- **Trouver les valeurs soi-même** : la fiche ne donne plus tout. Le joueur doit chercher les bonnes valeurs (ipconfig /all, la console, le plan d'adressage…) et les conseils expliquent la notion au lieu de donner la réponse.
+- Ces règles s'appliquent à **toutes** les missions, déjà faites et à venir (les anciennes sont reprises une par une : voir « Reprise des missions »).
 
 ## Comment c'est construit
 - `js/engine.js` : le moteur commun (ticket, schéma, objectifs, indices, questions, bilan, mode flemme).
 - `js/missions/<île>-<zone>-<nom>.js` : une mission = des données + un simulateur. À ajouter dans `js/missions/index.js`.
+- `js/sim/shell.js` : le vrai bureau Windows (menu Démarrer, recherche, Exécuter ⊞+R avec un petit clavier, menu ⊞+X, Panneau de configuration). Toutes les fenêtres sont fermées au départ. Évènement `app-open { id, via }` pour savoir par quel chemin le joueur est passé.
+- Moteur : `compare(v)` (comparaisons de la vie courante), `paths(v)` (les deux chemins ; celui du jour = `v.route`), `text` d'objectif peut être une fonction.
 - `js/sim/` : les simulateurs réutilisables (invite de commandes, fenêtres Windows, UniFi, console Active Directory `aduc.js`, etc.).
 - `js/schema.js` : les dessins des vrais appareils.
 - `js/data.js` : les îles, leurs zones, les mots du carnet.
@@ -24,6 +31,13 @@ https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr
 
 ## Avancement
 Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
+
+### Reprise des missions avec les nouvelles règles (bureau + 2 chemins + comprendre + trouver)
+- 🚧 Réseau Z1 « Une adresse fixe pour l'accueil » — refaite (bureau, 2 chemins, comparaisons, valeurs à trouver avec ipconfig /all) et testée par Claude ; en test chez l'utilisateur
+- ⬜ Réseau Z2 « Plus rien ne marche ! »
+- ⬜ Réseau Z3 « Le PC qui n'a pas internet » et « L'intranet est introuvable »
+- ⬜ Réseau Z4 « Un réseau à part pour les téléphones » (UniFi : partir du tableau de bord)
+- ⬜ Windows Z1 à Z4 (serveur : partir du bureau du serveur ; dsa.msc, gpmc.msc, Gestionnaire de serveur › Outils)
 
 ### 1. Réseau — l'île des câbles
 - ✅ Z1 IP, masque, passerelle — « Donner une adresse fixe au PC de l'accueil » (fenêtre Propriétés IPv4 de Windows)
@@ -39,7 +53,7 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - ✅ Z4 Dossiers partagés et NTFS — « Un dossier pour le service » (Partage avancé + onglet Sécurité, test depuis le PC)
 
 ### 3. Imprimantes — l'île de l'atelier
-- ⬜ Z1 Page web de l'imprimante — « Donner une adresse fixe à l'imprimante »
+- ⬜ Z1 Page web de l'imprimante — « Donner une adresse fixe à l'imprimante » (en pause : reprise des missions d’abord)
 - ⬜ Z2 Serveur d'impression — « Ajouter l'imprimante sur le serveur » (Gestion de l'impression)
 - ⬜ Z3 Déploiement par GPO — « L'imprimante pour tout le service »
 - ⬜ Z4 Dépannage — « Rien ne sort ! » (file d'attente, service Spouleur)
@@ -65,3 +79,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-08 : l'utilisateur valide le modèle et lance la construction complète.
 - 2026-12-08 : île Réseau terminée (Z1 à Z4, simulateurs PC Windows et UniFi Network), mise en ligne (cache archipel-v2).
 - 2026-12-08 : île Windows & GPO terminée (Z1 à Z4 : console ADUC, GPMC + éditeur GPO, serveur de fichiers, PC client), mise en ligne (cache archipel-v3).
+- 2026-12-08 : nouvelles règles de l'utilisateur (partir du bureau, 2 chemins en alternance, comprendre par comparaison, trouver les valeurs). Bureau Windows complet (shell.js). Mission « IP fixe » refaite, mise en ligne pour test (cache archipel-v4). Île Imprimantes en pause.

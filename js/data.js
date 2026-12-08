@@ -66,5 +66,7 @@ export const WORDS = {
   partage: { t: 'Partage (réseau)', d: 'Rendre un dossier visible depuis le réseau, avec un nom : \\\\SERVEUR\\Nom. C’est la 1re porte.' },
   ntfs: { t: 'Droits NTFS (onglet Sécurité)', d: 'La serrure du dossier lui-même : qui peut lire, modifier… C’est la 2e porte.' },
   droits: { t: 'La plus stricte gagne', d: 'Partage ET NTFS doivent laisser passer. Si l’un dit « Lecture », on ne peut que lire.' },
+  ncpa: { t: 'ncpa.cpl', d: 'Le raccourci des techniciens pour ouvrir « Connexions réseau » : ⊞ Windows + R, puis ncpa.cpl.' },
+  executer: { t: 'Exécuter (⊞ Windows + R)', d: 'La petite fenêtre où l’on tape le nom d’un outil pour l’ouvrir directement : cmd, ncpa.cpl, control…' },
   ping: { t: 'ping', d: 'Envoie un petit message à une machine pour voir si elle répond, et en combien de temps.' },
 };

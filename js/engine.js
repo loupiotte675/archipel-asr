@@ -1,6 +1,7 @@
 // Le moteur commun de toutes les missions. Toujours le même déroulé :
 // Ticket → Schéma → Simulateur (avec objectifs, indices, questions) → Bilan.
 import { h, modal, shuffle } from './ui.js';
+import { get as stored } from './store.js';
 
 /*
 Une mission se décrit avec :
@@ -25,6 +26,9 @@ export function mission(def) {
 
 function run(root, ctx, def) {
   const v = def.variant();
+  // Une partie en cliquant, la suivante avec le raccourci (et ainsi de suite). ?route=clic|raccourci pour tester.
+  const played = stored().missions[def.id]?.done || 0;
+  v.route = new URLSearchParams(location.search).get('route') || (played % 2 ? 'raccourci' : 'clic');
   const st = { ...(def.state?.(v) || {}) };
   const done = def.objectives.map(() => false);
   const hint = def.objectives.map(() => 0);
@@ -60,6 +64,18 @@ function run(root, ctx, def) {
     h('div', { class: 't-msg' }, t.message));
   const schemaCard = () => def.schema ? h('div', { class: 'schema card', html: def.schema(v, st) }) : null;
 
+  // « Pour comprendre » : chaque notion comparée à une chose de la vie courante.
+  const compareCard = () => def.compare ? h('div', { class: 'compare' }, h('h3', {}, '🧒 Pour comprendre'),
+    def.kid ? h('p', { class: 'cmp-intro' }, def.kid(v)) : null,
+    def.compare(v).map(([ico, word, like]) => h('div', { class: 'cmp-row' }, h('span', { class: 'cmp-ico' }, ico), h('b', {}, word), h('span', {}, like)))) : null;
+  // « Deux façons d'y aller » : le chemin en cliquant et le raccourci, celui du jour mis en avant.
+  const way = (s) => (Array.isArray(s) ? s.join(' → ') : s);
+  const ROUTE = { clic: '🖱️ En cliquant', raccourci: '⌨️ Raccourci' };
+  const pathsCard = (title = '🧭 Deux façons d’y aller', past = false) => def.paths ? h('div', { class: 'paths' }, h('h3', {}, title),
+    def.paths(v).map((p) => [h('div', { class: 'path-goal' }, p.goal),
+      ['clic', 'raccourci'].map((r) => h('div', { class: 'path-way' + (r === v.route ? ' today' : '') }, h('span', { class: 'tag' }, ROUTE[r] + ' :'), h('span', {}, way(p[r]))))]),
+    h('p', { class: 'path-today' }, past ? `Tu viens de t’entraîner ${v.route === 'clic' ? 'en cliquant' : 'avec le raccourci'}. La prochaine fois : ${v.route === 'clic' ? 'le raccourci' : 'en cliquant'}.` : v.route === 'clic' ? 'Aujourd’hui, tu t’entraînes en cliquant. La prochaine fois : le raccourci.' : 'Aujourd’hui, tu t’entraînes avec le raccourci. La prochaine fois : en cliquant.')) : null;
+
   // ---------- Objectifs, indices, conseils ----------
   const objList = h('ol', { class: 'obj' });
   const hintBox = h('div');
@@ -79,7 +95,7 @@ function run(root, ctx, def) {
 
   function refresh() {
     const cur = current();
-    objList.replaceChildren(...def.objectives.map((o, i) => h('li', { class: done[i] ? 'done' : i === cur ? 'now' : '' }, o.text)));
+    objList.replaceChildren(...def.objectives.map((o, i) => h('li', { class: done[i] ? 'done' : i === cur ? 'now' : '' }, typeof o.text === 'function' ? o.text(v, st) : o.text)));
     coachLine.textContent = coach;
     coachLine.hidden = !coach;
     const lvl = cur >= 0 ? hint[cur] : 0;
@@ -146,7 +162,8 @@ function run(root, ctx, def) {
     ],
     'Schéma': () => [
       schemaCard(),
-      def.kid ? h('div', { class: 'kid' }, h('b', {}, '🧒 Pour comprendre'), h('p', {}, def.kid(v))) : null,
+      def.compare ? compareCard() : def.kid ? h('div', { class: 'kid' }, h('b', {}, '🧒 Pour comprendre'), h('p', {}, def.kid(v))) : null,
+      pathsCard(),
       h('ul', { class: 'legend' }, def.notes(v).map((n) => h('li', {}, n))),
       h('button', { class: 'btn primary big', onclick: () => go('Mission') }, def.start?.(v) || 'Commencer →'),
     ],
@@ -158,6 +175,7 @@ function run(root, ctx, def) {
         h('div', { class: 'objectives card' },
           h('h3', {}, def.where?.(v) || 'Ta mission'),
           def.memo ? h('div', { class: 'memo' }, def.memo(v)) : null,
+          def.paths ? h('details', { class: 'paths-mini' }, h('summary', {}, '🧭 Les deux façons d’y aller'), pathsCard('')) : null,
           objList, coachLine, hintBox,
           h('div', { class: 'tools' },
             h('button', { class: 'btn', onclick: moreHint }, '💡 Indice'),
@@ -180,6 +198,7 @@ function run(root, ctx, def) {
         h('div', { class: 'done-head' }, h('div', { class: 'big-emoji' }, '✅'), h('h2', {}, 'Mission réussie'), h('p', { class: 'muted' }, t.solved || '')),
         ticketCard('Résolu'),
         h('div', { class: 'learned card' }, h('b', {}, 'Ce que tu viens de faire'), h('ol', {}, def.lesson(v).map((l) => h('li', {}, l)))),
+        pathsCard('🧭 Les deux chemins à retenir', true),
         newWords,
         h('div', { class: 'row' },
           h('button', { class: 'btn', onclick: ctx.replay }, '🔁 Rejouer (autre variante)'),
