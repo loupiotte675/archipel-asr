@@ -285,3 +285,42 @@ export function printSchema(o) {
     ${o.extra || ''}
   </svg>`;
 }
+
+// Le chemin d'un appel : téléphones de bureau → switch (réseau Voix) → serveur Wazo → opérateur → extérieur.
+// o = { phones: [{ name, l1, l2, state, link: 'ok'|'bad' }] (1 ou 2), wazo: { l1, l2, state }, trunk: 'ok'|'bad',
+//       ext: { name, l1, state }, flow: 'internal' | 'external' | 'incoming' | null }
+function mobileDev(x, y) {
+  return `<g transform="translate(${x},${y})"><rect x="-13" y="0" width="26" height="46" rx="5" fill="#2a2f35"/><rect x="-10" y="5" width="20" height="33" rx="2" fill="#1e6fb8"/><circle cx="0" cy="42" r="2" fill="#9aa1a8"/></g>`;
+}
+export function callSchema(o) {
+  const xs = o.phones.length === 1 ? [180] : [95, 265];
+  const col = (s) => (s === 'bad' ? BAD : CABLE);
+  const dash = (s) => (s === 'bad' ? 'stroke-dasharray="6 6"' : '');
+  const sw = [180, 150], wz = [180, 200], op = [120, 372], mob = [292, 352];
+  const label = (x, y, name, l1, l2, state) => { const c = state === 'bad' ? BAD : state === 'ok' ? OK : MUTED; return `<text x="${x}" y="${y}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${INK}">${name}</text><text x="${x}" y="${y + 15}" text-anchor="middle" font-size="11" fill="${c}" font-family="monospace">${l1 || ''}</text><text x="${x}" y="${y + 29}" text-anchor="middle" font-size="11" fill="${c}">${l2 || ''}</text>`; };
+  const phoneCables = xs.map((x, i) => `<path d="${cable(x, 66, sw[0] + (i ? 12 : -12), sw[1] - 8)}" stroke="${col(o.phones[i].link)}" stroke-width="3" fill="none" ${dash(o.phones[i].link)}/>`).join('');
+  const trunkPath = `M${wz[0] - 20} ${wz[1] + 62} C${wz[0] - 20} 320 ${op[0]} 320 ${op[0]} ${op[1] - 30}`;
+  const extPath = `M${op[0] + 50} ${op[1] - 6} C230 ${op[1] - 6} 250 ${mob[1] + 20} ${mob[0] - 15} ${mob[1] + 22}`;
+  const a = `${cable(xs[0], 66, sw[0] - 12, sw[1] - 8)} L${wz[0]} ${wz[1] + 4}`;
+  const flows = {
+    internal: xs.length > 1 ? `${a} L${sw[0] + 12} ${sw[1] - 8} ${cable(sw[0] + 12, sw[1] - 8, xs[1], 66).replace('M', 'L')}` : a,
+    external: `${a} L${wz[0] - 20} ${wz[1] + 62} ${trunkPath.replace('M', 'L')} ${extPath.replace('M', 'L')}`,
+    incoming: `${extPath.split(' C')[0].replace('M', 'M')}`,
+  };
+  const inc = `M${mob[0] - 15} ${mob[1] + 22} C250 ${mob[1] + 20} 230 ${op[1] - 6} ${op[0] + 50} ${op[1] - 6} L${op[0]} ${op[1] - 30} C${op[0]} 320 ${wz[0] - 20} 320 ${wz[0] - 20} ${wz[1] + 62} L${wz[0]} ${wz[1] + 4} L${sw[0] - 12} ${sw[1] - 8} ${cable(sw[0] - 12, sw[1] - 8, xs[0], 66).replace('M', 'L')}`;
+  const flowPath = o.flow === 'incoming' ? inc : flows[o.flow];
+  return `<svg viewBox="0 0 360 440" role="img" aria-label="Schéma : le chemin d’un appel, du téléphone au serveur Wazo puis à l’opérateur">
+    ${phoneCables}
+    <path d="M${sw[0]} ${sw[1] + 10} L${wz[0]} ${wz[1] + 4}" stroke="${CABLE}" stroke-width="3"/>
+    <path d="${trunkPath}" stroke="${col(o.trunk)}" stroke-width="3" fill="none" ${dash(o.trunk)}/>
+    <path d="${extPath}" stroke="${CABLE}" stroke-width="3" fill="none" stroke-dasharray="2 5"/>
+    ${xs.map((x, i) => `<g transform="translate(${x},14) scale(1.5)">${deskPhone(0, 0, o.phones[i].state === 'bad' ? BAD : o.phones[i].state === 'ok' ? OK : '#9aa5ae').replace('translate(0,0)', '')}</g>${label(x, 84, o.phones[i].name, o.phones[i].l1, '', o.phones[i].state)}`).join('')}
+    <g><rect x="${sw[0] - 60}" y="${sw[1] - 10}" width="120" height="20" rx="3" fill="#3b4550"/><text x="${sw[0]}" y="${sw[1] + 4}" text-anchor="middle" font-size="10" fill="#cfd6dc" font-weight="700">SWITCH · réseau Voix</text></g>
+    ${server(wz[0] - 5 - 27, wz[1] + 4, '', '', '', o.wazo.state)}
+    ${label(wz[0] + 40, wz[1] + 28, 'Serveur Wazo', o.wazo.l1, o.wazo.l2, o.wazo.state).replace(/text-anchor="middle"/g, 'text-anchor="start"')}
+    <g transform="translate(${op[0]},${op[1]}) scale(.8)"><path d="M-52 14 a18 18 0 0 1 4-34 a24 24 0 0 1 44-10 a20 20 0 0 1 36 8 a17 17 0 0 1 18 36 z" fill="#fff" stroke="${o.trunk === 'bad' ? BAD : '#b9c6ce'}" stroke-width="1.8"/><text x="2" y="4" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">Opérateur</text></g>
+    <text x="${op[0]}" y="${op[1] + 30}" text-anchor="middle" font-size="11" fill="${o.trunk === 'bad' ? BAD : MUTED}">${o.trunk === 'bad' ? 'ligne coupée ✗' : 'ligne (trunk) ✓'}</text>
+    ${mobileDev(mob[0], mob[1])}${label(mob[0], mob[1] + 64, o.ext?.name || 'Extérieur', o.ext?.l1 || '', '', o.ext?.state)}
+    ${flowPath ? `<circle r="4.5" fill="${OK}"><animateMotion dur="3s" repeatCount="indefinite" path="${flowPath}"/></circle>` : ''}
+  </svg>`;
+}

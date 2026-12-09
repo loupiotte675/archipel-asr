@@ -28,6 +28,7 @@ https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr
 - Moteur : `compare(v)` (comparaisons de la vie courante), `paths(v)` (les deux chemins ; celui du jour = `v.route`), `text` d'objectif peut être une fonction.
 - `js/sim/` : les simulateurs réutilisables (invite de commandes, fenêtres Windows, UniFi, console Active Directory `aduc.js`, etc.).
 - `js/sim/printing.js` : panneau de l'imprimante (écran + boutons), sa page web (EWS), serveur d'impression (Gestion de l'impression, assistant d'ajout, file d'attente, Services) et « Périphériques et imprimantes » du PC. `printVariant` / `printModel` (dans `missions/imprimantes-serveur.js`) servent aux zones 2, 3 et 4.
+- `js/sim/phone.js` : serveur téléphonique (`makePbx` : enregistrement des postes, appels internes/extérieurs/entrants), téléphone Yealink (écran, touches, arrière avec prises Internet/PC et étiquette), sa page web, portail Wazo (utilisateurs, ligne, messagerie, appareils, groupes, appels entrants, trunk) et un portable. Ingrédients communs dans `missions/telephonie-common.js` (annuaire, plages de numéros, PC avec Edge, onglets de machines). Schéma `callSchema`.
 - CSS : l'attribut `hidden` cache toujours (règle globale en haut de `style.css`).
 - `js/schema.js` : les dessins des vrais appareils.
 - `js/data.js` : les îles, leurs zones, les mots du carnet.
@@ -64,10 +65,10 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - ✅ Z4 Dépannage — « Rien ne sort ! » (d'abord l'écran de l'imprimante ; 2 pannes : document bloqué à annuler seul, ou spouleur arrêté à démarrer dans services.msc ; `?cause=job|spooler`)
 
 ### 4. Téléphonie — l'île des antennes
-- ⬜ Z1 Le chemin d'un appel — « Le téléphone affiche Pas de service » (écran Yealink, statut)
-- ⬜ Z2 Wazo — « Un poste pour le nouvel arrivant » (utilisateur + ligne SIP)
-- ⬜ Z3 Yealink — « Brancher et configurer le téléphone » (interface web, compte SIP)
-- ⬜ Z4 Groupes, renvois, messagerie, menu vocal — Wazo (groupe d'appel) + 3CX (renvoi)
+- ✅ Z1 Le chemin d'un appel — « Le téléphone ne marche plus » (Menu › État, appels de test interne/extérieur, portail Wazo ; 2 pannes : câble dans la prise « PC » du téléphone, ou mot de passe du trunk changé par l'opérateur ; `?cause=cable|trunk`)
+- ✅ Z2 Wazo — « Un poste pour le nouvel arrivant » (numéro libre dans la plage du service, ligne SIP, association du téléphone par sa MAC lue sur l'étiquette parmi plusieurs téléphones neufs, appel de test)
+- ✅ Z3 Yealink — « Configurer le téléphone à la main » (IP sur l'écran, identifiants SIP dans Wazo, page web par Edge ou ⊞+R http://IP, admin/admin, Compte › Enregistrement)
+- ✅ Z4 Groupes, messagerie, appels entrants — « Un seul numéro pour l'accueil » (messagerie activée, groupe 6xx avec les membres du service, non-réponse → messagerie, SDA → groupe, tests depuis un portable). Renvois individuels et menu vocal : pas encore (idées pour plus tard).
 
 ### Îles suivantes (après les 4 premières)
 5. **Poste de travail & déploiement** (NinjaOne) — préparer un PC et le joindre au domaine · trouver un PC dans NinjaOne · déployer un logiciel / des mises à jour · prise en main à distance et script
@@ -88,3 +89,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-08 : île Réseau entièrement reprise avec les nouvelles règles (Z1 à Z4, navigateur Edge pour UniFi), mise en ligne (cache archipel-v5).
 - 2026-12-08 : île Windows entièrement reprise avec les nouvelles règles (5 missions, Gestionnaire de serveur, ⊞+E, chemins UNC à écrire soi-même), mise en ligne (cache archipel-v6).
 - 2026-12-08 : île Imprimantes construite avec les nouvelles règles (Z1 à Z4 : panneau + page web, serveur d'impression, GPO imprimante, file bloquée / spouleur), mise en ligne (cache archipel-v7).
+- 2026-12-09 : île Téléphonie construite avec les nouvelles règles (Z1 à Z4 : chemin d'un appel, poste Wazo, Yealink à la main, groupe d'accueil), mise en ligne (cache archipel-v8).

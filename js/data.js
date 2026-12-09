@@ -15,7 +15,7 @@ export const ISLANDS = [
   {
     id: 'telephonie', label: 'Téléphonie', nick: "l'île des antennes", order: 4, x: -4.7, z: 4.9, r: 1.9, labelY: 2.9,
     blurb: 'Les téléphones de bureau passent par le réseau : serveur Wazo, postes Yealink, numéros et renvois.',
-    zones: ["Le chemin d'un appel", 'Wazo : créer un utilisateur et son poste', 'Yealink : configurer le téléphone', "Groupes d'appel, renvois, messagerie, menu vocal"],
+    zones: ["Le chemin d'un appel", 'Wazo : créer un utilisateur et son poste', 'Yealink : configurer le téléphone', "Groupe d'appel, messagerie, numéro public"],
   },
   {
     id: 'imprimantes', label: 'Imprimantes', nick: "l'île de l'atelier", order: 3, x: 4.7, z: 4.9, r: 1.9,
@@ -78,4 +78,14 @@ export const WORDS = {
   fileattente: { t: 'File d’attente', d: 'La liste des documents qui attendent leur tour pour être imprimés. Un document bloqué en tête bloque tous les autres.' },
   spouleur: { t: 'Spouleur d’impression', d: 'Le service Windows qui gère les files d’attente. S’il est arrêté, plus rien ne s’imprime.' },
   servicesmsc: { t: 'Services (services.msc)', d: 'La console qui liste les services Windows : on peut les démarrer, les arrêter ou les redémarrer.' },
+  ipbx: { t: "IPBX (serveur téléphonique)", d: "Le standard téléphonique de l’entreprise, sur un serveur (ici Wazo). Il connaît tous les numéros internes et fait passer les appels." },
+  sip: { t: "SIP", d: "La « langue » que parlent les téléphones IP et le serveur pour s’enregistrer et s’appeler. Une ligne SIP = un identifiant + un mot de passe." },
+  trunk: { t: "Trunk (ligne opérateur)", d: "La liaison entre le serveur téléphonique et l’opérateur. Sans elle : on s’appelle entre collègues, mais pas vers l’extérieur." },
+  poste: { t: "Poste (numéro interne)", d: "Le numéro court d’un collègue (ex. 204). On l’appelle sans passer par l’opérateur." },
+  enregistrement: { t: "Enregistrement (SIP)", d: "Quand le téléphone dit au serveur : « je suis là, c’est moi le 204 ». Sans enregistrement : « Pas de service »." },
+  provisioning: { t: "Provisioning", d: "Le serveur envoie tout seul la configuration au téléphone, reconnu par son adresse MAC. Rien à taper sur le poste." },
+  mac: { t: "Adresse MAC", d: "Le numéro de série réseau d’un appareil, gravé en usine (ex. 80:5E:C0:1A:2B:3C). Il est écrit sur l’étiquette." },
+  groupeappel: { t: "Groupe d’appel", d: "Un numéro qui fait sonner plusieurs personnes (par exemple tout l’accueil)." },
+  sda: { t: "SDA (numéro public)", d: "Un numéro donné par l’opérateur, qu’on peut appeler de l’extérieur. Wazo décide où l’envoyer (« appel entrant »)." },
+  messagerie: { t: "Messagerie vocale", d: "Le répondeur : si personne ne décroche, l’appelant peut laisser un message." },
 };

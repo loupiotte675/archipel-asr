@@ -665,3 +665,107 @@ button.uf-row:hover, .uf-row.sel { background: #f0f6ff; }
   .ad-row.svc4 { grid-template-columns: minmax(120px, 1.4fr) 0 minmax(70px, 1fr) 0; }
   .ad-row.svc4 > span:nth-child(2), .ad-row.svc4 > span:nth-child(4) { display: none; }
 }
+
+/* ---------- Téléphonie : téléphone Yealink ---------- */
+.yl { padding: 12px; background: #e9eef2; display: grid; gap: 10px; justify-items: center; }
+.yl-front, .yl-back { width: 100%; max-width: 380px; background: linear-gradient(#3a3f44, #24282c); border-radius: 18px 18px 26px 26px; padding: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.25); color: #e9eef2; display: grid; gap: 8px; }
+.yl-brand { display: flex; justify-content: space-between; font-size: 12px; color: #b9c6ce; }
+.yl-brand b { color: #fff; letter-spacing: .5px; }
+.yl-lcd { background: #f3f6f8; color: #1f2d3a; border-radius: 6px; border: 3px solid #111; min-height: 128px; padding: 6px 8px; font: 13px/1.35 system-ui, sans-serif; display: grid; align-content: start; gap: 4px; }
+.yl-top { display: flex; justify-content: space-between; font-size: 11.5px; color: #5b6b78; border-bottom: 1px solid #d0d7dd; padding-bottom: 2px; }
+.yl-acc.on { color: #2f8a4c; font-weight: 700; }
+.yl-acc.off { color: #b8483c; }
+.yl-mid { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 10px 0; }
+.yl-mid b { font-size: 20px; }
+.yl-mid b.warn { font-size: 15px; color: #b8483c; }
+.yl-mid.ok b { color: #2f8a4c; } .yl-mid.bad b { color: #b8483c; }
+.yl-mid small { color: #5b6b78; }
+.yl-list div { padding: 2px 6px; border-radius: 3px; }
+.yl-list div.on { background: #2d7dd2; color: #fff; }
+.yl-list.st div { font-family: Consolas, monospace; font-size: 12px; }
+.yl-list .hd { font-weight: 700; font-family: system-ui, sans-serif !important; color: #5b6b78; }
+.yl-soft { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; min-height: 30px; }
+.yl-soft button { min-height: 30px; border: 0; border-radius: 6px; background: #55606a; color: #fff; font: 600 12px system-ui, sans-serif; }
+.yl-keys { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; }
+.yl-nav { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 32px); gap: 3px; justify-content: center; }
+.yl-nav button { border: 0; border-radius: 8px; background: #4a525a; color: #fff; font: 700 13px system-ui, sans-serif; }
+.yl-nav .u { grid-column: 2; grid-row: 1; } .yl-nav .d { grid-column: 2; grid-row: 3; }
+.yl-nav .ok { grid-column: 2; grid-row: 2; background: #2d7dd2; } .yl-nav .x { grid-column: 3; grid-row: 3; background: #6b4a4a; }
+.yl-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.yl-pad button { min-height: 34px; border: 0; border-radius: 8px; background: #e1e6ea; color: #1f2d3a; font: 700 15px system-ui, sans-serif; }
+.yl-send { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; }
+.yl-send button { min-height: 38px; border: 0; border-radius: 8px; background: #2f8a4c; color: #fff; font: 700 13px system-ui, sans-serif; }
+.yl-send button + button { background: #b8483c; }
+.yl-flip { min-height: 40px; padding: 6px 14px; border: 1px solid #b9c6ce; border-radius: 20px; background: #fff; font: 600 13px system-ui, sans-serif; color: #1f2d3a; }
+.yl-tip { margin: 0; color: #e9eef2; font-size: 12.5px; }
+.yl-ports { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.yl-port { display: grid; justify-items: center; gap: 3px; padding: 8px 4px; border: 2px dashed transparent; border-radius: 8px; background: #2e3338; color: #e9eef2; font: 12px system-ui, sans-serif; text-align: center; }
+.yl-port small { color: #b9c6ce; font-size: 10.5px; }
+.yl-port .hole { width: 26px; height: 20px; background: #111; border: 2px solid #8a949c; border-radius: 3px; }
+.yl-port .hole.round { width: 16px; height: 16px; border-radius: 50%; }
+.yl-port.plugged { border-color: #3ddc72; border-style: solid; }
+.yl-port.free { border-color: #f0b429; }
+.yl-port .plug { color: #3ddc72; font-weight: 700; }
+.yl-label { background: #f4f1e4; color: #1f2d3a; border-radius: 6px; padding: 8px; font: 12px Consolas, monospace; display: grid; gap: 2px; }
+.yw-head { background: #00599c; }
+.yw-fields { max-width: 380px; }
+
+/* ---------- Téléphonie : portail Wazo ---------- */
+.wz { background: #f5f7fa; color: #1f2d3a; font: 13px/1.4 system-ui, sans-serif; min-height: 420px; }
+.wz-top { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 10px; background: #1b2633; color: #fff; }
+.wz-logo { width: 24px; height: 24px; border-radius: 6px; background: #ff5f3a; display: grid; place-items: center; font-weight: 800; }
+.wz-top .wz-mut { color: #9fb0c0; }
+.wz-who { margin-left: auto; font-size: 12px; color: #cfd8e0; }
+.wz-main { display: flex; min-height: 380px; }
+.wz-nav { width: 132px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: #fff; border-right: 1px solid #e1e6ea; }
+.wz-nav button { display: flex; gap: 6px; align-items: center; text-align: left; border: 0; border-radius: 6px; background: transparent; padding: 7px 6px; font: 12px system-ui, sans-serif; color: #3b4a58; }
+.wz-nav button.on { background: #ffe9e3; color: #c8401f; font-weight: 700; }
+.wz-page { flex: 1; min-width: 0; padding: 10px 12px; }
+.wz-page h2 { font-size: 16px; margin: 0 0 8px; } .wz-page h3 { font-size: 14px; margin: 12px 0 6px; }
+.wz-h { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
+.wz-h h2 { margin: 0; }
+.wz-cards { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.wz-card { background: #fff; border: 1px solid #e1e6ea; border-radius: 8px; padding: 10px; display: grid; }
+.wz-card b { font-size: 17px; }
+.wz-list { background: #fff; border: 1px solid #e1e6ea; border-radius: 8px; overflow: hidden; }
+.wz-row { display: grid; gap: 6px; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-top: 1px solid #eef1f4; background: #fff; text-align: left; font: inherit; color: inherit; }
+.wz-row.head { border-top: 0; background: #fafbfc; color: #6b7a88; font-size: 12px; }
+button.wz-row:hover { background: #fff4f0; }
+.wz-row.u5 { grid-template-columns: 1.5fr 1.2fr .7fr 1fr .7fr; } .wz-row.u4 { grid-template-columns: 1.3fr 1fr 1.2fr 1fr; } .wz-row.u2 { grid-template-columns: 1fr 1.4fr; }
+.wz-row span { min-width: 0; overflow-wrap: anywhere; }
+.wz-ok { color: #2f8a4c; font-weight: 600; } .wz-bad { color: #b8483c; font-weight: 600; } .wz-mut { color: #6b7a88; }
+.wz-empty { padding: 10px; color: #6b7a88; }
+.wz-btn { min-height: 32px; border: 1px solid #cfd8e0; background: #fff; border-radius: 6px; padding: 4px 12px; font: 600 13px system-ui, sans-serif; color: #1f2d3a; }
+.wz-btn.primary { background: #ff5f3a; border-color: #ff5f3a; color: #fff; }
+.wz-btn.sm { min-height: 24px; padding: 0 6px; }
+.wz-form { display: grid; gap: 8px; max-width: 420px; }
+.wz-f { display: grid; gap: 2px; } .wz-f > span { font-size: 12px; color: #4a5a68; font-weight: 600; } .wz-f small { color: #6b7a88; font-size: 11.5px; }
+.wz-err { color: #b8483c; min-height: 1em; margin: 6px 0; }
+.wz-tabs { display: flex; gap: 2px; border-bottom: 1px solid #e1e6ea; margin-bottom: 8px; flex-wrap: wrap; }
+.wz-tabs button { border: 0; background: transparent; padding: 8px 10px; font: inherit; border-bottom: 3px solid transparent; }
+.wz-tabs button.on { border-bottom-color: #ff5f3a; font-weight: 700; }
+.wz-sec { display: grid; gap: 6px; }
+.wz-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; }
+.wz-kv > span:nth-child(odd) { color: #6b7a88; }
+.wz-checks { display: grid; gap: 4px; background: #fff; border: 1px solid #e1e6ea; border-radius: 8px; padding: 8px; max-height: 220px; overflow: auto; }
+@media (max-width: 560px) {
+  .wz-main { flex-direction: column; }
+  .wz-nav { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid #e1e6ea; }
+  .wz-nav button { flex-direction: column; min-width: 74px; text-align: center; font-size: 10.5px; }
+  .wz-row.u5, .wz-row.u4 { grid-template-columns: 1fr 1fr; }
+  .wz-row.head { display: none; }
+  .yl-keys { grid-template-columns: 1fr; justify-items: center; }
+}
+
+/* ---------- Téléphonie : portable ---------- */
+.mob { display: grid; justify-items: center; padding: 12px; background: #e9eef2; }
+.mob-screen { width: 100%; max-width: 300px; background: #10151a; color: #fff; border-radius: 28px; padding: 16px 14px; display: grid; gap: 8px; border: 6px solid #2a2f35; }
+.mob-screen > small { color: #9fb0c0; text-align: center; }
+.mob-num { text-align: center; font-size: 22px; min-height: 30px; letter-spacing: 1px; }
+.mob-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mob-pad button { min-height: 46px; border: 0; border-radius: 50%; background: #2a3138; color: #fff; font: 600 20px system-ui, sans-serif; }
+.mob-act { display: flex; justify-content: center; gap: 24px; }
+.mob-call { width: 56px; height: 56px; border: 0; border-radius: 50%; background: #2fb35a; font-size: 24px; }
+.mob-del { width: 56px; height: 56px; border: 0; border-radius: 50%; background: transparent; color: #fff; font-size: 22px; }
+.mob-ask { display: grid; gap: 6px; } .mob-ask p { margin: 0; font-size: 13px; color: #cfd8e0; }
+.mob-log p { margin: 4px 0; font-size: 13px; color: #e9eef2; }

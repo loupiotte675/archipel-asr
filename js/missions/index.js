@@ -13,5 +13,9 @@ import imprimantesIp from './imprimantes-ip.js';
 import imprimantesServeur from './imprimantes-serveur.js';
 import imprimantesGpo from './imprimantes-gpo.js';
 import imprimantesPanne from './imprimantes-panne.js';
+import telephonieAppel from './telephonie-appel.js';
+import telephonieWazo from './telephonie-wazo.js';
+import telephonieYealink from './telephonie-yealink.js';
+import telephonieGroupe from './telephonie-groupe.js';
 
-export const MISSIONS = [reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage, imprimantesIp, imprimantesServeur, imprimantesGpo, imprimantesPanne];
+export const MISSIONS = [reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage, imprimantesIp, imprimantesServeur, imprimantesGpo, imprimantesPanne, telephonieAppel, telephonieWazo, telephonieYealink, telephonieGroupe];
