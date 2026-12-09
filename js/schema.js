@@ -324,3 +324,59 @@ export function callSchema(o) {
     ${flowPath ? `<circle r="4.5" fill="${OK}"><animateMotion dur="3s" repeatCount="indefinite" path="${flowPath}"/></circle>` : ''}
   </svg>`;
 }
+
+// ---------- Le câblage d'un bureau : PC → prise murale → (dans le mur) → panneau de brassage → switch → box ----------
+// o = { wall: 'B12', panel: 12, swPort: 5, bad: 'cord'|'wall'|'patch'|null, hl: [étapes à surligner] }
+export function cablingSchema(o = {}) {
+  const P = o.panel || 12, SP = o.swPort || 5, bad = o.bad;
+  const col = (k) => (bad === k ? BAD : CABLE);
+  const ports = (y, n, hl, lbl) => Array.from({ length: n }, (_, i) => {
+    const x = 196 + i * 13;
+    return `<rect x="${x}" y="${y}" width="10" height="9" rx="1" fill="${i + 1 === hl ? '#f0b429' : '#111'}" stroke="#8a949c" stroke-width=".6"/>${lbl ? `<text x="${x + 5}" y="${y - 2}" text-anchor="middle" font-size="5" fill="#cfd6dc">${i + 1}</text>` : ''}`;
+  }).join('');
+  const px = 196 + ((P - 1) % 12) * 13 + 5, sx = 196 + ((SP - 1) % 12) * 13 + 5;
+  return `<svg viewBox="0 0 360 400" role="img" aria-label="Schéma : du PC à la prise murale, puis dans le mur jusqu'au panneau de brassage, puis au switch et à la box">
+    <rect x="0" y="0" width="150" height="400" fill="#f3efe6"/><text x="12" y="20" font-size="11" font-weight="700" fill="${INK}">Le bureau</text>
+    <rect x="150" y="0" width="16" height="400" fill="#d9d2c3"/><text x="158" y="200" font-size="9" fill="${MUTED}" transform="rotate(-90 158 200)">le mur</text>
+    <text x="180" y="20" font-size="11" font-weight="700" fill="${INK}">La baie (salle technique)</text>
+    <rect x="182" y="40" width="172" height="190" rx="4" fill="#2c333b"/>
+    <rect x="188" y="52" width="160" height="34" rx="2" fill="#3b4550"/><text x="192" y="60" font-size="6.5" fill="#cfd6dc" font-weight="700">PANNEAU DE BRASSAGE</text>${ports(68, 12, P, true)}
+    <rect x="188" y="110" width="160" height="34" rx="2" fill="#4a5662"/><text x="192" y="118" font-size="6.5" fill="#cfd6dc" font-weight="700">SWITCH</text>${ports(126, 12, SP, true)}
+    <rect x="188" y="168" width="160" height="40" rx="8" fill="#f4f4f2"/><text x="268" y="192" text-anchor="middle" font-size="10" font-weight="700" fill="${INK}">Box / routeur</text>
+    <path d="M${px} 77 C${px} 98 ${sx} 104 ${sx} 126" stroke="${col('patch')}" stroke-width="3" fill="none"/>
+    <path d="M340 135 C352 150 352 160 330 172" stroke="${CABLE}" stroke-width="3" fill="none"/>
+    <path d="M140 300 L158 300 L158 30 L${px} 30 L${px} 68" stroke="${col('wall')}" stroke-width="3" stroke-dasharray="${bad === 'wall' ? '4 10' : '6 4'}" fill="none"/>
+    <rect x="128" y="286" width="22" height="30" rx="3" fill="#fff" stroke="#b9c0c6"/><rect x="133" y="296" width="12" height="9" fill="#111"/><text x="139" y="328" text-anchor="middle" font-size="9" font-weight="700" fill="${INK}">${o.wall || 'B12'}</text>
+    <text x="118" y="342" text-anchor="middle" font-size="10" fill="${MUTED}">prise murale</text>
+    <path d="M70 300 C90 300 110 300 133 300" stroke="${col('cord')}" stroke-width="3" fill="none"/>
+    ${pc(40, 250, 'Le PC', '', '', 'neutral')}
+    <text x="200" y="250" font-size="10" fill="${MUTED}">① cordon : PC → prise murale</text>
+    <text x="200" y="266" font-size="10" fill="${MUTED}">② câble dans le mur (pointillés)</text>
+    <text x="200" y="282" font-size="10" fill="${MUTED}">③ panneau de brassage, port ${P}</text>
+    <text x="200" y="298" font-size="10" fill="${MUTED}">④ cordon de brassage → switch</text>
+    <text x="200" y="314" font-size="10" fill="${MUTED}">⑤ switch → box → Internet</text>
+  </svg>`;
+}
+
+// ---------- Les couches : OSI (7) à gauche, TCP/IP (4) à droite ----------
+const OSI = [['7', 'Application', 'HTTP, DNS, SMTP'], ['6', 'Présentation', 'chiffrement, format'], ['5', 'Session', 'dialogue ouvert'], ['4', 'Transport', 'TCP, UDP, ports'], ['3', 'Réseau', 'adresse IP, routeur'], ['2', 'Liaison', 'adresse MAC, switch'], ['1', 'Physique', 'câble, Wi-Fi, prise']];
+const TCPIP = [['Application', 0, 3], ['Transport', 3, 1], ['Internet', 4, 1], ['Accès réseau', 5, 2]];
+const OSI_COL = ['#6a5acd', '#7b6fd6', '#8c84de', '#2b7bd4', '#2f8a4c', '#c9822b', '#b8483c'];
+export function osiSchema(o = {}) {
+  const hl = o.hl || [];
+  const rows = OSI.map(([n, name, ex], i) => {
+    const y = 20 + i * 44, on = !hl.length || hl.includes(+n);
+    return `<g opacity="${on ? 1 : 0.35}"><rect x="10" y="${y}" width="230" height="38" rx="7" fill="${OSI_COL[i]}"/>
+      <text x="24" y="${y + 24}" font-size="16" font-weight="800" fill="#fff">${n}</text>
+      <text x="46" y="${y + 17}" font-size="13" font-weight="700" fill="#fff">${name}</text>
+      <text x="46" y="${y + 31}" font-size="10" fill="#fff" opacity=".9">${ex}</text></g>`;
+  }).join('');
+  const tcp = TCPIP.map(([name, from, n]) => {
+    const y = 20 + from * 44, hgt = n * 44 - 6;
+    return `<rect x="252" y="${y}" width="98" height="${hgt}" rx="7" fill="#eef2f4" stroke="#b9c6ce"/><text x="301" y="${y + hgt / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${name}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 360 340" role="img" aria-label="Les 7 couches du modèle OSI et les 4 couches du modèle TCP/IP">
+    ${rows}${tcp}
+    <text x="125" y="336" text-anchor="middle" font-size="10" fill="${MUTED}">OSI (7 couches)</text>
+    <text x="301" y="336" text-anchor="middle" font-size="10" fill="${MUTED}">TCP/IP (4)</text></svg>`;
+}

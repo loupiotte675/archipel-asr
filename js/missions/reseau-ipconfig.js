@@ -7,7 +7,7 @@ import { people, office, lanNet, officeWorld, PATHS, openObj, deskCoach } from '
 
 export default mission({
   id: 'reseau-1-ipconfig', // identifiant d'origine conservé (progression déjà enregistrée)
-  island: 'reseau', zone: 2, minutes: 6,
+  island: 'reseau', zone: 4, n: 4, minutes: 6,
   title: "Le PC qui n'a pas internet",
   words: ['ipconfig', 'ip', 'dhcp', 'apipa', 'passerelle', 'renew', 'ping'],
 

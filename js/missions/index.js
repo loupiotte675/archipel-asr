@@ -17,5 +17,14 @@ import telephonieAppel from './telephonie-appel.js';
 import telephonieWazo from './telephonie-wazo.js';
 import telephonieYealink from './telephonie-yealink.js';
 import telephonieGroupe from './telephonie-groupe.js';
+import { RESEAU_Z0 } from './reseau-z0-bases.js';
+import { RESEAU_Z1 } from './reseau-z1-materiel.js';
+import { RESEAU_Z2 } from './reseau-z2-mac.js';
+import { RESEAU_Z3 } from './reseau-z3-ip.js';
+import { RESEAU_Z4 } from './reseau-z4-tests.js';
+import { RESEAU_Z5 } from './reseau-z5-dhcp-dns.js';
+import { RESEAU_Z6 } from './reseau-z6-routage.js';
+import { RESEAU_Z7 } from './reseau-z7-vlan-poe.js';
+import { RESEAU_Z8 } from './reseau-z8-wifi.js';
 
-export const MISSIONS = [reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage, imprimantesIp, imprimantesServeur, imprimantesGpo, imprimantesPanne, telephonieAppel, telephonieWazo, telephonieYealink, telephonieGroupe];
+export const MISSIONS = [...RESEAU_Z0, ...RESEAU_Z1, ...RESEAU_Z2, ...RESEAU_Z3, ...RESEAU_Z4, ...RESEAU_Z5, ...RESEAU_Z6, ...RESEAU_Z7, ...RESEAU_Z8, reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage, imprimantesIp, imprimantesServeur, imprimantesGpo, imprimantesPanne, telephonieAppel, telephonieWazo, telephonieYealink, telephonieGroupe];

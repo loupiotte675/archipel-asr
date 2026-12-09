@@ -104,3 +104,6 @@ export function deskCoach(e, v, st, S, apps) {
   }
   return false;
 }
+export const de = (n) => (/^[aeiouéèêh]/i.test(n) ? `d’${n}` : `de ${n}`); // « de Léa », « d’Antoine »
+PATHS.ps = { goal: 'Ouvrir Windows PowerShell', clic: ['⊞ Démarrer', 'dossier « Windows PowerShell »', 'Windows PowerShell'], raccourci: ['⊞ Windows + R', 'taper powershell', 'OK'], run: 'powershell', folder: 'Windows PowerShell' };
+PATHS.notepad = { goal: 'Ouvrir le fichier hosts dans le Bloc-notes', clic: ['⊞ Démarrer', 'Accessoires Windows', 'Bloc-notes', 'Fichier › Ouvrir…', 'C:\Windows\System32\drivers\etc\hosts'], raccourci: ['⊞ Windows + R', 'notepad C:\Windows\System32\drivers\etc\hosts', 'OK'], folder: 'Accessoires Windows' };

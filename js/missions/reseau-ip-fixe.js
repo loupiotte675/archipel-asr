@@ -16,7 +16,7 @@ const howOther = (route, what) => (route === 'clic'
 
 export default mission({
   id: 'reseau-z1-ip-fixe',
-  island: 'reseau', zone: 0, minutes: 8,
+  island: 'reseau', zone: 3, n: 5, minutes: 8,
   title: 'Une adresse fixe pour l’accueil',
   words: ['ip', 'masque', 'passerelle', 'dns', 'ipfixe', 'ipconfigall', 'ncpa', 'executer'],
 

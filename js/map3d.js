@@ -328,8 +328,8 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   }
   function camera() {
     const asp = W / H, fovy = 0.84, t = Math.tan(fovy / 2), pitch = 0.95, portrait = asp < 1;
-    dist = Math.max(7.4 / (t * asp), 8.2 / t * 0.9);
-    const target = [0, 0, portrait ? 2.0 : 1.2];
+    dist = Math.max((portrait ? 11.8 : 10.6) / (t * asp), 10.4 / t * 0.9);
+    const target = [0, 0, portrait ? 3.2 : -0.6];
     eye = [target[0] + Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, target[2] + Math.cos(yaw) * Math.cos(pitch) * dist];
     vp = mul(perspective(fovy, asp, 0.5, 300), lookAt(eye, target, [0, 1, 0]));
   }

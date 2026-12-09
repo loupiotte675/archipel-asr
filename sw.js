@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v8';
+const CACHE = 'archipel-v9';
 const FILES = [
   './',
   'index.html',
@@ -21,6 +21,15 @@ const FILES = [
   'js/missions/reseau-ip-fixe.js',
   'js/missions/reseau-panne.js',
   'js/missions/reseau-vlan.js',
+  'js/missions/reseau-z0-bases.js',
+  'js/missions/reseau-z1-materiel.js',
+  'js/missions/reseau-z2-mac.js',
+  'js/missions/reseau-z3-ip.js',
+  'js/missions/reseau-z4-tests.js',
+  'js/missions/reseau-z5-dhcp-dns.js',
+  'js/missions/reseau-z6-routage.js',
+  'js/missions/reseau-z7-vlan-poe.js',
+  'js/missions/reseau-z8-wifi.js',
   'js/missions/telephonie-appel.js',
   'js/missions/telephonie-common.js',
   'js/missions/telephonie-groupe.js',
@@ -35,13 +44,17 @@ const FILES = [
   'js/sim/aduc.js',
   'js/sim/browser.js',
   'js/sim/cmd.js',
+  'js/sim/exercises.js',
   'js/sim/fileserver.js',
   'js/sim/gpmc.js',
+  'js/sim/hardware.js',
   'js/sim/netpc.js',
+  'js/sim/oui.js',
   'js/sim/phone.js',
   'js/sim/printing.js',
   'js/sim/shell.js',
   'js/sim/unifi.js',
+  'js/sim/wifi.js',
   'js/sim/win.js',
   'js/sim/winpc.js',
   'js/store.js',

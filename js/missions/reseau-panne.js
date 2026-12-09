@@ -16,7 +16,7 @@ const CAUSES = {
 
 export default mission({
   id: 'reseau-z2-panne',
-  island: 'reseau', zone: 1, minutes: 8,
+  island: 'reseau', zone: 4, n: 6, boss: true, minutes: 10,
   title: 'Plus rien ne marche !',
   words: ['ping', 'tracert', 'passerelle', 'fai', 'ipconfig'],
 

@@ -44,22 +44,41 @@ function openIsland(id) {
   map.sailTo(id, () => showSheet(byId[id]));
 }
 
+// Les missions d'une zone, dans l'ordre (n), le boss à la fin.
+const zoneMissions = (island, z) => MISSIONS.filter((m) => m.island === island && m.zone === z)
+  .map((m, k) => [m, k]).sort((a, b) => (a[0].boss - b[0].boss) || ((a[0].n ?? 50 + a[1]) - (b[0].n ?? 50 + b[1]))).map(([m]) => m);
+export const zoneLabel = (I, z) => `Zone ${I.zero ? z : z + 1}`;
+const hm = (min) => (min >= 60 ? `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')}` : `${Math.round(min)} min`);
+const openZones = {};
+
 function showSheet(I) {
   const done = (mid) => store.get().missions[mid]?.done || 0;
+  const all = MISSIONS.filter((m) => m.island === I.id);
+  const ok = all.filter((m) => done(m.id));
+  const left = all.filter((m) => !done(m.id)).reduce((a, m) => a + m.minutes, 0);
+  const firstTodo = I.zones.findIndex((_, i) => zoneMissions(I.id, i).some((m) => !done(m.id)));
+  if (openZones[I.id] == null) openZones[I.id] = Math.max(0, firstTodo);
   sheet.replaceChildren(
     h('div', { class: 'sheet-head' },
-      h('div', {}, h('h2', {}, I.label), h('p', { class: 'muted' }, `${I.nick} · étape ${I.order} conseillée sur 4`)),
+      h('div', {}, h('h2', {}, I.label), h('p', { class: 'muted' }, `${I.nick} · étape ${I.order} conseillée`)),
       h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
     h('p', { class: 'blurb' }, I.blurb),
+    all.length ? h('div', { class: 'isl-prog' },
+      h('div', { class: 'bar' }, h('i', { style: `width:${Math.round((ok.length / all.length) * 100)}%` })),
+      h('small', { class: 'muted' }, `${ok.length} / ${all.length} missions réussies · encore ≈ ${hm(left)}`)) : null,
     h('ol', { class: 'zones' }, I.zones.map((name, i) => {
-      const ms = MISSIONS.filter((m) => m.island === I.id && m.zone === i);
-      return h('li', { class: 'zone' + (ms.length ? '' : ' soon') },
-        h('div', { class: 'zone-name' }, h('span', { class: 'zone-n' }, `Zone ${i + 1}`), name),
+      const ms = zoneMissions(I.id, i);
+      const n = ms.filter((m) => done(m.id)).length;
+      const boss = ms.find((m) => m.boss);
+      const zone = h('details', { class: 'zone' + (ms.length ? '' : ' soon'), open: openZones[I.id] === i, ontoggle: (e) => { if (e.target.open) openZones[I.id] = i; } },
+        h('summary', { class: 'zone-name' }, h('span', { class: 'zone-n' }, zoneLabel(I, i)), name,
+          ms.length ? h('small', { class: 'zone-count' + (n === ms.length ? ' full' : '') }, boss && done(boss.id) ? `👑 ${n}/${ms.length}` : `${n}/${ms.length}`) : null),
         ms.length
-          ? ms.map((m) => h('div', { class: 'mission-row' },
-            h('div', {}, h('b', {}, m.title), h('small', { class: 'muted' }, `≈ ${m.minutes} min` + (done(m.id) ? ` · réussie ×${done(m.id)}` : ''))),
-            h('button', { class: 'btn primary', onclick: () => startMission(m, false) }, done(m.id) ? 'Rejouer' : 'Jouer')))
+          ? ms.map((m, k) => h('div', { class: 'mission-row' + (m.boss ? ' boss' : '') },
+            h('div', {}, h('b', {}, (m.boss ? '👑 ' : `${k + 1}. `) + m.title), h('small', { class: 'muted' }, (m.boss ? 'Boss de la zone · ' : '') + `≈ ${m.minutes} min` + (done(m.id) ? ` · ✓ réussie ×${done(m.id)}` : ''))),
+            h('button', { class: 'btn' + (done(m.id) ? '' : ' primary'), onclick: () => startMission(m, false) }, done(m.id) ? 'Rejouer' : 'Jouer')))
           : h('small', { class: 'muted' }, '🛠️ En construction'));
+      return h('li', {}, zone);
     })),
   );
   sheet.scrollTop = 0;
@@ -75,11 +94,18 @@ function startMission(def, flemme) {
   const ctx = {
     flemme,
     islandName: byId[def.island].label,
+    zoneLabel: '', next: null, // remplis par run()
     onExit: back,
     replay: () => run(),
     complete: () => { store.markMission(def.id); return store.addWords(def.words).map((w) => WORDS[w].t); },
   };
-  const run = () => { missionEl.scrollTop = 0; def.start(missionEl, ctx); };
+  const run = () => {
+    const I2 = byId[def.island], l2 = zoneMissions(def.island, def.zone), k2 = l2.indexOf(def);
+    const nd = flemme ? null : l2[k2 + 1] || zoneMissions(def.island, def.zone + 1)[0] || null;
+    ctx.zoneLabel = zoneLabel(I2, def.zone);
+    ctx.next = nd ? { title: nd.title, boss: nd.boss, go: () => { def = nd; run(); } } : null;
+    missionEl.scrollTop = 0; def.start(missionEl, ctx);
+  };
   run();
 }
 function closeMission() {

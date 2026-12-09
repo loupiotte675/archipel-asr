@@ -3,82 +3,202 @@
 Appli pour passer de TSSR à ASR en partant de zéro. PWA hors ligne, en ligne sur
 https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr`).
 
-## Règles (demandées par l'utilisateur)
-- Le modèle validé est le même partout : **Ticket → Schéma → Simulateur → Question → Bilan (3 lignes)**.
+## Le but (décidé le 2026-12-09)
+Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
+- **10 à 20 heures de contenu par île.**
+- Chaque île commence par une **zone 0 « Les bases »** : le vocabulaire et les notions, avec des comparaisons de la vie courante.
+- Ensuite **6 à 8 zones**. Dans chaque zone, **4 à 6 missions** du plus facile au plus dur, puis **un boss** : un ticket final qui mélange tout ce qu'on vient de voir dans la zone.
+- Une mission dure en moyenne **10 à 15 minutes**. Une île compte donc environ 45 à 60 missions.
+- Les outils du travail sont utilisés partout : **NinjaOne, Microsoft 365, UniFi, SentinelOne, Wazo, 3CX**.
+
+## Règles (demandées par l'utilisateur, pour toutes les missions, déjà faites et à venir)
+- **Toujours partir du tout début** : le bureau Windows (ou l'écran d'accueil de l'appareil). Jamais au milieu du chemin.
+- **Deux façons de faire, à chaque manipulation** : le chemin complet en cliquant (ex. Panneau de configuration → Réseau et Internet → Centre Réseau et partage → Modifier les paramètres de la carte) ET le raccourci des techniciens (ex. ⊞ + R → ncpa.cpl). Les deux sont montrés à chaque fois. On **pratique l'un puis l'autre, en alternant d'une partie à l'autre** (`v.route` = 'clic' | 'raccourci', calculé par le moteur ; `?route=` pour tester).
+- **Comprendre avant de manipuler** : chaque notion est expliquée par une comparaison de la vie courante (`compare` : l'IP = l'adresse de la maison, la passerelle = la porte du quartier, le DNS = l'annuaire…).
+- **Trouver les valeurs soi-même** : la fiche ne donne pas les réponses. Le joueur les cherche (ipconfig /all, la console, le plan d'adressage, un calcul…). Les conseils expliquent la notion au lieu de donner la réponse.
+- Le modèle de mission : **Ticket → Schéma → Comprendre → Simulateur → Questions → Bilan (3 lignes)**.
 - Indices par étapes : indice 1, puis indice 2, puis la solution (avec « L'écrire pour moi » si c'est une commande).
 - Mode flemme (2 min) sur chaque mission. Aucune culpabilité, pas de série à garder.
 - Simulateurs en 2D, **fidèles aux vraies interfaces** (sans logo copié), rien d'exagéré.
-- Tout expliquer **comme à un enfant de 11 ans** : une image simple (« Pour comprendre »), des mots courts.
-- **Une zone à la fois**, testée par Claude dans le navigateur avant de passer à la suivante.
-- Mise en ligne **à la fin de chaque île**, puis prévenir l'utilisateur pour qu'il teste sur Android.
-- Outils du travail à utiliser : NinjaOne, Microsoft 365, UniFi, SentinelOne, Wazo, 3CX.
-- **Toujours partir du bureau Windows** (ou de l'écran d'accueil de l'outil). Jamais au milieu du chemin.
-- **Deux façons d'y aller, à chaque manipulation** : le chemin complet en cliquant (ex. Panneau de configuration → Réseau et Internet → Centre Réseau et partage → Modifier les paramètres de la carte) ET le raccourci des techniciens (ex. Windows + R → ncpa.cpl). Les deux sont montrés à chaque fois ; on **pratique l'un puis l'autre, en alternant d'une partie à l'autre** (`v.route` = 'clic' | 'raccourci', calculé par le moteur ; `?route=` pour tester).
-- **Comprendre avant de manipuler** : chaque notion est expliquée par une comparaison de la vie courante (`compare` : l'IP = l'adresse de la maison, la passerelle = la porte du quartier, le DNS = l'annuaire…).
-- **Trouver les valeurs soi-même** : la fiche ne donne plus tout. Le joueur doit chercher les bonnes valeurs (ipconfig /all, la console, le plan d'adressage…) et les conseils expliquent la notion au lieu de donner la réponse.
-- Ces règles s'appliquent à **toutes** les missions, déjà faites et à venir (les anciennes sont reprises une par une : voir « Reprise des missions »).
+- Tout expliquer **comme à un enfant de 11 ans** : une image simple, des mots courts.
+- **Une zone à la fois**, testée par Claude dans le navigateur (les deux chemins) avant de passer à la suivante.
+- **Mise en ligne à la fin de chaque île**, puis prévenir l'utilisateur pour qu'il teste sur Android.
+- Avant de coder une île, **montrer son plan détaillé à l'utilisateur et attendre sa validation**.
+
+## Ordre de construction
+1. Agrandir les 4 îles déjà ouvertes, une par une : **Réseau → Windows & GPO → Imprimantes → Téléphonie**. Les missions déjà faites sont gardées et rangées dans les nouvelles zones (voir « déjà faite » ci-dessous).
+2. Puis les nouvelles îles, dans l'ordre : Poste de travail → Windows Server → Virtualisation → Linux → PowerShell → Sécurité → Microsoft 365 → Support → Sauvegarde → Supervision.
+3. Sur la carte, les îles pas encore construites sont **dans le brouillard** (`MIST` dans `js/data.js`) ; elles apparaissent quand elles sont construites.
+
+## À ajouter au moteur (avant la première île agrandie)
+- **Zones avec plusieurs missions** : `ISLANDS[].zones` devient une liste d'objets `{ title, missions: [...] }`. L'écran d'une zone liste ses missions dans l'ordre, avec une coche ✓ pour celles réussies.
+- **Boss** : `boss: true` sur la dernière mission d'une zone. Ticket plus long, plusieurs problèmes mélangés, moins d'indices. Badge 👑 quand il est battu.
+- **Leçon de zone 0** (`kind: 'lesson'`) : cartes de notions avec comparaisons, puis de petits exercices interactifs où le joueur trouve lui-même la réponse : trier, relier, compter en binaire, suivre un câble. Une leçon se termine toujours par une petite manipulation depuis le bureau quand c'est possible.
+- **Progression** : barre de progression par île et par zone, temps estimé restant. Rien n'est verrouillé (conseillé : dans l'ordre).
+- Nouveaux simulateurs pour Réseau : baie de brassage + testeur de câble, exercices de calcul (binaire, /24, sous-réseaux), `arp`, `getmac`, `netstat`, `Test-NetConnection`, `route print`, `nslookup` complet, fichier `hosts`, `netsh wlan`, Paramètres Windows › Wi-Fi, UniFi (DHCP, IP fixe, redirection de port, Wi-Fi, PoE, alertes).
+
+---
+
+## 1. Réseau — l'île des câbles (✅ construite et testée, v9)
+9 zones · 56 missions · environ 12 à 14 heures. 👑 = boss de la zone. « déjà faite » = mission existante, rangée ici.
+
+### Zone 0 — Les bases
+1. **À quoi sert un réseau ?** — LAN, WAN, Internet ; PC, switch, routeur, box, borne Wi-Fi, serveur. *Comparaison : les routes, les carrefours et la poste.* Exercice : ranger chaque appareil à sa place sur le plan d'un bureau.
+2. **Les câbles et les prises** — RJ45, catégories (Cat5e, Cat6), fibre, prise murale → panneau de brassage → switch. *Comparaison : la plomberie d'une maison.* Exercice : suivre un câble de la prise murale jusqu'au switch.
+3. **Le modèle OSI et TCP/IP** — les 7 couches et les 4 couches de TCP/IP. *Comparaison : envoyer un colis (emballage, adresse, camion, route).* Exercice : ranger câble, MAC, IP, port, HTTP dans la bonne couche.
+4. **Compter en binaire** — bits, octets, 0 à 255. *Comparaison : 8 lampes allumées ou éteintes.* Exercice : écrire 192, 168, 255 en lampes, et l'inverse.
+5. **Les trois adresses d'un PC** — MAC, IP, nom. *Comparaison : le numéro de carte d'identité, l'adresse postale, le prénom.* Manipulation depuis le bureau : trouver les trois sur ton PC (clic : Paramètres › Réseau › Propriétés ; raccourci : ⊞ + R cmd → ipconfig /all, hostname).
+6. 👑 **Le premier jour du technicien** — un collègue décrit 5 problèmes : pour chacun, trouver la couche et l'appareil en cause.
+
+### Zone 1 — Câbles, prises et matériel
+1. **La croix rouge** — le PC n'a plus de réseau : l'icône, les voyants de la carte réseau, le câble à rebrancher.
+2. **La prise B12** — trouver la prise murale sur le panneau de brassage d'après son étiquette, et la relier au bon port du switch.
+3. **Le câble abîmé** — le testeur de câble montre une paire coupée ; changer le cordon.
+4. **Seulement 100 Mb/s** — fenêtre Statut de la carte (clic : Centre Réseau et partage ; raccourci : ⊞ + R ncpa.cpl) ; trouver qu'un vieux câble limite la vitesse.
+5. **Sur quel port est ce PC ?** — UniFi › Client Devices : trouver le switch et le port d'un poste.
+6. 👑 **Le nouveau bureau** — brancher 3 postes : une prise morte, un câble mauvais, un port du switch à trouver.
+
+### Zone 2 — Adresse MAC et ARP
+1. **La carte d'identité du PC** — trouver l'adresse MAC (clic : Paramètres › Réseau ; raccourci : getmac, ipconfig /all).
+2. **« Qui a cette adresse ? »** — ARP : arp -a. *Comparaison : crier un prénom dans la cour pour savoir qui c'est.*
+3. **Le fabricant caché** — les 6 premiers caractères de la MAC disent la marque ; identifier un appareil inconnu dans UniFi.
+4. **Conflit d'adresse IP** — deux appareils ont la même IP : retrouver le coupable avec arp -a et UniFi.
+5. **Toujours la même adresse** — réservation DHCP par MAC dans UniFi (« Fixed IP »).
+6. 👑 **L'appareil mystère** — un appareil inconnu prend l'adresse de l'imprimante : le trouver, le nommer, lui réserver une autre adresse.
+
+### Zone 3 — Adresses IP, masque et sous-réseaux
+1. **IP privée, IP publique** — 10.x, 172.16–31.x, 192.168.x ; trouver l'IP de ton PC et l'IP publique de l'entreprise. *Comparaison : le numéro de bureau et l'adresse de l'immeuble.*
+2. **Le masque et le /24** — la partie quartier et la partie maison ; trouver l'adresse du réseau, la première, la dernière, la diffusion.
+3. **Même réseau ou pas ?** — deux PC ne se voient pas : calculer si leurs adresses sont dans le même réseau.
+4. **Découper le réseau** — /25, /26 : un sous-réseau par service, combien de machines dans chacun.
+5. **Une adresse fixe pour l'accueil** (déjà faite) — Propriétés IPv4, valeurs trouvées avec ipconfig /all.
+6. **Le plan d'adressage** — choisir les plages pour un nouveau site (serveurs, imprimantes, PC, téléphones).
+7. 👑 **Le PC qui ne voit que la moitié du réseau** — masque /25 au lieu de /24 et passerelle hors du réseau : trouver et corriger.
+
+### Zone 4 — Tester une connexion
+1. **ipconfig /all de A à Z** — lire chaque ligne (carte, MAC, DHCP, bail, passerelle, DNS).
+2. **ping, du plus proche au plus loin** — soi-même (127.0.0.1), la box, Internet ; ping -t, ping -n.
+3. **tracert : où ça bloque ?** — lire les sauts, trouver l'endroit qui ne répond plus.
+4. **Le PC qui n'a pas internet** (déjà faite) — APIPA 169.254, ipconfig /release puis /renew.
+5. **Test du port** — Test-NetConnection serveur -Port 443 : le serveur est là, mais la porte est-elle ouverte ?
+6. 👑 **Plus rien ne marche !** (déjà faite) — 3 pannes au hasard : câble, box, opérateur.
+
+### Zone 5 — DHCP et DNS
+1. **Le DHCP distribue les adresses** — les 4 étapes (découverte, offre, demande, accord). *Comparaison : l'accueil d'un hôtel qui donne une chambre.* Voir l'étendue et les baux dans UniFi.
+2. **Plus de place !** — l'étendue est pleine : agrandir la plage ou raccourcir le bail.
+3. **L'intranet est introuvable** (déjà faite) — DNS forcé à 8.8.8.8 ; nslookup, propriétés IPv4.
+4. **nslookup en détail** — interroger un autre serveur DNS, enregistrements A et MX.
+5. **Le cache DNS** — ipconfig /displaydns et /flushdns après un changement d'adresse.
+6. **Le fichier hosts piégé** — un vieux réglage dans hosts envoie vers la mauvaise adresse.
+7. 👑 **Lundi matin, personne n'a internet** — DHCP coupé et DNS mal réglé en même temps.
+
+### Zone 6 — Ports, NAT et routage
+1. **Les ports** — 80, 443, 25, 587, 3389, 5060… *Comparaison : les portes numérotées d'un immeuble.* netstat -an : quelles portes sont ouvertes.
+2. **La passerelle et la table de routage** — route print : par où sortent les paquets.
+3. **Le NAT** — 30 PC partagent une seule IP publique. *Comparaison : le standard téléphonique de l'entreprise.*
+4. **Ouvrir une porte depuis Internet** — redirection de port dans UniFi (ex. le boîtier des caméras).
+5. **Deux sites reliés** — route vers le réseau d'un autre site, tester avec tracert.
+6. 👑 **Le service web est injoignable de l'extérieur** — mauvais port redirigé et mauvaise IP interne.
+
+### Zone 7 — Switch, VLAN et PoE
+1. **Pourquoi des VLAN ?** — *Comparaison : les étages d'un immeuble avec des badges différents.*
+2. **Un réseau à part pour les téléphones** (déjà faite) — réseau VLAN + profil de port dans UniFi.
+3. **Port « access » ou « trunk »** — non étiqueté / étiqueté : quel port transporte quels VLAN.
+4. **Le PoE** — alimenter un téléphone ou une borne par le câble ; budget PoE du switch.
+5. **Le réseau invités** — VLAN isolé : les invités ont Internet mais ne voient pas les PC.
+6. 👑 **Le téléphone ne s'allume pas et le PC est dans le mauvais réseau** — PoE coupé et mauvais profil de port.
+
+### Zone 8 — Wi-Fi
+1. **Les bases du Wi-Fi** — SSID, 2,4 GHz et 5 GHz, canaux, WPA2/WPA3. *Comparaison : des radios sur des fréquences différentes.*
+2. **Créer le Wi-Fi invités** — UniFi : nouveau réseau Wi-Fi relié au VLAN invités.
+3. **Connecter un PC** — clic : Paramètres › Wi-Fi ; raccourci : netsh wlan show interfaces / show profiles ; oublier un réseau.
+4. **Le signal est faible** — lire la force du signal, choisir la bonne borne, éviter les canaux qui se chevauchent.
+5. **Le mot de passe a changé** — reconnecter un poste, oublier l'ancien profil.
+6. 👑 **Le Wi-Fi de la salle de réunion** — mauvais canal, mauvais VLAN et mot de passe à mettre à jour.
+
+---
+
+## 2. Windows & GPO — l'île du château (zones prévues, missions détaillées avant de construire)
+- Z0 Les bases : groupe de travail ou domaine, Active Directory, compte local ou de domaine, OU, groupe, GPO (comparaisons).
+- Z1 Comptes locaux : lusrmgr.msc et netplwiz, administrateur local, compte désactivé.
+- Z2 Joindre un PC au domaine : sysdm.cpl, DNS vers le contrôleur de domaine, renommer, compte ordinateur dans AD, relation d'approbation cassée.
+- Z3 Comptes de domaine (déjà faite : nouvelle arrivée) : créer, copier, désactiver, rechercher, attributs.
+- Z4 Mots de passe et verrouillages (déjà faite : compte verrouillé) : stratégie de mots de passe, seuil de verrouillage, réinitialiser, « doit changer ».
+- Z5 OU et groupes (déjà faite : nouveau service) : groupes globaux et locaux de domaine, imbrication (AGDLP).
+- Z6 GPO : ordre d'application (local, site, domaine, OU), héritage, blocage, « appliqué », filtrage, gpupdate, gpresult /r et /h (déjà faite : lecteur réseau).
+- Z7 Profils utilisateurs : profil temporaire, profil corrompu, supprimer un profil proprement, redirection de dossiers.
+- Z8 Partages et NTFS (déjà faite : dossier du service) : droits de partage contre droits NTFS, le plus restrictif gagne, héritage, droits effectifs, propriétaire.
+
+## 3. Imprimantes — l'île de l'atelier
+- Z0 Les bases : laser ou jet d'encre, multifonction, pilote, port, file d'attente, spouleur.
+- Z1 L'imprimante sur le réseau (déjà faite : adresse fixe, page web).
+- Z2 Pilotes : PCL, PostScript, pilote universel, 32 ou 64 bits, caractères bizarres, supprimer un pilote (printui).
+- Z3 Port TCP/IP standard : installer à la main sur un PC, WSD contre TCP/IP.
+- Z4 Serveur d'impression et files d'attente (déjà faite) : plusieurs files, priorités, pool d'imprimantes.
+- Z5 Déploiement par GPO (déjà faite) : imprimante par défaut, ciblage.
+- Z6 Copieurs multifonctions : codes utilisateurs, quotas, carnet d'adresses.
+- Z7 Scan vers dossier (partage SMB, compte, droits) et vers e-mail (SMTP Microsoft 365, port 587).
+- Z8 Dépannage (déjà faite : file bloquée, spouleur) : hors ligne, bourrage, toner, mauvais pilote.
+
+## 4. Téléphonie — l'île des antennes
+- Z0 Les bases : téléphone classique ou VoIP, SIP, IPBX, trunk, SDA, codec (comparaisons).
+- Z1 Le chemin d'un appel (déjà faite) : enregistrement SIP, appels de test.
+- Z2 Le réseau de la voix : PoE, VLAN voix, LLDP, priorité de la voix (QoS).
+- Z3 Codecs et qualité : G.711, G.729, Opus ; voix hachée, écho, appel sans son (NAT).
+- Z4 Wazo : utilisateurs et lignes (déjà faite).
+- Z5 Yealink en détail (déjà faite : configuration à la main) : provisioning, firmware, touches de supervision, réinitialisation.
+- Z6 Groupes, messagerie, SDA, renvois (déjà faite : groupe d'accueil).
+- Z7 Menu vocal, horaires d'ouverture, jours fériés.
+- Z8 3CX : postes, trunk, règles entrantes, application mobile.
+
+## Îles dans le brouillard (zones prévues)
+5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
+6. **Windows Server** — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
+7. **Virtualisation** (Hyper-V) — Z0 bases (hôte, VM, hyperviseur) · créer une VM · commutateurs virtuels · disques et points de contrôle · ressources et performances · export, import, réplication.
+8. **Linux** — Z0 bases · se déplacer (ls, cd, pwd) · fichiers et droits (chmod, chown) · utilisateurs · paquets (apt) · services (systemctl) · journaux (journalctl) · réseau sous Linux · SSH et petits scripts.
+9. **PowerShell** — Z0 bases · premiers pas (Get-Help, Get-Command) · le pipeline et les filtres · variables et boucles · Active Directory · fichiers et CSV · à distance · scripts dans NinjaOne.
+10. **Sécurité** (UniFi, SentinelOne) — Z0 bases (menaces, CIA) · pare-feu Windows · pare-feu UniFi · VPN · SentinelOne (menace détectée, isoler un poste) · MFA et mots de passe · hameçonnage · mises à jour et failles · réagir à un incident.
+11. **Microsoft 365** — Z0 bases (tenant, licences, Entra) · utilisateurs et licences · mots de passe et MFA · Exchange (boîte partagée, alias, redirection) · Teams · SharePoint et OneDrive · groupes et accès conditionnel · Intune (bases) · sécurité de la messagerie.
+12. **Support utilisateur** — Z0 bases (ticket, priorité, SLA) · bien prendre un ticket · poser les bonnes questions · prioriser · aide à distance (NinjaOne) · escalader · documenter · clôturer et expliquer.
+13. **Sauvegarde** — Z0 bases (règle 3-2-1) · complète, incrémentale, différentielle · sauvegarder un serveur · restaurer un fichier · sauvegarde Microsoft 365 · tester une restauration · plan de reprise · se protéger des rançongiciels.
+14. **Supervision** (NinjaOne, UniFi) — Z0 bases (alerte, seuil, disponibilité) · alertes NinjaOne · alertes UniFi · SNMP · journaux · seuils et faux positifs · tableau de bord · rapport et astreinte.
+
+---
 
 ## Comment c'est construit
 - `js/engine.js` : le moteur commun (ticket, schéma, objectifs, indices, questions, bilan, mode flemme).
 - `js/missions/<île>-<zone>-<nom>.js` : une mission = des données + un simulateur. À ajouter dans `js/missions/index.js`.
 - `js/sim/shell.js` : le vrai bureau Windows (menu Démarrer, recherche, Exécuter ⊞+R avec un petit clavier, menu ⊞+X, Panneau de configuration). Toutes les fenêtres sont fermées au départ. Évènement `app-open { id, via }` pour savoir par quel chemin le joueur est passé.
-- Gestionnaire de serveur (shell `server: true`, `start: 'srvmgr'`) : menu « Outils » qui ouvre les vraies consoles. aduc / gpmc / fileServer / winPC acceptent l’option `desk: {}` pour partir du bureau.
+- Gestionnaire de serveur (shell `server: true`, `start: 'srvmgr'`) : menu « Outils » qui ouvre les vraies consoles. aduc / gpmc / fileServer / winPC acceptent l'option `desk: {}` pour partir du bureau.
 - `js/sim/browser.js` : Edge (onglet, barre d'adresse, favoris) pour ouvrir les consoles web ; ⊞+R accepte une adresse web (`runAny`).
 - `js/missions/common.js` : `PATHS` (chemins cmd, ncpa.cpl), `openObj()` (objectif « ouvre X par le chemin du jour »), `deskCoach()` (conseils communs du bureau).
 - Moteur : `compare(v)` (comparaisons de la vie courante), `paths(v)` (les deux chemins ; celui du jour = `v.route`), `text` d'objectif peut être une fonction.
 - `js/sim/` : les simulateurs réutilisables (invite de commandes, fenêtres Windows, UniFi, console Active Directory `aduc.js`, etc.).
-- `js/sim/printing.js` : panneau de l'imprimante (écran + boutons), sa page web (EWS), serveur d'impression (Gestion de l'impression, assistant d'ajout, file d'attente, Services) et « Périphériques et imprimantes » du PC. `printVariant` / `printModel` (dans `missions/imprimantes-serveur.js`) servent aux zones 2, 3 et 4.
-- `js/sim/phone.js` : serveur téléphonique (`makePbx` : enregistrement des postes, appels internes/extérieurs/entrants), téléphone Yealink (écran, touches, arrière avec prises Internet/PC et étiquette), sa page web, portail Wazo (utilisateurs, ligne, messagerie, appareils, groupes, appels entrants, trunk) et un portable. Ingrédients communs dans `missions/telephonie-common.js` (annuaire, plages de numéros, PC avec Edge, onglets de machines). Schéma `callSchema`.
+- Réseau : `missions/reseau-z0…z8-*.js` (une zone par fichier, `RESEAU_Zn`). Ingrédients communs : `buildPC()` et `baseVariant()` dans `reseau-z2-mac.js`, `ufNet()` dans `reseau-z5-dhcp-dns.js`, `ufSw()` dans `reseau-z7-vlan-poe.js`, `site()` (bornes + Wi-Fi) dans `reseau-z8-wifi.js`. Le PC simulé est `sim/netpc.js` (`world.wifi`, `world.routes`, `world.conns`, `world.hostsFile`, `world.dhcp.full`, `world.wanReach`, hôtes avec `via` pour un autre site).
+- `js/sim/printing.js` : panneau de l'imprimante, sa page web (EWS), serveur d'impression et « Périphériques et imprimantes ». `printVariant` / `printModel` (dans `missions/imprimantes-serveur.js`).
+- `js/sim/phone.js` : serveur téléphonique (`makePbx`), téléphone Yealink, sa page web, portail Wazo et un portable. Ingrédients communs dans `missions/telephonie-common.js`. Schéma `callSchema`.
 - CSS : l'attribut `hidden` cache toujours (règle globale en haut de `style.css`).
 - `js/schema.js` : les dessins des vrais appareils.
-- `js/data.js` : les îles, leurs zones, les mots du carnet.
+- `js/data.js` : les îles, leurs zones, les îles dans le brouillard (`MIST`), les mots du carnet.
+- `js/map3d.js` : la carte 3D (caméra réglée pour voir les 15 îles, en paysage et en portrait).
 - Mise en ligne : `powershell -File tools/release.ps1` (liste les fichiers dans `sw.js` et change la version), puis `git commit` + `git push`.
 - Test local : serveur `archipel-asr` dans `.claude/launch.json` (port 8081). Le service worker est coupé sur localhost sauf avec `?sw`.
 
 ## Avancement
 Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 
-### Reprise des missions avec les nouvelles règles (bureau + 2 chemins + comprendre + trouver)
-- ✅ Réseau Z1 « Une adresse fixe pour l'accueil » — refaite (bureau, 2 chemins, comparaisons, valeurs à trouver avec ipconfig /all), testée par Claude et validée par l'utilisateur
-- ✅ Réseau Z2 « Plus rien ne marche ! » (ouvrir cmd par le chemin du jour ; l'adresse de la box se trouve avec ipconfig ; 3 pannes testées)
-- ✅ Réseau Z3 « Le PC qui n'a pas internet » (+ ping de la box trouvée dans la réponse) et « L'intranet est introuvable » (cmd puis ncpa.cpl ; le bon DNS = « automatiquement »)
-- ✅ Réseau Z4 « Un réseau à part pour les téléphones » (Edge : favori ou ⊞+R https://passerelle ; ports à trouver dans Client Devices › Uplink ; passerelle Voix = n° 1 de la rue)
-- ✅ Windows Z1 à Z4 : bureau du serveur avec le Gestionnaire de serveur (Outils) ou ⊞+R dsa.msc / gpmc.msc ; ⊞+E pour l’Explorateur ; ⊞+R \\serveur\partage sur le PC. À trouver : identifiant (règle prénom.nom), mot de passe provisoire, quoi faire (déverrouiller ou réinitialiser), nom du groupe (règle GG_SERVICE), chemin UNC, niveau de droit.
+- ✅ Carte : 4 îles ouvertes + 10 îles dans le brouillard.
+- ✅ Plan de l'île Réseau validé (« Oui, construis »).
+- ✅ Moteur : zones à plusieurs missions, boss, exercices (trier, ranger, binaire, questions, choix), progression.
+- ✅ Île Réseau agrandie : 9 zones, 56 missions (dont 5 déjà faites), toutes testées (cache archipel-v9). Prochaine : Windows & GPO (plan à montrer avant de coder).
+- ⬜ Île Windows & GPO agrandie · ⬜ Imprimantes agrandie · ⬜ Téléphonie agrandie.
+- ⬜ Îles 5 à 14.
 
-### 1. Réseau — l'île des câbles
-- ✅ Z1 IP, masque, passerelle — « Donner une adresse fixe au PC de l'accueil » (fenêtre Propriétés IPv4 de Windows)
-- ✅ Z2 Tester une connexion — « Plus rien ne marche ! » (ping box, ping internet, tracert, diagnostic ; 3 pannes au hasard : câble, box, FAI ; `?cause=` pour tester)
-- ✅ Z3 DHCP et DNS — « Le PC qui n'a pas internet » (APIPA, ipconfig /renew, ping) — *mission d'origine*
-- ✅ Z3 DHCP et DNS — « L'intranet est introuvable » (DNS 8.8.8.8 forcé ; ipconfig /all, propriétés IPv4, nslookup)
-- ✅ Z4 Switch et VLAN — « Un réseau à part pour les téléphones » (UniFi Network : réseau VLAN + profil de port)
-
-### 2. Windows & GPO — l'île du château
-- ✅ Z1 Active Directory — « Une nouvelle arrivée » (créer un compte, mot de passe refusé si trop simple) + « Compte verrouillé » (homonyme piège ; `?cause=locked|forgot`)
-- ✅ Z2 OU et groupes — « Le nouveau service » (créer une OU, Déplacer…, groupe GG_ Global/Sécurité, Ajouter à un groupe ou onglet Membres)
-- ✅ Z3 GPO — « Un lecteur réseau pour tout le service » (GPMC, éditeur GPO › Mappages de lecteurs, 2 machines, gpupdate /force, gpresult /r, Explorateur)
-- ✅ Z4 Dossiers partagés et NTFS — « Un dossier pour le service » (Partage avancé + onglet Sécurité, test depuis le PC)
-
-### 3. Imprimantes — l'île de l'atelier
-- ✅ Z1 Page web de l'imprimante — « Une adresse fixe pour l'imprimante » (panneau de l'imprimante, ipconfig /all, ping d'une adresse libre .20–.29, page web par Edge ou ⊞+R http://adresse, mot de passe = n° de série)
-- ✅ Z2 Serveur d'impression — « L'imprimante sur le serveur » (Gestion de l'impression : ajout par IP, pilote du modèle exact à trouver, nom selon la règle IMP-SERVICE-étage, partage, page de test)
-- ✅ Z3 Déploiement par GPO — « L'imprimante pour tout le service » (GPO › Imprimantes › Imprimante partagée par défaut, chemin \\SRV-PRINT01\… à écrire, gpupdate /force, Périphériques et imprimantes ou ⊞+R control printers)
-- ✅ Z4 Dépannage — « Rien ne sort ! » (d'abord l'écran de l'imprimante ; 2 pannes : document bloqué à annuler seul, ou spouleur arrêté à démarrer dans services.msc ; `?cause=job|spooler`)
-
-### 4. Téléphonie — l'île des antennes
-- ✅ Z1 Le chemin d'un appel — « Le téléphone ne marche plus » (Menu › État, appels de test interne/extérieur, portail Wazo ; 2 pannes : câble dans la prise « PC » du téléphone, ou mot de passe du trunk changé par l'opérateur ; `?cause=cable|trunk`)
-- ✅ Z2 Wazo — « Un poste pour le nouvel arrivant » (numéro libre dans la plage du service, ligne SIP, association du téléphone par sa MAC lue sur l'étiquette parmi plusieurs téléphones neufs, appel de test)
-- ✅ Z3 Yealink — « Configurer le téléphone à la main » (IP sur l'écran, identifiants SIP dans Wazo, page web par Edge ou ⊞+R http://IP, admin/admin, Compte › Enregistrement)
-- ✅ Z4 Groupes, messagerie, appels entrants — « Un seul numéro pour l'accueil » (messagerie activée, groupe 6xx avec les membres du service, non-réponse → messagerie, SDA → groupe, tests depuis un portable). Renvois individuels et menu vocal : pas encore (idées pour plus tard).
-
-### Îles suivantes (après les 4 premières)
-5. **Poste de travail & déploiement** (NinjaOne) — préparer un PC et le joindre au domaine · trouver un PC dans NinjaOne · déployer un logiciel / des mises à jour · prise en main à distance et script
-6. **Windows Server** — Gestionnaire de serveur et rôles · console DHCP (étendue, réservation) · console DNS (enregistrement) · Observateur d'événements
-7. **Virtualisation** (Hyper-V) — hôte et VM · créer une VM · commutateur virtuel · points de contrôle
-8. **Linux** — se déplacer (ls, cd) · fichiers et droits · services (systemctl) · paquets, journaux et SSH
-9. **PowerShell** — premiers pas · le pipeline · Active Directory · un petit script
-10. **Sécurité** — pare-feu UniFi · VPN · SentinelOne (menace détectée) · MFA et hameçonnage
-11. **Microsoft 365** — utilisateur et licence · mot de passe et MFA · boîte partagée · Teams et SharePoint
-12. **Support utilisateur** — bien prendre un ticket · aide à distance (NinjaOne) · priorités et escalade · documenter et clôturer
+### Missions déjà faites (19), avec les règles bureau + 2 chemins + comprendre + trouver
+- Réseau : IP fixe de l'accueil · Plus rien ne marche ! · PC sans internet · Intranet introuvable · Réseau à part pour les téléphones.
+- Windows & GPO : Nouvelle arrivée · Compte verrouillé · Nouveau service (OU et groupes) · Lecteur réseau par GPO · Dossier du service (partage + NTFS).
+- Imprimantes : Adresse fixe de l'imprimante · L'imprimante sur le serveur · L'imprimante pour tout le service (GPO) · Rien ne sort ! (`?cause=job|spooler`).
+- Téléphonie : Le téléphone ne marche plus (`?cause=cable|trunk`) · Un poste pour le nouvel arrivant · Configurer le téléphone à la main · Un seul numéro pour l'accueil.
 
 ## Journal
 - 2026-12-08 : étape 1 validée (carte), étape 2 en ligne (carte 3D, Port, mode flemme, mission « PC sans internet »).
@@ -90,3 +210,5 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-08 : île Windows entièrement reprise avec les nouvelles règles (5 missions, Gestionnaire de serveur, ⊞+E, chemins UNC à écrire soi-même), mise en ligne (cache archipel-v6).
 - 2026-12-08 : île Imprimantes construite avec les nouvelles règles (Z1 à Z4 : panneau + page web, serveur d'impression, GPO imprimante, file bloquée / spouleur), mise en ligne (cache archipel-v7).
 - 2026-12-09 : île Téléphonie construite avec les nouvelles règles (Z1 à Z4 : chemin d'un appel, poste Wazo, Yealink à la main, groupe d'accueil), mise en ligne (cache archipel-v8).
+- 2026-12-09 : l'utilisateur trouve l'appli trop courte et demande une vraie formation (10 à 20 h par île, zone 0 « Les bases », 6 à 8 zones, 4 à 6 missions + un boss par zone, 10 nouvelles îles dont Supervision). Nouveau plan écrit ; 10 îles ajoutées en brouillard sur la carte. Plan de l'île Réseau présenté, en attente de validation.
+- 2026-12-09 : île Réseau entièrement construite : 9 zones, 56 missions, un boss par zone. Nouveaux simulateurs : baie de brassage et testeur de câble (`hardware.js`), exercices (`exercises.js`), annuaire des fabricants MAC (`oui.js`), ARP, conflit d'IP, cache DNS, fichier hosts + Bloc-notes, PowerShell (Test-NetConnection, Resolve-DnsName…), netstat, route print, tracert multi-sites, Wi-Fi Windows + netsh wlan (`wifi.js`), UniFi (fiches clients et IP fixe, DHCP, Internet/WAN, redirection de port, routes statiques, PoE et budget, ports trunk, réseau isolé, Wi-Fi, canaux des bornes). Mise en ligne (cache archipel-v9). En attente du test de l'utilisateur sur Android.

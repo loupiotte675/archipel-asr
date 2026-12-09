@@ -16,6 +16,9 @@ const SVG = {
   admin: '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="11" rx="1" fill="#e6eef5" stroke="#5c7a94"/><circle cx="8" cy="7.5" r="3" fill="none" stroke="#5c7a94" stroke-width="1.6" stroke-dasharray="1.6 1.2"/></svg>',
 };
 export const SHELL_ICONS = SVG;
+// L’icône réseau de la barre des tâches : écran + câble ; croix rouge (pas de câble) ; globe barré (pas d’internet).
+const TRAY_ICO = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M6 14h4M8 11v3" stroke="#fff" stroke-width="1.3"/><circle class="x" cx="13.5" cy="13.5" r="4" fill="#c42b1c"/><path class="x" d="M11.8 11.8l3.4 3.4M15.2 11.8l-3.4 3.4" stroke="#fff" stroke-width="1.3"/><circle class="w" cx="13.5" cy="13.5" r="4" fill="#e8a400"/><path class="w" d="M13.5 11v3M13.5 15.4v.4" stroke="#000" stroke-width="1.4"/></svg>`;
+const TRAY_TXT = { ok: "Connecté, accès Internet", none: "Non connecté – Aucune connexion disponible", limited: "Pas d’accès à Internet" };
 
 const CATS = [
   { id: 'sys', title: 'Système et sécurité', color: '#2d7dd2', links: ['Vérifier l’état de votre ordinateur', 'Sauvegarder et restaurer (Windows 7)'] },
@@ -55,7 +58,7 @@ const PAGES = {
  Évènements : sh-start, sh-search, sh-run-open { via }, sh-run { text, ok }, sh-winx, cp-page { page }, app-open { id, via }
    via = 'menu' (menu Démarrer), 'search', 'run' (Windows + R), 'cp' (Panneau de configuration), 'taskbar', 'desktop', 'winx'
 */
-export function shell({ S, apps, run = {}, links = {}, server = false, start = null, runAny = null }) {
+export function shell({ S, apps, run = {}, links = {}, server = false, start = null, runAny = null, tray = null }) {
   const list = [...apps];
   const byId = (id) => list.find((a) => a.id === id);
   const open = new Set();
@@ -117,6 +120,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
       h('button', { class: 'tb-start', title: 'Démarrer', 'aria-label': 'Démarrer', html: ICONS.windows, onclick: () => toggleStart(), oncontextmenu: (e) => { e.preventDefault(); winX(); } }),
       h('button', { class: 'tb-search', onclick: () => openSearch() }, h('span', { html: SVG.search }), h('span', { class: 'tb-lbl' }, 'Taper ici pour rechercher')),
       ...list.filter((a) => open.has(a.id)).map((a) => h('button', { class: 'tb-app' + (a.id === current ? ' on' : ''), title: a.title, onclick: () => (a.id === current ? minimize(a.id) : show(a.id, 'taskbar')) }, h('span', { html: a.icon }), h('span', { class: 'tb-lbl' }, a.short || a.title))),
+      tray ? h('button', { class: 'tb-net ' + tray.net(), title: TRAY_TXT[tray.net()], 'aria-label': 'Réseau : ' + TRAY_TXT[tray.net()], html: TRAY_ICO, onclick: () => netFlyout() }) : null,
       h('span', { class: 'tb-clock' }, h('span', {}, t), h('span', {}, d)));
   }
 
@@ -141,13 +145,13 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
       const rows = [];
       const letters = {};
       const top = (server ? [['Accessoires Windows', 'folder'], ['Gestionnaire de serveur', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Windows PowerShell', 'app']]
-        : [['Accessoires Windows', 'folder'], ['Calculatrice', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Outlook', 'app'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Word', 'app']])
+        : [['Accessoires Windows', 'folder'], ['Calculatrice', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Outlook', 'app'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Windows PowerShell', 'folder'], ['Word', 'app']])
         .filter(([n, k]) => k !== 'folder' || folders[n] || n === 'Accessoires Windows');
       for (const [name, kind] of top) {
         const L = name[0];
         if (!letters[L]) { letters[L] = 1; rows.push(h('div', { class: 'sm-letter' }, L)); }
         if (kind === 'app') { const real = list.find((x) => x.title === name); rows.push(h('button', { class: 'sm-item', onclick: () => (real ? show(real.id, 'menu') : S.coach(`« ${name} » ne sert pas pour cette mission.`)) }, h('span', { class: 'sm-ico', html: real ? real.icon : '' }), name)); continue; }
-        if (kind === 'settings') { rows.push(h('button', { class: 'sm-item', onclick: () => S.coach('Les « Paramètres » existent aussi, mais les techniciens utilisent surtout le Panneau de configuration (dans « Système Windows »).') }, h('span', { class: 'sm-ico', html: SVG.gear }), name)); continue; }
+        if (kind === 'settings') { rows.push(h('button', { class: 'sm-item', onclick: () => (byId('wifi') ? show('wifi', 'menu') : S.coach('Les « Paramètres » existent aussi, mais les techniciens utilisent surtout le Panneau de configuration (dans « Système Windows »).')) }, h('span', { class: 'sm-ico', html: SVG.gear }), name)); continue; }
         const isOpen = opened.has(name);
         rows.push(h('button', { class: 'sm-item sm-folder', 'data-f': name, onclick: () => { if (isOpen) opened.delete(name); else { opened.add(name); focus = name; } draw(); } }, h('span', { class: 'sm-ico fold' }, '📁'), name, h('span', { class: 'sm-chev' }, isOpen ? '˄' : '˅')));
         if (isOpen) {
@@ -195,6 +199,16 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
     inp.focus({ preventScroll: true });
   }
 
+  // ---------- Icône réseau (en bas à droite) ----------
+  function netFlyout() {
+    if (!overlay.hidden && overlay.dataset.kind === 'net') return hideOverlay();
+    const s = tray.net();
+    S.emit('tray-net', { state: s });
+    overlay.dataset.kind = 'net';
+    overlay.replaceChildren(h('div', { class: 'net-fly' }, h('div', { class: 'nf-row' }, h('span', { class: 'tb-net ' + s, html: TRAY_ICO }), h('span', {}, h('b', {}, tray.name?.() || 'Ethernet'), h('small', {}, TRAY_TXT[s]))), h('button', { class: 'nf-link', onclick: () => { hideOverlay(); S.coach('Les « Paramètres réseau et Internet » montrent la même chose, en plus joli. Les techniciens vont plutôt dans « Connexions réseau » (ncpa.cpl).'); } }, 'Paramètres réseau et Internet')));
+    overlay.hidden = false;
+  }
+
   // ---------- Menu Windows + X (clic droit sur Démarrer) ----------
   function winX(via = 'clic droit') {
     S.emit('sh-winx', { via });
@@ -202,7 +216,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
     const items = [
       ['Applications et fonctionnalités'], ['Options d’alimentation'], ['Observateur d’événements'], ['Système'], ['Gestionnaire de périphériques'],
       ['Connexions réseau', no('Sur Windows 10 récent, ce menu ouvre l’application « Paramètres », pas la vraie fenêtre « Connexions réseau ». Les techniciens passent par ncpa.cpl ou le Panneau de configuration.')],
-      ['Gestion du disque'], ['Gestion de l’ordinateur'], null, ['Windows PowerShell'], ['Windows PowerShell (admin)'], null,
+      ['Gestion du disque'], ['Gestion de l’ordinateur'], null, ['Windows PowerShell', byId('ps') ? () => show('ps', 'winx') : null], ['Windows PowerShell (admin)', byId('ps') ? () => show('ps', 'winx') : null], null,
       ['Gestionnaire des tâches'], ['Paramètres'], ['Explorateur de fichiers', byId('explorer') ? () => show('explorer', 'winx') : null], ['Rechercher', () => openSearch()], ['Exécuter', () => openRun('winx')], null,
       ['Arrêter ou se déconnecter ›', no('Pas question d’éteindre le PC de l’accueil en pleine journée 😉')], ['Bureau', () => { hideOverlay(); if (current) minimize(current); }],
     ];
@@ -341,7 +355,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
   stage.addEventListener('click', (e) => { if (!overlay.hidden && !e.composedPath().includes(overlay)) hideOverlay(); });
   list.forEach(wire);
   drawIcons(); drawBar(); drawKeys();
-  const api = { el, show, openDialog, closeApp, isOpen: (id) => open.has(id), get current() { return current; }, openRun, toggleStart };
+  const api = { el, show, openDialog, closeApp, isOpen: (id) => open.has(id), get current() { return current; }, openRun, toggleStart, refresh: () => drawBar() };
   if (start) show(start, 'start');
   return api;
 }

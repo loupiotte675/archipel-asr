@@ -15,7 +15,7 @@ const consoleOk = (via, route) => (route === 'clic' ? via === 'fav' : via === 'r
 
 export default mission({
   id: 'reseau-z4-vlan',
-  island: 'reseau', zone: 3, minutes: 9,
+  island: 'reseau', zone: 7, n: 2, minutes: 9,
   title: 'Un réseau à part pour les téléphones',
   words: ['vlan', 'switch', 'poe', 'unifi'],
 

@@ -9,7 +9,7 @@ const INTRA = 'intranet.entreprise.local';
 
 export default mission({
   id: 'reseau-z3-dns',
-  island: 'reseau', zone: 2, minutes: 8,
+  island: 'reseau', zone: 5, n: 3, minutes: 8,
   title: 'L’intranet est introuvable',
   words: ['dns', 'nslookup', 'ipconfigall', 'ncpa'],
 

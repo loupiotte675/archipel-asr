@@ -40,7 +40,7 @@ function run(root, ctx, def) {
   const steps = h('div', { class: 'steps', 'aria-hidden': 'true' });
   const head = h('header', { class: 'm-head' },
     h('button', { class: 'btn ghost', onclick: ctx.onExit }, '✕ Quitter'),
-    h('div', { class: 'm-title' }, (ctx.flemme ? '😴 Mode flemme · ' : '') + `${ctx.islandName} · Zone ${def.zone + 1}`, h('b', {}, def.title)),
+    h('div', { class: 'm-title' }, (ctx.flemme ? '😴 Mode flemme · ' : '') + `${ctx.islandName} · ${ctx.zoneLabel || `Zone ${def.zone + 1}`}` + (def.boss ? ' · 👑 Boss' : ''), h('b', {}, def.title)),
     steps);
   const body = h('div', { class: 'm-body' });
   root.replaceChildren(head, body);
@@ -54,7 +54,7 @@ function run(root, ctx, def) {
 
   const t = def.ticket(v);
   const ticketCard = (status) => h('div', { class: 'ticket card' },
-    h('div', { class: 't-top' }, h('span', {}, `Ticket n° ${v.ticket || 2000 + def.zone * 137}`), h('span', { class: 'pill' + (status === 'Résolu' ? ' ok' : '') }, status)),
+    h('div', { class: 't-top' }, h('span', {}, `Ticket n° ${v.ticket || 2000 + def.zone * 137 + (def.n || 0) * 11}`), h('span', { class: 'pill' + (status === 'Résolu' ? ' ok' : '') }, status)),
     h('dl', { class: 't-fields' },
       h('dt', {}, 'Demandeur'), h('dd', {}, t.from),
       t.service ? [h('dt', {}, 'Service'), h('dd', {}, t.service)] : null,
@@ -200,9 +200,10 @@ function run(root, ctx, def) {
         h('div', { class: 'learned card' }, h('b', {}, 'Ce que tu viens de faire'), h('ol', {}, def.lesson(v).map((l) => h('li', {}, l)))),
         pathsCard('🧭 Les deux chemins à retenir', true),
         newWords,
+        ctx.next ? h('button', { class: 'btn primary big', onclick: ctx.next.go }, `Mission suivante : ${ctx.next.boss ? '👑 ' : ''}${ctx.next.title} →`) : null,
         h('div', { class: 'row' },
           h('button', { class: 'btn', onclick: ctx.replay }, '🔁 Rejouer (autre variante)'),
-          h('button', { class: 'btn primary', onclick: ctx.onExit }, '🗺️ Retour à la carte')),
+          h('button', { class: 'btn' + (ctx.next ? '' : ' primary'), onclick: ctx.onExit }, '🗺️ Retour à la carte')),
       ];
     },
   };
