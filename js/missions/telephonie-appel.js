@@ -7,6 +7,7 @@ import { callSchema } from '../schema.js';
 import { yealink, wazoPortal } from '../sim/phone.js';
 import { telVariant, telPbx, telPC, wazoSite, machines, wazoDeskCoach, openWazoObj, PATH_WAZO, WAZO } from './telephonie-common.js';
 import { h, pick, rint } from '../ui.js';
+import { de } from './common.js';
 
 const CAUSES = { cable: 'le câble branché dans la mauvaise prise du téléphone', trunk: 'le mot de passe de la ligne opérateur changé' };
 const forcedCause = () => { const k = new URLSearchParams(location.search).get('cause'); return CAUSES[k] ? k : null; };
@@ -14,7 +15,7 @@ const secret = () => `${'ABCDEFGHJKLMNPQRSTUVWXYZ'[rint(0, 23)]}${'abcdefghjkmnp
 
 export default mission({
   id: 'telephonie-z1-appel',
-  island: 'telephonie', zone: 0, minutes: 9,
+  island: 'telephonie', zone: 0, n: 1, minutes: 9,
   title: 'Le téléphone ne marche plus',
   words: ['ipbx', 'sip', 'trunk', 'poste'],
 
@@ -36,7 +37,7 @@ export default mission({
   schema: (v, st) => {
     const cableBad = v.cause === 'cable' && !st.fixed, trunkBad = v.cause === 'trunk' && !st.fixed;
     return callSchema({
-      phones: [{ name: `Poste de ${v.boss.first}`, l1: v.boss.ext, state: cableBad ? 'bad' : 'ok', link: cableBad && st.found ? 'bad' : 'ok' }, { name: `Poste de ${v.col.first}`, l1: v.col.ext, state: 'ok', link: 'ok' }],
+      phones: [{ name: `Poste ${de(v.boss.first)}`, l1: v.boss.ext, state: cableBad ? 'bad' : 'ok', link: cableBad && st.found ? 'bad' : 'ok' }, { name: `Poste ${de(v.col.first)}`, l1: v.col.ext, state: 'ok', link: 'ok' }],
       wazo: { l1: WAZO, l2: 'le standard', state: 'ok' },
       trunk: trunkBad && st.found ? 'bad' : 'ok',
       ext: { name: 'Un client', l1: 'extérieur', state: trunkBad ? 'bad' : 'neutral' },
@@ -60,7 +61,7 @@ export default mission({
     `Le portail du serveur Wazo : https://${WAZO}`,
   ],
   start: () => 'Aller voir le téléphone →',
-  where: (v) => `Bureau de ${v.boss.first} · son téléphone, puis ton PC`,
+  where: (v) => `Bureau ${de(v.boss.first)} · son téléphone, puis ton PC`,
   memo: (v) => fiche(v),
 
   sim(v, S) {
@@ -75,7 +76,7 @@ export default mission({
     const wz = wazoPortal({ S, pbx, services: [] });
     const pc = telPC({ S, v, sites: [wazoSite(v, wz.el)] });
     st.refresh = () => { tel.refresh(); wz.refresh(); };
-    return machines(S, [{ id: 'tel', label: `☎️ Téléphone de ${v.boss.first}`, el: tel.el }, { id: 'pc', label: '💻 Ton PC', el: pc.el }], 'tel').el;
+    return machines(S, [{ id: 'tel', label: `☎️ Téléphone ${de(v.boss.first)}`, el: tel.el }, { id: 'pc', label: '💻 Ton PC', el: pc.el }], 'tel').el;
   },
   react(e, v, st, S) {
     const cable = v.cause === 'cable';
@@ -95,7 +96,7 @@ export default mission({
     }
     if (wazoDeskCoach(e, v, st, S)) return;
     if (e.type === 'web-go' && e.ok && e.site === 'wazo' && st.wazoOpen && !st.found) S.coach(cable ? 'Voici le portail Wazo. Regarde « Utilisateurs » : la ligne de chacun est-elle connectée ?' : 'Voici le portail Wazo. Où se trouve le « pont » vers l’extérieur ? Regarde les lignes opérateur (☁️).');
-    if (e.type === 'wz-page' && e.page === 'users' && cable && !st.fixed) S.coach(`La ligne de ${v.boss.first} est « Non connecté » : Wazo ne voit pas son téléphone. Le serveur va bien (les autres sont connectés). Va voir le téléphone lui-même… et son câble !`);
+    if (e.type === 'wz-page' && e.page === 'users' && cable && !st.fixed) S.coach(`La ligne ${de(v.boss.first)} est « Non connecté » : Wazo ne voit pas son téléphone. Le serveur va bien (les autres sont connectés). Va voir le téléphone lui-même… et son câble !`);
     if (e.type === 'wz-page' && e.page === 'trunks') {
       if (cable) S.coach('La ligne opérateur est « Enregistré » : pas de coupure de ce côté.');
       else if (!st.fixed) { st.found = true; S.coach('Trouvé : « Échec : authentification refusée ». L’opérateur ne reconnaît plus le mot de passe de Wazo. Le nouveau est dans son mail (sur la fiche). Touche la ligne pour la modifier.'); }
@@ -119,7 +120,7 @@ export default mission({
     {
       text: 'Fais deux appels de test : un collègue (interne), puis l’extérieur.',
       solution: (v) => `Tape ${v.col.ext} › Envoyer, puis ${v.mobile.replace(/\s/g, '')} › Envoyer.`,
-      hints: [(v) => `Sur le clavier du téléphone, tape ${v.col.ext} (le poste de ${v.col.first}), puis « Envoyer ».`, (v) => `Puis l’extérieur : ton portable, ${v.mobile}.`],
+      hints: [(v) => `Sur le clavier du téléphone, tape ${v.col.ext} (le poste ${de(v.col.first)}), puis « Envoyer ».`, (v) => `Puis l’extérieur : ton portable, ${v.mobile}.`],
       done: (e, v, st) => e.type === 'ph-call' && st.tIn && st.tOut,
     },
     openWazoObj(),

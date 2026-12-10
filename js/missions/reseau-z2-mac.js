@@ -50,13 +50,14 @@ export function webCoach(e, v, st, S, names) {
 }
 
 // Le PC (bureau Windows) + Edge avec la console UniFi et/ou l'annuaire des fabricants.
-export function buildPC(v, S, { world, pc: pcOver = {}, model = null, lookup = false, show = ['cmd', 'net'], sites: more = [] } = {}) {
+export function buildPC(v, S, { world, pc: pcOver = {}, model = null, lookup = false, show = ['cmd', 'net'], sites: more = [], hidden = [] } = {}) {
   const pc = { host: v.host, user: v.user.login.split('.')[0], mac: v.mac, wmac: v.wmac, ll: v.ll, apipa: v.apipa, cable: true, mode: 'dhcp', state: 'ok', dnsMode: 'auto', dns: [], ...pcOver };
   const sites = [], favorites = [];
   let uf = null;
   if (model) { uf = unifi({ S, model, start: 'dashboard' }); sites.push({ id: 'unifi', title: 'UniFi Network', url: `https://${v.gw}`, el: uf.el, match: (u) => u === cleanUrl(v.gw) }); favorites.push({ label: 'UniFi Network', url: `https://${v.gw}` }); }
   if (lookup) { sites.push({ id: 'oui', title: 'MAC Vendor Lookup', url: `https://${MACSITE}`, el: ouiSite(S), match: (u) => u === MACSITE || u === 'www.' + MACSITE }); favorites.push({ label: 'MAC Vendor Lookup', url: `https://${MACSITE}` }); }
   for (const s of more) { sites.push(s); favorites.push({ label: s.title, url: s.url }); }
+  for (const s of hidden) sites.push(s);
   favorites.push({ label: 'Intranet', url: 'intranet.entreprise.local' });
   const web = sites.length ? edge({ S, sites, favorites }) : null;
   let net = null;

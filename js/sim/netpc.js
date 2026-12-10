@@ -94,7 +94,7 @@ export function netPC({ S, pc, world, start = 'cmd', show = ['cmd', 'net'], desk
     const internalName = fq.endsWith('.local') || fq.endsWith(world.suffix);
     let ip = null, auth = false;
     if (internalName) { if (info.internal) { ip = world.records[fq] || null; auth = true; } }
-    else if (!info.internal || world.internet) ip = KNOWN[fq] || fakePublic(fq);
+    else if (!info.internal || world.internet) ip = world.records[fq] || KNOWN[fq] || (world.nx?.includes(fq) ? null : fakePublic(fq)); // nx : noms qui n'existent pas
     return ip ? { fq, srv, srvName: info.name, ip, auth } : { fq, srv, srvName: info.name, fail: 'nx' };
   }
 

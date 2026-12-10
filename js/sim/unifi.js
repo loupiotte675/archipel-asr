@@ -32,7 +32,8 @@ export function unifi({ S, model, start = 'devices' }) {
   const netOf = (name) => model.networks.find((n) => n.name === name) || model.networks[0];
   const colorOf = (name) => NET_COLORS[model.networks.findIndex((n) => n.name === name) % NET_COLORS.length];
   const prefix3 = (ip) => ip.split('.').slice(0, 3).join('.');
-  const clientIp = (cl) => cl.ip || `${prefix3(netOf(model.ports[cl.port]?.network).gw)}.${cl.host}`;
+  const cnet = (cl) => (typeof cl.net === 'function' ? cl.net() : cl.net) || model.ports[cl.port]?.network; // un téléphone peut être dans le VLAN voix du port
+  const clientIp = (cl) => (typeof cl.ip === 'function' ? cl.ip() : cl.ip) || `${prefix3(netOf(cnet(cl)).gw)}.${cl.host}`;
   const subnetOf = (n) => `${prefix3(n.gw)}.0/${n.prefix}`;
 
   function render() {
@@ -68,11 +69,11 @@ export function unifi({ S, model, start = 'devices' }) {
     },
 
     clients: () => {
-      S.emit('uf-clients', { list: model.clients.filter((c) => powered(c)).map((cl) => ({ name: cl.name, mac: cl.mac, port: cl.port, sw: cl.sw, kind: cl.kind, network: model.ports[cl.port]?.network, ip: clientIp(cl) })) });
+      S.emit('uf-clients', { list: model.clients.filter((c) => powered(c)).map((cl) => ({ name: cl.name, mac: cl.mac, port: cl.port, sw: cl.sw, kind: cl.kind, network: cnet(cl), ip: clientIp(cl) })) });
       const list = h('div', { class: 'uf-list' },
         h('div', { class: 'uf-row head c4' }, h('span', {}, L('Name', 'nom')), h('span', {}, L('Network', 'réseau')), h('span', {}, L('IP Address', 'adresse IP')), h('span', {}, L('Uplink', 'branché sur'))),
         model.clients.filter((c) => powered(c)).map((cl) => {
-          const n = model.ports[cl.port]?.network;
+          const n = cnet(cl);
           return h('button', { class: 'uf-row c4' + (selClient === cl ? ' sel' : ''), type: 'button', onclick: () => { selClient = cl; render(); S.emit('uf-client-open', { mac: cl.mac, name: cl.name }); } },
             h('span', { class: 'cl' }, h('span', { html: ICON[cl.kind === 'phone' ? 'phone' : 'pc'] }), h('span', {}, h('b', {}, cl.name || cl.mac), cl.mac ? h('small', { class: 'mono uf-mac' }, cl.mac) : null)),
             h('span', {}, h('i', { class: 'dot', style: `background:${colorOf(n)}` }), n), h('span', { class: 'mono' }, clientIp(cl)), h('span', {}, `${cl.sw ? cl.sw + ' · ' : ''}Port ${cl.port}`));
@@ -386,17 +387,19 @@ export function unifi({ S, model, start = 'devices' }) {
       const native = h('select', { class: 'uf-in' }, model.networks.map((n) => h('option', { value: n.name, selected: n.name === first.network }, `${n.name} (${n.vlan})`)));
       const tagged = h('select', { class: 'uf-in' }, ['Allow All', 'Block All'].map((t) => h('option', { selected: (first.tagged || 'Allow All') === t }, t)));
       const poe = h('select', { class: 'uf-in' }, [['on', 'PoE+'], ['off', 'Off']].map(([val, t]) => h('option', { value: val, selected: (first.poe === false ? 'off' : 'on') === val }, t)));
+      const voice = model.voice ? h('select', { class: 'uf-in' }, [['', 'None'], ...model.networks.filter((n) => n.vlan !== 1).map((n) => [n.name, `${n.name} (${n.vlan})`])].map(([val, t]) => h('option', { value: val, selected: (first.voice || '') === val }, t))) : null;
       const cl1 = ports.length === 1 ? model.clients.find((x) => x.port === ports[0]) : null;
       form = h('div', { class: 'uf-form' },
         h('div', { class: 'uf-bar' }, h('b', {}, ports.length === 1 ? `Port ${ports[0]}` : `${ports.length} ports selected (${ports.join(', ')})`)),
         ports.length === 1 ? h('p', { class: 'uf-help' }, cl1 ? `Branché : ${cl1.name}${cl1.poeW ? ` · PoE : ${powered(cl1) ? cl1.poeW + ' W' : '0 W (éteint ⚠️)'}` : ''}` : 'Rien n’est branché sur ce port.') : null,
         field(L('Primary Network (Native VLAN)', 'réseau principal du port'), native, 'Le réseau dans lequel arrive l’appareil branché sur ce port (sans étiquette).'),
         field(L('Tagged VLAN Management', 'VLAN étiquetés'), tagged, '« Allow All » : le port transporte AUSSI les autres VLAN, avec une étiquette (pour une borne Wi-Fi ou un autre switch). « Block All » : seulement le réseau principal.'),
+        voice ? field(L('Voice Network', 'réseau voix'), voice, 'Le réseau annoncé aux téléphones par LLDP : le téléphone se met tout seul dans ce VLAN (étiqueté), le PC branché derrière reste dans le réseau principal.') : null,
         field('PoE', poe, 'PoE+ : le port donne aussi le courant (téléphones, bornes Wi-Fi). Off : pas de courant.'),
         h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), () => {
-          for (const p of ports) Object.assign(model.ports[p], { network: native.value, tagged: tagged.value, poe: poe.value === 'on' });
+          for (const p of ports) Object.assign(model.ports[p], { network: native.value, tagged: tagged.value, poe: poe.value === 'on', ...(voice ? { voice: voice.value } : {}) });
           selPorts.clear(); render();
-          S.emit('uf-ports-applied', { ports, network: native.value, tagged: tagged.value, poe: poe.value === 'on' });
+          S.emit('uf-ports-applied', { ports, network: native.value, tagged: tagged.value, poe: poe.value === 'on', voice: voice?.value });
         }, 'primary')));
     }
     return h('div', {}, grid, legend, form);

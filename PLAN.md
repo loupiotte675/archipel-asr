@@ -209,8 +209,8 @@ Les deux chemins : **clic** = menu Démarrer › Outils d'administration, Gestio
 - Z7 Scan vers dossier (partage SMB, compte, droits) et vers e-mail (SMTP Microsoft 365, port 587).
 - Z8 Dépannage (déjà faite : file bloquée, spouleur) : hors ligne, bourrage, toner, mauvais pilote.
 
-## 4. Téléphonie — l'île des antennes (🚧 prioritaire depuis le 2026-12-10 — plan détaillé, à valider)
-9 zones · 54 missions (dont 9 boss) · environ 11 à 13 heures. 👑 = boss de la zone. « déjà faite » = mission existante, rangée ici.
+## 4. Téléphonie — l'île des antennes (✅ construite et testée, v11)
+9 zones · 53 missions (dont 9 boss) · environ 11 à 13 heures. 👑 = boss de la zone. « déjà faite » = mission existante, rangée ici.
 Les deux chemins : **clic** = menu Démarrer › Edge › favori ★ (Wazo, 3CX, page du téléphone), menus du téléphone avec ses touches · **raccourci** = ⊞ + R puis l'adresse (`https://wazo.entreprise.local`, `https://IP-du-téléphone`), invite de commandes / PowerShell (`ping`, `nslookup`, `Test-NetConnection -Port 5060`, `arp -a`) et codes du téléphone (`*97`, `#`).
 
 ### Zone 0 — Les bases
@@ -268,14 +268,14 @@ Les deux chemins : **clic** = menu Démarrer › Edge › favori ★ (Wazo, 3CX,
 2. **Les horaires d'ouverture** — en dehors des heures, le message de fermeture.
 3. **Les jours fériés** — ajouter une fermeture exceptionnelle.
 4. **Le message d'attente** — enregistrer ou téléverser un message.
-5. 👑 **Le 1er mai** — le standard sonne alors que l'entreprise est fermée, et la touche 2 mène au mauvais service.
+5. 👑 **Fermé pour les fêtes** — message de fermeture (WAV, pas MP3), jours fériés 25/12 et 01/01, « sans touche » vide dans le menu vocal.
 
 ### Zone 7 — Qualité des appels
 1. **Les codecs** — G.711 (qualité, bande passante), G.729 (économe), Opus. *Comparaison : la photo en grand format ou compressée.*
 2. **La voix hachée** — perte de paquets, gigue, latence : lire les statistiques de l'appel.
 3. **On n'entend pas l'autre (son à sens unique)** — le NAT et le SIP ALG du routeur.
-4. **L'écho** — combiné, casque, volume.
-5. 👑 **« On s'entend mal depuis lundi »** — QoS désactivée, codec forcé, SIP ALG réactivé.
+4. ~~L'écho~~ — rangé dans le boss (exercice « symptôme → cause » + question sur l'écho).
+5. 👑 **Le nouveau routeur, le nouvel opérateur** — erreur 488 (aucun codec commun) + son à sens unique (SIP ALG).
 
 ### Zone 8 — 3CX
 1. **La console 3CX** — la retrouver (clic : favori ★ 3CX ; raccourci : ⊞ + R adresse), comparer avec Wazo.
@@ -283,7 +283,7 @@ Les deux chemins : **clic** = menu Démarrer › Edge › favori ★ (Wazo, 3CX,
 3. **Le trunk 3CX** — modèle d'opérateur, identifiants, état.
 4. **Les règles entrantes et sortantes** — quelle SDA va où, quel préfixe sort par quel trunk.
 5. **L'application mobile et le softphone** — QR code de provisioning, appels depuis le portable.
-6. 👑 **La migration Wazo → 3CX** — recréer 3 postes, le trunk, le groupe de l'accueil et la règle entrante.
+6. 👑 **La migration Wazo → 3CX** — la Direction : recopier 2 postes (numéros et MAC lus dans Wazo), le groupe 640 et la règle entrante, tester au portable.
 
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
@@ -326,7 +326,8 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - ✅ Moteur : zones à plusieurs missions, boss, exercices (trier, ranger, binaire, questions, choix), progression.
 - ✅ Île Réseau agrandie : 9 zones, 56 missions (dont 5 déjà faites), toutes testées (cache archipel-v9). Ensuite : Windows & GPO.
 - ✅ Île Windows & GPO agrandie : 9 zones, 54 missions, toutes testées sur les deux chemins (cache archipel-v10).
-- 🚧 Île Téléphonie agrandie (priorité demandée le 2026-12-10) · ⬜ Imprimantes agrandie.
+- ✅ Île Téléphonie agrandie : 9 zones, 53 missions, toutes testées sur les deux chemins (cache archipel-v11).
+- ⬜ Prochaine étape (ordre prévu) : Imprimantes agrandie.
 - ⬜ Îles 5 à 14.
 
 ### Missions déjà faites (19), avec les règles bureau + 2 chemins + comprendre + trouver
@@ -351,3 +352,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-10 : île Windows & GPO entièrement construite : 9 zones, 54 missions, un boss par zone, testées sur les deux chemins. Nouveaux outils simulés : stratégie de mots de passe et observateur d'événements (4740), étendues de groupes et AGDLP, délégation de contrôle, héritage et filtrage des GPO (bloquer, appliqué, gpresult), profils (sysdm.cpl, profil temporaire), dossier de base, redirection de dossiers, sécurité avancée NTFS (héritage, propriétaire, accès effectif), Services de fichiers (ABE), PowerShell SMB et icacls. Mise en ligne (cache archipel-v10).
 - 2026-12-10 : demande de l'utilisateur : Téléphonie en priorité (Wazo, trunks, Yealink, 3CX), puis reprise de l'ordre prévu.
 - 2026-12-10 : plan détaillé de l'île Téléphonie écrit (9 zones, 54 missions : Wazo, trunks SIP, Yealink, 3CX), présenté à l'utilisateur, en attente de validation.
+- 2026-12-10 : île Téléphonie entièrement construite : 9 zones, 53 missions (34 nouvelles), un boss par zone, testées sur les deux chemins. Nouveautés dans les simulateurs : stratégie de sonnerie visible dans le déroulé d'un appel, fichiers son à téléverser par mission, page « Routeur » (SIP ALG), console 3CX branchée (postes, téléphones, trunk, règles, QR code). L'écho est traité dans le boss de la zone 7 au lieu d'une mission à part. Les 4 anciennes missions gardent leur identifiant (progression conservée). Correction : « de Antoine » → « d’Antoine » partout dans l'île. Version 11.

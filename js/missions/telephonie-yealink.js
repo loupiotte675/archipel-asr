@@ -7,12 +7,13 @@ import { yealink, yealinkWeb, wazoPortal } from '../sim/phone.js';
 import { cleanUrl } from '../sim/browser.js';
 import { telVariant, telPbx, telPC, wazoSite, machines, wazoDeskCoach, openWazoObj, PATH_WAZO, WAZO, newMac } from './telephonie-common.js';
 import { h, pick, rint } from '../ui.js';
+import { de } from './common.js';
 
 const webOk = (via, route) => (route === 'clic' ? via === 'bar' : via === 'run');
 
 export default mission({
   id: 'telephonie-z3-yealink',
-  island: 'telephonie', zone: 2, minutes: 10,
+  island: 'telephonie', zone: 4, n: 1, minutes: 10,
   title: 'Configurer le téléphone à la main',
   words: ['sip', 'enregistrement', 'ipbx'],
 
@@ -27,11 +28,11 @@ export default mission({
     subject: 'Mon téléphone a tout oublié',
     message: [`Bonjour, j’ai appuyé trop longtemps sur un bouton et mon téléphone s’est « remis à zéro ». Il affiche « Pas de service ». Le prestataire dit qu’il faut le reconfigurer à la main, il n’est plus géré automatiquement. Tu peux m’aider ?`, fiche(v)],
     short: 'Remets le compte SIP dans le téléphone, par sa page web.',
-    solved: `Le téléphone de ${v.u.first} est de nouveau enregistré sur Wazo.`,
+    solved: `Le téléphone ${de(v.u.first)} est de nouveau enregistré sur Wazo.`,
   }),
   intro: () => '🧭 Il te faudra : l’adresse du téléphone (sur son écran), ses identifiants SIP (dans Wazo), puis sa page web. Sur ton PC, tu pars du bureau.',
   schema: (v, st) => callSchema({
-    phones: [{ name: `Poste de ${v.u.first}`, l1: v.u.ext, state: st.reg ? 'ok' : 'bad', link: st.reg ? 'ok' : 'bad' }, { name: `Poste de ${v.col.first}`, l1: v.col.ext, state: 'ok', link: 'ok' }],
+    phones: [{ name: `Poste ${de(v.u.first)}`, l1: v.u.ext, state: st.reg ? 'ok' : 'bad', link: st.reg ? 'ok' : 'bad' }, { name: `Poste ${de(v.col.first)}`, l1: v.col.ext, state: 'ok', link: 'ok' }],
     wazo: { l1: WAZO, l2: st.reg ? `${v.u.ext} enregistré ✓` : `${v.u.ext} absent`, state: 'ok' },
     trunk: 'ok', ext: { name: 'Extérieur', l1: '', state: 'neutral' }, flow: st.called ? 'internal' : null,
   }),
@@ -53,7 +54,7 @@ export default mission({
     'Dans la page du téléphone : Compte › Enregistrement. Le « Nom d’enregistrement » ET le « Nom d’utilisateur », c’est le même identifiant SIP.',
   ],
   start: () => 'Aller voir le téléphone →',
-  where: (v) => `Bureau de ${v.u.first} · son téléphone, puis ton PC`,
+  where: (v) => `Bureau ${de(v.u.first)} · son téléphone, puis ton PC`,
   memo: (v) => fiche(v),
 
   sim(v, S) {
@@ -70,7 +71,7 @@ export default mission({
     const wz = wazoPortal({ S, pbx, services: [] });
     const pc = telPC({ S, v, sites: [wazoSite(v, wz.el), { id: 'yealink', title: `Yealink ${phone.model}`, url: `http://${phone.ip}`, el: yw.el, match: (u) => u === cleanUrl(phone.ip) }] });
     st.refresh = () => { tel.refresh(); wz.refresh(); };
-    return machines(S, [{ id: 'tel', label: `☎️ Téléphone de ${v.u.first}`, el: tel.el }, { id: 'pc', label: '💻 Ton PC', el: pc.el }], 'tel').el;
+    return machines(S, [{ id: 'tel', label: `☎️ Téléphone ${de(v.u.first)}`, el: tel.el }, { id: 'pc', label: '💻 Ton PC', el: pc.el }], 'tel').el;
   },
   react(e, v, st, S) {
     const r = v.route;

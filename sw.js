@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v10';
+const CACHE = 'archipel-v11';
 const FILES = [
   './',
   'index.html',
@@ -35,6 +35,15 @@ const FILES = [
   'js/missions/telephonie-groupe.js',
   'js/missions/telephonie-wazo.js',
   'js/missions/telephonie-yealink.js',
+  'js/missions/telephonie-z0-bases.js',
+  'js/missions/telephonie-z1-reseau.js',
+  'js/missions/telephonie-z2-wazo.js',
+  'js/missions/telephonie-z3-trunks.js',
+  'js/missions/telephonie-z4-yealink.js',
+  'js/missions/telephonie-z5-groupes.js',
+  'js/missions/telephonie-z6-svi.js',
+  'js/missions/telephonie-z7-qualite.js',
+  'js/missions/telephonie-z8-3cx.js',
   'js/missions/windows-common.js',
   'js/missions/windows-gpo-lecteur.js',
   'js/missions/windows-nouveau.js',
@@ -63,6 +72,7 @@ const FILES = [
   'js/sim/phone.js',
   'js/sim/printing.js',
   'js/sim/shell.js',
+  'js/sim/threecx.js',
   'js/sim/unifi.js',
   'js/sim/wifi.js',
   'js/sim/win.js',

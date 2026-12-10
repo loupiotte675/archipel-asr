@@ -745,7 +745,7 @@ button.uf-row:hover, .uf-row.sel { background: #f0f6ff; }
 .wz-row { display: grid; gap: 6px; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-top: 1px solid #eef1f4; background: #fff; text-align: left; font: inherit; color: inherit; }
 .wz-row.head { border-top: 0; background: #fafbfc; color: #6b7a88; font-size: 12px; }
 button.wz-row:hover { background: #fff4f0; }
-.wz-row.u5 { grid-template-columns: 1.5fr 1.2fr .7fr 1fr .7fr; } .wz-row.u4 { grid-template-columns: 1.3fr 1fr 1.2fr 1fr; } .wz-row.u2 { grid-template-columns: 1fr 1.4fr; }
+.wz-row.u5 { grid-template-columns: 1.5fr 1.2fr .7fr 1fr .7fr; } .wz-row.u4 { grid-template-columns: 1.3fr 1fr 1.2fr 1fr; } .wz-row.u2 { grid-template-columns: 1fr 1.4fr; } .wz-row.u3 { grid-template-columns: 1fr 1.4fr 1fr; }
 .wz-row span { min-width: 0; overflow-wrap: anywhere; }
 .wz-ok { color: #2f8a4c; font-weight: 600; } .wz-bad { color: #b8483c; font-weight: 600; } .wz-mut { color: #6b7a88; }
 .wz-empty { padding: 10px; color: #6b7a88; }
@@ -766,7 +766,7 @@ button.wz-row:hover { background: #fff4f0; }
   .wz-main { flex-direction: column; }
   .wz-nav { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid #e1e6ea; }
   .wz-nav button { flex-direction: column; min-width: 74px; text-align: center; font-size: 10.5px; }
-  .wz-row.u5, .wz-row.u4 { grid-template-columns: 1fr 1fr; }
+  .wz-row.u5, .wz-row.u4, .wz-row.u3 { grid-template-columns: 1fr 1fr; }
   .wz-row.head { display: none; }
   .yl-keys { grid-template-columns: 1fr; justify-items: center; }
 }
@@ -956,3 +956,19 @@ button.np-mi:hover { background: #e5f1fb; } .np-mi.off { color: #888; }
 .fsm-nav > div { padding: 4px 6px; cursor: pointer; border-radius: 3px; }
 .fsm-nav > div.on { background: #dcebfb; font-weight: 600; }
 .smgr-nav > div:last-child { cursor: pointer; }
+/* Téléphonie : compléments (renvois, menus vocaux, horaires, portable) */
+.wz-btn.danger { background: #fff1f0; border-color: #e5484d; color: #c0262c; }
+.wz-checks.row { display: flex; flex-wrap: wrap; gap: 4px 12px; max-height: none; }
+.mob-when { width: 100%; margin: 4px 0; font-size: 12px; }
+.yl-dss { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.yl-blf { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; background: #2b3a2f; color: #d8f5d0; border-radius: 4px; padding: 1px 6px; }
+.yl-blf i { width: 8px; height: 8px; border-radius: 50%; background: #666; }
+.yl-blf.idle i { background: #35d04a; } .yl-blf.busy i { background: #ff4a3d; }
+.yl-mid.off { background: #111; min-height: 80px; }
+.yw-dss { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 4px 6px; align-items: center; font-size: 12px; }
+.tcx .wz-top.tcx-top { background: #0b3a66; color: #fff; } .tcx .wz-top .wz-mut { color: #b9d2ea; }
+.tcx .wz-logo.tcx-logo { background: #fff; color: #0b3a66; font-size: 11px; width: auto; padding: 0 5px; }
+.tcx .wz-nav button.on { background: #e3f0fc; color: #0b5ea8; }
+.tcx .wz-btn.primary { background: #0b6fd0; border-color: #0b6fd0; }
+.tcx-qr { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.tcx-qr .qr { width: 84px; height: 84px; flex: none; background: repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / 14px 14px; border: 6px solid #fff; outline: 1px solid #ccc; }

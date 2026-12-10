@@ -31,19 +31,21 @@ export const newMac = randMac;
 export function telPbx(v, extra = {}) {
   return makePbx({
     host: WAZO, ip: v.wazoIp, users: v.users.map((u) => ({ ...u, line: u.line && { ...u.line } })),
-    devices: v.users.map((u) => ({ mac: u.line.device, model: 'Yealink T54W' })),
+    devices: v.users.filter((u) => u.line?.device).map((u) => ({ mac: u.line.device, model: 'Yealink T54W' })),
     dids: v.dids, trunk: { name: 'Opérateur SIP', host: 'sip.operateur.fr', user: v.opUser || 'ent-0184', opUser: v.opUser || 'ent-0184', secret: 'ok' }, opSecret: 'ok',
     ...extra,
   });
 }
 
 // Le PC du technicien, avec Edge (favori Wazo) ; ⊞ + R accepte une adresse web.
-export function telPC({ S, v, sites, favorites }) {
+export function telPC({ S, v, sites, favorites, world: wx = {}, show = ['cmd'] }) {
   const web = edge({ S, sites, favorites: favorites || [{ label: 'Wazo', url: `https://${WAZO}` }, { label: 'Intranet', url: 'intranet.entreprise.local' }] });
   const pc = { host: 'PC-TECH-01', user: 'technicien', mac: v.mac, ll: v.ll, cable: true, mode: 'dhcp', state: 'ok', dnsMode: 'auto', dns: [] };
   const world = officeWorld(v);
   world.hosts[v.wazoIp] = { name: 'wazo', ttl: 64 };
   world.records[WAZO] = v.wazoIp;
+  Object.assign(world.hosts, wx.hosts || {}); Object.assign(world.records, wx.records || {});
+  if (wx.nx) world.nx = wx.nx;
   let net = null;
   const runAny = (text) => {
     const t = text.trim();
@@ -51,7 +53,7 @@ export function telPC({ S, v, sites, favorites }) {
     net.desk.show('edge', 'run'); web.go(t, 'run');
     return true;
   };
-  net = netPC({ S, pc, world, show: ['cmd'], desk: { runAny }, extraApps: [web.app] });
+  net = netPC({ S, pc, world, show, desk: { runAny }, extraApps: [web.app] });
   return { el: net.el, desk: net.desk, web };
 }
 export const wazoSite = (v, el) => ({ id: 'wazo', title: 'Wazo', url: `https://${WAZO}`, el, match: (u) => u === WAZO || u === cleanUrl(v.wazoIp) });
@@ -93,3 +95,37 @@ export function openWazoObj() {
   };
 }
 export const pickOf = pick;
+
+// ---------- Ajouts de l'île agrandie ----------
+export const TCX = 'entreprise.my3cx.fr';
+// Ouvrir un site web (Wazo, 3CX, page d'un téléphone, UniFi) par le chemin du jour : favori d'Edge, ou ⊞ + R + adresse.
+export function siteObj(id, label, url, { pre = 'Sur ton PC : ' } = {}) {
+  return {
+    text: (v) => (v.route === 'clic' ? `${pre}ouvre ${label} en cliquant (Edge › favori).` : `${pre}ouvre ${label} avec ⊞ Windows + R.`),
+    solution: (v) => (v.route === 'clic' ? `⊞ Démarrer › Microsoft Edge › favori ★ ${label}.` : `⊞ Windows + R › ${typeof url === 'function' ? url(v) : url} › OK.`),
+    hints: [(v) => (v.route === 'clic' ? 'Edge est dans le menu Démarrer. Les favoris sont sous la barre d’adresse.' : 'Sous le bureau : « ⊞ Windows » puis « R ».'), (v) => (v.route === 'clic' ? `Le favori « ★ ${label} ».` : `Tape ${typeof url === 'function' ? url(v) : url} puis OK.`)],
+    done: (e, v) => e.type === 'web-go' && e.ok && e.site === id && wazoOk(e.via, v.route),
+  };
+}
+export function siteCoach(e, v, st, S, id, label, hello) {
+  const r = v.route;
+  (st.open ||= {});
+  if (st.open[id]) return false;
+  if (e.type === 'sh-start' && r === 'clic') { S.coach('Le menu Démarrer est ouvert : touche « Microsoft Edge ».'); return true; }
+  if (e.type === 'sh-run-open' && r === 'clic') { S.coach(`Exécuter, c’est le chemin des raccourcis. Aujourd’hui, on clique : Edge, puis le favori « ★ ${label} ».`); return true; }
+  if (e.type === 'sh-run' && !e.ok) { S.coach(`Windows ne connaît pas « ${e.text} ». Une adresse web commence par https://`); return true; }
+  if (e.type === 'app-open' && e.id === 'edge' && e.via !== 'run' && e.via !== 'taskbar') { S.coach(r === 'clic' ? `Voici Edge. Dans la barre des favoris, touche « ★ ${label} ».` : 'Aujourd’hui, on s’entraîne au raccourci : ferme Edge (✕), puis ⊞ Windows + R et l’adresse.'); return true; }
+  if (e.type === 'web-go' && e.ok && e.site === id) {
+    if (wazoOk(e.via, r)) { st.open[id] = true; if (hello) S.coach(typeof hello === 'function' ? hello(v) : hello); return true; }
+    S.coach(r === 'clic' ? `Ça marche aussi ! Mais aujourd’hui, on clique : Edge › favori « ★ ${label} ».` : 'Ça marche aussi ! Mais aujourd’hui, on s’entraîne au raccourci : ⊞ Windows + R et l’adresse.');
+    return true;
+  }
+  return false;
+}
+// Un téléphone Yealink tout prêt pour la ligne d'un utilisateur (provisionné par Wazo).
+export function deskPhone(u, o = {}) {
+  return { model: 'T54W', vlan: 20, mac: u?.line?.device || randMac(), sn: `${rint(100000, 999999)}${rint(100000, 999999)}`, ip: `192.168.20.${rint(30, 90)}`, mask: '255.255.255.0', gw: '192.168.20.1', cable: 'internet', provisioned: true, account: { on: false, label: '', display: '', user: '', auth: '', pass: '', server: '', port: '5060' }, ...o };
+}
+export const exObj = (id, text, solution, hints) => ({ text, solution, hints: hints || ['Chaque erreur affiche une explication : lis-la.', 'Relis la comparaison et les notes de la fiche.'], done: (e) => e.type === 'ex-done' && e.id === id });
+export const userOf = (v, svc) => v.users.find((u) => u.service === svc);
+export const fname = (u) => `${u.first} ${u.last}`;

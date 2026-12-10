@@ -6,12 +6,13 @@ import { yealink, wazoPortal } from '../sim/phone.js';
 import { telVariant, telPbx, telPC, wazoSite, machines, wazoDeskCoach, openWazoObj, PATH_WAZO, WAZO, RANGES, rangeOf, newMac } from './telephonie-common.js';
 import { people, plain } from './common.js';
 import { h, pick, rint } from '../ui.js';
+import { de } from './common.js';
 
 const inRange = (ext, svc) => { const b = rangeOf(svc); return +ext >= b && +ext <= b + 99; };
 
 export default mission({
   id: 'telephonie-z2-wazo',
-  island: 'telephonie', zone: 1, minutes: 9,
+  island: 'telephonie', zone: 2, n: 1, minutes: 9,
   title: 'Un poste pour le nouvel arrivant',
   words: ['ipbx', 'poste', 'sip', 'mac', 'provisioning'],
 
@@ -33,7 +34,7 @@ export default mission({
   }),
   intro: () => '🧭 Le téléphone est déjà branché. Tout se passe dans le portail Wazo, sur ton PC (tu pars du bureau). Mais il te faudra une info écrite sur le téléphone.',
   schema: (v, st) => callSchema({
-    phones: [{ name: `Poste de ${v.nu.first}`, l1: st.ext || '?', state: st.reg ? 'ok' : 'bad', link: 'ok' }, { name: `Poste de ${v.col.first}`, l1: v.col.ext, state: 'ok', link: 'ok' }],
+    phones: [{ name: `Poste ${de(v.nu.first)}`, l1: st.ext || '?', state: st.reg ? 'ok' : 'bad', link: 'ok' }, { name: `Poste ${de(v.col.first)}`, l1: v.col.ext, state: 'ok', link: 'ok' }],
     wazo: { l1: WAZO, l2: st.created ? `${v.nu.first} créé ✓` : `${v.nu.first} inconnu`, state: st.created ? 'ok' : 'bad' },
     trunk: 'ok', ext: { name: 'Extérieur', l1: '', state: 'neutral' }, flow: st.called ? 'internal' : null,
   }),
@@ -52,7 +53,7 @@ export default mission({
     'Puis on associe le téléphone à la ligne, grâce à son adresse MAC (sur son étiquette). Attention : plusieurs téléphones neufs attendent dans Wazo !',
   ],
   start: () => 'Aller sur mon PC →',
-  where: (v) => `Bureau de ${v.nu.first} (service ${v.service}) · son téléphone, et ton PC`,
+  where: (v) => `Bureau ${de(v.nu.first)} (service ${v.service}) · son téléphone, et ton PC`,
   memo: (v) => fiche(v),
 
   sim(v, S) {
@@ -74,7 +75,7 @@ export default mission({
     const wz = wazoPortal({ S, pbx, validate, services: RANGES.map((r) => r[0]) });
     const pc = telPC({ S, v, sites: [wazoSite(v, wz.el)] });
     st.refresh = () => { tel.refresh(); wz.refresh(); };
-    return machines(S, [{ id: 'pc', label: '💻 Ton PC', el: pc.el }, { id: 'tel', label: `☎️ Téléphone de ${v.nu.first}`, el: tel.el }], 'pc').el;
+    return machines(S, [{ id: 'pc', label: '💻 Ton PC', el: pc.el }, { id: 'tel', label: `☎️ Téléphone ${de(v.nu.first)}`, el: tel.el }], 'pc').el;
   },
   react(e, v, st, S) {
     if (e.type === 'ph-see' && e.key === 'mac' && !st.mac) { st.mac = true; S.coach('Note bien cette adresse MAC : c’est elle qui dira à Wazo « ce téléphone-là, c’est celui de ' + v.nu.first + ' ».'); }
@@ -91,7 +92,7 @@ export default mission({
       if (e.user !== st.created) S.coach('Attention, ce n’est pas l’utilisateur que tu viens de créer !');
       else if (!e.mac) S.coach('Aucun appareil choisi. Choisis l’adresse MAC lue sur le téléphone.');
       else if (e.mac !== v.newMac) S.coach('Ce n’est pas la bonne adresse MAC : c’est un autre téléphone neuf, encore dans son carton. Compare avec l’étiquette du téléphone de ' + v.nu.first + '.');
-      else { st.reg = true; S.coach(`Associé ✓ Wazo envoie la configuration au téléphone (provisioning). Va voir le téléphone de ${v.nu.first} : il doit afficher son numéro. Puis appelle ${v.col.first} (${v.col.ext}).`); }
+      else { st.reg = true; S.coach(`Associé ✓ Wazo envoie la configuration au téléphone (provisioning). Va voir le téléphone ${de(v.nu.first)} : il doit afficher son numéro. Puis appelle ${v.col.first} (${v.col.ext}).`); }
     }
     if (e.type === 'ph-call') {
       if (e.res.ok && e.res.kind === 'internal') { st.called = true; S.coach(`Ça sonne chez ${v.col.first} ✓ Le nouveau poste marche.`); }

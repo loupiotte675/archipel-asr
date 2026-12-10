@@ -6,12 +6,13 @@ import { callSchema } from '../schema.js';
 import { wazoPortal, mobile, num } from '../sim/phone.js';
 import { telVariant, telPbx, telPC, wazoSite, machines, wazoDeskCoach, openWazoObj, PATH_WAZO, WAZO } from './telephonie-common.js';
 import { h, pick } from '../ui.js';
+import { de } from './common.js';
 
 const isGroupExt = (x) => /^6\d\d$/.test(String(x));
 
 export default mission({
   id: 'telephonie-z4-groupe',
-  island: 'telephonie', zone: 3, minutes: 11,
+  island: 'telephonie', zone: 5, n: 1, minutes: 11,
   title: 'Un seul numéro pour l’accueil',
   words: ['groupeappel', 'sda', 'messagerie', 'ipbx'],
 
@@ -25,7 +26,7 @@ export default mission({
   ticket: (v) => ({
     from: `${v.dir.first} ${v.dir.last}`, service: 'Direction', category: 'Téléphonie › Accueil',
     subject: 'Les clients n’arrivent pas à nous joindre',
-    message: [`Bonjour, notre numéro principal (${v.did}) ne sonne nulle part ! Je voudrais qu’il fasse sonner TOUS les postes de l’accueil en même temps. Et si personne ne décroche, que le client puisse laisser un message sur la messagerie de ${v.resp.first} ${v.resp.last}, qui est responsable de l’accueil. Merci !`, fiche(v)],
+    message: [`Bonjour, notre numéro principal (${v.did}) ne sonne nulle part ! Je voudrais qu’il fasse sonner TOUS les postes de l’accueil en même temps. Et si personne ne décroche, que le client puisse laisser un message sur la messagerie ${de(v.resp.first)} ${v.resp.last}, qui est responsable de l’accueil. Merci !`, fiche(v)],
     short: 'Groupe d’appel « Accueil » + messagerie si personne ne répond + numéro public vers le groupe.',
     solved: 'Le numéro principal fait sonner tout l’accueil, et la messagerie prend le relais.',
   }),
@@ -69,10 +70,10 @@ export default mission({
   react(e, v, st, S) {
     const resp = `vm:${v.resp.id}`;
     if (wazoDeskCoach(e, v, st, S)) return;
-    if (e.type === 'web-go' && e.ok && e.site === 'wazo' && st.wazoOpen && !st.vmOk) S.coach(`Voici Wazo. Commence par la messagerie de ${v.resp.first} : Utilisateurs › ${v.resp.first} › onglet « Messagerie ».`);
+    if (e.type === 'web-go' && e.ok && e.site === 'wazo' && st.wazoOpen && !st.vmOk) S.coach(`Voici Wazo. Commence par la messagerie ${de(v.resp.first)} : Utilisateurs › ${v.resp.first} › onglet « Messagerie ».`);
     if (e.type === 'wz-utab' && e.tab === 'vm' && e.user.id === v.resp.id && !st.vmOk) S.coach(`Coche « Activer », choisis un code secret de 4 chiffres (que tu donneras à ${v.resp.first}), puis Enregistrer.`);
     if (e.type === 'wz-vm-saved') {
-      if (e.user.id !== v.resp.id) S.coach(`Ce n’est pas la messagerie de ${v.resp.first}, responsable de l’accueil.`);
+      if (e.user.id !== v.resp.id) S.coach(`Ce n’est pas la messagerie ${de(v.resp.first)}, responsable de l’accueil.`);
       else if (e.user.vm) { st.vmOk = true; S.coach('Messagerie activée ✓ Maintenant, le groupe : menu 👥 « Groupes d’appel » › ＋ Ajouter.'); }
       else S.coach('La case « Activer » n’est pas cochée.');
     }
@@ -86,7 +87,7 @@ export default mission({
       else if (!isGroupExt(g.ext)) S.coach(`Le numéro ${g.ext} ne suit pas la règle : les groupes sont entre 600 et 699. Touche le groupe pour le corriger.`);
       else if (ids !== want) S.coach(missing ? `Il manque ${missing > 1 ? `${missing} personnes` : 'quelqu’un'} de l’accueil dans le groupe. Regarde la colonne « Service » des utilisateurs. Touche le groupe pour corriger.` : `${extra > 1 ? `${extra} membres ne sont` : 'Un membre n’est'} pas de l’accueil. Touche le groupe pour corriger.`);
       else if (g.strategy !== 'Sonner tous en même temps') S.coach('La direction veut que TOUS les postes sonnent en même temps. Change la stratégie.');
-      else if (g.fallback !== resp) S.coach(st.vmOk ? `Si personne ne répond : choisis la messagerie de ${v.resp.first}. Touche le groupe pour corriger.` : `Si personne ne répond, il faut la messagerie de ${v.resp.first}… qui n’est pas encore activée. Active-la d’abord (Utilisateurs › ${v.resp.first} › Messagerie), puis reviens.`);
+      else if (g.fallback !== resp) S.coach(st.vmOk ? `Si personne ne répond : choisis la messagerie ${de(v.resp.first)}. Touche le groupe pour corriger.` : `Si personne ne répond, il faut la messagerie ${de(v.resp.first)}… qui n’est pas encore activée. Active-la d’abord (Utilisateurs › ${v.resp.first} › Messagerie), puis reviens.`);
       else S.coach('Groupe prêt ✓ Il reste à y envoyer les appels des clients : menu 📲 « Appels entrants » › ＋ Ajouter.');
       const ok = isGroupExt(g.ext) && ids === want && g.strategy === 'Sonner tous en même temps' && g.name !== 'Commercial';
       st.groupOk = ok ? g : st.groupOk === g ? null : st.groupOk;
@@ -106,13 +107,13 @@ export default mission({
       else if (r.reached === 'group' && r.group === st.groupOk) { st.tested = true; S.coach(st.vmTested ? 'Les deux cas marchent ✓' : 'Ça sonne à l’accueil ✓ Maintenant, rappelle et choisis « Personne ne décroche » : la messagerie doit répondre.'); }
       else if (r.reached === 'vm' && r.vmOf === v.resp.id) { st.vmTested = true; S.coach(st.tested ? 'Les deux cas marchent ✓' : 'La messagerie répond ✓ Rappelle aussi en choisissant « Quelqu’un décroche ».'); }
       else if (!st.incallOk) S.coach('L’appel n’arrive pas au groupe de l’accueil : vérifie l’appel entrant dans Wazo.');
-      else if (r.reached === 'none') S.coach(`Personne ne décroche… et rien ne prend le relais. Dans le groupe : « si personne ne répond » → messagerie de ${v.resp.first}.`);
+      else if (r.reached === 'none') S.coach(`Personne ne décroche… et rien ne prend le relais. Dans le groupe : « si personne ne répond » → messagerie ${de(v.resp.first)}.`);
     }
   },
   objectives: [
     openWazoObj(),
     {
-      text: (v) => `Active la messagerie de ${v.resp.first} ${v.resp.last}.`,
+      text: (v) => `Active la messagerie ${de(v.resp.first)} ${v.resp.last}.`,
       solution: (v) => `Utilisateurs › ${v.resp.first} ${v.resp.last} › onglet Messagerie › ☑ Activer › code (4 chiffres) › Enregistrer.`,
       hints: [(v) => `Dans « Utilisateurs », touche ${v.resp.first} ${v.resp.last}.`, 'Onglet « Messagerie » : coche « Activer » et donne un code secret de 4 chiffres.'],
       done: (e, v, st) => e.type === 'wz-vm-saved' && !!st.vmOk,
@@ -124,8 +125,8 @@ export default mission({
       done: (e, v, st) => e.type === 'wz-group-saved' && !!st.groupOk,
     },
     {
-      text: (v) => `Si personne ne répond : la messagerie de ${v.resp.first}.`,
-      solution: (v) => `Dans le groupe › Si personne ne répond › Destination : Messagerie de ${v.resp.first} ${v.resp.last} › Enregistrer.`,
+      text: (v) => `Si personne ne répond : la messagerie ${de(v.resp.first)}.`,
+      solution: (v) => `Dans le groupe › Si personne ne répond › Destination : Messagerie ${de(v.resp.first)} ${v.resp.last} › Enregistrer.`,
       hints: ['C’est en bas du formulaire du groupe (touche le groupe pour le modifier).', 'Seules les messageries ACTIVÉES apparaissent dans la liste.'],
       done: (e, v, st) => e.type === 'wz-group-saved' && !!st.fbOk,
     },
@@ -174,7 +175,7 @@ export default mission({
     `Appels entrants › ＋ : ${v.did} → le groupe.`,
     'Toujours tester les deux cas : quelqu’un décroche, personne ne décroche.',
   ],
-  flemme: (v) => `Messagerie de ${v.resp.first} › groupe Accueil 6xx › non-réponse → messagerie › ${v.did} → groupe › 2 appels de test.`,
+  flemme: (v) => `Messagerie ${de(v.resp.first)} › groupe Accueil 6xx › non-réponse → messagerie › ${v.did} → groupe › 2 appels de test.`,
 });
 
 function fiche(v) {
