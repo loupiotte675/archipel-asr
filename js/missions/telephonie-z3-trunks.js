@@ -125,28 +125,28 @@ const dns = mission({
   title: 'L’adresse mal écrite',
   words: ['trunk', 'nslookup', 'port'],
   variant: () => vT(),
-  ticket: (v) => ({ from: SAM, service: 'Support informatique', host: 'Wazo', category: 'Téléphonie › Trunk', subject: 'Trunk : serveur introuvable', message: `Un stagiaire a « nettoyé » la configuration du trunk hier soir. Depuis : serveur introuvable. Le bon serveur, d’après le contrat, c’est ${OPH}. Vérifie avec nslookup et Test-NetConnection avant de corriger.`, short: 'Comparer le nom du serveur dans Wazo avec le vrai, le tester, corriger.', solved: 'Le trunk retrouve son serveur.' }),
+  ticket: (v) => ({ from: SAM, service: 'Support informatique', host: 'Wazo', category: 'Téléphonie › Trunk', subject: 'Trunk : serveur introuvable', message: `Un stagiaire a « nettoyé » la configuration du trunk hier soir. Depuis : serveur introuvable. Le bon nom du serveur est écrit dans notre espace client opérateur (favori sur ton PC). Vérifie avec nslookup et Test-NetConnection avant de corriger.`, short: 'Comparer le nom du serveur dans Wazo avec le vrai, le tester, corriger.', solved: 'Le trunk retrouve son serveur.' }),
   intro: () => '🧭 Wazo doit trouver le serveur de l’opérateur par son NOM (DNS). Une lettre de travers et le nom n’existe plus. On vérifie depuis le PC : nslookup (le nom existe ?), puis Test-NetConnection -Port 5060 (le port SIP répond ?).',
   schema: (v, st) => tschema(v, st, true),
   kid: () => 'Sur l’enveloppe, « rue des Lilas » est devenu « rue des Lials » : le facteur ne trouve pas. On vérifie l’adresse dans l’annuaire avant de renvoyer la lettre.',
   compare: () => [['📖', 'nslookup nom', 'Demande au DNS l’adresse IP d’un nom. « Non-existent domain » = le nom n’existe pas.'], ['🚪', 'Test-NetConnection nom -Port 5060', 'Frappe à la porte SIP du serveur : TcpTestSucceeded True = ça répond.'], ['✏️', 'Corriger', 'Recopier le bon nom dans le trunk.']],
-  paths: () => [{ goal: 'Le nom existe ?', clic: ['⊞ Démarrer', 'Invite de commandes', `nslookup ${OPH}`], raccourci: ['⊞ Windows + R', 'cmd', `nslookup ${OPH}`] }, { goal: 'Le port SIP répond ?', clic: ['⊞ Démarrer', 'Windows PowerShell', `Test-NetConnection ${OPH} -Port 5060`], raccourci: ['⊞ Windows + R', 'powershell', `tnc ${OPH} -Port 5060`] }, PATH_WAZO, PATH_TRUNK],
+  paths: () => [{ goal: 'Le nom existe ?', clic: ['⊞ Démarrer', 'Invite de commandes', 'nslookup <le nom lu dans l’espace client>'], raccourci: ['⊞ Windows + R', 'cmd', 'nslookup <le nom lu dans l’espace client>'] }, { goal: 'Le port SIP répond ?', clic: ['⊞ Démarrer', 'Windows PowerShell', 'Test-NetConnection <le nom> -Port 5060'], raccourci: ['⊞ Windows + R', 'powershell', 'tnc <le nom> -Port 5060'] }, PATH_WAZO, PATH_TRUNK],
   notes: () => ['Test-NetConnection est une commande PowerShell (pas cmd). En court : tnc.', 'Le ping dit seulement que la machine existe : c’est la porte 5060 (SIP) qui compte. Beaucoup de serveurs d’opérateur ignorent même le ping.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
   sim(v, S) {
-    const s = trunkSim(v, S, { phone: true, setup: (pbx) => { pbx.trunk.host = v.typo; } });
-    const ex = exercises(S, [{ id: 'ask', kind: 'ask', title: '📖 Ce que dit le DNS', questions: [{ q: `L’adresse IP de ${OPH} :`, a: [OPIP], ph: 'x.x.x.x', why: `nslookup ${OPH}`, ok: 'Oui.' }, { q: 'Le nom écrit (avec l’erreur) dans Wazo :', a: [v.typo], ph: 'sip…', why: 'Wazo › Lignes opérateur, colonne Serveur.', ok: 'Oui : une erreur de frappe.' }] }]);
+    const s = trunkSim(v, S, { op: true, phone: true, setup: (pbx) => { pbx.trunk.host = v.typo; } });
+    const ex = exercises(S, [{ id: 'ask', kind: 'ask', title: '📖 Ce que dit le DNS', questions: [{ q: 'L’adresse IP du vrai serveur de l’opérateur :', a: [OPIP], ph: 'x.x.x.x', why: `nslookup ${OPH}`, ok: 'Oui.' }, { q: 'Le nom écrit (avec l’erreur) dans Wazo :', a: [v.typo], ph: 'sip…', why: 'Wazo › Lignes opérateur, colonne Serveur.', ok: 'Oui : une erreur de frappe.' }] }]);
     return h('div', {}, s.el, ex.el);
   },
   react(e, v, st, S) {
     if (e.type === 'nslookup') S.coach(e.ok ? `${e.name} existe : ${e.ip}.` : `« ${e.name} » n’existe pas dans le DNS. C’est sûrement le nom écrit dans Wazo !`);
     if (e.type === 'tnc' && e.port === 5060) { if (e.ok) { st.tnc = true; S.coach('TcpTestSucceeded : True ✓ Le port SIP du bon serveur répond. Va corriger Wazo.'); } else S.coach('Pas de réponse sur 5060 : vérifie le nom tapé.'); }
-    if (wzCoach(e, v, st, S, 'Lignes opérateur : compare le serveur écrit avec ' + OPH + '.')) return;
+    if (wzCoach(e, v, st, S, 'Lignes opérateur : compare le serveur écrit avec celui de l’espace client.')) return;
     if (e.type === 'wz-trunk-saved') { if (e.ok) { st.ok = true; S.coach('● Enregistré ✓ Appel de test depuis le téléphone !'); } else S.coach(e.state === 'dns' ? 'Toujours introuvable : recopie le nom exactement.' : 'Le serveur répond, mais refuse : tu as touché au mot de passe ?'); }
   },
   objectives: [
-    { type: 'cmd', text: 'Vérifie le bon nom : nslookup (cmd), puis Test-NetConnection sur le port 5060 (PowerShell).', solution: `cmd : nslookup ${OPH} ; PowerShell : Test-NetConnection ${OPH} -Port 5060`, hints: [(v) => (v.route === 'clic' ? '⊞ Démarrer › Système Windows › Invite de commandes, puis Windows PowerShell.' : '⊞ + R › cmd, puis ⊞ + R › powershell.'), 'Test-NetConnection nom -Port 5060'], done: (e, v, st) => e.type === 'tnc' && !!st.tnc },
+    { type: 'cmd', text: 'Lis le bon nom dans l’espace client, puis vérifie-le : nslookup (cmd), puis Test-NetConnection sur le port 5060 (PowerShell).', solution: `cmd : nslookup ${OPH} ; PowerShell : Test-NetConnection ${OPH} -Port 5060`, hints: [(v) => (v.route === 'clic' ? '⊞ Démarrer › Système Windows › Invite de commandes, puis Windows PowerShell.' : '⊞ + R › cmd, puis ⊞ + R › powershell.'), 'Test-NetConnection nom -Port 5060'], done: (e, v, st) => e.type === 'tnc' && !!st.tnc },
     exObj('ask', 'Note ce que tu as trouvé.', (v) => `${OPIP} · ${v.typo}`),
     wzObj,
     { type: 'cmd', text: 'Corrige le nom du serveur dans le trunk.', solution: `Lignes opérateur › la ligne › Serveur : ${OPH} › Enregistrer`, hints: ['Lignes opérateur, la ligne.'], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.ok }, extCall()],

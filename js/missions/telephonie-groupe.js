@@ -26,15 +26,15 @@ export default mission({
   ticket: (v) => ({
     from: `${v.dir.first} ${v.dir.last}`, service: 'Direction', category: 'Téléphonie › Accueil',
     subject: 'Les clients n’arrivent pas à nous joindre',
-    message: [`Bonjour, notre numéro principal (${v.did}) ne sonne nulle part ! Je voudrais qu’il fasse sonner TOUS les postes de l’accueil en même temps. Et si personne ne décroche, que le client puisse laisser un message sur la messagerie ${de(v.resp.first)} ${v.resp.last}, qui est responsable de l’accueil. Merci !`, fiche(v)],
+    message: [`Bonjour, notre numéro principal (le standard, celui qui finit par 00) ne sonne nulle part ! Je voudrais qu’il fasse sonner TOUS les postes de l’accueil en même temps. Et si personne ne décroche, que le client puisse laisser un message sur la messagerie ${de(v.resp.first)} ${v.resp.last}, qui est responsable de l’accueil. Merci !`, fiche(v)],
     short: 'Groupe d’appel « Accueil » + messagerie si personne ne répond + numéro public vers le groupe.',
     solved: 'Le numéro principal fait sonner tout l’accueil, et la messagerie prend le relais.',
   }),
   intro: () => '🧭 Tout se règle dans le portail Wazo, sur ton PC (tu pars du bureau). Pour tester, tu appelleras comme un client, avec ton portable.',
   schema: (v, st) => callSchema({
     phones: [{ name: `Accueil · ${v.acc[0].first}`, l1: v.acc[0].ext, state: st.groupOk ? 'ok' : 'neutral', link: 'ok' }, { name: `Accueil · ${v.acc[1].first}`, l1: v.acc[1].ext, state: st.groupOk ? 'ok' : 'neutral', link: 'ok' }],
-    wazo: { l1: st.groupOk ? `groupe ${st.groupOk.ext} ✓` : 'pas de groupe', l2: st.incallOk ? `${v.did} → groupe ✓` : `${v.did} → ?`, state: st.incallOk ? 'ok' : 'bad' },
-    trunk: 'ok', ext: { name: 'Un client', l1: v.did, state: st.tested ? 'ok' : 'neutral' }, flow: st.incallOk ? 'incoming' : null,
+    wazo: { l1: st.groupOk ? `groupe ${st.groupOk.ext} ✓` : 'pas de groupe', l2: st.incallOk ? 'n° principal → groupe ✓' : 'n° principal → ?', state: st.incallOk ? 'ok' : 'bad' },
+    trunk: 'ok', ext: { name: 'Un client', l1: 'n° principal', state: st.tested ? 'ok' : 'neutral' }, flow: st.incallOk ? 'incoming' : null,
   }),
   kid: () => 'Le client appelle UN numéro. Wazo regarde où l’envoyer (l’appel entrant), fait sonner tous les postes de l’accueil (le groupe), et si personne ne décroche, le répondeur prend le message (la messagerie).',
   compare: () => [
@@ -94,7 +94,7 @@ export default mission({
       st.fbOk = ok && g.fallback === resp;
       if (st.incallOk && st.groupOk) st.incallOk = st.pbx.incalls.some((i) => num(i.did) === num(v.did) && i.dest === `group:${st.groupOk.ext}`);
     }
-    if (e.type === 'wz-incall-add') S.coach(`Choisis le numéro public donné dans le ticket (${v.did}), et comme destination ton groupe.`);
+    if (e.type === 'wz-incall-add') S.coach(`Choisis le numéro principal (celui qui finit par 00), et comme destination ton groupe.`);
     if (e.type === 'wz-incall-saved') {
       const i = e.incall;
       if (num(i.did) !== num(v.did)) S.coach(`Ce n’est pas le numéro principal (${v.did}). Touche la ligne pour corriger.`);
@@ -180,7 +180,8 @@ export default mission({
 
 function fiche(v) {
   return h('div', { class: 'fiche' }, h('b', {}, '📋 À savoir'),
-    [['Numéro principal', v.did], ['Responsable accueil', `${v.resp.first} ${v.resp.last}`], ['Règle des groupes', 'numéros 600 à 699'], ['Portail Wazo', `https://${WAZO}`]].map(([k, x]) => h('div', {}, h('span', {}, k), h('code', {}, x))),
+    [['Responsable accueil', `${v.resp.first} ${v.resp.last}`], ['Règle des groupes', 'numéros 600 à 699'], ['Portail Wazo', `https://${WAZO}`]].map(([k, x]) => h('div', {}, h('span', {}, k), h('code', {}, x))),
+    h('div', { class: 'q' }, h('span', {}, 'Numéro principal'), h('code', {}, '? (dans Wazo, celui qui finit par 00)')),
     h('div', { class: 'q' }, h('span', {}, 'Membres du groupe'), h('code', {}, '? (tout le service Accueil)')),
     h('div', { class: 'q' }, h('span', {}, 'Numéro du groupe'), h('code', {}, '? (libre entre 600 et 699)')));
 }

@@ -33,7 +33,7 @@ function tSim(v, S, tcx, { wazo = false, extra = [], mob = false, validate } = {
   const tc = threecx({ S, tcx, validate });
   const sites = [{ id: '3cx', title: '3CX', url: `https://${TCX}`, el: tc.el, match: (u) => u === TCX }];
   const favs = [{ label: '3CX', url: `https://${TCX}` }];
-  if (wazo) { const pbx = telPbx(v); st.pbx = pbx; sites.push(wazoSite(v, wazoPortal({ S, pbx }).el)); favs.push({ label: 'Wazo', url: `https://${WAZO}` }); }
+  if (wazo) { const pbx = telPbx(v); if (typeof wazo === 'function') wazo(pbx); st.pbx = pbx; sites.push(wazoSite(v, wazoPortal({ S, pbx }).el)); favs.push({ label: 'Wazo', url: `https://${WAZO}` }); }
   const pc = telPC({ S, v, sites, favorites: favs, world: { records: { [TCX]: '51.38.112.40' } } });
   const tabs = [{ id: 'pc', label: '💻 Ton PC', el: pc.el }, ...extra];
   if (mob) tabs.push({ id: 'mob', label: '📱 Ton portable', el: mobile({ S, pbx: tcx }).el });
@@ -153,7 +153,7 @@ const regles = mission({
   title: 'Par où entrent et sortent les appels',
   words: ['threecx', 'sda'],
   variant: () => telVariant(),
-  ticket: (v) => ({ from: 'Direction', service: 'Direction', host: '3CX', category: 'Téléphonie › Règles', subject: 'Le standard 3CX ne reçoit rien', message: `Le trunk est branché, mais : quand on appelle le ${v.dids[0]}, rien ne sonne ; et personne ne peut appeler l’extérieur. Le numéro principal doit sonner à l’accueil (groupe 600).`, short: 'Règle entrante (numéro principal → groupe Accueil), règle sortante (0… → trunk), tester.', solved: 'Les appels entrent et sortent.' }),
+  ticket: (v) => ({ from: 'Direction', service: 'Direction', host: '3CX', category: 'Téléphonie › Règles', subject: 'Le standard 3CX ne reçoit rien', message: `Le trunk est branché, mais : quand on appelle notre numéro principal (celui qui finit par 00, sur le trunk), rien ne sonne ; et personne ne peut appeler l’extérieur. Le numéro principal doit sonner au groupe de l’accueil.`, short: 'Règle entrante (numéro principal → groupe Accueil), règle sortante (0… → trunk), tester.', solved: 'Les appels entrent et sortent.' }),
   intro: () => '🧭 Sans règles, 3CX ne sait rien faire des appels. Règle ENTRANTE : « ce numéro appelé va là ». Règle SORTANTE : « les numéros qui commencent par… sortent par ce trunk ».',
   schema: (v, st) => tsch(v, st),
   kid: () => 'Une gare : un panneau pour les trains qui arrivent (sur quel quai), un panneau pour ceux qui partent (par quelle voie).',
@@ -188,7 +188,7 @@ const appli = mission({
   title: 'Le bureau dans la poche',
   words: ['softphone', 'threecx'],
   variant() { const t = telVariant(); const me = pick(t.users.filter((u) => u.service === 'Commercial')); return { ...t, me }; },
-  ticket: (v) => ({ from: fname(v.me), service: v.me.service, host: '3CX', category: 'Téléphonie › Appli', subject: 'Recevoir mes appels en déplacement', message: `Bonjour, je suis souvent chez les clients. Je voudrais recevoir les appels de mon poste (${v.me.ext}) sur mon portable, avec l’appli 3CX. Je suis à côté de toi, mon portable à la main !`, short: 'Afficher le QR code de son poste, puis la personne le scanne.', solved: 'L’appli est configurée.' }),
+  ticket: (v) => ({ from: fname(v.me), service: v.me.service, host: '3CX', category: 'Téléphonie › Appli', subject: 'Recevoir mes appels en déplacement', message: `Bonjour, je suis souvent chez les clients. Je voudrais recevoir les appels de mon poste sur mon portable, avec l’appli 3CX. Je suis à côté de toi, mon portable à la main !`, short: 'Afficher le QR code de son poste, puis la personne le scanne.', solved: 'L’appli est configurée.' }),
   intro: () => '🧭 L’appli 3CX (et le softphone sur PC) est un téléphone en logiciel. Pas besoin de taper des réglages : 3CX affiche un QR code personnel, la personne le scanne avec l’appli.',
   schema: (v, st) => tsch(v, st),
   kid: () => 'Le QR code du menu au restaurant : on le scanne, et tout s’affiche. Mais ce QR-là, c’est la clé de TON poste : on ne le donne à personne.',
@@ -221,7 +221,7 @@ const boss = mission({
   title: 'Déménagement : de Wazo à 3CX',
   words: ['threecx', 'ipbx'],
   variant() { const t = telVariant(); const dir = t.users.filter((u) => u.service === 'Direction'); return { ...t, dir }; },
-  ticket: (v) => ({ from: 'Sam Durand (ton chef d’équipe)', service: 'Support informatique', host: 'Wazo / 3CX', category: 'Téléphonie › Migration', subject: 'Migration : on commence par la Direction', message: `On passe de Wazo à 3CX, service par service. Aujourd’hui, la Direction (2 personnes). Dans 3CX : mêmes numéros de poste que dans Wazo, mêmes téléphones (les MAC sont dans Wazo, menu Appareils), un groupe « Direction » (640) avec les deux, et le numéro direct ${v.dids[2]} qui arrive sur ce groupe. Teste avec ton portable.`, short: 'Recopier 2 postes, leurs téléphones, le groupe, la règle entrante : puis tester.', solved: 'La Direction est passée sur 3CX.' }),
+  ticket: (v) => ({ from: 'Sam Durand (ton chef d’équipe)', service: 'Support informatique', host: 'Wazo / 3CX', category: 'Téléphonie › Migration', subject: 'Migration : on commence par la Direction', message: `On passe de Wazo à 3CX, service par service. Aujourd’hui, la Direction (2 personnes). Dans 3CX : mêmes numéros de poste que dans Wazo, mêmes téléphones (les MAC sont dans Wazo, menu Appareils), le même groupe « Direction » avec les deux, et le même numéro direct qui arrive sur ce groupe (regarde dans Wazo : Groupes d’appel et Appels entrants). Teste avec ton portable.`, short: 'Recopier 2 postes, leurs téléphones, le groupe, la règle entrante : puis tester.', solved: 'La Direction est passée sur 3CX.' }),
   intro: () => '👑 Le boss de l’île : tu lis dans Wazo, tu recopies dans 3CX. Deux portails ouverts, côte à côte. Tout ce que tu as appris sert.',
   schema: (v, st) => tsch(v, st, 'migration'),
   kid: () => 'Déménager une classe dans une nouvelle école : mêmes élèves, mêmes places, mais il faut tout réinscrire, et refaire le panneau à l’entrée.',
@@ -239,20 +239,20 @@ const boss = mission({
       const g = tcx.group('640');
       return ok && g && v.dir.every((u) => g.members.includes(String(u.ext))) && tcx.inbound.some((r) => r.did === v.dids[2] && r.dest === 'group:640');
     };
-    return tSim(v, S, tcx, { wazo: true, mob: true });
+    return tSim(v, S, tcx, { mob: true, wazo: (pbx) => { pbx.groups.push({ name: 'Direction', ext: '640', strategy: 'Sonner tous en même temps', ring: 20, members: pbx.users.filter((u) => u.service === 'Direction').map((u) => u.id), fallback: '' }); pbx.incalls.push({ did: v.dids[2], dest: 'group:640' }); } });
   },
   react(e, v, st, S) {
     if (e.type === 'web-go' && e.ok && e.site === 'wazo' && !st.w) { st.w = true; S.coach('Wazo : Utilisateurs (service Direction) et Appareils (leurs MAC). Note-les, puis ouvre 3CX.'); }
     if (e.type === 'web-go' && e.ok && e.site === '3cx' && !st.t) { st.t = true; S.coach('3CX : crée les postes, donne-leur leurs téléphones, puis le groupe et la règle entrante.'); }
     if (e.type === 'tcx-user-created') S.coach(v.dir.some((u) => u.ext === e.ext.num) ? 'Poste créé ✓ Onglet « Téléphones » : sa MAC (Wazo › Appareils).' : 'Ce numéro n’est pas celui d’une personne de la Direction dans Wazo.');
     if (e.type === 'tcx-phone-linked') S.coach(v.dir.some((u) => u.ext === e.ext.num && u.line.device === e.mac) ? 'Bon téléphone ✓' : 'Ce n’est pas la MAC de son téléphone dans Wazo.');
-    if (e.type === 'tcx-group-saved') S.coach(e.group.num === '640' ? 'Groupe ✓ Maintenant : Règles entrantes, le numéro direct vers ce groupe.' : 'Le groupe de la Direction doit avoir le numéro 640.');
+    if (e.type === 'tcx-group-saved') S.coach(e.group.num === '640' ? 'Groupe ✓ Maintenant : Règles entrantes, le numéro direct vers ce groupe.' : 'Le groupe de la Direction doit garder le même numéro que dans Wazo (Groupes d’appel).');
     if (['tcx-user-created', 'tcx-phone-linked', 'tcx-group-saved', 'tcx-in-saved'].includes(e.type)) { st.fixed = st.check(); if (st.fixed) S.coach('Tout est recopié ✓ Teste : appelle le numéro direct depuis ton portable.'); }
     if (e.type === 'mob-call' && st.fixed && e.res?.reached !== undefined && /640/.test(e.res.steps.map((s) => s[1]).join(' ')) && /sonne chez/.test(e.res.steps.map((s) => s[1]).join(' '))) { st.ok = true; S.coach('La Direction répond sur 3CX ✓ Migration réussie !'); }
   },
   objectives: [
     { type: 'cmd', text: 'Recopie les 2 postes de la Direction, avec leurs téléphones.', solution: (v) => v.dir.map((u) => `${u.ext} ${fname(u)} (${mail(u)}) › Téléphones : ${u.line.device}`).join(' ; '), hints: ['Wazo › Utilisateurs : les numéros. Wazo › Appareils : les MAC.', '3CX › Utilisateurs › ＋, puis onglet Téléphones.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked'].includes(e.type) && v.dir.every((u) => st.tcx.ext(u.ext)?.mac === u.line.device) },
-    { type: 'cmd', text: 'Crée le groupe Direction (640) et la règle entrante.', solution: (v) => `Groupes d’appels › ＋ › Direction › 640 › ☑ ${v.dir.map((u) => u.ext).join(', ')} ; Règles entrantes › ＋ › ${v.dids[2]} › Groupe Direction`, hints: ['Groupes d’appels, puis Règles entrantes.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked', 'tcx-group-saved', 'tcx-in-saved'].includes(e.type) && !!st.fixed },
+    { type: 'cmd', text: 'Crée le groupe Direction (même numéro que dans Wazo) et la règle entrante.', solution: (v) => `Groupes d’appels › ＋ › Direction › 640 › ☑ ${v.dir.map((u) => u.ext).join(', ')} ; Règles entrantes › ＋ › ${v.dids[2]} › Groupe Direction`, hints: ['Groupes d’appels, puis Règles entrantes.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked', 'tcx-group-saved', 'tcx-in-saved'].includes(e.type) && !!st.fixed },
     { text: 'Teste : appelle le numéro direct depuis ton portable.', solution: (v) => `📱 ${v.dids[2]}`, hints: ['Onglet 📱.'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok }],
   quizzes: [{ after: 3, q: () => 'Pourquoi migrer service par service, et pas tout d’un coup ?', options: () => [{ t: 'Si ça se passe mal, seul un service est touché', ok: true, f: 'Oui : on teste en petit, puis on continue.' }, { t: 'Parce que 3CX l’impose', f: 'Non : c’est une question de prudence.' }] }],
   lesson: () => ['Lire dans l’ancien, recopier dans le nouveau.', 'Postes, téléphones (MAC), groupes, règles.', 'Tester, puis continuer service par service.'],

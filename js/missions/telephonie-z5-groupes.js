@@ -101,7 +101,7 @@ const fwd = mission({
   title: 'Si je ne réponds pas…',
   words: ['renvoi'],
   variant() { const t = vG(); const svc = pick(['Commercial', 'Comptabilité']); const [me, col] = shuffle(t.users.filter((u) => u.service === svc)); return { ...t, me, col }; },
-  ticket: (v) => ({ from: fname(v.me), service: v.me.service, host: 'Wazo', category: 'Téléphonie › Renvoi', subject: 'Renvoi vers un collègue', message: `Bonjour, je suis souvent en rendez-vous. Quand je ne décroche pas, je voudrais que l’appel aille chez ${v.col.first} (${v.col.ext}). Mais quand je suis là, ça doit sonner chez moi d’abord ! Mon numéro direct : ${v.dids[2]}.`, short: 'Renvoi « si pas de réponse » vers le collègue, puis tester.', solved: 'Le renvoi marche.' }),
+  ticket: (v) => ({ from: fname(v.me), service: v.me.service, host: 'Wazo', category: 'Téléphonie › Renvoi', subject: 'Renvoi vers un collègue', message: `Bonjour, je suis souvent en rendez-vous. Quand je ne décroche pas, je voudrais que l’appel aille chez ${v.col.first} ${v.col.last}. Mais quand je suis là, ça doit sonner chez moi d’abord ! (Pour tester, mon numéro direct est dans Wazo.)`, short: 'Renvoi « si pas de réponse » vers le collègue, puis tester.', solved: 'Le renvoi marche.' }),
   intro: () => '🧭 Trois renvois : IMMÉDIAT (tout part ailleurs, ça ne sonne plus du tout), SI OCCUPÉ, SI PAS DE RÉPONSE. Choisir le bon, c’est tout le travail.',
   schema: (v, st) => gsch(v, st, { people: [v.me, v.col], did: v.dids[2] }),
   kid: () => 'Le facteur sonne : si tu ouvres, il te donne le colis. Si personne n’ouvre, il le dépose chez la voisine (renvoi si pas de réponse). Le renvoi immédiat, c’est quand tu as dit « livrez toujours chez la voisine ».',
@@ -121,7 +121,7 @@ const fwd = mission({
     if (e.type === 'wz-fwd-saved' && e.user.id === v.me.id) {
       if (e.fwd.always) S.coach('Attention : le renvoi IMMÉDIAT, ça ne sonne plus du tout chez la personne. Ce n’est pas la demande !');
       else if (e.fwd.noanswer === String(v.col.ext)) { st.set = true; S.coach('Renvoi si pas de réponse ✓ Teste : appelle son numéro direct, et choisis « personne ne décroche ».'); }
-      else S.coach(`Le renvoi « si pas de réponse » doit aller au ${v.col.ext}.`);
+      else S.coach(`Le renvoi « si pas de réponse » doit aller au poste ${de(v.col.first)} (son numéro est dans « Utilisateurs »).`);
     }
     if (e.type === 'mob-call' && e.num === v.dids[2].replace(/\s/g, '')) {
       if (!e.answer && (e.res?.steps || []).some((s) => s[1].includes(`renvoi vers le ${v.col.ext}`))) { st.ok = true; S.coach(`Personne ne décroche… puis ça sonne chez ${v.col.first} ✓`); }

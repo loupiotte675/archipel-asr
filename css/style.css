@@ -38,6 +38,7 @@ p { margin: 0.4em 0; }
 .isl b { display: block; font-size: 14px; }
 .isl small { display: block; font-size: 11px; color: var(--muted); }
 .isl.mist { pointer-events: none; background: rgba(255, 255, 255, 0.4); box-shadow: none; color: #5f7480; font-size: 12px; font-style: italic; }
+@media (orientation: portrait) { .isl.mist { font-size: 10.5px; padding: 2px 6px; } .isl b { font-size: 13px; } }
 body.in-mission #labels, body.in-mission .topbar, body.in-mission .port-card { display: none; }
 
 .topbar { position: fixed; top: 0; left: 0; right: 0; padding: calc(12px + env(safe-area-inset-top)) 16px 0; pointer-events: none; }
@@ -55,7 +56,7 @@ body.in-mission #labels, body.in-mission .topbar, body.in-mission .port-card { d
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.ghost { background: transparent; border-color: transparent; }
 .btn.danger { background: #c0392b; border-color: #c0392b; color: #fff; }
-.settings-btn { margin-top: 8px; width: 100%; min-height: 40px; font-size: 14px; opacity: .85; }
+.row > .btn.settings-btn { flex: 0 0 auto; min-width: 74px; padding-left: 8px; padding-right: 8px; }
 .btn.icon { min-width: 44px; padding: 0; font-size: 18px; }
 .btn.big { width: 100%; margin-top: 16px; font-size: 1.05rem; }
 .btn:disabled { opacity: 0.5; cursor: default; }
@@ -67,6 +68,9 @@ body.in-mission #labels, body.in-mission .topbar, body.in-mission .port-card { d
   max-width: 520px; margin: 0 auto; padding: 14px 16px 16px;
 }
 .greet { margin: 0 0 12px; }
+.port-card .row { flex-wrap: nowrap; gap: 8px; }
+.port-card .row > .btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+@media (max-width: 440px) { .port-card { padding: 10px 12px 12px; } .greet { font-size: 14px; margin-bottom: 8px; } .port-card .btn.stack small { font-size: 11px; } }
 
 /* ---------- Fiche d'une île ---------- */
 .sheet {
@@ -140,7 +144,13 @@ body.in-mission #labels, body.in-mission .topbar, body.in-mission .port-card { d
 
 /* Objectifs */
 .objectives { padding: 12px 14px; }
-.objectives h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+.objectives h3 { margin: 0; font-size: 14px; color: var(--muted); font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obj-head { display: flex; align-items: center; gap: 2px; margin: -4px -6px 6px 0; }
+.obj-head .btn.icon { min-height: 36px; min-width: 38px; font-size: 17px; }
+.fold-btn { color: var(--accent); }
+.objectives.folded .obj-more, .objectives.folded .obj li:not(.now) { display: none; }
+.objectives.folded .obj-head { margin-bottom: 4px; }
+.objectives.folded { padding-top: 8px; padding-bottom: 10px; }
 .obj { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .obj li { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); }
 .obj li::before { content: "○"; width: 1.2em; flex: none; text-align: center; }
@@ -723,6 +733,37 @@ button.uf-row:hover, .uf-row.sel { background: #f0f6ff; }
 .yl-port.free { border-color: #f0b429; }
 .yl-port .plug { color: #3ddc72; font-weight: 700; }
 .yl-label { background: #f4f1e4; color: #1f2d3a; border-radius: 6px; padding: 8px; font: 12px Consolas, monospace; display: grid; gap: 2px; }
+/* --- Yealink T54W : face avant fidèle (combiné, touches de ligne, touches de fonction, touches physiques) --- */
+.yl-front { max-width: 420px; padding: 10px 10px 12px; }
+.yl-body { display: grid; grid-template-columns: 30px 1fr; gap: 6px; }
+.yl-center .yl-nav { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 30px); }
+.yl-handset { border: 0; border-radius: 18px 8px 8px 18px; background: linear-gradient(90deg, #1e2226, #33393e); color: #cfd8de; font-size: 18px; display: grid; place-items: center; box-shadow: inset -2px 0 0 #111; }
+.yl-handset.off-hook { background: linear-gradient(90deg, #2f8a4c, #23683a); color: #fff; }
+.yl-face { display: grid; gap: 7px; min-width: 0; }
+.yl-screen { display: grid; grid-template-columns: 62px 1fr; gap: 5px; background: #15181b; border-radius: 8px; padding: 5px; }
+.yl-lines { display: grid; grid-template-rows: repeat(4, 1fr); gap: 4px; }
+.yl-lk { display: flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 4px; border: 0; border-radius: 5px; background: #3a4147; color: #e4ebef; font: 600 10.5px system-ui, sans-serif; text-align: left; overflow: hidden; }
+.yl-lk span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yl-lk i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #555; }
+.yl-lk.idle i { background: #35d04a; box-shadow: 0 0 5px #35d04a; } .yl-lk.busy i { background: #ff4a3d; box-shadow: 0 0 5px #ff4a3d; } .yl-lk.none { opacity: .55; }
+.yl-display { display: grid; grid-template-rows: 1fr auto; background: #f3f6f8; border-radius: 4px; overflow: hidden; min-width: 0; }
+.yl-display .yl-lcd { border: 0; border-radius: 0; min-height: 118px; }
+.yl-display .yl-soft { gap: 1px; min-height: 24px; background: #2d7dd2; }
+.yl-display .yl-soft button, .yl-display .yl-soft span { min-height: 24px; border-radius: 0; background: #2d7dd2; color: #fff; font: 600 11.5px system-ui, sans-serif; padding: 0 2px; }
+.yl-display .yl-soft span { display: block; }
+.yl-fkeys { display: grid; grid-template-columns: 62px repeat(4, 1fr); gap: 5px; }
+.yl-fkeys::before { content: ""; }
+.yl-fkeys button { min-height: 16px; border: 0; border-radius: 4px 4px 8px 8px; background: #4a525a; box-shadow: inset 0 -2px 0 #2b3035; }
+.yl-keys { display: grid; grid-template-columns: 58px 1fr 58px; gap: 6px; align-items: start; }
+.yl-center { display: grid; gap: 6px; }
+.yl-col { display: grid; gap: 5px; }
+.yl-hk { display: grid; justify-items: center; gap: 0; min-height: 42px; padding: 3px 2px; border: 0; border-radius: 8px; background: #4a525a; color: #fff; font: 700 15px/1.1 system-ui, sans-serif; }
+.yl-hk small { font: 600 9.5px system-ui, sans-serif; color: #cfd8de; }
+.yl-hk.msg.lit { background: #b8483c; } .yl-hk.msg.lit small { color: #fff; }
+.yl-bottom { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 6px; }
+.yl-bottom .yl-hk { min-height: 36px; grid-template-columns: auto auto; align-items: center; gap: 5px; justify-content: center; }
+.yl-flash { text-align: center; font-size: 12px; font-weight: 700; color: #2d7dd2; }
+.yl-pad button { min-height: 32px; }
 .yw-head { background: #00599c; }
 .yw-fields { max-width: 380px; }
 
@@ -770,7 +811,6 @@ button.wz-row:hover { background: #fff4f0; }
   .wz-nav button { flex-direction: column; min-width: 74px; text-align: center; font-size: 10.5px; }
   .wz-row.u5, .wz-row.u4, .wz-row.u3 { grid-template-columns: 1fr 1fr; }
   .wz-row.head { display: none; }
-  .yl-keys { grid-template-columns: 1fr; justify-items: center; }
 }
 
 /* ---------- Téléphonie : portable ---------- */

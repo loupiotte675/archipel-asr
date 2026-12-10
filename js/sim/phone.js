@@ -156,6 +156,7 @@ export function yealink({ S, phone, pbx }) {
   phone.fw ||= '96.86.0.70';
   phone.dss ||= [];
   let mode = 'idle', idx = 0, scroll = 0, digits = '', result = null, side = 'front', holding = false, sidx = 0, viaOk = false;
+  let lastNum = '', headset = false, vol = 5, call = { hold: false, mute: false }, softFns = [], flash = '';
   const MENU = ['État', 'Fonctions', 'Historique', 'Annuaire', 'Paramètres'];
   const SETTINGS = ['Paramètres de base', 'Paramètres avancés › Réinitialiser'];
   const me = () => pbx.regOf(phone);
@@ -169,12 +170,26 @@ export function yealink({ S, phone, pbx }) {
     const u = me();
     return [['ip', `IPv4 : ${phone.cable === 'internet' && !phone.booting ? (phone.curIp ? phone.curIp() : phone.ip) : '—'}`], ['mac', `MAC : ${phone.mac}`], ['reg', `Compte 1 : ${status()}`], ['vlan', `VLAN voix : ${phone.curVlan ? (phone.curVlan() || 'aucun') : (phone.vlan || 'aucun')}${phone.lldp === false ? '' : ' (LLDP)'}`], ['fw', `Firmware : ${phone.fw}`], ['line', `Ligne : ${u ? `${u.ext} ${fullName(u)}` : '—'}`]];
   }
-  function blf() {
-    const keys = phone.dss.filter((d) => d.type === 'BLF' && d.value);
-    if (!keys.length) return null;
-    return h('div', { class: 'yl-dss' }, keys.map((d) => { const u = pbx.userByExt(d.value); const st = !u ? 'off' : u.dnd ? 'busy' : pbx.lineUp(u) ? 'idle' : 'off'; return h('span', { class: 'yl-blf ' + st }, h('i'), d.label || d.value); }));
+  // Touches de ligne à gauche de l'écran : la ligne du téléphone, puis les touches BLF (voyant vert = libre, rouge = occupé).
+  const lineKeys = h('div', { class: 'yl-lines' });
+  function drawLines() {
+    const u = me();
+    const keys = [{ label: u ? String(u.ext) : 'Ligne 1', st: u ? 'idle' : 'off', line: true }, ...phone.dss.filter((d) => d.type === 'BLF' && d.value).map((d) => { const x = pbx.userByExt(d.value); return { label: d.label || d.value, value: d.value, st: !x ? 'off' : x.dnd ? 'busy' : pbx.lineUp(x) ? 'idle' : 'off' }; })];
+    while (keys.length < 4) keys.push({ label: '', st: 'none' });
+    put(lineKeys, keys.slice(0, 4).map((k) => h('button', { type: 'button', class: 'yl-lk' + (k.line ? '' : ' yl-blf') + ' ' + k.st, 'aria-label': k.label ? `Touche de ligne ${k.label}` : 'Touche de ligne libre', onclick: () => lineKey(k) }, h('i'), h('span', {}, k.label))));
   }
-  function softKeys(keys) { put(soft, keys.map(([t, fn]) => h('button', { type: 'button', onclick: () => { fn(); draw(); } }, t))); }
+  function lineKey(k) {
+    if (phone.booting || phone.power === false) return;
+    if (k.line) { mode = 'dial'; digits = ''; draw(); return; }
+    if (!k.value) return S.coach('Touche de ligne libre : on peut y mettre un collègue (BLF) depuis la page web du téléphone.');
+    digits = String(k.value); S.emit('ph-key', { key: 'blf', value: k.value }); send();
+  }
+  function softKeys(keys) {
+    softFns = keys.map(([, fn]) => fn);
+    put(soft, [0, 1, 2, 3].map((i) => (keys[i] ? h('button', { type: 'button', onclick: () => { keys[i][1](); draw(); } }, keys[i][0]) : h('span'))));
+    drawLines();
+  }
+  const fkeys = h('div', { class: 'yl-fkeys' }, [0, 1, 2, 3].map((i) => h('button', { type: 'button', 'aria-label': `Touche de fonction ${i + 1}`, onclick: () => { const fn = softFns[i]; if (fn) { fn(); draw(); } } })));
   function drawLcd() {
     const u = me();
     const top = h('div', { class: 'yl-top' }, h('span', { class: 'yl-acc ' + (u ? 'on' : 'off') }, u ? `☎ ${u.ext}` : '☎ —'), h('span', {}, new Date().toTimeString().slice(0, 5)));
@@ -191,9 +206,10 @@ export function yealink({ S, phone, pbx }) {
     }
     if (mode === 'dial') { put(lcd, top, h('div', { class: 'yl-mid' }, h('small', {}, 'Composer'), h('b', {}, digits || '_'))); return softKeys([['Envoyer', send], ['Effacer', () => { digits = digits.slice(0, -1); }], ['Annuler', () => { mode = 'idle'; digits = ''; }]]); }
     if (mode === 'calling') { put(lcd, top, h('div', { class: 'yl-mid' }, h('small', {}, 'Appel en cours…'), h('b', {}, digits))); return softKeys([]); }
-    if (mode === 'result') { put(lcd, top, h('div', { class: 'yl-mid ' + (result.ok ? 'ok' : 'bad') }, h('b', {}, result.ok ? '✔' : '✕'), h('span', {}, result.text))); return softKeys([['Raccrocher', () => { mode = 'idle'; digits = ''; }]]); }
+    if (mode === 'result') { put(lcd, top, h('div', { class: 'yl-mid ' + (result.ok ? 'ok' : 'bad') }, h('b', {}, result.ok ? '✔' : '✕'), h('span', {}, result.text), call.hold ? h('small', { class: 'warn' }, '⏸ En attente (musique)') : null, call.mute ? h('small', { class: 'warn' }, '🔇 Micro coupé') : null), flash ? h('div', { class: 'yl-flash' }, flash) : null); return softKeys([['Raccrocher', hangup]]); }
+    if (mode === 'xfer') { put(lcd, top, h('div', { class: 'yl-mid' }, h('small', {}, 'Transférer vers'), h('b', {}, digits || '_'))); return softKeys([['Transférer', doXfer], ['Effacer', () => { digits = digits.slice(0, -1); }], ['Annuler', () => { mode = 'result'; digits = lastNum; }]]); }
     const warn = !phone.netOk() ? '⚠ Réseau indisponible' : !u ? '⚠ Pas de service' : null;
-    put(lcd, top, h('div', { class: 'yl-mid' }, warn ? h('b', { class: 'warn' }, warn) : [h('b', {}, u.ext), h('span', {}, fullName(u)), u.dnd ? h('small', { class: 'warn' }, '🔕 Ne pas déranger') : null, u.fwd?.always ? h('small', { class: 'warn' }, `↪ Renvoi vers ${u.fwd.always}`) : null]), blf());
+    put(lcd, top, h('div', { class: 'yl-mid' }, warn ? h('b', { class: 'warn' }, warn) : [h('b', {}, u.ext), h('span', {}, fullName(u)), u.dnd ? h('small', { class: 'warn' }, '🔕 Ne pas déranger') : null, u.fwd?.always ? h('small', { class: 'warn' }, `↪ Renvoi vers ${u.fwd.always}`) : null, headset ? h('small', {}, '🎧 Casque') : null]), flash ? h('div', { class: 'yl-flash' }, flash) : null);
     softKeys([['Menu', () => { mode = 'menu'; idx = 0; S.emit('ph-menu'); }], ['Historique', () => S.coach('L’historique des appels : rien d’utile ici.')], ['Annuaire', () => S.coach('L’annuaire : rien d’utile ici.')], ['DND', () => {
       const x = me();
       if (!x) return S.coach('Le téléphone n’est pas enregistré : « Ne pas déranger » ne sert à rien.');
@@ -214,6 +230,7 @@ export function yealink({ S, phone, pbx }) {
   }
   async function send() {
     if (!digits) return;
+    lastNum = digits; call = { hold: false, mute: false };
     mode = 'calling'; draw();
     await wait(900);
     result = pbx.call(phone, digits);
@@ -222,6 +239,7 @@ export function yealink({ S, phone, pbx }) {
   }
   function key(k) {
     if (phone.booting) return;
+    if (mode === 'xfer') { digits += k; return; }
     if (mode !== 'dial' && mode !== 'calling') { mode = 'dial'; digits = ''; }
     if (mode === 'dial') digits += k;
   }
@@ -236,8 +254,42 @@ export function yealink({ S, phone, pbx }) {
     h('button', { type: 'button', class: 'd', onclick: () => { nav(1); draw(); } }, '▼'),
     h('button', { type: 'button', class: 'ok', onclick: () => { if (mode === 'dial') send(); else ok(); draw(); } }, 'OK'),
     h('button', { type: 'button', class: 'x', onclick: () => { mode = mode === 'status' && !viaOk ? 'menu' : mode === 'resetq' ? 'settings' : 'idle'; viaOk = false; digits = ''; draw(); } }, '✕'));
-  front.append(h('div', { class: 'yl-brand' }, h('b', {}, 'Yealink'), h('span', {}, phone.model)), lcd, soft, h('div', { class: 'yl-keys' }, navc, pad),
-    h('div', { class: 'yl-send' }, h('button', { type: 'button', onclick: () => { if (mode === 'dial') send(); else { mode = 'dial'; digits = ''; draw(); } } }, '📞 Décrocher / Envoyer'), h('button', { type: 'button', onclick: () => { mode = 'idle'; digits = ''; draw(); } }, 'Raccrocher')));
+  // ----- Les touches physiques du T54W -----
+  const inCall = () => mode === 'result' && result?.ok;
+  const tell = (t) => { flash = t; draw(); clearTimeout(tell.t); tell.t = setTimeout(() => { flash = ''; draw(); }, 1800); };
+  function hangup() { mode = 'idle'; digits = ''; call = { hold: false, mute: false }; }
+  function doXfer() {
+    if (!digits) return;
+    const r = pbx.call(phone, digits);
+    S.emit('ph-xfer', { num: num(digits), res: r });
+    if (r.ok) { call = { hold: false, mute: false }; result = { ok: true, text: `Appel transféré vers ${digits}` }; mode = 'result'; draw(); setTimeout(() => { hangup(); draw(); }, 1500); }
+    else { result = { ok: false, text: `Transfert impossible : ${r.text}` }; mode = 'result'; }
+  }
+  const HARD = {
+    msg: () => { if (!me()) return S.coach('Le téléphone n’est pas enregistré : pas de messagerie.'); digits = '*98'; send(); },
+    redial: () => { if (!lastNum) return tell('Aucun numéro à rappeler'); digits = lastNum; send(); },
+    headset: () => { headset = !headset; tell(headset ? '🎧 Casque activé' : '🎧 Casque désactivé'); },
+    xfer: () => { if (!inCall()) return tell('Transfert : pendant un appel'); mode = 'xfer'; digits = ''; },
+    hold: () => { if (!inCall()) return tell('Attente : pendant un appel'); call.hold = !call.hold; },
+    mute: () => { if (!inCall()) return tell('Muet : pendant un appel'); call.mute = !call.mute; },
+    spk: () => { if (mode === 'dial') send(); else if (inCall()) hangup(); else { mode = 'dial'; digits = ''; } },
+    vdown: () => { vol = Math.max(0, vol - 1); tell(`🔉 Volume ${'▮'.repeat(vol)}${'▯'.repeat(8 - vol)}`); },
+    vup: () => { vol = Math.min(8, vol + 1); tell(`🔊 Volume ${'▮'.repeat(vol)}${'▯'.repeat(8 - vol)}`); },
+  };
+  const hk = (id, ic, label) => h('button', { type: 'button', class: `yl-hk ${id}`, 'aria-label': label, title: label, onclick: () => { if (phone.booting || phone.power === false) return; S.emit('ph-key', { key: id }); HARD[id](); draw(); } }, h('span', {}, ic), h('small', {}, label));
+  const msgKey = hk('msg', '✉', 'Messages');
+  const handset = h('button', { type: 'button', class: 'yl-handset', 'aria-label': 'Combiné', onclick: () => { if (phone.booting) return; if (mode === 'dial') send(); else if (inCall() || mode === 'result') hangup(); else { mode = 'dial'; digits = ''; } draw(); } }, h('span', {}, '📞'));
+  front.append(
+    h('div', { class: 'yl-brand' }, h('b', {}, 'Yealink'), h('span', {}, phone.model)),
+    h('div', { class: 'yl-body' }, handset,
+      h('div', { class: 'yl-face' },
+        h('div', { class: 'yl-screen' }, lineKeys, h('div', { class: 'yl-display' }, lcd, soft)),
+        fkeys,
+        h('div', { class: 'yl-keys' },
+          h('div', { class: 'yl-col' }, msgKey, hk('redial', '↻', 'Bis'), hk('headset', '🎧', 'Casque')),
+          h('div', { class: 'yl-center' }, navc, pad),
+          h('div', { class: 'yl-col' }, hk('xfer', '⇄', 'Transfert'), hk('hold', '⏸', 'Attente'), hk('mute', '🔇', 'Muet'))),
+        h('div', { class: 'yl-bottom' }, hk('vdown', '−', 'Volume −'), hk('spk', '🔈', 'Haut-parleur'), hk('vup', '+', 'Volume +')))));
   function drawBack() {
     const port = (id, label, sub) => h('button', { type: 'button', class: 'yl-port' + (phone.cable === id ? ' plugged' : '') + (holding ? ' free' : ''), onclick: () => plug(id) },
       h('span', { class: 'hole' }), h('b', {}, label), h('small', {}, sub), phone.cable === id ? h('span', { class: 'plug' }, '🔌 câble du mur') : null);
@@ -259,9 +311,11 @@ export function yealink({ S, phone, pbx }) {
     sideBtn.textContent = side === 'front' ? '🔄 Voir l’arrière du téléphone' : '🔄 Voir l’avant du téléphone';
     front.hidden = side !== 'front'; back.hidden = side !== 'back';
     if (side === 'back') drawBack(); else drawLcd();
+    const u = me(); msgKey.classList.toggle('lit', !!(u?.vm && u.msgs)); handset.classList.toggle('off-hook', mode === 'dial' || mode === 'calling' || inCall());
+    handset.title = mode === 'dial' ? 'Combiné : envoyer l’appel' : inCall() || mode === 'result' ? 'Raccrocher le combiné' : 'Décrocher le combiné';
   }
   draw();
-  const el = h('div', { class: 'yl' }, front, back, sideBtn, h('p', { class: 'pp-tip' }, 'C’est le vrai téléphone : touche ses boutons. « Menu » (sous l’écran), ▲ ▼ pour choisir, OK pour ouvrir. Pour appeler : tape le numéro, puis « Envoyer ».'));
+  const el = h('div', { class: 'yl' }, front, back, sideBtn, h('p', { class: 'pp-tip' }, 'C’est le vrai téléphone : touche ses boutons. « Menu » (sous l’écran), ▲ ▼ pour choisir, OK pour ouvrir. Pour appeler : tape le numéro, puis « Envoyer » (ou décroche le combiné 📞, à gauche).'));
   return { el, refresh: draw };
 }
 

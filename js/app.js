@@ -32,8 +32,8 @@ function renderPort() {
     h('p', { class: 'greet' }, greeting),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary stack', onclick: startFlemme }, '😴 Mode flemme', h('small', {}, 'une mission de 2 min')),
-      h('button', { class: 'btn stack', onclick: openCarnet }, '📖 Carnet', h('small', {}, `${n} mot${n > 1 ? 's' : ''} appris`))),
-    h('button', { class: 'btn ghost settings-btn', onclick: openSettings }, '⚙️ Réglages'),
+      h('button', { class: 'btn stack', onclick: openCarnet }, '📖 Carnet', h('small', {}, `${n} mot${n > 1 ? 's' : ''} appris`)),
+      h('button', { class: 'btn stack settings-btn', onclick: openSettings, 'aria-label': 'Réglages' }, '⚙️', h('small', {}, 'Réglages'))),
   );
 }
 renderPort();

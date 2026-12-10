@@ -129,7 +129,7 @@ const depart = mission({
     const [gone, next] = shuffle(t.users.filter((u) => u.service === svc));
     return { ...t, gone, next, svc };
   },
-  ticket: (v) => ({ from: 'Ressources humaines', service: 'Ressources humaines', host: 'Wazo', category: 'Téléphonie › Départ', subject: `Départ ${de(v.gone.first)} ${v.gone.last}`, message: `Bonjour, ${v.gone.first} ${v.gone.last} quitte l’entreprise ce soir. Merci de supprimer son compte téléphone. Ses clients connaissent son numéro direct (${v.dids[2]}) : à partir de demain, il doit sonner chez ${v.next.first} ${v.next.last}, qui reprend ses dossiers.`, short: 'Rediriger sa SDA vers le collègue, supprimer l’utilisateur, tester.', solved: 'Le numéro direct sonne chez le remplaçant.' }),
+  ticket: (v) => ({ from: 'Ressources humaines', service: 'Ressources humaines', host: 'Wazo', category: 'Téléphonie › Départ', subject: `Départ ${de(v.gone.first)} ${v.gone.last}`, message: `Bonjour, ${v.gone.first} ${v.gone.last} quitte l’entreprise ce soir. Merci de supprimer son compte téléphone. Ses clients connaissent son numéro direct (tu le trouveras dans Wazo) : à partir de demain, il doit sonner chez ${v.next.first} ${v.next.last}, qui reprend ses dossiers.`, short: 'Rediriger sa SDA vers le collègue, supprimer l’utilisateur, tester.', solved: 'Le numéro direct sonne chez le remplaçant.' }),
   intro: () => '🧭 Un départ, c’est deux choses : supprimer la personne, et ne pas « perdre » son numéro direct. Sinon, ses clients tombent dans le vide.',
   schema: (v, st) => simple(v, st, { name: `Poste ${de(v.next.first)}`, l1: v.next.ext, ext: v.dids[2], flow: st.ok ? 'incoming' : null }),
   kid: () => 'Quand on déménage, on fait suivre son courrier à la poste. Sinon les lettres arrivent dans une boîte vide.',
@@ -149,16 +149,16 @@ const depart = mission({
     return machines(S, [{ id: 'pc', label: '💻 Ton PC', el: pc.el }, { id: 'mob', label: '📱 Ton portable', el: mob.el }], 'pc').el;
   },
   react(e, v, st, S) {
-    if (wzCoach(e, v, st, S, `Commence par « Appels entrants » : où arrive le ${v.dids[2]} ?`)) return;
+    if (wzCoach(e, v, st, S, `Commence par « Appels entrants » : quel numéro arrive chez ${v.gone.first} ?`)) return;
     if (e.type === 'wz-incall-saved') { if (st.pbx.incalls.find((i) => i.did === v.dids[2])?.dest === `user:${v.next.id}`) { st.redir = true; S.coach(`La SDA arrive chez ${v.next.first} ✓ Maintenant, supprime ${v.gone.first} (Utilisateurs › Général).`); } }
     if (e.type === 'wz-user-deleted' && e.user.id === v.gone.id) { st.del = true; S.coach(st.redir ? 'Supprimé ✓ Teste avec ton portable : appelle le numéro direct.' : `Supprimé… mais la SDA pointe vers « utilisateur supprimé » ! Va la rediriger vers ${v.next.first}.`); }
     if (e.type === 'wz-user-deleted' && e.user.id !== v.gone.id) S.coach('Oups, ce n’est pas la bonne personne !');
     if (e.type === 'mob-call') { if (e.res?.reached === 'user' && e.res.user?.id === v.next.id) { st.ok = true; S.coach(`Ça sonne chez ${v.next.first} ✓`); } }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: (v) => `Fais arriver le ${v.dids[2]} chez ${v.next.first}.`, solution: (v) => `Appels entrants › ${v.dids[2]} › Destination : ${fname(v.next)} › Enregistrer`, hints: ['Appels entrants, la ligne du numéro direct.', 'Destination : le remplaçant.'], done: (e, v, st) => e.type === 'wz-incall-saved' && !!st.redir },
+    { type: 'cmd', text: (v) => `Trouve le numéro direct ${de(v.gone.first)} et fais-le arriver chez ${v.next.first}.`, solution: (v) => `Appels entrants › ${v.dids[2]} › Destination : ${fname(v.next)} › Enregistrer`, hints: ['Appels entrants, la ligne du numéro direct.', 'Destination : le remplaçant.'], done: (e, v, st) => e.type === 'wz-incall-saved' && !!st.redir },
     { type: 'cmd', text: (v) => `Supprime l’utilisateur ${v.gone.first} ${v.gone.last}.`, solution: (v) => `Utilisateurs › ${fname(v.gone)} › Général › 🗑 Supprimer › Oui`, hints: ['Fiche de la personne, onglet Général.'], done: (e, v, st) => e.type === 'wz-user-deleted' && !!st.del },
-    { text: (v) => `Teste : depuis ton portable, appelle le ${v.dids[2]}.`, solution: (v) => `📱 ${v.dids[2]} › Appeler`, hints: ['Onglet « 📱 Ton portable ».'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok }],
+    { text: 'Teste : depuis ton portable, appelle ce numéro direct.', solution: (v) => `📱 ${v.dids[2]} › Appeler`, hints: ['Onglet « 📱 Ton portable ».'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok }],
   quizzes: [{ after: 3, q: () => 'Pourquoi rediriger AVANT de supprimer ?', options: () => [{ t: 'Pour qu’aucun appel ne tombe dans le vide entre les deux', ok: true, f: 'Oui : l’ordre compte.' }, { t: 'Parce que Wazo refuse sinon', f: 'Non, Wazo laisse faire… et les clients tombent sur rien.' }] }],
   lesson: () => ['Départ : rediriger la SDA, puis supprimer.', 'Appels entrants › Destination.', 'Toujours tester depuis l’extérieur.'],
   flemme: () => 'Appels entrants › nouvelle destination, puis Supprimer, puis test.',

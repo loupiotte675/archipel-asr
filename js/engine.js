@@ -20,6 +20,10 @@ Une mission se décrit avec :
   lesson(v)            → 3 lignes du bilan
   flemme(v)            → 1 ligne du bilan en mode flemme
 */
+// La consigne des missions : repliée par défaut sur téléphone, le choix du joueur est gardé.
+const FOLD_KEY = 'archipel-consigne-repliee';
+const foldPref = () => { try { const x = localStorage.getItem(FOLD_KEY); if (x !== null) return x === '1'; } catch { /* rien */ } return matchMedia('(max-width: 700px)').matches; };
+
 export function mission(def) {
   return { ...def, flemme: true, start: (root, ctx) => run(root, ctx, def) };
 }
@@ -172,14 +176,24 @@ function run(root, ctx, def) {
       refresh();
       return [
         ctx.flemme ? h('div', { class: 'flemme-banner' }, `😴 Ticket : « ${t.subject} » (${t.from}). ${t.short || ''}`) : null,
-        h('div', { class: 'objectives card' },
-          h('h3', {}, def.where?.(v) || 'Ta mission'),
-          def.memo ? h('div', { class: 'memo' }, def.memo(v)) : null,
-          def.paths ? h('details', { class: 'paths-mini' }, h('summary', {}, '🧭 Les deux façons d’y aller'), pathsCard('')) : null,
-          objList, coachLine, hintBox,
-          h('div', { class: 'tools' },
-            h('button', { class: 'btn', onclick: moreHint }, '💡 Indice'),
-            def.schema ? h('button', { class: 'btn', onclick: showSchema }, '🗺️ Schéma') : null)),
+        (() => {
+          // Consigne repliable : repliée, on ne voit que l'objectif en cours (et le message du coach).
+          const card = h('div', { class: 'objectives card' + (foldPref() ? ' folded' : '') });
+          const fold = h('button', { class: 'btn ghost icon fold-btn', type: 'button' });
+          const setFold = (on) => { card.classList.toggle('folded', on); fold.textContent = on ? '▾' : '▴'; fold.setAttribute('aria-label', on ? 'Voir toute la consigne' : 'Replier la consigne'); fold.setAttribute('aria-expanded', String(!on)); };
+          fold.onclick = () => { const on = !card.classList.contains('folded'); setFold(on); try { localStorage.setItem(FOLD_KEY, on ? '1' : '0'); } catch { /* rien */ } };
+          setFold(card.classList.contains('folded'));
+          card.append(
+            h('div', { class: 'obj-head' }, h('h3', {}, def.where?.(v) || 'Ta mission'),
+              h('button', { class: 'btn ghost icon', type: 'button', 'aria-label': 'Indice', title: 'Indice', onclick: moreHint }, '💡'),
+              def.schema ? h('button', { class: 'btn ghost icon', type: 'button', 'aria-label': 'Schéma', title: 'Schéma', onclick: showSchema }, '🗺️') : null,
+              fold),
+            h('div', { class: 'obj-more' },
+              def.memo ? h('div', { class: 'memo' }, def.memo(v)) : null,
+              def.paths ? h('details', { class: 'paths-mini' }, h('summary', {}, '🧭 Les deux façons d’y aller'), pathsCard('')) : null),
+            objList, coachLine, hintBox);
+          return card;
+        })(),
         simEl,
         quizBox,
       ];

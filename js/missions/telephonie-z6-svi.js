@@ -44,7 +44,7 @@ const svi = mission({
   title: '« Tapez 1, tapez 2… »',
   words: ['svi', 'groupeappel'],
   variant: () => telVariant(),
-  ticket: (v) => ({ from: 'Direction', service: 'Direction', host: 'Wazo', category: 'Téléphonie › Menu vocal', subject: 'Un menu vocal pour le standard', message: `L’accueil passe sa journée à transférer des appels. Mets un menu vocal sur le numéro principal (${v.dids[0]}) : touche 1 = Commercial, touche 2 = Comptabilité. Sans touche, ça sonne à l’accueil. Le message d’accueil s’appelle accueil.wav.`, short: 'Créer le menu vocal (touches 1, 2, sans touche), le mettre sur le numéro principal, tester.', solved: 'Le menu vocal oriente les clients.' }),
+  ticket: (v) => ({ from: 'Direction', service: 'Direction', host: 'Wazo', category: 'Téléphonie › Menu vocal', subject: 'Un menu vocal pour le standard', message: `L’accueil passe sa journée à transférer des appels. Mets un menu vocal sur le numéro principal (dans Wazo, c’est celui qui arrive à l’accueil) : touche 1 = Commercial, touche 2 = Comptabilité. Sans touche, ça sonne à l’accueil. Le message d’accueil s’appelle accueil.wav.`, short: 'Créer le menu vocal (touches 1, 2, sans touche), le mettre sur le numéro principal, tester.', solved: 'Le menu vocal oriente les clients.' }),
   intro: () => '🧭 Un SVI (Serveur Vocal Interactif) joue un message, puis chaque touche envoie l’appel vers un groupe, une personne… N’oublie jamais « sans touche » : beaucoup de gens ne tapent rien.',
   schema: (v, st) => ssch(v, st, st.ok ? 'menu vocal ✓' : ''),
   kid: () => 'À l’entrée du centre commercial, un panneau : « Vêtements → 1ᵉʳ étage, Jouets → 2ᵉ étage ». Et ceux qui ne lisent pas le panneau ? Ils vont à l’accueil.',

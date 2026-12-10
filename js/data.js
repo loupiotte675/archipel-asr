@@ -29,16 +29,16 @@ export const ISLANDS = [
 
 // Îles dans le brouillard : pas encore construites (dans l’ordre de la formation, de la plus proche à la plus lointaine).
 export const MIST = [
-  { name: "Poste de travail", x: -9.8, z: -3 },
-  { name: "Windows Server", x: -8.8, z: -8.4 },
-  { name: "Virtualisation", x: -4.6, z: -10.8 },
-  { name: "Linux", x: 4.6, z: -10.8 },
-  { name: "PowerShell", x: 8.8, z: -8.4 },
-  { name: "Sécurité", x: 9.8, z: -3 },
-  { name: "Microsoft 365", x: 9.8, z: 2.6 },
-  { name: "Support", x: -9.8, z: 2.6 },
-  { name: "Sauvegarde", x: 0, z: -6.4 },
-  { name: "Supervision", x: 0, z: -11.4 },
+  { name: "Poste de travail", x: -9.8, z: -3, p: [-4.7, -2.4] },
+  { name: "Windows Server", x: -8.8, z: -8.4, p: [-4.6, -10] },
+  { name: "Virtualisation", x: -4.6, z: -10.8, p: [-3.2, -13.6] },
+  { name: "Linux", x: 4.6, z: -10.8, p: [3.2, -13.6] },
+  { name: "PowerShell", x: 8.8, z: -8.4, p: [4.6, -10] },
+  { name: "Sécurité", x: 9.8, z: -3, p: [4.7, -2.4] },
+  { name: "Microsoft 365", x: 9.8, z: 2.6, p: [4.7, 3.2] },
+  { name: "Support", x: -9.8, z: 2.6, p: [-4.7, 3.2] },
+  { name: "Sauvegarde", x: 0, z: -6.4, p: [0, -10.4] },
+  { name: "Supervision", x: 0, z: -11.4, p: [0, -16.4] },
 ];
 
 export const WORDS = {

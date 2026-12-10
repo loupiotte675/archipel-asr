@@ -248,6 +248,10 @@ void main() {
 
 // ---------- La carte ----------
 export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
+  // Téléphone tenu debout : les îles se rangent plus serrées en largeur et plus étalées en profondeur.
+  const PORTRAIT = innerWidth < innerHeight;
+  const lay = (o) => (PORTRAIT ? { ...o, x: o.x * 0.56, z: o.z * 1.3 } : o);
+  islands = islands.map(lay); mist = mist.map((M) => (PORTRAIT && M.p ? { ...M, x: M.p[0], z: M.p[1] } : M));
   const byId = Object.fromEntries(islands.map((I) => [I.id, I]));
   const labels = [];
   for (const I of islands) {
@@ -321,17 +325,52 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
 
   // ----- Caméra et interactions -----
   let W = 1, H = 1, yaw = 0, yawTarget = 0, vp = IDENT, eye = [0, 1, 0], dist = 30;
+  // Téléphone debout : la caméra cherche le zoom et le centrage qui font tenir toutes les îles (et leurs étiquettes)
+  // entre la barre du haut et la carte du Port, quelle que soit la taille de l'écran.
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   }
+  const PITCH_P = 1.12, FOVY = 0.84;
+  let fit = { dist: 40, tz: 0, key: '' };
+  const fitPts = [...islands.map((I) => ({ x: I.x, z: I.z, r: I.r, ly: I.labelY ?? 2.3, lh: 40 })), ...mist.map((M) => ({ x: M.x, z: M.z, r: 1.4, ly: 1.4, lh: 22 }))];
+  function setCam(d, tz, pitch) {
+    const asp = W / H;
+    eye = [Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, tz + Math.cos(yaw) * Math.cos(pitch) * d];
+    vp = mul(perspective(FOVY, asp, 0.5, 300), lookAt(eye, [0, 0, tz], [0, 1, 0]));
+  }
+  function fitPortrait(top, bottom) {
+    let d = 40, tz = 0;
+    const t = Math.tan(FOVY / 2);
+    for (let i = 0; i < 40; i++) {
+      setCam(d, tz, PITCH_P);
+      let y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
+      for (const P of fitPts) {
+        const a = project([P.x, P.ly, P.z]), b = project([P.x, 0, P.z + P.r]), l = project([P.x - P.r, 0, P.z]), r = project([P.x + P.r, 0, P.z]);
+        if (!a || !b || !l || !r) continue;
+        y0 = Math.min(y0, a[1] - P.lh); y1 = Math.max(y1, b[1]); x0 = Math.min(x0, l[0]); x1 = Math.max(x1, r[0]);
+      }
+      const s = Math.max((y1 - y0) / (bottom - top), (x1 - x0) / (W - 8));
+      tz += (((y0 + y1) / 2 - (top + bottom) / 2) * 2 * d * t) / H * 0.8;
+      d *= Math.pow(s, 0.8);
+    }
+    return { dist: d, tz };
+  }
   function camera() {
-    const asp = W / H, fovy = 0.84, t = Math.tan(fovy / 2), pitch = 0.95, portrait = asp < 1;
-    dist = Math.max((portrait ? 11.8 : 10.6) / (t * asp), 10.4 / t * 0.9);
-    const target = [0, 0, portrait ? 3.2 : -0.6];
-    eye = [target[0] + Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, target[2] + Math.cos(yaw) * Math.cos(pitch) * dist];
-    vp = mul(perspective(fovy, asp, 0.5, 300), lookAt(eye, target, [0, 1, 0]));
+    const asp = W / H, portrait = asp < 1;
+    if (portrait) {
+      const card = document.querySelector('#port-card');
+      const cr = card && card.getClientRects().length && getComputedStyle(card).display !== 'none' ? card.getBoundingClientRect() : null;
+      const top = 50, bottom = cr && cr.top > H * 0.4 ? cr.top - 6 : H - 6;
+      const key = `${W}x${H}:${Math.round(bottom)}`;
+      if (fit.key !== key) { const y = yaw; yaw = 0; fit = { ...fitPortrait(top, bottom), key }; yaw = y; }
+      dist = fit.dist; setCam(dist, fit.tz, PITCH_P);
+    } else {
+      const t = Math.tan(FOVY / 2);
+      dist = Math.max(10.6 / (t * asp), 10.4 / t * 0.9);
+      setCam(dist, -0.6, 0.95);
+    }
   }
   function project(p) {
     const x = p[0], y = p[1], z = p[2], m = vp;
@@ -396,7 +435,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
       const p = project(L.p);
       const vis = p && p[0] > -60 && p[0] < W + 60 && p[1] > 0 && p[1] < H + 40;
       L.el.style.visibility = vis ? 'visible' : 'hidden';
-      if (vis) L.el.style.transform = `translate3d(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px, 0) translate(-50%, -100%)`;
+      if (vis) { const hw = (L.w ||= L.el.offsetWidth) / 2, x = Math.max(hw + 4, Math.min(W - hw - 4, p[0])); L.el.style.transform = `translate3d(${(x - hw).toFixed(1)}px, ${p[1].toFixed(1)}px, 0) translate(0, -100%)`; }
     }
   }
   resize();

@@ -278,8 +278,8 @@ const sites = mission({
   words: ['routestat', 'routage', 'tracert'],
   variant: () => ({ ...baseVariant(), city: pick(['Lyon', 'Nantes', 'Lille']), rN: pick([20, 30, 40]) }),
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: v.host, category: 'Réseau › Multi-sites',
-    subject: `Le serveur de ${v.city} est injoignable`, message: `Le prestataire a installé un routeur VPN (${v.net}.250) qui relie notre bureau au site de ${v.city} (réseau 192.168.${v.rN}.0/24). Mais personne ici n’arrive à joindre leur serveur 192.168.${v.rN}.10. Il dit : « il manque juste la route sur votre passerelle ».`,
-    short: `Ajouter sur la passerelle UniFi une route vers 192.168.${v.rN}.0/24 via ${v.net}.250.`, solved: `Route statique ajoutée : le serveur de ${v.city} répond.` }),
+    subject: `Le serveur de ${v.city} est injoignable`, message: `Le prestataire a installé un routeur VPN (« VPN-ROUTER », son adresse est dans UniFi) qui relie notre bureau au site de ${v.city} (réseau 192.168.${v.rN}.0/24). Mais personne ici n’arrive à joindre leur serveur 192.168.${v.rN}.10. Il dit : « il manque juste la route sur votre passerelle ».`,
+    short: `Ajouter sur la passerelle UniFi une route vers le réseau de ${v.city}, par le routeur VPN.`, solved: `Route statique ajoutée : le serveur de ${v.city} répond.` }),
   intro: () => '🧭 Notre box ne connaît que deux chemins : le bureau et Internet. Pour un 3ᵉ réseau (un autre site), il faut lui apprendre le chemin : une route statique.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.route ? `route ${v.city} ✓` : `${v.city} ?`, a: { name: v.host, l1: v.ip, l2: '', state: 'neutral' }, b: { kind: 'server', name: `SRV-${v.city.toUpperCase()}`, l1: `192.168.${v.rN}.10`, l2: st.ok ? 'répond ✓' : 'injoignable', state: st.ok ? 'ok' : 'bad' } }),
   kid: () => 'Le facteur du bureau sait aller en ville, mais il ne connaît pas la route de l’autre site… On lui donne un mot : « pour l’autre site, donne le courrier au camion VPN garé dans la cour ». C’est la route statique.',
@@ -289,14 +289,14 @@ const sites = mission({
     ['🚚', 'Next Hop', 'Le routeur (dans NOTRE réseau) qui sait aller là-bas : le routeur VPN.'],
   ],
   paths: () => [CMDP, UNIFI_P, { goal: 'Ajouter la route', clic: ['Settings', 'Routing', 'Static Routes', 'Create Entry'], raccourci: 'pareil' }],
-  notes: (v) => [`Site de ${v.city} : 192.168.${v.rN}.0/24 · serveur 192.168.${v.rN}.10 · routeur VPN chez nous : ${v.net}.250.`, 'La route se met sur la passerelle (une fois), pas sur chaque PC.'],
+  notes: (v) => [`Site de ${v.city} : 192.168.${v.rN}.0/24 · serveur 192.168.${v.rN}.10 · routeur VPN chez nous : à lire dans UniFi (Client Devices).`, 'La route se met sur la passerelle (une fois), pas sur chaque PC.'],
   start: () => 'Aller sur le PC →',
   where: (v) => `Sur le PC ${de(v.user.first)} · tu pars du bureau`,
   sim(v, S) {
     const world = officeWorld(v);
     world.hosts[`${v.net}.250`] = { name: 'VPN-ROUTER', ttl: 64 };
     world.hosts[`192.168.${v.rN}.10`] = { name: `SRV-${v.city.toUpperCase()}`, ttl: 126, via: [`${v.net}.250`, '10.255.0.2'], viaReach: 0, up: false };
-    const model = { ...ufNet(v, {}, someClients(v, 5)), routes: [] };
+    const model = { ...ufNet(v, {}, [...someClients(v, 5), { name: 'VPN-ROUTER', mac: '00:09:0f:4a:7c:22', vendor: 'Fortinet', kind: 'pc', port: 23, ip: `${v.net}.250` }]), routes: [] };
     S.st.onRoute = (e) => { if (e.dest === `192.168.${v.rN}.0/24` && e.nextHop === `${v.net}.250`) world.hosts[`192.168.${v.rN}.10`].up = true; };
     const { net } = buildPC(v, S, { world, model, show: ['cmd'] });
     return net.el;
@@ -312,7 +312,7 @@ const sites = mission({
     if (e.type === 'uf-route-save' && e.ok) {
       S.st.onRoute?.(e);
       if (e.dest !== `192.168.${v.rN}.0/24`) S.coach(`La destination doit être le réseau de ${v.city} : 192.168.${v.rN}.0/24.`);
-      else if (e.nextHop !== `${v.net}.250`) S.coach(`Le « Next Hop » doit être le routeur VPN : ${v.net}.250.`);
+      else if (e.nextHop !== `${v.net}.250`) S.coach('Le « Next Hop » doit être l’adresse du routeur VPN (UniFi › Client Devices › VPN-ROUTER).');
       else { st.route = true; S.coach(`Route ajoutée ✓ Reteste depuis le PC : ping ${srv}, puis tracert ${srv}.`); }
     }
     if (e.type === 'ping' && e.target === srv && e.ok) st.ok = true;
