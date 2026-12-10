@@ -17,7 +17,7 @@ const RULE = 'prénom.nom, tout en minuscules, sans accent ni espace';
 
 export default mission({
   id: 'windows-z1-nouveau',
-  island: 'windows', zone: 0, minutes: 7,
+  island: 'windows', zone: 3, n: 1, minutes: 7,
   title: 'Une nouvelle arrivée',
   words: ['ad', 'ou', 'login', 'mdpprovisoire', 'executer'],
 

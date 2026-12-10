@@ -16,7 +16,7 @@ const low = (s) => s.trim().toLowerCase().replace(/\\+$/, '');
 
 export default mission({
   id: 'windows-z3-gpo-lecteur',
-  island: 'windows', zone: 2, minutes: 9,
+  island: 'windows', zone: 6, n: 1, minutes: 9,
   title: 'Un lecteur réseau pour tout le service',
   words: ['gpo', 'lecteurmappe', 'gpupdate', 'unc'],
 

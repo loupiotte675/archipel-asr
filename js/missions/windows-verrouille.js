@@ -9,7 +9,7 @@ const SERVICES = [['COMPTA', 'Comptabilité'], ['RH', 'Ressources humaines'], ['
 
 export default mission({
   id: 'windows-z1-verrouille',
-  island: 'windows', zone: 0, minutes: 5,
+  island: 'windows', zone: 4, n: 1, minutes: 5,
   title: 'Compte verrouillé',
   words: ['verrouillage', 'reinitmdp'],
 

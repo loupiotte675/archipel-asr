@@ -2,6 +2,7 @@
 import { h } from '../ui.js';
 import { winFrame, desktop, btn, msgBox, ICONS } from './win.js';
 import { shell } from './shell.js';
+import { createCmd, PS_ICON } from './cmd.js';
 
 const put = (el, ...xs) => el.replaceChildren(...xs.flat(Infinity).filter((x) => x != null && x !== false));
 const GROUP = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="5.5" cy="5" r="2.4" fill="#e6b98f"/><path d="M1 14c0-3.4 2-5 4.5-5S10 10.6 10 14z" fill="#3a9a5b"/><circle cx="10.8" cy="6" r="2.4" fill="#e6b98f"/><path d="M6.3 15c0-3.4 2-5 4.5-5s4.5 1.6 4.5 5z" fill="#2d7dd2"/></svg>';
@@ -30,6 +31,33 @@ export function effective(folder, who) {
   return { shared: folder.shared, read: shareRead && ntfsRead, write: shareWrite && ntfsWrite, shareRead, shareWrite, ntfsRead, ntfsWrite };
 }
 
+export const fsPath = (model, f) => `${model.drive}\\${model.root}\\${f.in ? `${f.in}\\` : ''}${f.name}`;
+// Les noms qui comptent pour une personne : elle, ses groupes, et les groupes « tout le monde ».
+export const whoOf = (model, name) => [name, ...((model.memberOf || {})[name] || []), 'Tout le monde', 'Utilisateurs authentifiés', 'Utilisateurs du domaine'];
+// Droits NTFS d'une liste de noms (un refus gagne sur une autorisation).
+export function ntfsRights(acl, who) {
+  const names = new Set(who.map((x) => x.toLowerCase()));
+  const mine = acl.filter((a) => names.has(a.who.toLowerCase()));
+  const allow = new Set(mine.flatMap((a) => a.allow.flatMap((p) => IMPLIES[p] || [p])));
+  const deny = new Set(mine.flatMap((a) => (a.deny || []).flatMap((p) => [p])));
+  return NTFS.filter((p) => allow.has(p) && !(IMPLIES[p] || [p]).some((x) => deny.has(x)));
+}
+export function shareRights(f, who) {
+  f = f.viaShare || f;
+  if (!f.shared) return [];
+  const names = new Set(who.map((x) => x.toLowerCase()));
+  const mine = (f.share || []).filter((a) => names.has(a.who.toLowerCase()));
+  const allow = new Set(mine.flatMap((a) => a.allow.flatMap((p) => SHARE_IMPLIES[p] || [p])));
+  const deny = new Set(mine.flatMap((a) => a.deny || []));
+  return SHARE.filter((p) => allow.has(p) && !(SHARE_IMPLIES[p] || [p]).some((x) => deny.has(x)));
+}
+// Accès effectif depuis le réseau : chaque droit NTFS, limité par le partage.
+const NEED_SHARE = { 'Contrôle total': 'Contrôle total', Modification: 'Modifier', 'Écriture': 'Modifier', 'Lecture et exécution': 'Lecture', 'Affichage du contenu du dossier': 'Lecture', Lecture: 'Lecture' };
+export function effectiveRights(f, who, { network = true } = {}) {
+  const nt = ntfsRights(f.ntfs, who), sh = shareRights(f, who);
+  return NTFS.map((p) => { const okN = nt.includes(p), okS = !network || sh.includes(NEED_SHARE[p]); return { perm: p, ok: okN && okS, by: !okN ? 'NTFS' : !okS ? 'Partage' : '' }; });
+}
+
 /*
  model = { server: 'SRV-FS01', drive: 'D:', root: 'Partages', domain: 'ENTREPRISE',
            folders: [{ name, shared, shareName, share: [{ who, allow: [] }], ntfs: [{ who, allow: [], inherited }], files: [] }],
@@ -45,14 +73,14 @@ export function fileServer({ S, model, desk: deskOpts = null }) {
     h('div', { class: 'addr' }, `🖥️  › Ce PC › Données (${model.drive}) › ${model.root}`),
     h('p', { class: 'tip' }, 'Sur un vrai serveur, on fait un clic droit sur le dossier. Ici : touche-le, puis touche-le encore.'),
     tiles, ctx);
-  const full = (f) => `${model.drive}\\${model.root}\\${f.name}`;
+  const full = (f) => fsPath(model, f);
   function draw() {
     put(tiles, model.folders.map((f) => h('button', {
       class: 'ex-tile' + (sel === f ? ' sel' : ''),
       onclick: (e) => { const again = sel === f; sel = f; draw(); S.emit('fs-select', { folder: f }); if (again) menu(f, tiles.querySelector('.ex-tile.sel')); },
       ondblclick: () => S.coach('Ouvrir le dossier ne sert pas ici : ce sont ses Propriétés qui comptent.'),
       oncontextmenu: (e) => { e.preventDefault(); sel = f; draw(); menu(f, tiles.querySelector('.ex-tile.sel')); },
-    }, h('span', { html: f.shared ? SHARED : FOLDER }), h('span', { class: 'ex-t' }, h('b', {}, f.name), h('span', {}, f.shared ? `Partagé (\\\\${model.server}\\${f.shareName})` : 'Dossier de fichiers')))));
+    }, h('span', { html: f.shared ? SHARED : FOLDER }), h('span', { class: 'ex-t' }, h('b', {}, f.in ? `${f.in} › ${f.name}` : f.name), h('span', {}, f.shared ? `Partagé (\\\\${model.server}\\${f.shareName})` : 'Dossier de fichiers')))));
   }
   const unused = (label) => () => { S.emit('fs-unused', { label }); S.coach(`« ${label.replace('…', '')} » ne sert pas pour cette mission.`); };
   function menu(f, anchor) {
@@ -141,7 +169,7 @@ export function fileServer({ S, model, desk: deskOpts = null }) {
       else if (tab === 'Sécurité') {
         const view = aclEditor({ acl: f.ntfs, perms: NTFS, implies: IMPLIES, editable: false, onChange: () => {} });
         put(pane, h('p', {}, 'Nom de l’objet : ', h('span', { class: 'mono' }, full(f))), view.el, h('div', { class: 'brow end' }, btn('Modifier…', () => secEdit(f, () => { draw(); }))),
-          h('p', { class: 'small' }, 'Pour les autorisations spéciales et les paramètres avancés, cliquez sur Avancé.'), h('div', { class: 'brow end' }, btn('Avancé', unused('Avancé'))));
+          h('p', { class: 'small' }, 'Pour les autorisations spéciales et les paramètres avancés, cliquez sur Avancé.'), h('div', { class: 'brow end' }, btn('Avancé', () => advSec(f, draw))));
       } else put(pane, h('p', { class: 'ad-empty' }, 'Rien à régler dans cet onglet pour cette mission.'));
     }
     draw();
@@ -203,9 +231,170 @@ export function fileServer({ S, model, desk: deskOpts = null }) {
     }));
   }
 
+  // ---------- Paramètres de sécurité avancés : propriétaire, héritage, accès effectif ----------
+  const SHORT = (a) => (a.allow.includes('Contrôle total') ? 'Contrôle total' : a.allow.includes('Modification') ? 'Modification' : a.allow.includes('Lecture et exécution') ? 'Lecture et exécution' : a.allow.includes('Écriture') ? 'Écriture' : a.allow.includes('Lecture') ? 'Lecture' : 'Spéciale');
+  function advSec(f, after) {
+    S.emit('fs-adv-sec', { folder: f });
+    let tab = 'Autorisations', effWho = null;
+    const box = h('div', { class: 'win-body dlg-body' });
+    const close = desk.openDialog(winFrame({ title: `Paramètres de sécurité avancés pour ${f.name}`, dialog: true, onClose: () => { close(); after(); }, body: box }));
+    function inheritOff() {
+      const closeQ = desk.openDialog(winFrame({
+        title: 'Bloquer l’héritage', dialog: true, onClose: () => closeQ(),
+        body: h('div', { class: 'win-body dlg-body' }, h('p', {}, 'Que voulez-vous faire des autorisations héritées actuelles ?'), h('p', { class: 'small' }, 'Vous êtes sur le point de bloquer l’héritage pour cet objet, ce qui signifie que les autorisations héritées d’un objet parent ne seront plus appliquées à cet objet.'),
+          h('div', { class: 'fs-choices' },
+            btn('Convertir les autorisations héritées en autorisations explicites sur cet objet.', () => { f.ntfs.forEach((a) => { a.inherited = false; }); f.noInherit = true; closeQ(); draw(); S.emit('fs-inherit-off', { folder: f, mode: 'convert' }); }),
+            btn('Supprimer toutes les autorisations héritées de cet objet.', () => { f.ntfs = f.ntfs.filter((a) => !a.inherited); f.noInherit = true; closeQ(); draw(); S.emit('fs-inherit-off', { folder: f, mode: 'remove' }); }),
+            btn('Annuler', () => closeQ()))),
+      }));
+    }
+    function draw() {
+      const tabs = h('div', { class: 'tabs' }, ['Autorisations', 'Partage', 'Audit', 'Accès effectif'].map((t) => h('span', { class: t === tab ? 'on' : '', onclick: () => { tab = t; draw(); S.emit('fs-adv-tab', { folder: f, tab: t }); } }, t)));
+      let content;
+      if (tab === 'Autorisations') {
+        content = [h('div', { class: 'gp-table' }, h('div', { class: 'gp-tr head c4' }, h('span', {}, 'Type'), h('span', {}, 'Principal'), h('span', {}, 'Accès'), h('span', {}, 'Hérité de')),
+          f.ntfs.map((a) => [a.allow.length ? h('div', { class: 'gp-tr c4' }, h('span', {}, 'Autoriser'), h('span', {}, a.who), h('span', {}, SHORT(a)), h('span', {}, a.inherited ? `${model.drive}\\${model.root}${f.in ? `\\${f.in}` : ''}\\` : 'Aucun')) : null,
+            (a.deny || []).length ? h('div', { class: 'gp-tr c4 deny' }, h('span', {}, 'Refuser'), h('span', {}, a.who), h('span', {}, a.deny.join(', ')), h('span', {}, a.inherited ? 'Parent' : 'Aucun')) : null])),
+          h('div', { class: 'brow' }, btn('Modifier…', () => secEdit(f, draw)), f.ntfs.some((a) => a.inherited) ? btn('Désactiver l’héritage', () => inheritOff()) : f.noInherit ? btn('Activer l’héritage', () => {
+            (f.parentAcl || []).forEach((p) => { if (!f.ntfs.some((a) => a.inherited && a.who === p.who)) f.ntfs.push({ ...p, allow: [...p.allow], deny: [...(p.deny || [])], inherited: true }); });
+            f.noInherit = false; draw(); S.emit('fs-inherit-on', { folder: f });
+          }) : null)];
+      } else if (tab === 'Partage') content = f.shared ? [h('p', {}, `Partage réseau : \\\\${model.server}\\${f.shareName}`), h('div', { class: 'gp-table' }, h('div', { class: 'gp-tr head c2' }, h('span', {}, 'Principal'), h('span', {}, 'Accès')), f.share.map((a) => h('div', { class: 'gp-tr c2' }, h('span', {}, a.who), h('span', {}, a.allow[0] || '—'))))] : h('p', { class: 'ad-empty' }, 'Ce dossier n’est pas partagé.');
+      else if (tab === 'Accès effectif') {
+        const res = effWho ? effectiveRights(f, whoOf(model, effWho)) : null;
+        content = [h('p', { class: 'small' }, 'L’accès effectif vous permet de voir les autorisations d’un utilisateur ou d’un groupe, en tenant compte de ses groupes et du partage.'),
+          h('div', { class: 'brow' }, h('span', {}, 'Utilisateur/Groupe : ', h('b', {}, effWho || '—')), btn('Sélectionner un utilisateur', () => choose((p) => { effWho = p.name; draw(); }))),
+          h('div', { class: 'brow' }, btn('Afficher l’accès effectif', () => { if (!effWho) return; tab = 'Accès effectif'; draw(); S.emit('fs-effective', { folder: f, who: effWho, rights: effectiveRights(f, whoOf(model, effWho)).filter((x) => x.ok).map((x) => x.perm) }); }, { disabled: !effWho })),
+          res ? h('div', { class: 'gp-table' }, h('div', { class: 'gp-tr head c4' }, h('span', {}, 'Accès effectif'), h('span', {}, 'Autorisation'), h('span', {}, 'Limité par'), h('span', {}, '')),
+            res.map((x) => h('div', { class: 'gp-tr c4' + (x.ok ? '' : ' off') }, h('span', {}, x.ok ? '✅' : '❌'), h('span', {}, x.perm), h('span', {}, x.by), h('span', {}, '')))) : null];
+      } else content = h('p', { class: 'ad-empty' }, 'Rien à régler dans cet onglet pour cette mission.');
+      put(box, h('p', {}, 'Nom : ', h('span', { class: 'mono' }, full(f))),
+        h('div', { class: 'brow' }, h('span', {}, 'Propriétaire : ', h('b', {}, f.owner || 'Administrateurs (SRV-FS01\\Administrateurs)')), btn('Modifier', () => choose((p) => { f.owner = p.name; draw(); S.emit('fs-owner', { folder: f, owner: p.name }); }))),
+        tabs, content, h('div', { class: 'brow end' }, btn('OK', () => { close(); after(); }, { primary: true }), btn('Annuler', () => { close(); after(); }), btn('Appliquer', null, { disabled: true })));
+    }
+    draw();
+  }
+
+  // ---------- Gestionnaire de serveur › Services de fichiers et de stockage › Partages ----------
+  let fsel = null;
+  const fsmList = h('div', { class: 'wlist' });
+  function drawFsm() {
+    put(fsmList, h('div', { class: 'wrow head' }, h('span', {}, 'Partage'), h('span', {}, 'Chemin local'), h('span', {}, 'Protocole')),
+      model.folders.filter((f) => f.shared).map((f) => h('div', { class: 'wrow' + (fsel === f ? ' sel' : ''), onclick: () => { const again = fsel === f; fsel = f; drawFsm(); S.emit('fsm-select', { folder: f }); if (again) shareProps(f); } }, h('span', {}, f.shareName), h('span', {}, full(f)), h('span', {}, 'SMB'))));
+  }
+  function shareProps(f) {
+    S.emit('fsm-props', { folder: f });
+    let page = 'Général';
+    const abe = h('input', { type: 'checkbox', checked: !!f.abe });
+    const pane = h('div', { class: 'fs-pane' }), nav = h('div', { class: 'fsm-nav' });
+    function draw2() {
+      put(nav, ['Général', 'Autorisations', 'Paramètres', 'Gestion'].map((p) => h('div', { class: p === page ? 'on' : '', onclick: () => { page = p; draw2(); } }, p)));
+      if (page === 'Paramètres') put(pane, h('label', { class: 'wcheck' }, abe, ' Activer l’énumération basée sur l’accès'), h('p', { class: 'small' }, 'L’énumération basée sur l’accès affiche uniquement les fichiers et dossiers qu’un utilisateur est autorisé à ouvrir.'),
+        h('label', { class: 'wcheck' }, h('input', { type: 'checkbox', checked: true, disabled: true }), ' Autoriser la mise en cache du partage'), h('label', { class: 'wcheck' }, h('input', { type: 'checkbox', disabled: true }), ' Chiffrer l’accès aux données'));
+      else if (page === 'Général') put(pane, h('dl', { class: 'uf-dl gp-dl' }, h('dt', {}, 'Nom du partage :'), h('dd', {}, f.shareName), h('dt', {}, 'Chemin local :'), h('dd', {}, full(f)), h('dt', {}, 'Chemin distant :'), h('dd', {}, `\\\\${model.server}\\${f.shareName}`)));
+      else put(pane, h('p', { class: 'ad-empty' }, 'Rien à régler ici pour cette mission.'));
+    }
+    draw2();
+    const close = desk.openDialog(winFrame({
+      title: `Propriétés de ${f.shareName}`, dialog: true, onClose: () => close(),
+      body: h('div', { class: 'win-body dlg-body' }, h('div', { class: 'fsm-props' }, nav, pane),
+        h('div', { class: 'brow end' }, btn('OK', () => { const was = !!f.abe; f.abe = abe.checked; close(); if (was !== f.abe) S.emit('fs-abe', { folder: f, on: f.abe }); }, { primary: true }), btn('Annuler', () => close()))),
+    }));
+  }
+  drawFsm();
+  const fsmApp = { id: 'fsm', title: 'Services de fichiers et de stockage', short: 'Fichiers et stockage', icon: ICONS.folder, search: ['partages', 'services de fichiers', 'stockage'],
+    el: winFrame({ title: 'Gestionnaire de serveur › Services de fichiers et de stockage › Partages', icon: ICONS.folder, body: h('div', { class: 'win-body' }, h('p', { class: 'tip' }, 'Touche un partage, puis touche-le encore pour ses Propriétés.'), fsmList) }), onOpen: () => drawFsm() };
+
   draw();
   const win = winFrame({ title: model.root, icon: ICONS.folder, body });
   const app = { id: deskOpts ? 'explorer' : 'ex', title: 'Explorateur de fichiers', short: 'Explorateur', icon: ICONS.folder, el: win, search: ['explorateur', 'fichiers', 'ce pc'] };
-  const desk = deskOpts ? shell({ S, apps: [app], server: true, start: 'srvmgr', ...deskOpts }) : desktop([app]);
-  return { el: desk.el, desk, model, draw };
+  const desk = deskOpts?.host || (deskOpts ? shell({ S, apps: [app], server: true, start: 'srvmgr', ...deskOpts }) : desktop([app]));
+  return { app, fsmApp, el: desk.el, desk, model, draw: () => { draw(); drawFsm(); } };
 }
+
+/* PowerShell (et icacls) du serveur de fichiers. fs = ce que renvoie fileServer (pour redessiner). */
+const SMB = { 'Contrôle total': 'Full', Modifier: 'Change', Lecture: 'Read' };
+const SMB_IN = { full: 'Contrôle total', change: 'Modifier', read: 'Lecture' };
+const ICA = { F: 'Contrôle total', M: 'Modification', RX: 'Lecture et exécution', R: 'Lecture', W: 'Écriture' };
+const icaShort = (a) => (a.allow.includes('Contrôle total') ? 'F' : a.allow.includes('Modification') ? 'M' : a.allow.includes('Lecture et exécution') ? 'RX' : a.allow.includes('Écriture') ? 'W' : 'R');
+export function fsPowerShell({ S, model, fs }) {
+  const low = (s) => String(s || '').toLowerCase();
+  const arg = (line, name) => { const m = line.match(new RegExp(`-${name}\\s+("[^"]*"|'[^']*'|\\S+)`, 'i')); return m ? m[1].replace(/^["']|["']$/g, '') : null; };
+  const byShare = (n) => model.folders.find((f) => f.shared && low(f.shareName) === low(n));
+  const byPath = (p) => model.folders.find((f) => low(fsPath(model, f)) === low(p).replace(/\\+$/, ''));
+  const who = (n) => model.principals.find((p) => low(p.name) === low(n).replace(/^.*\\/, ''));
+  const redraw = () => fs?.draw();
+  async function onCommand(line, io) {
+    if (!line) return;
+    const l = line.toLowerCase();
+    S.emit('cmd', { line: l, ps: true, srv: true });
+    const out = (t) => io.print(t);
+    if (l === 'cls' || l === 'clear') return io.clear();
+    if (/^get-smbshare\b/.test(l)) {
+      const n = arg(line, 'name') || line.split(/\s+/)[1];
+      const list = model.folders.filter((f) => f.shared && (!n || n.startsWith('-') || low(f.shareName) === low(n)));
+      out(`\nName${' '.repeat(12)}Path${' '.repeat(28)}FolderEnumerationMode\n----${' '.repeat(12)}----${' '.repeat(28)}---------------------\n${list.map((f) => `${f.shareName.padEnd(16)}${fsPath(model, f).padEnd(32)}${f.abe ? 'AccessBased' : 'Unrestricted'}\n`).join('')}`);
+      return S.emit('ps-smbshare', { names: list.map((f) => f.shareName) });
+    }
+    if (/^get-smbshareaccess\b/.test(l)) {
+      const f = byShare(arg(line, 'name') || line.split(/\s+/)[1] || '');
+      if (!f) return out('Get-SmbShareAccess : Le partage est introuvable. Exemple : Get-SmbShareAccess -Name Compta\n');
+      out(`\nName${' '.repeat(12)}AccountName${' '.repeat(16)}AccessControlType AccessRight\n----${' '.repeat(12)}-----------${' '.repeat(16)}----------------- -----------\n${f.share.map((a) => `${f.shareName.padEnd(16)}${a.who.padEnd(27)}${(a.deny?.length ? 'Deny' : 'Allow').padEnd(18)}${SMB[a.allow[0]] || 'Read'}\n`).join('')}`);
+      return S.emit('ps-smbaccess', { folder: f });
+    }
+    if (/^(grant|revoke)-smbshareaccess\b/.test(l)) {
+      const grant = l.startsWith('grant');
+      const f = byShare(arg(line, 'name') || ''), acc = arg(line, 'accountname'), right = SMB_IN[low(arg(line, 'accessright'))];
+      if (!f || !acc || (grant && !right)) return out(`Exemple : ${grant ? 'Grant-SmbShareAccess -Name Compta -AccountName "Utilisateurs authentifiés" -AccessRight Change -Force' : 'Revoke-SmbShareAccess -Name Compta -AccountName "Tout le monde" -Force'}\n  -AccessRight : Full, Change ou Read\n`);
+      const p = who(acc); if (!p) return out(`Impossible de trouver le compte « ${acc} ».\n`);
+      f.share = f.share.filter((a) => low(a.who) !== low(p.name));
+      if (grant) f.share.push({ who: p.name, allow: [...SHARE_IMPLIES[right]], deny: [] });
+      redraw(); out(`\nName : ${f.shareName}\nAccountName : ${p.name}\nAccessRight : ${grant ? SMB[right] : '(retiré)'}\n`);
+      return S.emit('fs-share-perms', { folder: f, share: f.share, ps: true });
+    }
+    if (/^set-smbshare\b/.test(l)) {
+      const f = byShare(arg(line, 'name') || ''), mode = low(arg(line, 'folderenumerationmode'));
+      if (!f || !['accessbased', 'unrestricted'].includes(mode)) return out('Exemple : Set-SmbShare -Name Compta -FolderEnumerationMode AccessBased -Force\n');
+      const was = !!f.abe; f.abe = mode === 'accessbased'; redraw();
+      if (was !== f.abe) S.emit('fs-abe', { folder: f, on: f.abe, ps: true });
+      return;
+    }
+    if (/^(icacls|get-acl)\b/.test(l)) {
+      const pm = line.match(/^\S+\s+("[^"]+"|\S+)/);
+      const f = pm ? byPath(pm[1].replace(/"/g, '')) : null;
+      if (!f) return out(`${pm ? pm[1].replace(/"/g, '') : ''} : Le chemin d’accès spécifié est introuvable.\nExemple : icacls "${fsPath(model, model.folders[0])}"\n`);
+      const rest = line.slice(pm[0].length).trim();
+      if (/^get-acl/.test(l) || !rest) {
+        if (/^get-acl/.test(l)) out(`\nPath   : ${fsPath(model, f)}\nOwner  : ${f.owner || 'BUILTIN\\Administrateurs'}\nAccess : ${f.ntfs.map((a) => (a.allow.length ? `${a.who} Allow ${SHORT_PS(a)}` : '') + ((a.deny || []).length ? `${a.allow.length ? '\n         ' : ''}${a.who} Deny ${a.deny.includes('Écriture') ? 'Write' : a.deny.join(',')}` : '')).join('\n         ')}\n`);
+        else out(`${fsPath(model, f)} ${f.ntfs.map((a, i) => `${i ? ' '.repeat(fsPath(model, f).length + 1) : ''}${a.who}:${a.inherited ? '(I)' : ''}${a.allow.length ? `(OI)(CI)(${icaShort(a)})` : ''}${(a.deny || []).length ? `(DENY)(${a.deny.includes('Écriture') ? 'W' : a.deny.join(',')})` : ''}`).join('\n')}\n1 fichier correctement traité ; échec du traitement de 0 fichiers\n`);
+        return S.emit('fs-acl-show', { folder: f, ps: true });
+      }
+      let m;
+      if ((m = rest.match(/^\/inheritance:([edr])$/i))) {
+        const k = m[1].toLowerCase();
+        if (k === 'e') { (f.parentAcl || []).forEach((p) => { if (!f.ntfs.some((a) => a.inherited && a.who === p.who)) f.ntfs.push({ ...p, allow: [...p.allow], deny: [...(p.deny || [])], inherited: true }); }); f.noInherit = false; S.emit('fs-inherit-on', { folder: f, ps: true }); }
+        else { if (k === 'd') f.ntfs.forEach((a) => { a.inherited = false; }); else f.ntfs = f.ntfs.filter((a) => !a.inherited); f.noInherit = true; S.emit('fs-inherit-off', { folder: f, mode: k === 'd' ? 'convert' : 'remove', ps: true }); }
+      } else if ((m = rest.match(/^\/grant(?::r)?\s+"?([^:"]+):(?:\(OI\))?(?:\(CI\))?\(?(F|M|RX|R|W)\)?"?$/i))) {
+        const p = who(m[1]); if (!p) return out(`${m[1]} : Le mappage entre les noms de compte et les ID de sécurité n’a pas été effectué.\n`);
+        f.ntfs = f.ntfs.filter((a) => !(low(a.who) === low(p.name) && !a.inherited));
+        const top = ICA[m[2].toUpperCase()];
+        f.ntfs.push({ who: p.name, allow: [...IMPLIES[top]], deny: [] });
+        S.emit('fs-ntfs-saved', { folder: f, ps: true });
+      } else if ((m = rest.match(/^\/remove(?::g)?\s+"?([^"]+?)"?$/i))) {
+        const p = who(m[1]); if (!p) return out(`${m[1]} : Le mappage entre les noms de compte et les ID de sécurité n’a pas été effectué.\n`);
+        if (f.ntfs.some((a) => low(a.who) === low(p.name) && a.inherited)) return out(`icacls : « ${p.name} » est hérité du dossier parent. Désactive d’abord l’héritage : icacls "${fsPath(model, f)}" /inheritance:d\n`);
+        f.ntfs = f.ntfs.filter((a) => low(a.who) !== low(p.name));
+        S.emit('fs-ntfs-saved', { folder: f, ps: true });
+      } else if ((m = rest.match(/^\/setowner\s+"?([^"]+?)"?$/i))) {
+        const p = who(m[1]); if (!p) return out(`${m[1]} : Le mappage entre les noms de compte et les ID de sécurité n’a pas été effectué.\n`);
+        f.owner = p.name; S.emit('fs-owner', { folder: f, owner: p.name, ps: true });
+      } else return out('Exemples :\n  icacls "D:\\Partages\\Dossier"                       (afficher)\n  icacls "…" /inheritance:d                            (désactiver l’héritage en gardant une copie)\n  icacls "…" /grant "GG_GROUPE:(OI)(CI)M"             (M = modifier, RX = lire, F = contrôle total)\n  icacls "…" /remove "GG_GROUPE"\n  icacls "…" /setowner "Administrateurs"\n');
+      redraw(); out('Fichier traité : ' + fsPath(model, f) + '\n1 fichier correctement traité ; échec du traitement de 0 fichiers\n');
+      return;
+    }
+    out(`${line.split(/\s+/)[0]} : Le terme « ${line.split(/\s+/)[0]} » n’est pas reconnu. Commandes de ce serveur : Get-SmbShare, Get-SmbShareAccess, Grant-SmbShareAccess, Revoke-SmbShareAccess, Set-SmbShare, Get-Acl, icacls\n`);
+  }
+  const con = createCmd({ user: 'Administrateur', onCommand, ps: true });
+  return { app: { id: 'ps', title: 'Windows PowerShell', short: 'PowerShell', icon: PS_ICON, el: con.el, search: ['powershell', 'windows powershell'] }, con, run: { powershell: 'ps' } };
+}
+const SHORT_PS = (a) => (a.allow.includes('Contrôle total') ? 'FullControl' : a.allow.includes('Modification') ? 'Modify' : a.allow.includes('Lecture et exécution') ? 'ReadAndExecute' : a.allow.includes('Écriture') ? 'Write' : 'Read');

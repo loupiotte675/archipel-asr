@@ -26,7 +26,8 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - Avant de coder une île, **montrer son plan détaillé à l'utilisateur et attendre sa validation**.
 
 ## Ordre de construction
-1. Agrandir les 4 îles déjà ouvertes, une par une : **Réseau → Windows & GPO → Imprimantes → Téléphonie**. Les missions déjà faites sont gardées et rangées dans les nouvelles zones (voir « déjà faite » ci-dessous).
+1. Agrandir les 4 îles déjà ouvertes, une par une : **Réseau → Windows & GPO → Téléphonie → Imprimantes**. Les missions déjà faites sont gardées et rangées dans les nouvelles zones (voir « déjà faite » ci-dessous).
+   - *2026-12-10 : l'utilisateur a demandé de faire **Téléphonie en priorité** (Wazo, trunks, Yealink, 3CX) juste après Windows, sans toucher aux autres îles. Ensuite on reprend l'ordre prévu : Imprimantes, puis les nouvelles îles.*
 2. Puis les nouvelles îles, dans l'ordre : Poste de travail → Windows Server → Virtualisation → Linux → PowerShell → Sécurité → Microsoft 365 → Support → Sauvegarde → Supervision.
 3. Sur la carte, les îles pas encore construites sont **dans le brouillard** (`MIST` dans `js/data.js`) ; elles apparaissent quand elles sont construites.
 
@@ -118,16 +119,84 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 
 ---
 
-## 2. Windows & GPO — l'île du château (zones prévues, missions détaillées avant de construire)
-- Z0 Les bases : groupe de travail ou domaine, Active Directory, compte local ou de domaine, OU, groupe, GPO (comparaisons).
-- Z1 Comptes locaux : lusrmgr.msc et netplwiz, administrateur local, compte désactivé.
-- Z2 Joindre un PC au domaine : sysdm.cpl, DNS vers le contrôleur de domaine, renommer, compte ordinateur dans AD, relation d'approbation cassée.
-- Z3 Comptes de domaine (déjà faite : nouvelle arrivée) : créer, copier, désactiver, rechercher, attributs.
-- Z4 Mots de passe et verrouillages (déjà faite : compte verrouillé) : stratégie de mots de passe, seuil de verrouillage, réinitialiser, « doit changer ».
-- Z5 OU et groupes (déjà faite : nouveau service) : groupes globaux et locaux de domaine, imbrication (AGDLP).
-- Z6 GPO : ordre d'application (local, site, domaine, OU), héritage, blocage, « appliqué », filtrage, gpupdate, gpresult /r et /h (déjà faite : lecteur réseau).
-- Z7 Profils utilisateurs : profil temporaire, profil corrompu, supprimer un profil proprement, redirection de dossiers.
-- Z8 Partages et NTFS (déjà faite : dossier du service) : droits de partage contre droits NTFS, le plus restrictif gagne, héritage, droits effectifs, propriétaire.
+## 2. Windows & GPO — l'île du château (✅ construite et testée, v10)
+9 zones · 54 missions (dont 9 boss) · environ 12 à 14 heures. 👑 = boss de la zone. « déjà faite » = mission existante, rangée ici.
+Les deux chemins : **clic** = menu Démarrer › Outils d'administration, Gestionnaire de serveur, fenêtres · **raccourci** = ⊞ + R (`dsa.msc`, `gpmc.msc`, `lusrmgr.msc`, `sysdm.cpl`…) et PowerShell (`Get-ADUser`, `gpresult`…).
+
+### Zone 0 — Les bases
+1. **Groupe de travail ou domaine ?** — *Comparaison : une bande de copains (chacun chez soi) contre une école avec un secrétariat.* Exercice : ranger 8 situations.
+2. **Active Directory et le contrôleur de domaine** — l'annuaire, le serveur qui dit oui ou non. *Comparaison : le registre des élèves et le surveillant à l'entrée.* Manipulation : trouver le nom du domaine et du contrôleur sur ton PC (clic : Paramètres › Système › Informations ; raccourci : `set logonserver`, `systeminfo`).
+3. **Compte local, compte de domaine** — *Comparaison : la clé de ta maison contre ton badge d'entreprise.* Manipulation : `whoami` et l'écran de connexion (`.\admin`, `ENTREPRISE\lea`, `lea@entreprise.local`).
+4. **OU, groupes, GPO** — *Comparaison : les classeurs de l'armoire, les listes de diffusion, le règlement intérieur.* Exercice : relier chaque besoin à OU, groupe ou GPO.
+5. **Les consoles de l'administrateur** — Utilisateurs et ordinateurs AD, Gestion des stratégies de groupe, Gestion de l'ordinateur. Manipulation : ouvrir chacune par les deux chemins.
+6. 👑 **Premier jour au château** — 6 demandes : dire pour chacune quel outil et quel objet (compte, groupe, OU, GPO) il faut toucher.
+
+### Zone 1 — Comptes locaux
+1. **Les comptes du PC** — lister les comptes locaux (clic : Gestion de l'ordinateur ; raccourci : `lusrmgr.msc`, `net user`).
+2. **Créer un compte local** — pour un PC de salle d'attente, avec un bon mot de passe.
+3. **Administrateur local ou pas ?** — le groupe Administrateurs ; retirer un utilisateur qui n'a rien à y faire (`net localgroup administrateurs`).
+4. **Compte désactivé, mot de passe expiré** — réactiver, réinitialiser, « doit changer à la prochaine connexion ».
+5. **Ouverture automatique** — `netplwiz`, et pourquoi c'est risqué.
+6. 👑 **Le PC partagé de l'accueil** — un compte admin de trop, un compte désactivé à tort, un mot de passe trop faible.
+
+### Zone 2 — Joindre un PC au domaine
+1. **Le bon nom** — renommer le PC selon la règle de l'entreprise (clic : `sysdm.cpl` › Modifier ; raccourci : `Rename-Computer`).
+2. **D'abord le DNS** — sans le contrôleur de domaine comme DNS, la jonction échoue : lire l'erreur, corriger la carte réseau (lien avec l'île Réseau).
+3. **Joindre le domaine** — `sysdm.cpl` ou `Add-Computer`, compte autorisé, redémarrage.
+4. **L'ordinateur dans l'annuaire** — le trouver dans « Computers » et le ranger dans la bonne OU.
+5. **« La relation d'approbation a échoué »** — `Test-ComputerSecureChannel -Repair`, ou sortir et rejoindre.
+6. 👑 **Trois PC neufs** — un DNS faux, un mauvais nom, un ordinateur oublié dans « Computers ».
+
+### Zone 3 — Comptes de domaine
+1. **Une nouvelle arrivée** — *déjà faite.*
+2. **Copier un compte modèle** — mêmes groupes, même OU, en une fois.
+3. **Le départ d'un salarié** — désactiver, retirer les groupes, déplacer dans l'OU « Départs », noter la date.
+4. **Retrouver quelqu'un** — recherche dans la console (clic) ou `Get-ADUser -Filter` (raccourci).
+5. **Les fiches** — service, téléphone, responsable (onglets de la console ou `Set-ADUser`).
+6. **Changer de service** — nouvelle OU, nouveaux groupes, anciens droits retirés.
+7. 👑 **Le lundi des RH** — une arrivée, un départ, un changement de service dans le même ticket.
+
+### Zone 4 — Mots de passe et verrouillages
+1. **Compte verrouillé** — *déjà faite.*
+2. **Réinitialiser proprement** — mot de passe provisoire + « doit changer », jamais par e-mail.
+3. **La règle des mots de passe** — longueur, complexité, historique, durée (Default Domain Policy dans la console des GPO, ou `Get-ADDefaultDomainPasswordPolicy`).
+4. **Qui verrouille le compte ?** — Observateur d'événements du contrôleur, évènement 4740, nom du poste fautif.
+5. **« N'expire jamais »** — le compte de service de la sauvegarde : quand c'est acceptable, et ce qu'on fait à la place.
+6. 👑 **Verrouillé toutes les 10 minutes** — le téléphone et un lecteur réseau gardent l'ancien mot de passe.
+
+### Zone 5 — OU et groupes
+1. **Le nouveau service** — *déjà faite.*
+2. **Sécurité ou distribution ?** — et les étendues : globale, locale de domaine, universelle.
+3. **Les groupes dans les groupes (AGDLP)** — *Comparaison : les classes dans l'équipe de foot de l'école.* Exercice puis mise en place pour un dossier partagé.
+4. **Membre de… quoi ?** — onglet « Membre de », `whoami /groups`, `Get-ADGroupMember`.
+5. **Déléguer** — permettre à la cheffe d'un service de réinitialiser les mots de passe de son OU seulement.
+6. 👑 **La réorganisation** — deux services fusionnent : OU, groupes et droits à remettre d'aplomb.
+
+### Zone 6 — GPO
+1. **Un lecteur réseau pour tout le service** — *déjà faite.*
+2. **L'ordre d'application** — local, site, domaine, OU (*comparaison : la loi, le règlement de la ville, celui de l'école, celui de la classe*).
+3. **Ordinateur ou utilisateur ?** — fond d'écran, Panneau de configuration bloqué : où ranger chaque réglage.
+4. **Vérifier sur le PC** — `gpupdate /force` puis `gpresult /r` (raccourci) ou `rsop.msc` (clic).
+5. **Filtrer** — appliquer une GPO à un seul groupe (filtrage de sécurité).
+6. **Bloquer et forcer** — blocage de l'héritage et « Appliqué ».
+7. 👑 **La GPO qui ne s'applique pas** — liée à la mauvaise OU, lien désactivé, filtrage qui oublie « Utilisateurs authentifiés ».
+
+### Zone 7 — Profils utilisateurs
+1. **Où est mon profil ?** — `C:\Users`, `%USERPROFILE%`, ce qu'il contient.
+2. **Le profil temporaire** — « Vous êtes connecté avec un profil temporaire » : trouver la cause.
+3. **Supprimer un profil proprement** — `sysdm.cpl` › Paramètres des profils utilisateur (jamais en effaçant le dossier à la main).
+4. **Le dossier de base** — onglet Profil de la console, lecteur H:.
+5. **La redirection de dossiers** — Documents et Bureau sur le serveur, par GPO.
+6. 👑 **« J'ai perdu tous mes documents ! »** — profil temporaire et redirection à vérifier.
+
+### Zone 8 — Partages et droits NTFS
+1. **Un dossier pour le service** — *déjà faite.*
+2. **Partage contre NTFS** — le plus restrictif gagne (*comparaison : la porte de l'immeuble et la porte de l'appartement*).
+3. **L'héritage** — désactiver l'héritage d'un sous-dossier sans tout casser.
+4. **Les droits effectifs** — l'onglet « Accès effectif » pour une personne.
+5. **Accès refusé, même pour l'admin** — le propriétaire et la prise de possession.
+6. **Ne montrer que ce qu'on peut ouvrir** — l'énumération basée sur l'accès.
+7. 👑 **Le dossier Direction visible par tous** — un groupe « Tout le monde » de trop, un héritage cassé, un partage en Contrôle total.
 
 ## 3. Imprimantes — l'île de l'atelier
 - Z0 Les bases : laser ou jet d'encre, multifonction, pilote, port, file d'attente, spouleur.
@@ -190,8 +259,9 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - ✅ Carte : 4 îles ouvertes + 10 îles dans le brouillard.
 - ✅ Plan de l'île Réseau validé (« Oui, construis »).
 - ✅ Moteur : zones à plusieurs missions, boss, exercices (trier, ranger, binaire, questions, choix), progression.
-- ✅ Île Réseau agrandie : 9 zones, 56 missions (dont 5 déjà faites), toutes testées (cache archipel-v9). Prochaine : Windows & GPO (plan à montrer avant de coder).
-- ⬜ Île Windows & GPO agrandie · ⬜ Imprimantes agrandie · ⬜ Téléphonie agrandie.
+- ✅ Île Réseau agrandie : 9 zones, 56 missions (dont 5 déjà faites), toutes testées (cache archipel-v9). Ensuite : Windows & GPO.
+- ✅ Île Windows & GPO agrandie : 9 zones, 54 missions, toutes testées sur les deux chemins (cache archipel-v10).
+- 🚧 Île Téléphonie agrandie (priorité demandée le 2026-12-10) · ⬜ Imprimantes agrandie.
 - ⬜ Îles 5 à 14.
 
 ### Missions déjà faites (19), avec les règles bureau + 2 chemins + comprendre + trouver
@@ -212,3 +282,6 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-09 : île Téléphonie construite avec les nouvelles règles (Z1 à Z4 : chemin d'un appel, poste Wazo, Yealink à la main, groupe d'accueil), mise en ligne (cache archipel-v8).
 - 2026-12-09 : l'utilisateur trouve l'appli trop courte et demande une vraie formation (10 à 20 h par île, zone 0 « Les bases », 6 à 8 zones, 4 à 6 missions + un boss par zone, 10 nouvelles îles dont Supervision). Nouveau plan écrit ; 10 îles ajoutées en brouillard sur la carte. Plan de l'île Réseau présenté, en attente de validation.
 - 2026-12-09 : île Réseau entièrement construite : 9 zones, 56 missions, un boss par zone. Nouveaux simulateurs : baie de brassage et testeur de câble (`hardware.js`), exercices (`exercises.js`), annuaire des fabricants MAC (`oui.js`), ARP, conflit d'IP, cache DNS, fichier hosts + Bloc-notes, PowerShell (Test-NetConnection, Resolve-DnsName…), netstat, route print, tracert multi-sites, Wi-Fi Windows + netsh wlan (`wifi.js`), UniFi (fiches clients et IP fixe, DHCP, Internet/WAN, redirection de port, routes statiques, PoE et budget, ports trunk, réseau isolé, Wi-Fi, canaux des bornes). Mise en ligne (cache archipel-v9). En attente du test de l'utilisateur sur Android.
+- 2026-12-09 : plan détaillé de l'île Windows & GPO écrit (9 zones, 57 missions), présenté à l'utilisateur, en attente de validation.
+- 2026-12-10 : île Windows & GPO entièrement construite : 9 zones, 54 missions, un boss par zone, testées sur les deux chemins. Nouveaux outils simulés : stratégie de mots de passe et observateur d'événements (4740), étendues de groupes et AGDLP, délégation de contrôle, héritage et filtrage des GPO (bloquer, appliqué, gpresult), profils (sysdm.cpl, profil temporaire), dossier de base, redirection de dossiers, sécurité avancée NTFS (héritage, propriétaire, accès effectif), Services de fichiers (ABE), PowerShell SMB et icacls. Mise en ligne (cache archipel-v10).
+- 2026-12-10 : demande de l'utilisateur : Téléphonie en priorité (Wazo, trunks, Yealink, 3CX), puis reprise de l'ordre prévu.

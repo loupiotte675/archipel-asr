@@ -392,6 +392,7 @@ export function netPC({ S, pc, world, start = 'cmd', show = ['cmd', 'net'], desk
     const low = line.toLowerCase();
     let m;
     S.emit('cmd', { line: low, ps: fromPs });
+    if (world.cmds) { const r = await world.cmds(line, low, io, fromPs); if (r !== false) return; }
     if (/^(type|cat|get-content|gc)\s+/.test(low) && low.replace(/^\S+\s+/, '').replace(/"/g, '') === HOSTS_PATH) { io.print(hostsText()); S.emit('hosts-read'); return; }
     if (/^notepad(\.exe)?\s+/.test(low) && low.replace(/^\S+\s+/, '').replace(/"/g, '') === HOSTS_PATH && byIdNotepad()) { io.print(''); notepadOpen('cmd'); return; }
     if ((m = low.match(/^ipconfig(?:\.exe)?\s*(\/\S+)?/))) return ipconfig(m[1] || '', io);
@@ -638,7 +639,7 @@ export function netPC({ S, pc, world, start = 'cmd', show = ['cmd', 'net'], desk
     return deskOpts?.runAny ? deskOpts.runAny(t) : false;
   };
   // deskOpts : le vrai bureau (menu Démarrer, Exécuter…), toutes les fenêtres fermées au départ.
-  desk = deskOpts ? shell({ S, apps, run: { cmd: 'cmd', 'ncpa.cpl': 'net', powershell: 'ps', notepad: 'notepad', 'ms-settings:network-wifi': 'wifi', 'ms-settings:': 'wifi' }, links: { adapters: 'net' }, tray: { net: trayState }, ...deskOpts, runAny }) : desktop(apps, { start });
+  desk = deskOpts ? shell({ S, apps, tray: { net: trayState }, ...deskOpts, run: { cmd: 'cmd', 'ncpa.cpl': 'net', powershell: 'ps', notepad: 'notepad', 'ms-settings:network-wifi': 'wifi', 'ms-settings:': 'wifi', ...(deskOpts.run || {}) }, links: { adapters: 'net', ...(deskOpts.links || {}) }, runAny }) : desktop(apps, { start });
   deskRef = desk;
   S.setInput = (t) => { desk.show('cmd', 'hint'); cmd.setInput(t); };
   return { el: desk.el, desk, cmd, eff, pc, sync: () => { sync(); drawTiles(); } };

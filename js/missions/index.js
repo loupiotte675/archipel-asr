@@ -26,5 +26,14 @@ import { RESEAU_Z5 } from './reseau-z5-dhcp-dns.js';
 import { RESEAU_Z6 } from './reseau-z6-routage.js';
 import { RESEAU_Z7 } from './reseau-z7-vlan-poe.js';
 import { RESEAU_Z8 } from './reseau-z8-wifi.js';
+import { WINDOWS_Z0 } from './windows-z0-bases.js';
+import { WINDOWS_Z1 } from './windows-z1-locaux.js';
+import { WINDOWS_Z2 } from './windows-z2-domaine.js';
+import { WINDOWS_Z3 } from './windows-z3-comptes.js';
+import { WINDOWS_Z4 } from './windows-z4-mdp.js';
+import { WINDOWS_Z5 } from './windows-z5-groupes.js';
+import { WINDOWS_Z6 } from './windows-z6-gpo.js';
+import { WINDOWS_Z7 } from './windows-z7-profils.js';
+import { WINDOWS_Z8 } from './windows-z8-partages.js';
 
-export const MISSIONS = [...RESEAU_Z0, ...RESEAU_Z1, ...RESEAU_Z2, ...RESEAU_Z3, ...RESEAU_Z4, ...RESEAU_Z5, ...RESEAU_Z6, ...RESEAU_Z7, ...RESEAU_Z8, reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage, imprimantesIp, imprimantesServeur, imprimantesGpo, imprimantesPanne, telephonieAppel, telephonieWazo, telephonieYealink, telephonieGroupe];
+export const MISSIONS = [...RESEAU_Z0, ...RESEAU_Z1, ...RESEAU_Z2, ...RESEAU_Z3, ...RESEAU_Z4, ...RESEAU_Z5, ...RESEAU_Z6, ...RESEAU_Z7, ...RESEAU_Z8, ...WINDOWS_Z0, ...WINDOWS_Z1, ...WINDOWS_Z2, ...WINDOWS_Z3, ...WINDOWS_Z4, ...WINDOWS_Z5, ...WINDOWS_Z6, ...WINDOWS_Z7, ...WINDOWS_Z8, reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage, imprimantesIp, imprimantesServeur, imprimantesGpo, imprimantesPanne, telephonieAppel, telephonieWazo, telephonieYealink, telephonieGroupe];

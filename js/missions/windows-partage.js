@@ -16,7 +16,7 @@ const OPEN_SHARE = { goal: 'Ouvrir le dossier partag√© depuis le PC', clic: ['‚ä
 
 export default mission({
   id: 'windows-z4-partage',
-  island: 'windows', zone: 3, minutes: 10,
+  island: 'windows', zone: 8, n: 1, minutes: 10,
   title: 'Un dossier pour le service',
   words: ['partage', 'ntfs', 'droits', 'unc'],
 

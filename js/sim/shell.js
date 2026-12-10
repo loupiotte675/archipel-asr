@@ -25,7 +25,7 @@ const CATS = [
   { id: 'net', title: 'Réseau et Internet', color: '#3a8f3a', links: [['Afficher l’état et la gestion du réseau', 'nsc'], 'Choisir les options du groupe résidentiel et de partage'] },
   { id: 'hw', title: 'Matériel et audio', color: '#7a5aa8', links: [['Afficher les périphériques et imprimantes', 'printers'], 'Ajouter un périphérique'] },
   { id: 'prog', title: 'Programmes', color: '#b8483c', links: ['Désinstaller un programme'] },
-  { id: 'users', title: 'Comptes d’utilisateurs', color: '#2f7f8a', links: ['Modifier le type de compte'] },
+  { id: 'users', title: 'Comptes d’utilisateurs', color: '#2f7f8a', links: [['Modifier le type de compte', 'netplwiz']] },
   { id: 'look', title: 'Apparence et personnalisation', color: '#c07a1a', links: [] },
   { id: 'clock', title: 'Horloge et région', color: '#5c6f80', links: ['Modifier les formats de date, d’heure ou de nombre'] },
   { id: 'ease', title: 'Options d’ergonomie', color: '#2d7dd2', links: ['Laisser Windows suggérer les paramètres', 'Optimiser l’affichage'] },
@@ -44,7 +44,7 @@ const PAGES = {
   sys: { title: 'Système et sécurité', crumbs: ['Système et sécurité'], sections: [
     { title: 'Sécurité et maintenance', links: ['Vérifier l’état de votre ordinateur et résoudre les problèmes'] },
     { title: ['Pare-feu Windows Defender', 'firewall'], links: ['Vérifier l’état du pare-feu'] },
-    { title: 'Système', links: ['Afficher la quantité de mémoire RAM et la vitesse du processeur', 'Afficher le nom de cet ordinateur'] },
+    { title: ['Système', 'sysdm'], links: ['Afficher la quantité de mémoire RAM et la vitesse du processeur', ['Afficher le nom de cet ordinateur', 'sysdm'], ['Paramètres système avancés', 'sysdm']] },
     { title: ['Outils d’administration', 'admin'], links: ['Libérer de l’espace disque', ['Afficher les journaux d’événements', 'eventvwr']] },
   ] },
 };
@@ -116,12 +116,12 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
   const clock = () => { const d = new Date(); return [d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), d.toLocaleDateString('fr-FR')]; };
   function drawBar() {
     const [t, d] = clock();
-    bar.replaceChildren(
+    bar.replaceChildren(...[
       h('button', { class: 'tb-start', title: 'Démarrer', 'aria-label': 'Démarrer', html: ICONS.windows, onclick: () => toggleStart(), oncontextmenu: (e) => { e.preventDefault(); winX(); } }),
       h('button', { class: 'tb-search', onclick: () => openSearch() }, h('span', { html: SVG.search }), h('span', { class: 'tb-lbl' }, 'Taper ici pour rechercher')),
       ...list.filter((a) => open.has(a.id)).map((a) => h('button', { class: 'tb-app' + (a.id === current ? ' on' : ''), title: a.title, onclick: () => (a.id === current ? minimize(a.id) : show(a.id, 'taskbar')) }, h('span', { html: a.icon }), h('span', { class: 'tb-lbl' }, a.short || a.title))),
       tray ? h('button', { class: 'tb-net ' + tray.net(), title: TRAY_TXT[tray.net()], 'aria-label': 'Réseau : ' + TRAY_TXT[tray.net()], html: TRAY_ICO, onclick: () => netFlyout() }) : null,
-      h('span', { class: 'tb-clock' }, h('span', {}, t), h('span', {}, d)));
+      h('span', { class: 'tb-clock' }, h('span', {}, t), h('span', {}, d))].filter(Boolean));
   }
 
   // ---------- Menu Démarrer ----------
@@ -137,7 +137,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
     if (!byId('cmd')) add('Système Windows', { title: 'Invite de commandes', icon: ICONS.cmd, go: () => S.coach('L’invite de commandes ne sert pas dans cette mission.') });
     add('Système Windows', { title: 'Panneau de configuration', icon: SVG.cp, go: () => show('control', 'menu') });
     for (const a of list) if (a.menu) add(a.menu, { title: a.title, icon: a.icon, go: () => show(a.id, 'menu') });
-    if (server) add('Outils d’administration Windows', { title: 'Observateur d’événements', icon: SVG.admin, go: () => S.coach('L’Observateur d’événements montre les journaux. Pas besoin ici.') });
+    if (server && !byId('eventvwr')) add('Outils d’administration Windows', { title: 'Observateur d’événements', icon: SVG.admin, go: () => S.coach('L’Observateur d’événements montre les journaux. Pas besoin ici.') });
     const opened = new Set();
     let focus = null;
     const listEl = h('div', { class: 'sm-list' });
@@ -151,7 +151,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
         const L = name[0];
         if (!letters[L]) { letters[L] = 1; rows.push(h('div', { class: 'sm-letter' }, L)); }
         if (kind === 'app') { const real = list.find((x) => x.title === name); rows.push(h('button', { class: 'sm-item', onclick: () => (real ? show(real.id, 'menu') : S.coach(`« ${name} » ne sert pas pour cette mission.`)) }, h('span', { class: 'sm-ico', html: real ? real.icon : '' }), name)); continue; }
-        if (kind === 'settings') { rows.push(h('button', { class: 'sm-item', onclick: () => (byId('wifi') ? show('wifi', 'menu') : S.coach('Les « Paramètres » existent aussi, mais les techniciens utilisent surtout le Panneau de configuration (dans « Système Windows »).')) }, h('span', { class: 'sm-ico', html: SVG.gear }), name)); continue; }
+        if (kind === 'settings') { rows.push(h('button', { class: 'sm-item', onclick: () => (byId('wifi') ? show('wifi', 'menu') : byId('about') ? show('about', 'menu') : S.coach('Les « Paramètres » existent aussi, mais les techniciens utilisent surtout le Panneau de configuration (dans « Système Windows »).')) }, h('span', { class: 'sm-ico', html: SVG.gear }), name)); continue; }
         const isOpen = opened.has(name);
         rows.push(h('button', { class: 'sm-item sm-folder', 'data-f': name, onclick: () => { if (isOpen) opened.delete(name); else { opened.add(name); focus = name; } draw(); } }, h('span', { class: 'sm-ico fold' }, '📁'), name, h('span', { class: 'sm-chev' }, isOpen ? '˄' : '˅')));
         if (isOpen) {
@@ -214,9 +214,9 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
     S.emit('sh-winx', { via });
     const no = (t) => () => { hideOverlay(); S.coach(t); };
     const items = [
-      ['Applications et fonctionnalités'], ['Options d’alimentation'], ['Observateur d’événements'], ['Système'], ['Gestionnaire de périphériques'],
+      ['Applications et fonctionnalités'], ['Options d’alimentation'], ['Observateur d’événements', byId('eventvwr') ? () => show('eventvwr', 'winx') : null], ['Système', byId('sysdm') ? () => show('sysdm', 'winx') : null], ['Gestionnaire de périphériques'],
       ['Connexions réseau', no('Sur Windows 10 récent, ce menu ouvre l’application « Paramètres », pas la vraie fenêtre « Connexions réseau ». Les techniciens passent par ncpa.cpl ou le Panneau de configuration.')],
-      ['Gestion du disque'], ['Gestion de l’ordinateur'], null, ['Windows PowerShell', byId('ps') ? () => show('ps', 'winx') : null], ['Windows PowerShell (admin)', byId('ps') ? () => show('ps', 'winx') : null], null,
+      ['Gestion du disque'], ['Gestion de l’ordinateur', byId('compmgmt') ? () => show('compmgmt', 'winx') : null], null, ['Windows PowerShell', byId('ps') ? () => show('ps', 'winx') : null], ['Windows PowerShell (admin)', byId('ps') ? () => show('ps', 'winx') : null], null,
       ['Gestionnaire des tâches'], ['Paramètres'], ['Explorateur de fichiers', byId('explorer') ? () => show('explorer', 'winx') : null], ['Rechercher', () => openSearch()], ['Exécuter', () => openRun('winx')], null,
       ['Arrêter ou se déconnecter ›', no('Pas question d’éteindre le PC de l’accueil en pleine journée 😉')], ['Bureau', () => { hideOverlay(); if (current) minimize(current); }],
     ];
@@ -341,7 +341,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
         h('span', { class: 'smgr-menu' }, ['Gérer', 'Outils', 'Afficher', 'Aide'].map((t) => h('button', { class: t === 'Outils' ? 'tools' : '', onclick: (e) => { e.stopPropagation(); if (t === 'Outils') toggleTools(); else S.coach(`Le menu « ${t} » ne sert pas ici. Les consoles d’administration sont dans « Outils ».`); } }, t)))),
       drop,
       h('div', { class: 'smgr-main' },
-        h('div', { class: 'smgr-nav' }, ['Tableau de bord', 'Serveur local', 'Tous les serveurs', 'AD DS', 'DNS', 'Services de fichiers et de stockage ▸'].map((t, i) => h('div', { class: i ? '' : 'on' }, t))),
+        h('div', { class: 'smgr-nav' }, ['Tableau de bord', 'Serveur local', 'Tous les serveurs', 'AD DS', 'DNS', 'Services de fichiers et de stockage ▸'].map((t, i) => h('div', { class: i ? '' : 'on', onclick: i === 5 ? () => { if (list.find((x) => x.id === 'fsm')) show('fsm', 'menu'); else S.coach('« Services de fichiers et de stockage » ne sert pas pour cette mission.'); } : null }, t))),
         h('div', { class: 'smgr-dash' },
           h('div', { class: 'smgr-welcome' }, 'BIENVENUE DANS GESTIONNAIRE DE SERVEUR'),
           h('div', { class: 'smgr-steps' }, ['Configurer ce serveur local', 'Ajouter des rôles et des fonctionnalités', 'Ajouter d’autres serveurs à gérer', 'Créer un groupe de serveurs', 'Connecter ce serveur aux services cloud'].map((t, i) => h('div', {}, h('b', {}, String(i + 1)), t))))));

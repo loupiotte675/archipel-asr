@@ -10,7 +10,7 @@ const NEW = [['MARKETING', 'Marketing'], ['QUALITE', 'Qualité'], ['ACHATS', 'Ac
 
 export default mission({
   id: 'windows-z2-ou-groupes',
-  island: 'windows', zone: 1, minutes: 8,
+  island: 'windows', zone: 5, n: 1, minutes: 8,
   title: 'Le nouveau service',
   words: ['groupe', 'gg', 'deplacer'],
 

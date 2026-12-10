@@ -143,12 +143,12 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
       canOu ? it('Unité d’organisation', () => newOu(n)) : null, it('Imprimante'), it('Utilisateur', () => newUser(n)), it('Dossier partagé')].filter(Boolean);
     let items;
     if (isCont(n)) {
-      items = [it('Délégation de contrôle…'), it('Rechercher…'), n.kind === 'builtin' ? null : { label: 'Nouveau', sub: newSub }, { label: 'Toutes les tâches', sub: [it('Rechercher…')] }, '-',
+      items = [it('Délégation de contrôle…', n.kind === 'ou' ? () => delegate(n) : null), it('Rechercher…', () => find(n)), n.kind === 'builtin' ? null : { label: 'Nouveau', sub: newSub }, { label: 'Toutes les tâches', sub: [it('Rechercher…', () => find(n))] }, '-',
         it('Afficher', null, { off: true }), it('Actualiser', () => render()), it('Exporter la liste…'), '-',
         n.kind === 'ou' ? it('Couper') : null, n.kind === 'ou' ? it('Supprimer', () => del(n)) : null, n.kind === 'ou' ? it('Renommer') : null,
         it('Propriétés', () => S.coach('Les propriétés d’un dossier ne servent pas ici.'), { bold: false }), '-', it('Aide')].filter(Boolean);
     } else if (n.kind === 'user') {
-      items = [it('Copier…'), it('Ajouter à un groupe…', () => pickGroups(n)), it(n.disabled ? 'Activer le compte' : 'Désactiver le compte', () => toggle(n)),
+      items = [it('Copier…', () => newUser(null, n)), it('Ajouter à un groupe…', () => pickGroups(n)), it(n.disabled ? 'Activer le compte' : 'Désactiver le compte', () => toggle(n)),
         it('Réinitialiser le mot de passe…', () => resetPwd(n)), it('Déplacer…', () => move(n)), it('Ouvrir la page d’accueil', null, { off: true }), it('Envoyer un message'), '-',
         { label: 'Toutes les tâches', sub: [it('Déplacer…', () => move(n))] }, '-', it('Couper'), it('Supprimer', () => del(n)), it('Renommer'), '-', it('Propriétés', () => props(n), { bold: true }), '-', it('Aide')];
     } else {
@@ -166,10 +166,10 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
   const wizHead = (iconSvg, where) => h('div', { class: 'ad-wizhead' }, h('span', { html: big(iconSvg, 28) }), h('span', {}, 'Créer dans : ', where));
 
   function canCreateIn(n) { return n && isCont(n) && n.kind !== 'builtin'; }
-  function newUser(parentNode) {
-    const p = parentNode && canCreateIn(parentNode) ? parentNode : null;
+  function newUser(parentNode, tpl = null) {
+    const p = tpl ? N(tpl.parent) : parentNode && canCreateIn(parentNode) ? parentNode : null;
     if (!p) return S.coach('On ne peut créer un utilisateur que dans un dossier ou une unité d’organisation (le dossier jaune).');
-    S.emit('ad-new-user-open', { parent: p.id });
+    S.emit(tpl ? 'ad-copy-open' : 'ad-new-user-open', { parent: p.id, tpl });
     const first = input(), init = input('', { maxlength: 6, class: 'win-in short' }), last = input(), full = input(), login = input(), pre = input();
     let fullTouched = false, preTouched = false;
     const autoFull = () => { if (!fullTouched) full.value = [first.value.trim(), init.value.trim() ? init.value.trim() + '.' : '', last.value.trim()].filter(Boolean).join(' '); upd(); };
@@ -178,10 +178,10 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
     login.addEventListener('input', () => { if (!preTouched) pre.value = login.value.trim().slice(0, 20); upd(); });
     pre.addEventListener('input', () => { preTouched = true; upd(); });
     const pw1 = input('', { type: 'password' }), pw2 = input('', { type: 'password' });
-    const must = check('L’utilisateur doit changer le mot de passe à la prochaine ouverture de session', true);
-    const cant = check('L’utilisateur ne peut pas changer de mot de passe', false);
-    const never = check('Le mot de passe n’expire jamais', false);
-    const off = check('Le compte est désactivé', false);
+    const must = check('L’utilisateur doit changer le mot de passe à la prochaine ouverture de session', tpl ? !!tpl.mustChange : true);
+    const cant = check('L’utilisateur ne peut pas changer de mot de passe', !!tpl?.cantChange);
+    const never = check('Le mot de passe n’expire jamais', !!tpl?.neverExpires);
+    const off = check('Le compte est désactivé', !!tpl?.disabled);
     let page = 0;
     const next = btn('Suivant >', () => go(page + 1), { primary: true });
     const prev = btn('< Précédent', () => go(page - 1));
@@ -233,10 +233,11 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
       model.nodes.push(n);
       close();
       cur = p.id; sel = n.id; focus = 'list'; render();
-      S.emit('ad-user-created', { user: n });
+      if (tpl) Object.assign(n, { memberOf: [...(tpl.memberOf || [])], dept: tpl.dept, company: tpl.company, manager: tpl.manager, office: tpl.office });
+      S.emit('ad-user-created', { user: n, from: tpl });
     }
     const close = desk.openDialog(winFrame({
-      title: 'Nouvel objet - Utilisateur', dialog: true, onClose: () => close(),
+      title: tpl ? 'Copier l’objet - Utilisateur' : 'Nouvel objet - Utilisateur', dialog: true, onClose: () => close(),
       body: h('div', { class: 'win-body dlg-body ad-wiz' }, wizHead(I.newUser, path(p.id)), h('hr'), body, h('hr'),
         h('div', { class: 'brow end' }, prev, next, btn('Annuler', () => close()))),
     }));
@@ -299,7 +300,7 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
       const out = [];
       for (const part of parts) {
         const low = part.toLowerCase().replace(/^.*\\/, '');
-        const pool = model.nodes.filter((n) => n.kind === kind);
+        const pool = model.nodes.filter((n) => (kind === 'member' ? n.kind === 'user' || n.kind === 'group' : n.kind === kind));
         const exact = pool.find((n) => n.name.toLowerCase() === low || (n.login || '').toLowerCase() === low);
         const found = exact ? [exact] : pool.filter((n) => n.name.toLowerCase().startsWith(low) || (n.login || '').toLowerCase().startsWith(low));
         if (found.length === 1) { out.push(found[0]); continue; }
@@ -347,6 +348,54 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
     S.emit('ad-select-open', { kind: what });
     ta.focus();
   }
+  // Imbrication de groupes (règles de Windows : un groupe global ne contient que des comptes et des groupes globaux).
+  function nestErr(m, g) {
+    if (m.id === g.id) return 'Un groupe ne peut pas être membre de lui-même.';
+    if (m.kind !== 'group') return null;
+    const sc = g.scope || 'Globale', ms = m.scope || 'Globale';
+    if (sc === 'Globale' && ms !== 'Globale') return `Impossible d’ajouter « ${m.name} » à « ${g.name} » : un groupe à étendue Globale ne peut contenir que des comptes et d’autres groupes globaux. (« ${m.name} » est un groupe ${ms === 'Domaine local' ? 'de domaine local' : 'universel'}.)`;
+    if (sc === 'Universelle' && ms === 'Domaine local') return `Impossible d’ajouter « ${m.name} » à « ${g.name} » : un groupe universel ne peut pas contenir de groupe de domaine local.`;
+    return null;
+  }
+  // ---------- Assistant Délégation de contrôle ----------
+  const DELEG = ['Créer, supprimer et gérer les comptes d’utilisateurs', 'Réinitialiser les mots de passe utilisateur et forcer le changement de mot de passe à la prochaine ouverture de session', 'Lire toutes les informations sur l’utilisateur',
+    'Créer, supprimer et gérer des groupes', 'Modifier l’appartenance d’un groupe', 'Gérer les liens de stratégie de groupe', 'Générer un Jeu de stratégie résultant (planification)', 'Générer un Jeu de stratégie résultant (journalisation)',
+    'Créer, supprimer et gérer les comptes inetOrgPerson', 'Réinitialiser les mots de passe inetOrgPerson et forcer le changement de mot de passe à la prochaine ouverture de session', 'Lire toutes les informations inetOrgPerson'];
+  function delegate(ou) {
+    S.emit('ad-deleg-open', { ou });
+    let step = 0;
+    const who = [], tasks = new Set();
+    const body = h('div', { class: 'win-body dlg-body ad-wiz' });
+    function draw() {
+      const nav = h('div', { class: 'brow end' },
+        btn('< Précédent', () => { step--; draw(); }, { disabled: step === 0 }),
+        step < 3 ? btn('Suivant >', () => {
+          if (step === 1 && !who.length) return msgBox(desk, { title: 'Assistant Délégation de contrôle', icon: 'warn', text: 'Sélectionnez au moins un utilisateur ou un groupe.' });
+          if (step === 2 && !tasks.size) return msgBox(desk, { title: 'Assistant Délégation de contrôle', icon: 'warn', text: 'Sélectionnez au moins une tâche à déléguer.' });
+          step++; draw(); if (step === 2) S.emit('ad-deleg-who', { ou, who: [...who] });
+        }, { primary: true }) : btn('Terminer', () => {
+          (ou.delegations ||= []).push({ who: who.map((x) => x.id), tasks: [...tasks] });
+          close(); render();
+          S.emit('ad-delegated', { ou, who: [...who], tasks: [...tasks] });
+        }, { primary: true }),
+        btn('Annuler', () => close()));
+      let content;
+      if (step === 0) content = [h('h3', {}, 'Bienvenue dans l’Assistant Délégation de contrôle'), h('p', {}, 'Cet Assistant vous aide à déléguer le contrôle d’objets Active Directory. Vous pouvez accorder à des utilisateurs l’autorisation de gérer des utilisateurs, des groupes, des ordinateurs, des unités d’organisation et d’autres objets.'), h('p', {}, `Dossier : ${path(ou.id)}`)];
+      else if (step === 1) content = [h('b', {}, 'Utilisateurs ou groupes'), h('p', { class: 'small' }, 'Sélectionnez un ou plusieurs utilisateurs ou groupes auxquels vous voulez déléguer le contrôle.'),
+        h('div', { class: 'wlist ad-mlist' }, who.length ? who.map((x) => h('div', { class: 'wrow' }, h('span', { html: icon(x) }), ' ', x.name)) : h('div', { class: 'ad-empty' }, 'Utilisateurs et groupes sélectionnés : aucun')),
+        h('div', { class: 'brow' }, btn('Ajouter…', () => selectDialog({ kind: 'member', onOk: (xs) => { xs.forEach((x) => { if (!who.includes(x)) who.push(x); }); draw(); } })), btn('Supprimer', () => { who.pop(); draw(); }, { disabled: !who.length }))];
+      else if (step === 2) content = [h('b', {}, 'Tâches à déléguer'), h('p', { class: 'small' }, 'Vous pouvez sélectionner les tâches courantes ou personnaliser les vôtres.'),
+        h('label', { class: 'wradio' }, h('input', { type: 'radio', checked: true }), ' Déléguer les tâches courantes suivantes :'),
+        h('div', { class: 'wlist ad-deleg' }, DELEG.map((t) => h('label', { class: 'wcheck' }, h('input', { type: 'checkbox', checked: tasks.has(t), onchange: (e) => { e.target.checked ? tasks.add(t) : tasks.delete(t); } }), ' ', t))),
+        h('label', { class: 'wradio' }, h('input', { type: 'radio', disabled: true }), ' Créer une tâche personnalisée à déléguer')];
+      else content = [h('h3', {}, 'Fin de l’Assistant Délégation de contrôle'), h('p', {}, 'Vous avez terminé l’Assistant Délégation de contrôle. Vous avez choisi de donner le contrôle des objets dans :'), h('p', {}, h('b', {}, path(ou.id))),
+        h('p', {}, 'Les groupes, utilisateurs ou ordinateurs auxquels vous avez donné le contrôle sont :'), h('ul', {}, who.map((x) => h('li', {}, x.name))),
+        h('p', {}, 'Ils ont les autorisations suivantes :'), h('ul', {}, [...tasks].map((t) => h('li', {}, t)))];
+      put(body, ...content, h('hr'), nav);
+    }
+    draw();
+    const close = desk.openDialog(winFrame({ title: 'Assistant Délégation de contrôle', dialog: true, onClose: () => close(), body }));
+  }
   function addMember(user, group) {
     if (user.memberOf.includes(group.id)) return false;
     user.memberOf.push(group.id);
@@ -362,6 +411,31 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
   }
 
   // ---------- Déplacer, supprimer, activer/désactiver ----------
+  // ---------- Rechercher… (utilisateurs, contacts et groupes) ----------
+  function find(from) {
+    S.emit('ad-find-open', { from: from?.id });
+    const q = input(''), desc = input('');
+    const res = h('div', { class: 'wlist ad-mlist' });
+    let sel2 = null, list = [];
+    const draw2 = () => put(res, h('div', { class: 'wrow head' }, h('span', {}, 'Nom'), h('span', {}, 'Type'), h('span', { class: 'ad-desc' }, 'Description')),
+      list.length ? list.map((x) => h('div', { class: 'wrow' + (sel2 === x ? ' sel' : ''), onclick: () => { if (sel2 === x) return open(x); sel2 = x; draw2(); S.emit('ad-find-select', { obj: x }); }, ondblclick: () => open(x) },
+        h('span', {}, h('span', { html: icon(x) }), ' ', x.name), h('span', {}, typeOf(x)), h('span', { class: 'ad-desc' }, x.desc || ''))) : h('div', { class: 'ad-empty' }, 'Aucun résultat.'));
+    function open(x) { S.emit('ad-find-open-obj', { obj: x }); props(x); }
+    function go() {
+      const t = q.value.trim().toLowerCase().replace(/\*/g, ''), d = desc.value.trim().toLowerCase().replace(/\*/g, '');
+      list = model.nodes.filter((x) => (x.kind === 'user' || x.kind === 'group') && (!t || [x.name, x.login, x.first, x.last].some((s) => (s || '').toLowerCase().includes(t))) && (!d || (x.desc || '').toLowerCase().includes(d))).sort(byName);
+      sel2 = null; draw2();
+      S.emit('ad-find', { q: t, desc: d, count: list.length, names: list.map((x) => x.name) });
+    }
+    draw2();
+    const close = desk.openDialog(winFrame({
+      title: 'Rechercher Utilisateurs, Contacts et Groupes', dialog: true, onClose: () => close(),
+      body: h('div', { class: 'win-body dlg-body' }, field('Rechercher :', h('span', { class: 'win-in ro' }, 'Utilisateurs, contacts et groupes')), field('Dans :', h('span', { class: 'win-in ro' }, from && from.kind !== 'domain' ? from.name : model.domain)),
+        field('Nom :', q), field('Description :', desc), h('div', { class: 'brow end' }, btn('Rechercher maintenant', go, { primary: true }), btn('Effacer tout', () => { q.value = ''; desc.value = ''; list = []; draw2(); })),
+        h('p', {}, 'Résultats de la recherche :'), res, h('div', { class: 'brow end' }, btn('Fermer', () => close()))),
+    }));
+    q.focus();
+  }
   function move(n) {
     let to = null;
     const box = h('div', { class: 'wlist ad-movetree' });
@@ -429,7 +503,8 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
     if (n.kind !== 'user' && n.kind !== 'group') return S.coach('Les propriétés de cet objet ne servent pas ici.');
     S.emit('ad-props', { id: n.id, kind: n.kind });
     const draft = n.kind === 'user' ? { first: n.first, last: n.last, initials: n.initials || '', name: n.name, desc: n.desc || '', office: n.office || '', phone: n.phone || '', mail: n.mail || '',
-      mustChange: n.mustChange, cantChange: !!n.cantChange, neverExpires: !!n.neverExpires, disabled: n.disabled, unlock: false, memberOf: [...n.memberOf] }
+      mustChange: n.mustChange, cantChange: !!n.cantChange, neverExpires: !!n.neverExpires, disabled: n.disabled, unlock: false, memberOf: [...n.memberOf],
+      title: n.title || '', dept: n.dept || '', company: n.company || '', manager: n.manager || null, profilePath: n.profilePath || '', script: n.script || '', homeDrive: n.homeDrive || 'Z:', homeDir: n.homeDir || '' }
       : { desc: n.desc || '', members: model.nodes.filter((u) => u.memberOf?.includes(n.id)).map((u) => u.id), memberOf: [...(n.memberOf || [])] };
     const TABS = n.kind === 'user'
       ? ['Général', 'Adresse', 'Compte', 'Profil', 'Téléphones', 'Organisation', 'Membre de', 'Appel entrant', 'Environnement', 'Sessions', 'Contrôle à distance', 'COM+']
@@ -466,13 +541,25 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
           h('div', { class: 'brow' }, btn('Ajouter…', () => selectDialog({ kind: 'group', onOk: (gs) => { gs.forEach((g) => { if (!draft.memberOf.includes(g.id)) draft.memberOf.push(g.id); }); dirty(); draw(); } })),
             btn('Supprimer', () => { if (!msel) return; draft.memberOf = draft.memberOf.filter((x) => x !== msel); msel = null; dirty(); draw(); }, { disabled: !msel })),
           h('hr'), h('p', {}, 'Groupe principal : Utilisateurs du domaine'), h('div', { class: 'brow' }, btn('Définir le groupe principal', null, { disabled: true }))];
-        else content = [h('p', { class: 'ad-empty' }, 'Rien à régler dans cet onglet pour cette mission.')];
+        else if (tab === 'Organisation') {
+          const mg = draft.manager && N(draft.manager);
+          content = [txt('title', 'Fonction :'), txt('dept', 'Service :'), txt('company', 'Société :'), h('fieldset', {}, h('legend', {}, 'Gestionnaire'), field('Nom :', h('span', { class: 'win-in ro' }, mg ? mg.name : '')),
+            h('div', { class: 'brow' }, btn('Modifier…', () => selectDialog({ kind: 'user', onOk: (us) => { if (us[0]) { draft.manager = us[0].id; dirty(); draw(); } } })), btn('Propriétés', () => mg && props(mg), { disabled: !mg }), btn('Effacer', () => { draft.manager = null; dirty(); draw(); }, { disabled: !mg }))),
+            h('p', {}, 'Subordonnés directs :'), h('div', { class: 'wlist' }, model.nodes.filter((x) => x.kind === 'user' && x.manager === n.id).map((x) => h('div', { class: 'wrow' }, x.name)))];
+        } else if (tab === 'Profil') {
+          const loc = h('input', { type: 'radio', name: 'hd' + n.id, checked: !draft.homeDir, onchange: () => { draft.homeDir = ''; dirty(); draw(); } }), con = h('input', { type: 'radio', name: 'hd' + n.id, checked: !!draft.homeDir || draft.homeOn, onchange: () => { draft.homeOn = true; dirty(); draw(); } });
+          const on = !!draft.homeDir || draft.homeOn;
+          content = [h('fieldset', {}, h('legend', {}, 'Profil utilisateur'), txt('profilePath', 'Chemin du profil :'), txt('script', 'Script d’ouverture de session :')),
+            h('fieldset', {}, h('legend', {}, 'Dossier de base'), h('label', { class: 'wradio' }, loc, ' Chemin d’accès local'), h('label', { class: 'wradio' }, con, ' Connecter : '),
+              h('div', { class: 'ad-inline' }, h('select', { class: 'win-in short', disabled: !on, onchange: (e) => { draft.homeDrive = e.target.value; dirty(); } }, ['H:', 'P:', 'U:', 'Z:'].map((l) => h('option', { selected: l === draft.homeDrive }, l))),
+                input(draft.homeDir, { disabled: !on, placeholder: '\\\\serveur\\partage\\%username%', oninput: (e) => { draft.homeDir = e.target.value; dirty(); } })))];
+        } else content = [h('p', { class: 'ad-empty' }, 'Rien à régler dans cet onglet pour cette mission.')];
       } else {
         if (tab === 'Général') content = [h('div', { class: 'ad-hd' }, h('span', { html: big(I.group, 30) }), h('b', {}, n.name)), h('hr'), txt('desc', 'Description :'),
           h('div', { class: 'ad-grid2' }, h('fieldset', {}, h('legend', {}, 'Étendue du groupe'), ['Domaine local', 'Globale', 'Universelle'].map((s) => h('label', { class: 'wradio' }, h('input', { type: 'radio', checked: (n.scope || 'Globale') === s, disabled: true }), ' ', s))),
             h('fieldset', {}, h('legend', {}, 'Type de groupe'), ['Sécurité', 'Distribution'].map((s) => h('label', { class: 'wradio' }, h('input', { type: 'radio', checked: (n.gtype || 'Sécurité') === s, disabled: true }), ' ', s))))];
         else if (tab === 'Membres') content = [h('p', {}, 'Membres :'), memberList(draft.members, 'Ce groupe n’a pas encore de membre.'),
-          h('div', { class: 'brow' }, btn('Ajouter…', () => selectDialog({ kind: 'user', onOk: (us) => { us.forEach((u) => { if (!draft.members.includes(u.id)) draft.members.push(u.id); }); dirty(); draw(); } })),
+          h('div', { class: 'brow' }, btn('Ajouter…', () => selectDialog({ kind: 'member', onOk: async (us) => { for (const u of us) { const why = nestErr(u, n); if (why) { S.emit('ad-nest-refused', { member: u, group: n }); await msgBox(desk, { title: TITLE, icon: 'err', text: why }); continue; } if (!draft.members.includes(u.id)) draft.members.push(u.id); } dirty(); draw(); } })),
             btn('Supprimer', () => { if (!msel) return; draft.members = draft.members.filter((x) => x !== msel); msel = null; dirty(); draw(); }, { disabled: !msel }))];
         else if (tab === 'Membre de') content = [h('p', {}, 'Membre de :'), memberList(draft.memberOf, 'Ce groupe n’est membre d’aucun autre groupe.')];
         else content = [h('p', { class: 'ad-empty' }, 'Rien à régler dans cet onglet pour cette mission.')];
@@ -481,9 +568,11 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
     }
     function save() {
       if (n.kind === 'user') {
-        const was = { locked: n.locked, disabled: n.disabled, memberOf: [...n.memberOf] };
+        const was = { locked: n.locked, disabled: n.disabled, memberOf: [...n.memberOf], homeDir: n.homeDir || '' };
         Object.assign(n, { first: draft.first, last: draft.last, initials: draft.initials, name: draft.name.trim() || n.name, desc: draft.desc, office: draft.office, phone: draft.phone, mail: draft.mail,
-          mustChange: draft.mustChange, cantChange: draft.cantChange, neverExpires: draft.neverExpires, disabled: draft.disabled });
+          mustChange: draft.mustChange, cantChange: draft.cantChange, neverExpires: draft.neverExpires, disabled: draft.disabled,
+          title: draft.title, dept: draft.dept, company: draft.company, manager: draft.manager, profilePath: draft.profilePath, script: draft.script, homeDrive: draft.homeDrive, homeDir: draft.homeDir.replace(/%username%/i, n.login) });
+        if (n.homeDir && !was.homeDir) S.emit('ad-home-set', { user: n, path: n.homeDir, drive: n.homeDrive });
         if (draft.unlock && n.locked) n.locked = false;
         const added = draft.memberOf.filter((g) => !was.memberOf.includes(g)), removed = was.memberOf.filter((g) => !draft.memberOf.includes(g));
         n.memberOf = [...draft.memberOf];
@@ -493,7 +582,7 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
       } else {
         n.desc = draft.desc;
         const before = model.nodes.filter((u) => u.memberOf?.includes(n.id)).map((u) => u.id);
-        draft.members.filter((id) => !before.includes(id)).forEach((id) => { N(id).memberOf.push(n.id); S.emit('ad-member-add', { user: N(id), group: n }); });
+        draft.members.filter((id) => !before.includes(id)).forEach((id) => { (N(id).memberOf ||= []).push(n.id); S.emit('ad-member-add', { user: N(id), group: n }); });
         before.filter((id) => !draft.members.includes(id)).forEach((id) => { N(id).memberOf = N(id).memberOf.filter((g) => g !== n.id); S.emit('ad-member-remove', { user: N(id), group: n }); });
         S.emit('ad-group-saved', { group: n });
       }
@@ -537,8 +626,9 @@ export function aduc({ S, model, open = [], select, desk: deskOpts = null }) {
   });
   render();
   const app = { id: 'aduc', title: 'Utilisateurs et ordinateurs Active Directory', short: 'Utilisateurs et ordinateurs AD', icon: I.root, el: win, menu: 'Outils d’administration Windows', search: ['utilisateurs', 'ordinateurs', 'active', 'directory', 'dsa', 'annuaire'] };
-  const desk = deskOpts ? shell({ S, apps: [app], run: { 'dsa.msc': 'aduc' }, server: true, start: 'srvmgr', ...deskOpts }) : desktop([app]);
-  return { el: desk.el, desk, model, N, render, select(id) { const n = N(id); if (isCont(n)) { cur = id; sel = null; } else { cur = n.parent; sel = id; focus = 'list'; } render(); } };
+  const run = { 'dsa.msc': 'aduc' };
+  const desk = deskOpts?.host || (deskOpts ? shell({ S, apps: [app], server: true, start: 'srvmgr', ...deskOpts, run: { ...run, ...(deskOpts.run || {}) } }) : desktop([app]));
+  return { app, run, el: desk.el, desk, model, N, render, select(id) { const n = N(id); if (isCont(n)) { cur = id; sel = null; } else { cur = n.parent; sel = id; focus = 'list'; } render(); } };
 }
 
 // Un annuaire de départ : les dossiers par défaut + l'OU de l'entreprise.

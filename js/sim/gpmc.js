@@ -52,7 +52,7 @@ export function gpmc({ S, dir, gpos, open = [], desk: deskOpts = null, apps: mor
     const [t, id, ou] = key.split(':');
     if (t === 'ou') {
       const n = ON(id);
-      return { key, kind: n.kind === 'domain' ? 'domain' : 'ou', label: n.kind === 'domain' ? dir.domain : n.name, icon: n.kind === 'domain' ? I.domain : I.ou, ref: n,
+      return { key, kind: n.kind === 'domain' ? 'domain' : 'ou', label: n.kind === 'domain' ? dir.domain : n.name + (n.blockInh ? '  ❗' : ''), icon: n.kind === 'domain' ? I.domain : I.ou, ref: n,
         kids: () => [...linksAt(id).map((x) => `link:${x.gpo.id}:${id}`), ...ous(id).map((o) => `ou:${o.id}`), ...(n.kind === 'domain' ? ['gpos', 'wmi', 'starter'] : [])] };
     }
     if (t === 'link') { const g = gpos.find((x) => x.id === id); const l = g.links.find((x) => x.ou === ou); return { key, kind: 'link', label: g.name, icon: l.enabled ? I.link : I.linkOff, gpo: g, link: l, kids: () => [] }; }
@@ -96,11 +96,12 @@ export function gpmc({ S, dir, gpos, open = [], desk: deskOpts = null, apps: mor
     if (n.kind === 'ou' || n.kind === 'domain') {
       const t = rtab.ou || 'Objets de stratégie de groupe liés';
       const ls = linksAt(n.ref.id);
-      put(right, head, tabs(['Objets de stratégie de groupe liés', 'Héritage de stratégie de groupe', 'Délégation'], t, (x) => { rtab.ou = x; drawRight(); }),
+      put(right, head, tabs(['Objets de stratégie de groupe liés', 'Héritage de stratégie de groupe', 'Délégation'], t, (x) => { rtab.ou = x; drawRight(); S.emit('gp-tab', { tab: x, ou: n.ref }); }),
         t === 'Objets de stratégie de groupe liés'
           ? h('div', { class: 'gp-table' }, h('div', { class: 'gp-tr head' }, h('span', {}, 'Ordre'), h('span', {}, 'Objet de stratégie de groupe'), h('span', {}, 'Lien activé')),
             ls.length ? ls.map((x, i) => h('div', { class: 'gp-tr' }, h('span', {}, String(i + 1)), h('span', {}, h('span', { html: x.link.enabled ? I.link : I.linkOff }), ' ', x.gpo.name), h('span', {}, x.link.enabled ? 'Oui' : 'Non')))
               : h('div', { class: 'ad-empty' }, 'Aucun objet de stratégie de groupe n’est lié ici.'))
+          : t === 'Héritage de stratégie de groupe' ? inhTab(n.ref)
           : h('div', { class: 'ad-empty' }, 'Rien à régler dans cet onglet pour cette mission.'));
     } else if (n.kind === 'link' || n.kind === 'gpo') {
       const g = n.gpo;
@@ -113,7 +114,7 @@ export function gpmc({ S, dir, gpos, open = [], desk: deskOpts = null, apps: mor
             where.length ? where.map(({ l, ou }) => h('div', { class: 'gp-tr c2' }, h('span', {}, ou.kind === 'domain' ? dir.domain : ou.name), h('span', {}, l.enabled ? 'Oui' : 'Non'))) : h('div', { class: 'ad-empty' }, 'Cet objet n’est lié nulle part.')),
           h('p', { class: 'gp-sub' }, 'Filtrage de sécurité'),
           h('p', { class: 'small' }, 'Les paramètres dans cet objet GPO s’appliquent uniquement aux groupes, utilisateurs et ordinateurs suivants :'),
-          h('div', { class: 'wlist' }, h('div', { class: 'wrow' }, h('span', { html: I.userCfg }), ' Utilisateurs authentifiés'))]
+          filterBox(g)]
           : t === 'Paramètres' ? settingsReport(g)
             : t === 'Détails' ? h('dl', { class: 'uf-dl gp-dl' }, h('dt', {}, 'Domaine :'), h('dd', {}, dir.domain), h('dt', {}, 'Propriétaire :'), h('dd', {}, `${dir.nb}\\Admins du domaine`), h('dt', {}, 'État GPO :'), h('dd', {}, 'Activé'))
               : h('div', { class: 'ad-empty' }, 'Rien à régler dans cet onglet pour cette mission.'));
@@ -127,9 +128,60 @@ export function gpmc({ S, dir, gpos, open = [], desk: deskOpts = null, apps: mor
     const items = [];
     for (const d of g.user.drives || []) items.push(`Lecteur ${d.letter} : ${d.action} → ${d.path}${d.label ? ` (« ${d.label} »)` : ''}`);
     for (const p of g.user.printers || []) items.push(`Imprimante partagée : ${p.action} → ${p.path}${p.default ? ' (par défaut)' : ''}`);
+    const red = (g.user.redirect || []).map((r) => `${r.folder} → ${r.path}`);
     return [h('p', { class: 'gp-sub' }, 'Configuration utilisateur (activée)'),
-      items.length ? [h('p', { class: 'small' }, 'Préférences › Paramètres Windows / Panneau de configuration'), h('ul', { class: 'gp-ul' }, items.map((t) => h('li', {}, t)))] : h('p', { class: 'small' }, 'Aucun paramètre défini.'),
-      h('p', { class: 'gp-sub' }, 'Configuration ordinateur (activée)'), h('p', { class: 'small' }, 'Aucun paramètre défini.')];
+      red.length ? [h('p', { class: 'small' }, 'Stratégies › Paramètres Windows › Redirection de dossiers'), h('ul', { class: 'gp-ul' }, red.map((t) => h('li', {}, t)))] : null,
+      items.length ? [h('p', { class: 'small' }, 'Préférences › Paramètres Windows / Panneau de configuration'), h('ul', { class: 'gp-ul' }, items.map((t) => h('li', {}, t)))] : red.length ? null : h('p', { class: 'small' }, 'Aucun paramètre défini.'),
+      h('p', { class: 'gp-sub' }, 'Configuration ordinateur (activée)'), pwdReport(g.computer?.pwd) || h('p', { class: 'small' }, 'Aucun paramètre défini.')];
+  }
+  function inhTab(ou) {
+    const list = gpPrecedence(dir, gpos, ou.id);
+    return [ou.blockInh ? h('p', { class: 'sys-warn' }, 'ℹ️ Cette unité d’organisation bloque l’héritage : les GPO des niveaux au-dessus ne s’appliquent pas ici, sauf celles dont le lien est « Appliqué ».') : null,
+      h('p', { class: 'small' }, 'Les objets GPO de priorité plus élevée (numéro le plus petit) l’emportent sur ceux de priorité plus faible.'),
+      h('div', { class: 'gp-table' }, h('div', { class: 'gp-tr head c4' }, h('span', {}, 'Priorité'), h('span', {}, 'Objet de stratégie de groupe'), h('span', {}, 'Emplacement'), h('span', {}, 'État')),
+        list.length ? list.map((x, i) => h('div', { class: 'gp-tr c4' + (x.link.enabled ? '' : ' off') }, h('span', {}, String(i + 1)), h('span', {}, x.gpo.name), h('span', {}, x.ou.kind === 'domain' ? dir.domain : x.ou.name),
+          h('span', {}, [x.link.enforced ? 'Appliqué' : null, x.link.enabled ? null : 'Lien désactivé'].filter(Boolean).join(', ') || '—'))) : h('div', { class: 'ad-empty' }, 'Aucun objet GPO ne s’applique ici.'))];
+  }
+  function filterBox(g) {
+    let fsel = null;
+    const box = h('div');
+    const draw = () => put(box, h('div', { class: 'wlist' }, gpFilter(g).map((x) => h('div', { class: 'wrow' + (fsel === x ? ' sel' : ''), onclick: () => { fsel = x; draw(); } }, h('span', { html: I.userCfg }), ' ', x))),
+      h('div', { class: 'brow' }, btn('Ajouter…', () => addFilter(g, () => { fsel = null; drawRight(); })), btn('Supprimer', async () => {
+        if (!fsel) return;
+        const r = await msgBox(desk, { title: TITLE, icon: 'ask', text: `Voulez-vous supprimer le privilège de délégation « ${fsel} » ?`, buttons: ['OK', 'Annuler'] });
+        if (r !== 'OK') return;
+        g.filter = gpFilter(g).filter((x) => x !== fsel); fsel = null; drawRight();
+        S.emit('gp-filter', { gpo: g, filter: g.filter });
+      }, { disabled: !fsel }), btn('Propriétés', unused('Propriétés'), { disabled: !fsel })));
+    draw();
+    return box;
+  }
+  function addFilter(g, after) {
+    const ta = input();
+    const close = desk.openDialog(winFrame({
+      title: 'Sélectionnez l’utilisateur, l’ordinateur ou le groupe', dialog: true, onClose: () => close(),
+      body: h('div', { class: 'win-body dlg-body' }, h('p', {}, 'Entrez le nom de l’objet à sélectionner :'), ta,
+        h('div', { class: 'brow end' }, btn('OK', async () => {
+          const t = ta.value.trim().replace(/^.*\\/, '').toLowerCase();
+          if (!t) return close();
+          const all = ['Utilisateurs authentifiés', ...dir.nodes.filter((x) => x.kind === 'group' || x.kind === 'user' || x.kind === 'computer').map((x) => x.name)];
+          const hit = all.find((x) => x.toLowerCase() === t) || (all.filter((x) => x.toLowerCase().startsWith(t)).length === 1 ? all.find((x) => x.toLowerCase().startsWith(t)) : null);
+          if (!hit) return msgBox(desk, { title: 'Nom introuvable', icon: 'err', text: `Impossible de trouver un objet nommé « ${ta.value.trim()} ». Vérifiez le nom et réessayez.` });
+          close();
+          if (!gpFilter(g).includes(hit)) g.filter = [...gpFilter(g), hit];
+          after(); S.emit('gp-filter', { gpo: g, filter: g.filter });
+        }, { primary: true }), btn('Annuler', () => close()))),
+    }));
+    ta.focus();
+  }
+  function pwdReport(p) {
+    if (!p) return null;
+    const row = (k, v) => h('li', {}, `${k} : `, h('b', {}, v));
+    return [h('p', { class: 'small' }, 'Stratégies › Paramètres Windows › Paramètres de sécurité › Stratégies de comptes › Stratégie de mot de passe'),
+      h('ul', { class: 'gp-ul' }, row('Conserver l’historique des mots de passe', `${p.history ?? 24} mots de passe mémorisés`), row('Durée de vie maximale du mot de passe', `${p.maxAge ?? 42} jours`), row('Durée de vie minimale du mot de passe', `${p.minAge ?? 1} jours`),
+        row('Longueur minimale du mot de passe', `${p.minLen ?? 7} caractères`), row('Le mot de passe doit respecter des exigences de complexité', p.complex === false ? 'Désactivé' : 'Activé')),
+      h('p', { class: 'small' }, '… › Stratégies de comptes › Stratégie de verrouillage du compte'),
+      h('ul', { class: 'gp-ul' }, row('Seuil de verrouillage du compte', p.lockAt ? `${p.lockAt} tentatives d’ouverture de session non valides` : '0 tentative (jamais verrouillé)'), row('Durée de verrouillage des comptes', `${p.lockDur ?? 30} minutes`), row('Réinitialiser le compteur de verrouillages du compte après', `${p.lockWin ?? 30} minutes`))];
   }
 
   // ---------- Menus ----------
@@ -153,10 +205,10 @@ export function gpmc({ S, dir, gpos, open = [], desk: deskOpts = null, apps: mor
     let items;
     if (n.kind === 'ou' || n.kind === 'domain') items = [
       it('Créer un objet GPO dans ce domaine, et le lier ici…', () => newGpo(n.ref)), it('Lier un objet de stratégie de groupe existant…', () => linkExisting(n.ref)),
-      it('Bloquer l’héritage'), it('Mise à jour de la stratégie de groupe…'), it('Assistant Modélisation de stratégie de groupe…'), '-',
+      n.kind === 'ou' ? it('Bloquer l’héritage', () => { n.ref.blockInh = !n.ref.blockInh; render(); S.emit('gp-block', { ou: n.ref, on: n.ref.blockInh }); }, { check: !!n.ref.blockInh }) : it('Bloquer l’héritage'), it('Mise à jour de la stratégie de groupe…'), it('Assistant Modélisation de stratégie de groupe…'), '-',
       it('Nouvelle unité d’organisation'), it('Rechercher…'), it('Actualiser', () => render()), it('Propriétés'), '-', it('Aide')];
     else if (n.kind === 'link') items = [
-      it('Modifier…', () => editor(n.gpo), { bold: true }), it('Appliqué', null, { check: !!n.link.enforced }), it('Lien activé', () => { n.link.enabled = !n.link.enabled; render(); S.emit('gp-link-toggle', { gpo: n.gpo, link: n.link }); }, { check: n.link.enabled }),
+      it('Modifier…', () => editor(n.gpo), { bold: true }), it('Appliqué', () => { n.link.enforced = !n.link.enforced; render(); S.emit('gp-enforce', { gpo: n.gpo, link: n.link, ou: ON(n.link.ou), on: n.link.enforced }); }, { check: !!n.link.enforced }), it('Lien activé', () => { n.link.enabled = !n.link.enabled; render(); S.emit('gp-link-toggle', { gpo: n.gpo, link: n.link }); }, { check: n.link.enabled }),
       it('Enregistrer le rapport…'), '-', it('Afficher', null, { off: true }), it('Nouvelle fenêtre à partir d’ici'), '-',
       it('Supprimer', () => unlink(n)), it('Renommer'), it('Actualiser', () => render()), '-', it('Aide')];
     else if (n.kind === 'gpo') items = [it('Modifier…', () => editor(n.gpo), { bold: true }), { label: 'État GPO', sub: [it('Activé', null, { check: true })] }, '-', it('Sauvegarder…'), it('Copier'), it('Supprimer'), it('Renommer'), it('Actualiser', () => render()), '-', it('Aide')];
@@ -377,17 +429,136 @@ export function gpmc({ S, dir, gpos, open = [], desk: deskOpts = null, apps: mor
   });
   render();
   const app = { id: 'gpmc', title: 'Gestion de stratégie de groupe', short: 'Gestion de stratégie de groupe', icon: I.gpmc, el: win, menu: 'Outils d’administration Windows', search: ['stratégie', 'strategie', 'groupe', 'gpo', 'gpmc'] };
-  const desk = deskOpts ? shell({ S, apps: [app, ...more], run: { 'gpmc.msc': 'gpmc' }, server: true, start: 'srvmgr', ...deskOpts }) : desktop([app]);
-  return { el: desk.el, desk, gpos, render };
+  const run = { 'gpmc.msc': 'gpmc' };
+  const desk = deskOpts?.host || (deskOpts ? shell({ S, apps: [app, ...more], server: true, start: 'srvmgr', ...deskOpts, run: { ...run, ...(deskOpts.run || {}) } }) : desktop([app]));
+  return { app, run, el: desk.el, desk, gpos, render };
 }
 
-// Ce qu'un utilisateur reçoit : les GPO liées (et activées) à son OU ou au-dessus, du domaine vers l'OU.
-export function appliedGpos(dir, gpos, userOu) {
-  const chain = [];
-  for (let n = dir.nodes.find((x) => x.id === userOu); n; n = dir.nodes.find((x) => x.id === n.parent)) chain.unshift(n.id);
-  return chain.flatMap((ou) => gpos.filter((g) => g.links.some((l) => l.ou === ou && l.enabled)));
-}
 export const GPO_DEFAULTS = (dir) => [
   { id: 'ddp', name: 'Default Domain Policy', links: [{ ou: dir.nodes.find((n) => n.kind === 'domain').id, enabled: true }], user: { drives: [], printers: [] }, computer: {} },
   { id: 'ddcp', name: 'Default Domain Controllers Policy', links: [{ ou: 'dcs', enabled: true }], user: { drives: [], printers: [] }, computer: {} },
 ];
+
+/* Ce qu'un utilisateur (ou un ordinateur) reçoit, dans l'ordre d'APPLICATION (le dernier appliqué gagne) :
+   domaine → OU parente → … → OU de l'objet (L-S-D-OU), en sautant les liens désactivés,
+   en coupant au-dessus d'une OU qui « bloque l'héritage » (sauf les liens « Appliqué »),
+   et les liens « Appliqué » passent en dernier (ils gagnent toujours, le plus haut gagne).
+   who = { names: [groupes et nom du compte] } : pour le filtrage de sécurité (sinon on l'ignore). */
+export const gpFilter = (g) => g.filter || ['Utilisateurs authentifiés'];
+export function gpChain(dir, ou) {
+  const chain = [];
+  for (let n = dir.nodes.find((x) => x.id === ou); n; n = dir.nodes.find((x) => x.id === n.parent)) chain.unshift(n);
+  return chain;
+}
+export function gpPrecedence(dir, gpos, ou) {
+  const chain = gpChain(dir, ou);
+  const blockAt = chain.reduce((b, n, i) => (n.blockInh ? i : b), -1);
+  const at = (n) => gpos.flatMap((g) => g.links.filter((l) => l.ou === n.id).map((l) => ({ gpo: g, link: l, ou: n })));
+  const normal = [], forced = [];
+  chain.forEach((n, i) => at(n).forEach((x) => (x.link.enforced ? forced : i >= blockAt ? normal : null)?.push(x)));
+  // ordre de priorité : Appliqué (le plus haut d'abord), puis l'OU la plus proche, lien n°1 d'abord
+  const byOu = (a, b) => chain.indexOf(b.ou) - chain.indexOf(a.ou);
+  return [...forced.sort((a, b) => -byOu(a, b)), ...normal.sort(byOu)];
+}
+export function gpFiltered(g, who) {
+  if (!who) return false;
+  const f = gpFilter(g).map((x) => x.toLowerCase());
+  return !f.includes('utilisateurs authentifiés') && !(who.names || []).some((x) => f.includes(String(x).toLowerCase()));
+}
+export function appliedGpos(dir, gpos, userOu, who = null) {
+  return gpPrecedence(dir, gpos, userOu).filter((x) => x.link.enabled && !gpFiltered(x.gpo, who)).map((x) => x.gpo).reverse().filter((g, i, a) => a.indexOf(g) === i);
+}
+
+/* Les commandes PowerShell du module GroupPolicy (branchées sur la console PowerShell du serveur).
+   Renvoie extra(line, low, io) : false si la commande n'est pas pour nous. */
+export function gpCommands({ S, dir, gpos, render = () => {} }) {
+  const low = (s) => String(s || '').toLowerCase();
+  const dc = dir.domain.split('.').map((p) => `DC=${p}`).join(',');
+  const N = (id) => dir.nodes.find((n) => n.id === id);
+  const dn = (n) => { if (n.kind === 'domain') return dc; const p = []; for (let x = n; x && x.kind !== 'domain'; x = N(x.parent)) p.push(`${x.kind === 'ou' ? 'OU' : 'CN'}=${x.name}`); return `${p.join(',')},${dc}`; };
+  const arg = (line, name) => { const m = line.match(new RegExp(`-${name}\\s+("[^"]*"|'[^']*'|\\S+)`, 'i')); return m ? m[1].replace(/^["']|["']$/g, '') : null; };
+  const findGpo = (nm) => gpos.find((g) => low(g.name) === low(nm));
+  const findOu = (t) => dir.nodes.find((n) => (n.kind === 'ou' || n.kind === 'domain') && low(dn(n)) === low(t).replace(/\s*,\s*/g, ','));
+  const yes = (x) => /^(yes|oui|\$true|true)$/i.test(x || '');
+  const pad = (s, n) => String(s ?? '').padEnd(n);
+  const PL = { gpoapply: 'GpoApply', gporead: 'GpoRead', gpoedit: 'GpoEdit', none: 'None' };
+  const done = () => { render(); return true; };
+  const need = (io, ex) => { io.print(`Exemple : ${ex}\n`); S.emit('ps-gp-error', { ex }); return true; };
+  const noOu = (io, t) => { io.print(`Le chemin « ${t} » est introuvable. Écris-le en entier : OU=…,OU=…,DC=entreprise,DC=local\n`); S.emit('ps-gp-error', { target: t }); return true; };
+  const noGpo = (io, nm) => { io.print(`Impossible de trouver l’objet GPO « ${nm} ». Vérifie le nom (Get-GPO -All).\n`); S.emit('ps-gp-error', { name: nm }); return true; };
+  return async function (line, l, io) {
+    if (/^get-gpo\b/.test(l)) {
+      const nm = arg(line, 'name');
+      const list = nm ? gpos.filter((g) => low(g.name) === low(nm)) : gpos;
+      if (nm && !list.length) return noGpo(io, nm);
+      io.print(list.map((g) => `\nDisplayName      : ${g.name}\nDomainName       : ${dir.domain}\nOwner            : ${dir.nb}\\Admins du domaine\nGpoStatus        : AllSettingsEnabled\n`).join(''));
+      S.emit('ps-gpo', { names: list.map((g) => g.name) }); return true;
+    }
+    if (/^get-gporeport\b/.test(l)) {
+      const nm = arg(line, 'name'); if (!nm) return need(io, 'Get-GPOReport -Name "Nom de la GPO" -ReportType Xml');
+      const g = findGpo(nm); if (!g) return noGpo(io, nm);
+      const u = [...(g.user.drives || []).map((d) => `  Lecteur ${d.letter} : ${d.action} → ${d.path}`), ...(g.user.printers || []).map((p) => `  Imprimante : ${p.action} → ${p.path}`), ...(g.user.redirect || []).map((r) => `  Redirection de dossiers : ${r.folder} → ${r.path}`)];
+      const p = g.computer?.pwd;
+      io.print(`\n<GPO> ${g.name}\nLiens : ${g.links.map((x) => dn(N(x.ou))).join(' ; ') || '(aucun)'}\nConfiguration utilisateur :\n${u.join('\n') || '  (aucun paramètre)'}\nConfiguration ordinateur :\n${p ? `  Longueur minimale : ${p.minLen}\n  Durée de vie maximale : ${p.maxAge} jours\n  Seuil de verrouillage : ${p.lockAt}` : '  (aucun paramètre)'}\n`);
+      S.emit('ps-gporeport', { gpo: g }); return true;
+    }
+    if (/^get-gpinheritance\b/.test(l)) {
+      const t = arg(line, 'target'); if (!t) return need(io, 'Get-GPInheritance -Target "OU=Comptabilité,OU=Utilisateurs,OU=Entreprise,DC=entreprise,DC=local"');
+      const ou = findOu(t); if (!ou) return noOu(io, t);
+      const prec = gpPrecedence(dir, gpos, ou.id);
+      const own = gpos.flatMap((g) => g.links.filter((x) => x.ou === ou.id).map(() => g));
+      io.print(`\nName                  : ${ou.kind === 'domain' ? dir.domain : low(ou.name)}\nContainerType         : ${ou.kind === 'domain' ? 'Domain' : 'OU'}\nPath                  : ${dn(ou)}\nGpoInheritanceBlocked : ${ou.blockInh ? 'Yes' : 'No'}\nGpoLinks              : {${own.map((g) => g.name).join(', ')}}\nInheritedGpoLinks     : {${prec.map((x) => x.gpo.name).join(', ')}}\n\n${pad('Priorité', 10)}${pad('GPO', 34)}${pad('Emplacement', 20)}État\n${pad('--------', 10)}${pad('---', 34)}${pad('-----------', 20)}----\n${prec.map((x, i) => `${pad(i + 1, 10)}${pad(x.gpo.name, 34)}${pad(x.ou.kind === 'domain' ? dir.domain : x.ou.name, 20)}${[x.link.enforced ? 'Appliqué' : '', x.link.enabled ? '' : 'Désactivé'].filter(Boolean).join(', ')}\n`).join('')}`);
+      S.emit('ps-gpinheritance', { ou, names: prec.map((x) => x.gpo.name) }); return true;
+    }
+    if (/^set-gpinheritance\b/.test(l)) {
+      const t = arg(line, 'target'), b = arg(line, 'isblocked');
+      if (!t || !b) return need(io, 'Set-GPInheritance -Target "OU=…,DC=entreprise,DC=local" -IsBlocked Yes');
+      const ou = findOu(t); if (!ou) return noOu(io, t);
+      ou.blockInh = yes(b);
+      io.print(`\nGpoInheritanceBlocked : ${ou.blockInh ? 'Yes' : 'No'}\nPath                  : ${dn(ou)}\n`);
+      S.emit('gp-block', { ou, on: ou.blockInh, ps: true }); return done();
+    }
+    if ((/^(new|set|remove)-gplink\b/.test(l))) {
+      const verb = l.split('-')[0];
+      const nm = arg(line, 'name'), t = arg(line, 'target');
+      if (!nm || !t) return need(io, `${verb === 'new' ? 'New' : verb === 'set' ? 'Set' : 'Remove'}-GPLink -Name "Nom de la GPO" -Target "OU=…,DC=entreprise,DC=local"${verb === 'set' ? ' -Enforced Yes' : ''}`);
+      const g = findGpo(nm); if (!g) return noGpo(io, nm);
+      const ou = findOu(t); if (!ou) return noOu(io, t);
+      let link = g.links.find((x) => x.ou === ou.id);
+      if (verb === 'new') {
+        if (link) { io.print(`New-GPLink : L’objet GPO « ${g.name} » est déjà lié à ce conteneur.\n`); return true; }
+        link = { ou: ou.id, enabled: arg(line, 'linkenabled') ? yes(arg(line, 'linkenabled')) : true, enforced: yes(arg(line, 'enforced')) };
+        g.links.push(link); S.emit('gp-linked', { gpo: g, ou, ps: true });
+      } else if (!link) { io.print(`${verb === 'set' ? 'Set' : 'Remove'}-GPLink : L’objet GPO « ${g.name} » n’est pas lié à « ${dn(ou)} ».\n`); return true; }
+      else if (verb === 'remove') { g.links = g.links.filter((x) => x !== link); S.emit('gp-unlinked', { gpo: g, ou, ps: true }); io.print(''); return done(); }
+      else {
+        if (arg(line, 'enforced')) { link.enforced = yes(arg(line, 'enforced')); S.emit('gp-enforce', { gpo: g, link, ou, on: link.enforced, ps: true }); }
+        if (arg(line, 'linkenabled')) { link.enabled = yes(arg(line, 'linkenabled')); S.emit('gp-link-toggle', { gpo: g, link, ps: true }); }
+      }
+      io.print(`\nGpoId       : {${g.id.toUpperCase()}}\nDisplayName : ${g.name}\nEnabled     : ${link.enabled ? 'True' : 'False'}\nEnforced    : ${link.enforced ? 'True' : 'False'}\nTarget      : ${dn(ou)}\n`);
+      return done();
+    }
+    if (/^get-gppermission\b/.test(l)) {
+      const nm = arg(line, 'name'); if (!nm) return need(io, 'Get-GPPermission -Name "Nom de la GPO" -All');
+      const g = findGpo(nm); if (!g) return noGpo(io, nm);
+      io.print(`\n${[...gpFilter(g).map((x) => [x, 'GpoApply']), ['Admins du domaine', 'GpoEditDeleteModifySecurity'], ['ENTERPRISE DOMAIN CONTROLLERS', 'GpoRead']].map(([x, p]) => `Trustee     : ${x}\nPermission  : ${p}\n`).join('\n')}`);
+      S.emit('ps-gppermission', { gpo: g }); return true;
+    }
+    if (/^set-gppermission\b/.test(l)) {
+      const nm = arg(line, 'name'), who = arg(line, 'targetname'), lvl = PL[low(arg(line, 'permissionlevel'))];
+      if (!nm || !who || !lvl) return need(io, 'Set-GPPermission -Name "Nom de la GPO" -TargetName GG_DIRECTION -TargetType Group -PermissionLevel GpoApply');
+      const g = findGpo(nm); if (!g) return noGpo(io, nm);
+      const all = ['Utilisateurs authentifiés', ...dir.nodes.filter((x) => ['group', 'user', 'computer'].includes(x.kind)).map((x) => x.name)];
+      const hit = all.find((x) => low(x) === low(who).replace(/^.*\\/, ''));
+      if (!hit) { io.print(`Set-GPPermission : Impossible de trouver « ${who} ».\n`); return true; }
+      const has = gpFilter(g).includes(hit);
+      if (lvl === 'GpoApply' && !has) g.filter = [...gpFilter(g), hit];
+      else if (lvl !== 'GpoApply' && has) {
+        g.filter = gpFilter(g).filter((x) => x !== hit);
+      }
+      io.print(`\nTrustee     : ${hit}\nPermission  : ${lvl}\n`);
+      S.emit('gp-filter', { gpo: g, filter: gpFilter(g), ps: true }); return done();
+    }
+    return false;
+  };
+}
