@@ -31,7 +31,7 @@ function routerSite(v, S, st) {
         h('div', { class: 'wz-kv' }, h('span', {}, 'NAT'), h('b', {}, 'activé'), h('span', {}, 'Adresse publique'), h('b', {}, '82.65.140.21')),
         h('label', { class: 'wcheck' }, box, ' SIP ALG (« aide » SIP : réécrit les adresses dans les messages SIP)'),
         h('p', { class: 'wz-mut' }, 'Les autres options ne concernent pas la téléphonie.'),
-        h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { st.alg = box.checked; S.emit('rt-saved', { alg: st.alg }); el.querySelector('.wz-page').append(h('p', { class: 'wz-ok' }, '✔ Enregistré.')); } }, 'Enregistrer'))));
+        h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { st.alg = box.checked; S.emit('rt-saved', { alg: st.alg }); el.querySelector('.wz-page').append(h('p', { class: 'wz-ok' }, '✔ Enregistré.')); } }, 'ENREGISTRER'))));
   };
   draw();
   return { id: 'routeur', title: 'Routeur', url: `http://${gw}`, el, match: (u) => u === cleanUrl(gw) };
@@ -75,7 +75,7 @@ const codecs = mission({
   schema: (v, st) => qsch(v, st, 'codecs ?'),
   kid: () => 'Deux enfants veulent se parler : l’un parle français et anglais, l’autre seulement espagnol. Pas de langue commune : ils ne se comprennent pas (488).',
   compare: () => [['🗣️', 'G.711', 'La voix « normale » du téléphone : 64 kbit/s, partout accepté.'], ['🗜️', 'G.729', 'Voix compressée : 8 kbit/s, pour les petites connexions.'], ['🎧', 'G.722', 'La voix HD (plus claire).'], ['❌', '488', '« Pas de codec en commun » : l’appel est refusé.']],
-  paths: () => [PATH_WAZO, { goal: 'Les codecs du trunk', clic: ['Lignes opérateur', 'le trunk', 'Codecs', 'Codec préféré', 'Enregistrer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_WAZO, { goal: 'Les codecs du trunk', clic: ['Interconnexions', 'le trunk', 'Codecs', 'Codec préféré', 'ENREGISTRER'], raccourci: ['même chemin'] }],
   notes: () => ['Le message de l’opérateur est dans l’intro de la mission (relis-la).', 'Teste ensuite depuis son téléphone : le numéro du client.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC, et le téléphone du demandeur',
@@ -86,12 +86,12 @@ const codecs = mission({
     return h('div', {}, el, ex.el);
   },
   react(e, v, st, S) {
-    if (wzCoach(e, v, st, S, 'Lignes opérateur › le trunk : regarde ses codecs.')) return;
+    if (wzCoach(e, v, st, S, 'Interconnexions › le trunk : regarde ses codecs.')) return;
     if (e.type === 'wz-trunk-saved') { if (e.trunk.codecs.some((c) => v.op.includes(c))) { st.set = true; S.coach(`Codec commun ✓ (${e.trunk.codecs[0]} en préféré). Teste depuis son téléphone : ${EXT}.`); } else S.coach(`Toujours aucun codec en commun avec l’opérateur (${v.op.join(', ')}).`); }
     if (extCall(e)) { if (e.res.ok) { st.ok = true; S.coach('Ça sonne chez le client ✓'); } else if (e.res.reason === 'codec') S.coach('488 : toujours pas de codec en commun.'); }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: 'Ajoute au trunk un codec accepté par l’opérateur.', solution: (v) => `Lignes opérateur › trunk › ☑ ${v.op[0]} › Codec préféré : ${v.op[0]} › Enregistrer`, hints: ['Les codecs sont dans la fiche du trunk.', (v) => `L’opérateur accepte : ${v.op.join(', ')}.`], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.set },
+    { type: 'cmd', text: 'Ajoute au trunk un codec accepté par l’opérateur.', solution: (v) => `Interconnexions › trunk › ☑ ${v.op[0]} › Codec préféré : ${v.op[0]} › ENREGISTRER`, hints: ['Les codecs sont dans la fiche du trunk.', (v) => `L’opérateur accepte : ${v.op.join(', ')}.`], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.set },
     { text: 'Teste : appelle le client depuis son téléphone.', solution: `☎️ ${EXT.replace(/\s/g, '')} › Envoyer`, hints: ['Onglet ☎️.'], done: (e, v, st) => extCall(e) && !!st.ok },
     exObj('sort', 'Range les codecs.', 'G.711 = partout ; G.729 = petite connexion ; G.722 = HD.')],
   quizzes: [{ after: 4, q: () => 'Les appels internes marchaient, pas les externes. Pourquoi ?', options: () => [{ t: 'Entre postes, Wazo trouve un codec commun ; avec l’opérateur, non', ok: true, f: 'Oui : le problème était seulement sur le trunk.' }, { t: 'Les téléphones étaient en panne', f: 'Non : l’interne marchait.' }] }],
@@ -114,7 +114,7 @@ const hachee = mission({
   schema: (v, st) => qsch({ ...v, me: v.me }, st, 'journal'),
   kid: () => 'Un tapis roulant de bagages : si les valises arrivent n’importe quand (gigue) ou se perdent (perte), le voyageur reçoit une valise sur trois : la voix est hachée.',
   compare: () => [['📦', 'Perte', 'Paquets de voix perdus : des mots qui manquent (bien : < 1 %).'], ['〰️', 'Gigue', 'Les paquets arrivent irrégulièrement : voix de robot (bien : < 30 ms).'], ['⏱️', 'Latence', 'Le temps d’arrivée : on se coupe la parole (bien : < 150 ms).'], ['⭐', 'MOS', 'La note sur 5 : moins de 3,6, les gens se plaignent.']],
-  paths: () => [PATH_WAZO, { goal: 'Le journal', clic: ['Journal des appels', 'un appel en rouge'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_WAZO, { goal: 'Le journal', clic: ['Journaux d’appels', 'un appel en rouge'], raccourci: ['même chemin'] }],
   notes: () => ['Compare un appel mauvais (rouge) avec un bon : quelle mesure change ?'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -129,15 +129,15 @@ const hachee = mission({
     return h('div', {}, el, ex.el);
   },
   react(e, v, st, S) {
-    if (wzCoach(e, v, st, S, 'Menu « Journal des appels ».')) return;
+    if (wzCoach(e, v, st, S, 'Menu « Journaux d’appels ».')) return;
     if (e.type === 'wz-cdr-open') { if (e.call.mos < 3.6) { st.seen = true; S.coach('Un appel rouge ✓ Regarde quelles lignes sont rouges, et qui appelait.'); } else S.coach('Celui-ci est bon (vert). Ouvre un appel en rouge pour comparer.'); }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: 'Ouvre un appel mauvais dans le journal.', solution: 'Journal des appels › un appel avec une note en rouge', hints: ['Menu « Journal des appels ».'], done: (e, v, st) => e.type === 'wz-cdr-open' && !!st.seen },
+    { type: 'cmd', text: 'Ouvre un appel mauvais dans le journal.', solution: 'Journaux d’appels › un appel avec une note en rouge', hints: ['Menu « Journaux d’appels ».'], done: (e, v, st) => e.type === 'wz-cdr-open' && !!st.seen },
     exObj('read', 'Lis les mesures.', (v) => `Poste ${v.me.ext}, gigue ≈ ${v.jit} ms.`),
     exObj('cause', 'Trouve la cause.', 'VLAN voix + QoS.')],
   quizzes: [{ after: 4, q: () => 'Une gigue de 80 ms et 5 % de perte. Le MOS sera…', options: () => [{ t: 'Mauvais (moins de 3,6)', ok: true, f: 'Oui : les gens se plaignent.' }, { t: 'Très bon', f: 'Non : 30 ms et 1 % sont les limites.' }] }],
-  lesson: () => ['Journal des appels : perte, gigue, latence, MOS.', 'Gigue/perte = réseau chargé.', 'Solution : VLAN voix + QoS.'],
+  lesson: () => ['Journaux d’appels : perte, gigue, latence, MOS.', 'Gigue/perte = réseau chargé.', 'Solution : VLAN voix + QoS.'],
   flemme: () => 'Journal › appel rouge › gigue.',
 });
 
@@ -156,21 +156,21 @@ const oneway = mission({
   schema: (v, st) => qsch(v, st, 'sens unique'),
   kid: () => 'Tu envoies une lettre avec ton adresse au dos, mais le facteur « aide » en réécrivant l’adresse… avec une erreur. La réponse ne revient jamais chez toi.',
   compare: () => [['🔀', 'NAT', 'Le routeur cache les adresses privées derrière une adresse publique.'], ['🩹', 'SIP ALG', 'Une « aide » du routeur pour le SIP… qui casse souvent tout.'], ['🔇', 'Sens unique', 'Le symptôme typique : un seul côté entend.']],
-  paths: () => [PATH_WAZO, { goal: 'Le routeur', clic: ['Edge', 'favori Routeur', 'Pare-feu', '☐ SIP ALG', 'Enregistrer'], raccourci: ['⊞ + R', 'http://(passerelle)', 'même page'] }],
+  paths: () => [PATH_WAZO, { goal: 'Le routeur', clic: ['Edge', 'favori Routeur', 'Pare-feu', '☐ SIP ALG', 'ENREGISTRER'], raccourci: ['⊞ + R', 'http://(passerelle)', 'même page'] }],
   notes: () => ['L’adresse du routeur : la passerelle du réseau (ipconfig sur ton PC).', 'Recommandation de Wazo et de 3CX : SIP ALG désactivé.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC, et le téléphone du demandeur',
   sim(v, S) { S.st.alg = true; return qSim(v, S, { router: true, cdr: v.rows }); },
   react(e, v, st, S) {
-    if (wzCoach(e, v, st, S, 'Journal des appels : ouvre un appel récent.')) return;
+    if (wzCoach(e, v, st, S, 'Journaux d’appels : ouvre un appel récent.')) return;
     if (e.type === 'wz-cdr-open' && e.call.oneWay) { st.seen = true; S.coach('« Seulement dans un sens » ✓ Le coupable classique : le SIP ALG du routeur. Ouvre la page du routeur.'); }
-    if (e.type === 'web-go' && e.ok && e.site === 'routeur') S.coach('Voici le routeur. Il faut DÉSACTIVER le SIP ALG (décocher la case), puis Enregistrer.');
+    if (e.type === 'web-go' && e.ok && e.site === 'routeur') S.coach('Voici le routeur. Il faut DÉSACTIVER le SIP ALG (décocher la case), puis ENREGISTRER.');
     if (e.type === 'rt-saved') S.coach(e.alg ? 'Le SIP ALG est toujours activé.' : 'SIP ALG désactivé ✓ Teste un appel vers l’extérieur depuis son téléphone.');
     if (extCall(e)) { if (e.res.ok) { st.ok = true; S.coach('On entend le client ✓'); } else if (e.res.reason === 'oneway') S.coach('Toujours rien à entendre : regarde le routeur.'); }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: 'Trouve l’appel « à sens unique » dans le journal.', solution: 'Journal des appels › un appel › Voix reçue : seulement dans un sens', hints: ['Menu « Journal des appels ».'], done: (e, v, st) => e.type === 'wz-cdr-open' && !!st.seen },
-    { type: 'cmd', text: 'Désactive le SIP ALG du routeur.', solution: (v) => `Edge › http://${gwOf(v)} › ☐ SIP ALG › Enregistrer`, hints: ['L’adresse du routeur = la passerelle.', 'Un favori « Routeur » existe dans Edge.'], done: (e, v, st) => e.type === 'rt-saved' && !st.alg },
+    { type: 'cmd', text: 'Trouve l’appel « à sens unique » dans le journal.', solution: 'Journaux d’appels › un appel › Voix reçue : seulement dans un sens', hints: ['Menu « Journaux d’appels ».'], done: (e, v, st) => e.type === 'wz-cdr-open' && !!st.seen },
+    { type: 'cmd', text: 'Désactive le SIP ALG du routeur.', solution: (v) => `Edge › http://${gwOf(v)} › ☐ SIP ALG › ENREGISTRER`, hints: ['L’adresse du routeur = la passerelle.', 'Un favori « Routeur » existe dans Edge.'], done: (e, v, st) => e.type === 'rt-saved' && !st.alg },
     { text: 'Teste : appelle le client depuis son téléphone.', solution: `☎️ ${EXT.replace(/\s/g, '')} › Envoyer`, hints: ['Onglet ☎️.'], done: (e, v, st) => extCall(e) && !!st.ok }],
   quizzes: [{ after: 4, q: () => 'Un seul côté entend. Ton premier suspect ?', options: () => [{ t: 'Le NAT / SIP ALG du routeur', ok: true, f: 'Oui : la voix ne trouve pas le chemin du retour.' }, { t: 'Le micro du téléphone', f: 'Non : le client, lui, entend bien.' }] }],
   lesson: () => ['Sens unique = RTP perdu au retour.', 'Coupable n°1 : SIP ALG.', 'Désactiver, puis tester.'],

@@ -41,7 +41,7 @@ const strat = mission({
   schema: (v, st) => gsch(v, st),
   kid: () => 'Trois enfants appelés pour mettre la table : soit on crie les trois prénoms en même temps (et ils se bousculent), soit on appelle l’aîné, et s’il ne vient pas, le suivant.',
   compare: () => STRAT,
-  paths: () => [PATH_WAZO, { goal: 'Changer la stratégie', clic: ['Groupes d’appel', 'Accueil', 'Stratégie de sonnerie', 'Enregistrer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_WAZO, { goal: 'Changer la stratégie', clic: ['Groupes d’appels', 'Accueil', 'Stratégie de sonnerie', 'ENREGISTRER'], raccourci: ['même chemin'] }],
   notes: () => ['La durée de sonnerie (en secondes) : combien de temps le groupe sonne avant de passer à « si personne ne répond ».'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -53,16 +53,16 @@ const strat = mission({
     return h('div', {}, el, ex.el);
   },
   react(e, v, st, S) {
-    if (wzCoach(e, v, st, S, 'Groupes d’appel › Accueil.')) return;
+    if (wzCoach(e, v, st, S, 'Groupes d’appels › Accueil.')) return;
     if (e.type === 'wz-group-saved') { if (/linéaire/.test(e.group.strategy)) { st.set = true; S.coach('Chacun son tour ✓ Teste avec ton portable (numéro principal).'); } else S.coach('Ce n’est pas « chacun son tour ».'); }
     if (e.type === 'mob-call' && e.res?.group && /linéaire/.test(e.res.group.strategy)) { st.ok = true; S.coach('Tu vois dans le déroulé : « d’abord …, puis … » ✓'); }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: 'Passe le groupe Accueil en « chacun son tour ».', solution: 'Groupes d’appel › Accueil › Stratégie : Chacun son tour (linéaire) › Enregistrer', hints: ['Groupes d’appel, le groupe Accueil.'], done: (e, v, st) => e.type === 'wz-group-saved' && !!st.set },
+    { type: 'cmd', text: 'Passe le groupe Accueil en « chacun son tour ».', solution: 'Groupes d’appels › Accueil › Stratégie : Chacun son tour (linéaire) › ENREGISTRER', hints: ['Groupes d’appels, le groupe Accueil.'], done: (e, v, st) => e.type === 'wz-group-saved' && !!st.set },
     { text: 'Teste : appelle le numéro principal depuis ton portable.', solution: (v) => `📱 ${v.dids[0]}`, hints: ['Le numéro principal arrive au groupe Accueil (Appels entrants).'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok },
     exObj('q', 'Choisis la bonne stratégie.', 'Au hasard ; chacun son tour.')],
   quizzes: [{ after: 4, q: () => 'Dans « chacun son tour », qui sonne en premier ?', options: () => [{ t: 'Le premier membre de la liste', ok: true, f: 'Oui : l’ordre de la liste compte.' }, { t: 'Celui qui a le moins d’appels', f: 'Non, ça c’est une autre stratégie (« le moins récent »).' }] }],
-  lesson: () => ['Stratégie : tous / chacun son tour / au hasard.', 'Groupes d’appel › Stratégie.', 'Tester depuis l’extérieur.'],
+  lesson: () => ['Stratégie : tous / chacun son tour / au hasard.', 'Groupes d’appels › Stratégie.', 'Tester depuis l’extérieur.'],
   flemme: () => 'Groupe › Stratégie : chacun son tour.',
 });
 
@@ -77,7 +77,7 @@ const vm = mission({
   schema: (v, st) => gsch(v, st, { people: [v.me] }),
   kid: () => 'Le cahier de messages à la porte : si tu n’es pas là, on écrit dedans. Et toi seul as la clé (le code) pour le lire.',
   compare: () => [['📼', 'La messagerie', 'Le répondeur : activée par utilisateur dans Wazo.'], ['🔢', 'Le code', '4 chiffres, que tu donnes à la personne (pas par e-mail en clair !).'], ['⭐', '*98', 'Depuis son poste : écouter ses messages.']],
-  paths: () => [PATH_WAZO, { goal: 'Activer', clic: ['Utilisateurs', 'la personne', 'Messagerie', '☑ Activer + code', 'Enregistrer'], raccourci: ['même chemin'] }, { goal: 'Tester', clic: ['sur son téléphone : *98', 'Envoyer'], raccourci: ['même chose'] }],
+  paths: () => [PATH_WAZO, { goal: 'Activer', clic: ['Utilisateurs', 'la personne', 'Messagerie vocale', '☑ Activer + code', 'ENREGISTRER'], raccourci: ['même chemin'] }, { goal: 'Tester', clic: ['sur son téléphone : *98', 'Envoyer'], raccourci: ['même chose'] }],
   notes: () => ['*98 : un raccourci « étoile » de Wazo. Il y en a d’autres (*10 = mes renvois…).'],
   start: () => 'Aller sur mon PC →',
   where: (v) => `Ton PC, et le téléphone ${de(v.me.first)}`,
@@ -88,7 +88,7 @@ const vm = mission({
     if (e.type === 'ph-call' && e.num === '*98') { if (e.res.ok) { st.ok = true; S.coach('La messagerie répond ✓'); } else S.coach('« Pas de messagerie » : elle n’est pas encore activée dans Wazo.'); }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: (v) => `Active la messagerie ${de(v.me.first)} (code à 4 chiffres).`, solution: (v) => `Utilisateurs › ${fname(v.me)} › Messagerie › ☑ Activer › code › Enregistrer`, hints: ['Onglet « Messagerie » de la personne.'], done: (e, v, st) => e.type === 'wz-vm-saved' && !!st.set },
+    { type: 'cmd', text: (v) => `Active la messagerie ${de(v.me.first)} (code à 4 chiffres).`, solution: (v) => `Utilisateurs › ${fname(v.me)} › Messagerie › ☑ Activer › code › ENREGISTRER`, hints: ['Onglet « Messagerie » de la personne.'], done: (e, v, st) => e.type === 'wz-vm-saved' && !!st.set },
     { text: 'Teste *98 depuis son téléphone.', solution: '☎️ *98 › Envoyer', hints: ['Les touches * et 9 et 8.'], done: (e, v, st) => e.type === 'ph-call' && !!st.ok }],
   quizzes: [{ after: 3, q: () => 'Comment donner le code de messagerie à la personne ?', options: () => [{ t: 'De vive voix (ou à changer à la 1ʳᵉ écoute)', ok: true, f: 'Oui : un code, ça ne se laisse pas traîner.' }, { t: 'Par e-mail à tout le service', f: 'Non !' }] }],
   lesson: () => ['Messagerie : Utilisateur › Messagerie › Activer + code.', '*98 pour écouter.', 'Code secret : jamais en clair à tout le monde.'],
@@ -106,7 +106,7 @@ const fwd = mission({
   schema: (v, st) => gsch(v, st, { people: [v.me, v.col], did: v.dids[2] }),
   kid: () => 'Le facteur sonne : si tu ouvres, il te donne le colis. Si personne n’ouvre, il le dépose chez la voisine (renvoi si pas de réponse). Le renvoi immédiat, c’est quand tu as dit « livrez toujours chez la voisine ».',
   compare: () => [['⏩', 'Immédiat', 'Ça ne sonne plus du tout chez soi.'], ['📞', 'Si occupé', 'Quand on est déjà en ligne.'], ['⏳', 'Si pas de réponse', 'Ça sonne d’abord, puis ça part ailleurs.']],
-  paths: () => [PATH_WAZO, { goal: 'Régler le renvoi', clic: ['Utilisateurs', 'la personne', 'Renvois', 'Si pas de réponse', 'Enregistrer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_WAZO, { goal: 'Régler le renvoi', clic: ['Utilisateurs', 'la personne', 'Renvois', 'Si pas de réponse', 'ENREGISTRER'], raccourci: ['même chemin'] }],
   notes: () => ['Le renvoi immédiat est le piège classique : la personne ne reçoit plus AUCUN appel.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -129,7 +129,7 @@ const fwd = mission({
     }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: (v) => `Renvoi « si pas de réponse » vers ${v.col.first}.`, solution: (v) => `Utilisateurs › ${fname(v.me)} › Renvois › Si pas de réponse : ${v.col.ext} › Enregistrer`, hints: ['Onglet « Renvois ».', 'PAS le renvoi immédiat.'], done: (e, v, st) => e.type === 'wz-fwd-saved' && !!st.set },
+    { type: 'cmd', text: (v) => `Renvoi « si pas de réponse » vers ${v.col.first}.`, solution: (v) => `Utilisateurs › ${fname(v.me)} › Renvois › Si pas de réponse : ${v.col.ext} › ENREGISTRER`, hints: ['Onglet « Renvois ».', 'PAS le renvoi immédiat.'], done: (e, v, st) => e.type === 'wz-fwd-saved' && !!st.set },
     { text: 'Teste : son numéro direct, personne ne décroche.', solution: (v) => `📱 ${v.dids[2]} › Personne ne décroche`, hints: ['Onglet 📱.'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok },
     exObj('sort', 'Range les situations.', 'Congés = immédiat ; réunion = pas de réponse ; en ligne = occupé.')],
   quizzes: [{ after: 4, q: () => 'Un collègue se plaint : « mon téléphone ne sonne plus jamais ». Tu regardes…', options: () => [{ t: 'S’il a un renvoi immédiat (↪️ dans la liste)', ok: true, f: 'Oui : ou « ne pas déranger » (🔕).' }, { t: 'Le trunk', f: 'Non : l’interne non plus ne sonne pas.' }] }],
@@ -148,7 +148,7 @@ const dnd = mission({
   schema: (v, st) => gsch(v, st, { people: [v.me] }),
   kid: () => 'La pancarte « ne pas déranger » sur la porte de l’hôtel : la femme de ménage ne frappe plus. Si on oublie de l’enlever, personne ne vient pendant des jours.',
   compare: () => [['🔕', 'DND', 'Le téléphone ne sonne plus (les appels vont à la messagerie, ou nulle part).'], ['☎️', 'Sur le téléphone', 'La touche « DND » sous l’écran.'], ['🖥️', 'Dans Wazo', 'Utilisateur › Renvois › ☐ Ne pas déranger.']],
-  paths: () => [{ goal: 'Enlever le DND', clic: ['Wazo', 'Utilisateurs (🔕)', 'la personne', 'Renvois', '☐ Ne pas déranger', 'Enregistrer'], raccourci: ['sur le téléphone : touche DND'] }],
+  paths: () => [{ goal: 'Enlever le DND', clic: ['Wazo', 'Utilisateurs (🔕)', 'la personne', 'Renvois', '☐ Ne pas déranger', 'ENREGISTRER'], raccourci: ['sur le téléphone : touche DND'] }],
   notes: () => ['Le « ne pas déranger » du téléphone et celui de Wazo, c’est le même réglage.'],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Le téléphone ${de(v.me.first)}, et ton PC`,
@@ -159,7 +159,7 @@ const dnd = mission({
     if (e.type === 'ph-dnd' && !e.on) { if (v.route === 'raccourci') off(); else { st.ok = true; S.coach('Ça marche aussi ! (Aujourd’hui on voulait le faire par Wazo, mais c’est réglé.)'); } }
     if (e.type === 'wz-fwd-saved' && e.user.id === v.me.id && !e.dnd) off();
   },
-  objectives: [{ type: 'cmd', text: (v) => (v.route === 'clic' ? 'Enlève le « ne pas déranger » dans Wazo.' : 'Enlève le « ne pas déranger » sur le téléphone.'), solution: (v) => (v.route === 'clic' ? `Wazo › Utilisateurs › ${fname(v.me)} › Renvois › ☐ Ne pas déranger › Enregistrer` : 'Touche DND sous l’écran'), hints: [(v) => (v.route === 'clic' ? 'L’icône 🔕 dans la liste des utilisateurs.' : 'Regarde l’écran : 🔕, et les touches dessous.')], done: (e, v, st) => ['ph-dnd', 'wz-fwd-saved'].includes(e.type) && !!st.ok }],
+  objectives: [{ type: 'cmd', text: (v) => (v.route === 'clic' ? 'Enlève le « ne pas déranger » dans Wazo.' : 'Enlève le « ne pas déranger » sur le téléphone.'), solution: (v) => (v.route === 'clic' ? `Wazo › Utilisateurs › ${fname(v.me)} › Renvois › ☐ Ne pas déranger › ENREGISTRER` : 'Touche DND sous l’écran'), hints: [(v) => (v.route === 'clic' ? 'L’icône 🔕 dans la liste des utilisateurs.' : 'Regarde l’écran : 🔕, et les touches dessous.')], done: (e, v, st) => ['ph-dnd', 'wz-fwd-saved'].includes(e.type) && !!st.ok }],
   quizzes: [{ after: 1, q: () => '« Je peux appeler, mais personne ne me joint. » Deux suspects :', options: () => [{ t: 'Ne pas déranger, ou un renvoi immédiat', ok: true, f: 'Oui : 🔕 ou ↪️ dans Wazo.' }, { t: 'Le câble ou le PoE', f: 'Non : il peut appeler, donc le réseau marche.' }] }],
   lesson: () => ['DND = ne sonne plus, mais appelle.', 'Touche DND, ou Wazo › Renvois.', '🔕 et ↪️ : les deux suspects.'],
   flemme: () => 'Touche DND, ou Wazo › Renvois.',

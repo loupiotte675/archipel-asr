@@ -18,7 +18,7 @@ const plain = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().re
 const mail = (u) => `${plain(u.first)}.${plain(u.last)}@entreprise.fr`;
 const toExt = (u, o = {}) => ({ num: String(u.ext), first: u.first, last: u.last, email: mail(u), mac: o.mac === undefined ? u.line.device : o.mac });
 const tsch = (v, st, l2 = '') => callSchema({ phones: [{ name: 'Postes', l1: '3CX', state: st.ok ? 'ok' : 'neutral', link: 'ok' }], wazo: { l1: TCX, l2, state: st.ok ? 'ok' : 'neutral' }, trunk: st.trunkOk === false ? 'bad' : 'ok', ext: { name: 'Un client', l1: v.dids[0], state: st.ok ? 'ok' : 'neutral' }, flow: 'incoming' });
-const COMPARE = [['🏢', 'Wazo et 3CX', 'Deux marques de standard : les mêmes idées, des boutons rangés autrement.'], ['👤', 'Utilisateur = poste', 'Dans 3CX, chaque personne a un « poste » (son numéro interne).'], ['📥', 'Règle entrante', 'Comme l’« appel entrant » de Wazo.'], ['📤', 'Règle sortante', 'Quels numéros peuvent sortir, et par quel trunk.']];
+const COMPARE = [['🏢', 'Wazo et 3CX', 'Deux marques de standard : les mêmes idées, des boutons rangés autrement.'], ['👤', 'Utilisateur = poste', 'Dans 3CX, chaque personne a un « poste » (son numéro interne).'], ['📥', 'Numéro SDA « assigné à »', 'Comme l’« appel entrant » de Wazo : le numéro est « assigné à » un poste ou un groupe.'], ['📤', 'Règle sortante', 'Quels numéros peuvent sortir, et par quel trunk.']];
 
 function newTcx(v, o = {}) {
   const op = { host: OVH, user: `0033184${rint(100000, 999999)}`, secret: Math.random().toString(36).slice(2, 12) };
@@ -56,7 +56,7 @@ const poste = mission({
   schema: (v, st) => tsch(v, st),
   kid: () => 'Tu connais déjà le supermarché de ton quartier. Dans un autre supermarché, les rayons sont ailleurs, mais on y trouve les mêmes choses : du pain, du lait…',
   compare: () => COMPARE,
-  paths: () => [PATH_3CX, { goal: 'Créer le poste', clic: ['Utilisateurs', '＋ Ajouter', 'numéro, prénom, nom, e-mail', 'Enregistrer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_3CX, { goal: 'Créer le poste', clic: ['Utilisateurs', '＋ Ajouter un utilisateur', 'extension, prénom, nom, e-mail', '💾 Sauvegarder'], raccourci: ['même chemin'] }],
   notes: () => ['Règle des numéros (la même que dans Wazo) : Accueil 1xx, Comptabilité 2xx, Commercial 3xx, Direction 4xx.', 'Choisis un numéro libre : regarde la liste des utilisateurs.', 'Le message de bienvenue (onglet Général) envoie à la personne ses identifiants et le lien de l’appli.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -66,13 +66,13 @@ const poste = mission({
     return tSim(v, S, tcx, { validate: { user: (u) => (+u.num < b || +u.num > b + 99 ? `Le service ${v.svc} utilise les numéros ${b} à ${b + 99}.` : null) } });
   },
   react(e, v, st, S) {
-    if (tcxCoach(e, v, st, S, 'Voici la console 3CX. Menu « Utilisateurs » › ＋ Ajouter.')) return;
+    if (tcxCoach(e, v, st, S, 'Voici la console 3CX. Menu « Utilisateurs » › ＋ Ajouter un utilisateur.')) return;
     if (e.type === 'tcx-user-bad') S.coach(e.err === 'taken' ? 'Ce numéro est déjà pris : regarde la liste.' : e.err);
     if (e.type === 'tcx-user-created') { if (e.ext.email === mail(v.p) && plain(e.ext.last) === plain(v.p.last)) { st.made = e.ext; S.coach('Poste créé ✓ Onglet « Général » : envoie le message de bienvenue.'); } else S.coach('Vérifie le nom et l’e-mail : ils sont dans le ticket.'); }
     if (e.type === 'tcx-welcome' && st.made && e.ext === st.made) { st.ok = true; S.coach('Message de bienvenue envoyé ✓'); }
   },
   objectives: [tcxObj,
-    { type: 'cmd', text: (v) => `Crée le poste ${de(v.p.first)} (service ${v.svc}).`, solution: (v) => `Utilisateurs › ＋ › numéro libre en ${RANGES.find(([s]) => s === v.svc)[1]} › ${v.p.first} › ${v.p.last} › ${mail(v.p)} › Enregistrer`, hints: ['La règle des numéros est dans les notes.', 'L’e-mail est dans le ticket.'], done: (e, v, st) => e.type === 'tcx-user-created' && !!st.made },
+    { type: 'cmd', text: (v) => `Crée le poste ${de(v.p.first)} (service ${v.svc}).`, solution: (v) => `Utilisateurs › ＋ Ajouter un utilisateur › numéro libre en ${RANGES.find(([s]) => s === v.svc)[1]} › ${v.p.first} › ${v.p.last} › ${mail(v.p)} › 💾 Sauvegarder`, hints: ['La règle des numéros est dans les notes.', 'L’e-mail est dans le ticket.'], done: (e, v, st) => e.type === 'tcx-user-created' && !!st.made },
     { type: 'cmd', text: 'Envoie le message de bienvenue.', solution: 'Onglet Général › ✉️ Envoyer le message de bienvenue', hints: ['Sur la fiche de la personne.'], done: (e, v, st) => e.type === 'tcx-welcome' && !!st.ok }],
   quizzes: [{ after: 3, q: () => 'Dans 3CX, un « poste », c’est…', options: () => [{ t: 'Un utilisateur avec son numéro interne', ok: true, f: 'Oui : comme un utilisateur + sa ligne dans Wazo.' }, { t: 'Un téléphone physique', f: 'Non : le téléphone, on le lui donne ensuite.' }] }],
   lesson: () => ['3CX : mêmes idées que Wazo.', 'Utilisateurs › ＋ : numéro, nom, e-mail.', 'Message de bienvenue.'],
@@ -89,8 +89,8 @@ const tel = mission({
   intro: () => '🧭 Un téléphone neuf se présente à 3CX avec son adresse MAC (écrite sous le téléphone). 3CX le liste comme « nouveau ». On le donne à la bonne personne : 3CX lui envoie sa configuration.',
   schema: (v, st) => tsch(v, st),
   kid: () => 'Le badge de cantine neuf : tant qu’on ne l’a pas mis au nom de l’élève, il ne sert à rien.',
-  compare: () => [['🏷️', 'L’étiquette', 'Sous le téléphone : modèle et adresse MAC.'], ['☎️', 'Téléphones', 'La liste des téléphones vus par 3CX (« nouveau » = pas encore donné).'], ['👤', 'Le poste', 'Onglet « Téléphones » de la personne : on choisit la MAC.']],
-  paths: () => [PATH_3CX, { goal: 'Donner le téléphone', clic: ['Utilisateurs', 'la personne', 'Téléphones', 'la MAC', 'Enregistrer'], raccourci: ['même chemin'] }],
+  compare: () => [['🏷️', 'L’étiquette', 'Sous le téléphone : modèle et adresse MAC.'], ['☎️', 'Téléphones', 'La liste des téléphones vus par 3CX (« nouveau » = pas encore donné).'], ['👤', 'Le poste', 'Onglet « Téléphone IP » de la personne : « Configurer un téléphone », on tape la MAC.']],
+  paths: () => [PATH_3CX, { goal: 'Donner le téléphone', clic: ['Utilisateurs', 'la personne', 'Téléphone IP', 'Configurer un téléphone', 'modèle + adresse MAC', 'Suivant'], raccourci: ['même chemin'] }],
   notes: () => ['Deux téléphones « nouveau » : compare bien la MAC de l’étiquette.'],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Le bureau ${de(v.me.first)}, et ton PC`,
@@ -102,14 +102,14 @@ const tel = mission({
     return tSim(v, S, tcx, { extra: [{ id: 'lbl', label: '🏷️ Étiquette du téléphone', el: card('Sous le téléphone', [['Modèle', 'Yealink T54W'], ['MAC', v.mac], ['S/N', `${rint(100000, 999999)}${rint(100000, 999999)}`]]) }] });
   },
   react(e, v, st, S) {
-    if (tcxCoach(e, v, st, S, `Utilisateurs › ${v.me.first} › onglet « Téléphones ».`)) return;
+    if (tcxCoach(e, v, st, S, `Utilisateurs › ${v.me.first} › onglet « Téléphone IP ».`)) return;
     if (e.type === 'tcx-phone-linked') { if (e.ext.num === v.me.ext && e.mac === v.mac) { st.ok = true; S.coach('Bonne MAC ✓ 3CX envoie la configuration : le téléphone affiche son nom.'); } else if (e.mac === v.decoy) S.coach('Ce n’est pas la MAC de l’étiquette : un autre téléphone neuf attend dans la pile !'); else S.coach('Vérifie la personne et la MAC.'); }
   },
   objectives: [tcxObj,
-    { type: 'cmd', text: (v) => `Donne le nouveau téléphone au poste ${de(v.me.first)}.`, solution: (v) => `Utilisateurs › ${v.me.ext} › Téléphones › ${v.mac} › Enregistrer`, hints: ['La MAC est sur l’étiquette (onglet 🏷️).'], done: (e, v, st) => e.type === 'tcx-phone-linked' && !!st.ok }],
+    { type: 'cmd', text: (v) => `Donne le nouveau téléphone au poste ${de(v.me.first)}.`, solution: (v) => `Utilisateurs › ${v.me.ext} › Téléphone IP › Configurer un téléphone › ${v.mac} › Suivant`, hints: ['La MAC est sur l’étiquette (onglet 🏷️).'], done: (e, v, st) => e.type === 'tcx-phone-linked' && !!st.ok }],
   quizzes: [{ after: 2, q: () => 'Pourquoi la MAC et pas le numéro de série ?', options: () => [{ t: 'C’est avec sa MAC que le téléphone se présente sur le réseau', ok: true, f: 'Oui : unique, et lue automatiquement.' }, { t: 'Au hasard', f: 'Non.' }] }],
-  lesson: () => ['Étiquette → MAC.', 'Utilisateur › Téléphones › MAC.', 'Provisioning automatique.'],
-  flemme: () => 'Utilisateur › Téléphones › MAC.',
+  lesson: () => ['Étiquette → MAC.', 'Utilisateur › Téléphone IP › MAC.', 'Provisioning automatique.'],
+  flemme: () => 'Utilisateur › Téléphone IP › MAC.',
 });
 
 // ========== 3. Le trunk SIP ==========
@@ -123,7 +123,7 @@ const trunk = mission({
   schema: (v, st) => tsch(v, { ...st, trunkOk: !!st.ok }),
   kid: () => 'Brancher la box chez soi : le fournisseur donne un identifiant et un mot de passe, sans eux, pas d’Internet.',
   compare: () => [['📧', 'Le mail de l’opérateur', 'Identifiant, mot de passe, numéros.'], ['🧩', 'Le modèle', 'OVHcloud : il remplit le serveur tout seul.'], ['✅', 'Enregistré', 'Le trunk marche. « 403 » = mauvais identifiants.']],
-  paths: () => [PATH_3CX, { goal: 'Créer le trunk', clic: ['Trunks SIP', '＋ Ajouter', 'modèle OVHcloud', 'identifiants du mail', 'Enregistrer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_3CX, { goal: 'Créer le trunk', clic: ['Voix & Chat', '＋ Ajouter un trunk SIP', 'modèle OVHcloud', 'identifiants du mail', '💾 Sauvegarder'], raccourci: ['même chemin'] }],
   notes: () => ['Copie les identifiants SANS espace en trop.', 'Les numéros : séparés par des virgules.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -133,7 +133,7 @@ const trunk = mission({
     return tSim(v, S, tcx, { extra: [{ id: 'mail', label: '📧 Le mail d’OVH', el: m }] });
   },
   react(e, v, st, S) {
-    if (tcxCoach(e, v, st, S, 'Menu « Trunks SIP » › ＋ Ajouter. Le mail d’OVH est dans l’onglet 📧.')) return;
+    if (tcxCoach(e, v, st, S, 'Menu « Voix & Chat » › ＋ Ajouter un trunk SIP. Le mail d’OVH est dans l’onglet 📧.')) return;
     if (e.type === 'tcx-trunk-saved') {
       if (!e.ok) S.coach(e.state === 'dns' ? `Serveur introuvable : le serveur d’OVH est ${OVH} (le modèle OVHcloud le remplit).` : '403 Interdit : l’identifiant ou le mot de passe ne correspond pas au mail.');
       else if (v.dids.every((d) => e.trunk.dids.map((x) => x.replace(/\s/g, '')).includes(d.replace(/\s/g, '')))) { st.ok = true; S.coach('Enregistré ✓ avec les trois numéros.'); }
@@ -141,10 +141,10 @@ const trunk = mission({
     }
   },
   objectives: [tcxObj,
-    { type: 'cmd', text: 'Crée le trunk OVH (identifiants et numéros du mail).', solution: (v) => `Trunks SIP › ＋ › OVHcloud › OVH › identifiant et mot de passe du mail › ${v.dids.join(', ')} › Enregistrer`, hints: ['Onglet 📧 pour le mail.', 'Le modèle « OVHcloud » remplit le serveur.'], done: (e, v, st) => e.type === 'tcx-trunk-saved' && !!st.ok }],
+    { type: 'cmd', text: 'Crée le trunk OVH (identifiants et numéros du mail).', solution: (v) => `Voix & Chat › ＋ Ajouter un trunk SIP › OVHcloud › OVH › identifiant et mot de passe du mail › ${v.dids.join(', ')} › 💾 Sauvegarder`, hints: ['Onglet 📧 pour le mail.', 'Le modèle « OVHcloud » remplit le serveur.'], done: (e, v, st) => e.type === 'tcx-trunk-saved' && !!st.ok }],
   quizzes: [{ after: 2, q: () => 'Le trunk affiche « 403 Interdit ». Tu vérifies…', options: () => [{ t: 'L’identifiant et le mot de passe', ok: true, f: 'Oui : 403 = l’opérateur refuse les identifiants.' }, { t: 'Le câble du serveur', f: 'Non : l’opérateur a répondu, donc le réseau marche.' }] }],
-  lesson: () => ['Trunks SIP › modèle d’opérateur.', 'Identifiants du mail.', '« Enregistré » = ça marche ; 403 = identifiants.'],
-  flemme: () => 'Trunks SIP › OVHcloud › identifiants.',
+  lesson: () => ['Voix & Chat › trunk SIP › modèle d’opérateur.', 'Identifiants du mail.', '« Enregistré » = ça marche ; 403 = identifiants.'],
+  flemme: () => 'Voix & Chat › OVHcloud › identifiants.',
 });
 
 // ========== 4. Les règles entrantes et sortantes ==========
@@ -153,12 +153,12 @@ const regles = mission({
   title: 'Par où entrent et sortent les appels',
   words: ['threecx', 'sda'],
   variant: () => telVariant(),
-  ticket: (v) => ({ from: 'Direction', service: 'Direction', host: '3CX', category: 'Téléphonie › Règles', subject: 'Le standard 3CX ne reçoit rien', message: `Le trunk est branché, mais : quand on appelle notre numéro principal (celui qui finit par 00, sur le trunk), rien ne sonne ; et personne ne peut appeler l’extérieur. Le numéro principal doit sonner au groupe de l’accueil.`, short: 'Règle entrante (numéro principal → groupe Accueil), règle sortante (0… → trunk), tester.', solved: 'Les appels entrent et sortent.' }),
-  intro: () => '🧭 Sans règles, 3CX ne sait rien faire des appels. Règle ENTRANTE : « ce numéro appelé va là ». Règle SORTANTE : « les numéros qui commencent par… sortent par ce trunk ».',
+  ticket: (v) => ({ from: 'Direction', service: 'Direction', host: '3CX', category: 'Téléphonie › Règles', subject: 'Le standard 3CX ne reçoit rien', message: `Le trunk est branché, mais : quand on appelle notre numéro principal (celui qui finit par 00, sur le trunk), rien ne sonne ; et personne ne peut appeler l’extérieur. Le numéro principal doit sonner au groupe de l’accueil.`, short: 'Numéro SDA assigné (numéro principal → groupe Accueil), règle sortante (0… → trunk), tester.', solved: 'Les appels entrent et sortent.' }),
+  intro: () => '🧭 Sans règles, 3CX ne sait rien faire des appels. Le numéro SDA « Assigné à » : « ce numéro appelé va là » (onglet Numéros SDA du trunk). Règle SORTANTE : « les numéros qui commencent par… sortent par ce trunk ».',
   schema: (v, st) => tsch(v, st),
   kid: () => 'Une gare : un panneau pour les trains qui arrivent (sur quel quai), un panneau pour ceux qui partent (par quelle voie).',
-  compare: () => [['📥', 'Règle entrante', 'Numéro appelé → poste ou groupe.'], ['📤', 'Règle sortante', 'Commence par 0 → sort par le trunk OVH.'], ['🚨', 'Les urgences', '15, 17, 18, 112 commencent par 1 : une règle à part.']],
-  paths: () => [PATH_3CX, { goal: 'Règle entrante', clic: ['Règles entrantes', '＋ Ajouter', 'numéro', 'Groupe Accueil'], raccourci: ['même chemin'] }, { goal: 'Règle sortante', clic: ['Règles sortantes', '＋ Ajouter', 'commence par 0', 'trunk OVH'], raccourci: ['même chemin'] }],
+  compare: () => [['📥', 'Numéro SDA « assigné à »', 'Numéro appelé → poste ou groupe.'], ['📤', 'Règle sortante', 'Commence par 0 → sort par le trunk OVH.'], ['🚨', 'Les urgences', '15, 17, 18, 112 commencent par 1 : une règle à part.']],
+  paths: () => [PATH_3CX, { goal: 'Assigner le numéro', clic: ['Voix & Chat', 'le trunk OVH', 'Numéros SDA', 'le numéro', 'Nom + Assigné à', '💾 Sauvegarder'], raccourci: ['même chemin'] }, { goal: 'Règle sortante', clic: ['Règles sortantes', '＋ Ajouter', 'commençant avec 0', 'Route 1 : trunk OVH', '💾 Sauvegarder'], raccourci: ['même chemin'] }],
   notes: () => ['Teste l’entrée avec ton portable, comme un client.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -168,18 +168,18 @@ const regles = mission({
     return tSim(v, S, tcx, { mob: true });
   },
   react(e, v, st, S) {
-    if (tcxCoach(e, v, st, S, 'Menu « Règles entrantes » › ＋ Ajouter.')) return;
-    if (e.type === 'tcx-in-saved') { if (e.rule.did === v.dids[0] && e.rule.dest === 'group:600') { st.inOk = true; S.coach('Règle entrante ✓ Maintenant la règle sortante (Règles sortantes).'); } else S.coach('Le numéro principal doit aller au groupe Accueil (600).'); }
+    if (tcxCoach(e, v, st, S, 'Menu « Voix & Chat » › le trunk › onglet « Numéros SDA ».')) return;
+    if (e.type === 'tcx-in-saved') { if (e.rule.did === v.dids[0] && e.rule.dest === 'group:600') { st.inOk = true; S.coach('Numéro SDA assigné ✓ Maintenant la règle sortante (Règles sortantes).'); } else S.coach('Le numéro principal doit aller au groupe Accueil (600).'); }
     if (e.type === 'tcx-out-saved') { if (e.rule.prefix === '0') { st.outOk = true; S.coach('Règle sortante ✓ Teste l’entrée avec ton portable.'); } else S.coach('Les numéros français commencent par 0 : « commence par 0 ».'); }
     if (e.type === 'mob-call' && st.inOk && e.res?.rule && /Accueil/.test(e.res.steps.map((s) => s[1]).join(' '))) { st.ok = true; S.coach('Ça sonne à l’accueil ✓'); }
   },
   objectives: [tcxObj,
-    { type: 'cmd', text: 'Crée la règle entrante du numéro principal.', solution: (v) => `Règles entrantes › ＋ › Standard › ${v.dids[0]} › Groupe Accueil (600) › Enregistrer`, hints: ['Règles entrantes.'], done: (e, v, st) => e.type === 'tcx-in-saved' && !!st.inOk },
-    { type: 'cmd', text: 'Crée la règle sortante (numéros en 0).', solution: 'Règles sortantes › ＋ › France › 0 › OVH › Enregistrer', hints: ['Les numéros français commencent par 0.'], done: (e, v, st) => e.type === 'tcx-out-saved' && !!st.outOk },
+    { type: 'cmd', text: 'Assigne le numéro principal (onglet Numéros SDA du trunk).', solution: (v) => `Voix & Chat › OVH › Numéros SDA › ${v.dids[0]} › Nom : Standard › Assigné à : Groupe d’appel Accueil (600) › 💾 Sauvegarder`, hints: ['Voix & Chat › le trunk › onglet Numéros SDA.'], done: (e, v, st) => e.type === 'tcx-in-saved' && !!st.inOk },
+    { type: 'cmd', text: 'Crée la règle sortante (numéros en 0).', solution: 'Règles sortantes › ＋ Ajouter › France › commençant avec 0 › Route 1 : OVH › 💾 Sauvegarder', hints: ['Les numéros français commencent par 0.'], done: (e, v, st) => e.type === 'tcx-out-saved' && !!st.outOk },
     { text: 'Teste : appelle le numéro principal depuis ton portable.', solution: (v) => `📱 ${v.dids[0]}`, hints: ['Onglet 📱.'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok }],
   quizzes: [{ after: 4, q: () => 'Avec seulement la règle « commence par 0 », peut-on appeler le 15 (SAMU) ?', options: () => [{ t: 'Non : il faut une règle pour les urgences (commence par 1)', ok: true, f: 'Oui : à ne jamais oublier !' }, { t: 'Oui', f: 'Non : 15 ne commence pas par 0.' }] }],
   lesson: () => ['Entrante : numéro → destination.', 'Sortante : préfixe → trunk.', 'Penser aux urgences.'],
-  flemme: () => 'Règles entrantes et sortantes.',
+  flemme: () => 'Numéros SDA du trunk, puis Règles sortantes.',
 });
 
 // ========== 5. L'appli mobile ==========
@@ -193,7 +193,7 @@ const appli = mission({
   schema: (v, st) => tsch(v, st),
   kid: () => 'Le QR code du menu au restaurant : on le scanne, et tout s’affiche. Mais ce QR-là, c’est la clé de TON poste : on ne le donne à personne.',
   compare: () => [['📱', 'Softphone', 'Un téléphone en logiciel (appli, PC).'], ['▦', 'Le QR code', 'Contient les réglages ET le mot de passe du poste.'], ['🔐', 'Personnel', 'Ne jamais l’envoyer à quelqu’un d’autre, ni le publier.']],
-  paths: () => [PATH_3CX, { goal: 'Le QR code', clic: ['Utilisateurs', 'la personne', 'Appli et softphone', '▦ QR code'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_3CX, { goal: 'Le QR code', clic: ['Utilisateurs', 'la personne', 'Général', '▦ Afficher le QR code'], raccourci: ['même chemin'] }],
   notes: () => ['Le message de bienvenue contient aussi le lien de l’appli : pratique si la personne n’est pas à côté de toi.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -204,14 +204,14 @@ const appli = mission({
     return h('div', {}, el, ex.el);
   },
   react(e, v, st, S) {
-    if (tcxCoach(e, v, st, S, `Utilisateurs › ${v.me.first} › onglet « Appli et softphone ».`)) return;
+    if (tcxCoach(e, v, st, S, `Utilisateurs › ${v.me.first} › onglet « Général » (partie Application 3CX).`)) return;
     if (e.type === 'tcx-qr') { if (e.ext.num === v.me.ext) { st.ok = true; S.coach(`QR code affiché ✓ ${v.me.first} le scanne avec l’appli : le poste ${v.me.ext} sonne aussi sur son portable.`); } else S.coach('Attention : ce n’est pas le poste de la personne ! Ce QR code donne accès à un autre poste.'); }
   },
   objectives: [tcxObj,
-    { type: 'cmd', text: (v) => `Affiche le QR code du poste ${de(v.me.first)}.`, solution: (v) => `Utilisateurs › ${v.me.ext} › Appli et softphone › ▦ QR code`, hints: ['Onglet « Appli et softphone ».'], done: (e, v, st) => e.type === 'tcx-qr' && !!st.ok },
+    { type: 'cmd', text: (v) => `Affiche le QR code du poste ${de(v.me.first)}.`, solution: (v) => `Utilisateurs › ${v.me.ext} › Général › ▦ Afficher le QR code`, hints: ['Onglet « Général », partie Application 3CX.'], done: (e, v, st) => e.type === 'tcx-qr' && !!st.ok },
     exObj('safe', 'Réponds à la question de sécurité.', 'On ne l’envoie pas.')],
   quizzes: [{ after: 3, q: () => 'Avec l’appli, les appels du poste sonnent…', options: () => [{ t: 'Sur le téléphone du bureau ET sur le portable', ok: true, f: 'Oui : le premier qui décroche répond.' }, { t: 'Seulement sur le portable', f: 'Non : les deux sonnent.' }] }],
-  lesson: () => ['Softphone = téléphone logiciel.', 'Appli et softphone › QR code.', 'QR = personnel.'],
+  lesson: () => ['Softphone = téléphone logiciel.', 'Général › QR code.', 'QR = personnel.'],
   flemme: () => 'Utilisateur › Appli › QR.',
 });
 
@@ -221,11 +221,11 @@ const boss = mission({
   title: 'Déménagement : de Wazo à 3CX',
   words: ['threecx', 'ipbx'],
   variant() { const t = telVariant(); const dir = t.users.filter((u) => u.service === 'Direction'); return { ...t, dir }; },
-  ticket: (v) => ({ from: 'Sam Durand (ton chef d’équipe)', service: 'Support informatique', host: 'Wazo / 3CX', category: 'Téléphonie › Migration', subject: 'Migration : on commence par la Direction', message: `On passe de Wazo à 3CX, service par service. Aujourd’hui, la Direction (2 personnes). Dans 3CX : mêmes numéros de poste que dans Wazo, mêmes téléphones (les MAC sont dans Wazo, menu Appareils), le même groupe « Direction » avec les deux, et le même numéro direct qui arrive sur ce groupe (regarde dans Wazo : Groupes d’appel et Appels entrants). Teste avec ton portable.`, short: 'Recopier 2 postes, leurs téléphones, le groupe, la règle entrante : puis tester.', solved: 'La Direction est passée sur 3CX.' }),
+  ticket: (v) => ({ from: 'Sam Durand (ton chef d’équipe)', service: 'Support informatique', host: 'Wazo / 3CX', category: 'Téléphonie › Migration', subject: 'Migration : on commence par la Direction', message: `On passe de Wazo à 3CX, service par service. Aujourd’hui, la Direction (2 personnes). Dans 3CX : mêmes numéros de poste que dans Wazo, mêmes téléphones (les MAC sont dans Wazo, menu Périphériques), le même groupe « Direction » avec les deux, et le même numéro direct qui arrive sur ce groupe (regarde dans Wazo : Groupes d’appel et Appels entrants). Teste avec ton portable.`, short: 'Recopier 2 postes, leurs téléphones, le groupe, le numéro SDA : puis tester.', solved: 'La Direction est passée sur 3CX.' }),
   intro: () => '👑 Le boss de l’île : tu lis dans Wazo, tu recopies dans 3CX. Deux portails ouverts, côte à côte. Tout ce que tu as appris sert.',
   schema: (v, st) => tsch(v, st, 'migration'),
   kid: () => 'Déménager une classe dans une nouvelle école : mêmes élèves, mêmes places, mais il faut tout réinscrire, et refaire le panneau à l’entrée.',
-  compare: () => [['👤', 'Postes', 'Wazo › Utilisateurs → 3CX › Utilisateurs (mêmes numéros).'], ['☎️', 'Téléphones', 'Wazo › Appareils (MAC) → 3CX › onglet Téléphones.'], ['👥', 'Groupe', '3CX › Groupes d’appels : Direction 640.'], ['📥', 'Règle', 'Numéro direct → groupe.']],
+  compare: () => [['👤', 'Postes', 'Wazo › Utilisateurs → 3CX › Utilisateurs (mêmes numéros).'], ['☎️', 'Téléphones', 'Wazo › Périphériques (MAC) → 3CX › onglet Téléphone IP.'], ['👥', 'Groupe', '3CX › Traitement des appels : groupe d’appel Direction 640.'], ['📥', 'Règle', 'Numéro direct → groupe.']],
   paths: () => [PATH_WAZO, PATH_3CX],
   notes: () => ['E-mails : prenom.nom@entreprise.fr (sans accent).', 'Ouvre Wazo et 3CX dans Edge : les deux favoris sont là.'],
   start: () => 'Aller sur mon PC →',
@@ -242,17 +242,17 @@ const boss = mission({
     return tSim(v, S, tcx, { mob: true, wazo: (pbx) => { pbx.groups.push({ name: 'Direction', ext: '640', strategy: 'Sonner tous en même temps', ring: 20, members: pbx.users.filter((u) => u.service === 'Direction').map((u) => u.id), fallback: '' }); pbx.incalls.push({ did: v.dids[2], dest: 'group:640' }); } });
   },
   react(e, v, st, S) {
-    if (e.type === 'web-go' && e.ok && e.site === 'wazo' && !st.w) { st.w = true; S.coach('Wazo : Utilisateurs (service Direction) et Appareils (leurs MAC). Note-les, puis ouvre 3CX.'); }
-    if (e.type === 'web-go' && e.ok && e.site === '3cx' && !st.t) { st.t = true; S.coach('3CX : crée les postes, donne-leur leurs téléphones, puis le groupe et la règle entrante.'); }
-    if (e.type === 'tcx-user-created') S.coach(v.dir.some((u) => u.ext === e.ext.num) ? 'Poste créé ✓ Onglet « Téléphones » : sa MAC (Wazo › Appareils).' : 'Ce numéro n’est pas celui d’une personne de la Direction dans Wazo.');
+    if (e.type === 'web-go' && e.ok && e.site === 'wazo' && !st.w) { st.w = true; S.coach('Wazo : Utilisateurs (service Direction) et Périphériques (leurs MAC). Note-les, puis ouvre 3CX.'); }
+    if (e.type === 'web-go' && e.ok && e.site === '3cx' && !st.t) { st.t = true; S.coach('3CX : crée les postes, donne-leur leurs téléphones, puis le groupe et le numéro SDA.'); }
+    if (e.type === 'tcx-user-created') S.coach(v.dir.some((u) => u.ext === e.ext.num) ? 'Poste créé ✓ Onglet « Téléphone IP » : sa MAC (Wazo › Périphériques).' : 'Ce numéro n’est pas celui d’une personne de la Direction dans Wazo.');
     if (e.type === 'tcx-phone-linked') S.coach(v.dir.some((u) => u.ext === e.ext.num && u.line.device === e.mac) ? 'Bon téléphone ✓' : 'Ce n’est pas la MAC de son téléphone dans Wazo.');
-    if (e.type === 'tcx-group-saved') S.coach(e.group.num === '640' ? 'Groupe ✓ Maintenant : Règles entrantes, le numéro direct vers ce groupe.' : 'Le groupe de la Direction doit garder le même numéro que dans Wazo (Groupes d’appel).');
+    if (e.type === 'tcx-group-saved') S.coach(e.group.num === '640' ? 'Groupe ✓ Maintenant : Voix & Chat › le trunk › Numéros SDA, le numéro direct « assigné à » ce groupe.' : 'Le groupe de la Direction doit garder le même numéro que dans Wazo (Groupes d’appel).');
     if (['tcx-user-created', 'tcx-phone-linked', 'tcx-group-saved', 'tcx-in-saved'].includes(e.type)) { st.fixed = st.check(); if (st.fixed) S.coach('Tout est recopié ✓ Teste : appelle le numéro direct depuis ton portable.'); }
     if (e.type === 'mob-call' && st.fixed && e.res?.reached !== undefined && /640/.test(e.res.steps.map((s) => s[1]).join(' ')) && /sonne chez/.test(e.res.steps.map((s) => s[1]).join(' '))) { st.ok = true; S.coach('La Direction répond sur 3CX ✓ Migration réussie !'); }
   },
   objectives: [
-    { type: 'cmd', text: 'Recopie les 2 postes de la Direction, avec leurs téléphones.', solution: (v) => v.dir.map((u) => `${u.ext} ${fname(u)} (${mail(u)}) › Téléphones : ${u.line.device}`).join(' ; '), hints: ['Wazo › Utilisateurs : les numéros. Wazo › Appareils : les MAC.', '3CX › Utilisateurs › ＋, puis onglet Téléphones.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked'].includes(e.type) && v.dir.every((u) => st.tcx.ext(u.ext)?.mac === u.line.device) },
-    { type: 'cmd', text: 'Crée le groupe Direction (même numéro que dans Wazo) et la règle entrante.', solution: (v) => `Groupes d’appels › ＋ › Direction › 640 › ☑ ${v.dir.map((u) => u.ext).join(', ')} ; Règles entrantes › ＋ › ${v.dids[2]} › Groupe Direction`, hints: ['Groupes d’appels, puis Règles entrantes.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked', 'tcx-group-saved', 'tcx-in-saved'].includes(e.type) && !!st.fixed },
+    { type: 'cmd', text: 'Recopie les 2 postes de la Direction, avec leurs téléphones.', solution: (v) => v.dir.map((u) => `${u.ext} ${fname(u)} (${mail(u)}) › Téléphone IP : ${u.line.device}`).join(' ; '), hints: ['Wazo › Utilisateurs : les numéros. Wazo › Périphériques : les MAC.', '3CX › Utilisateurs › ＋, puis onglet Téléphones.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked'].includes(e.type) && v.dir.every((u) => st.tcx.ext(u.ext)?.mac === u.line.device) },
+    { type: 'cmd', text: 'Crée le groupe Direction (même numéro que dans Wazo) et le numéro SDA.', solution: (v) => `Traitement des appels › ＋ Ajouter un groupe d’appel › Direction › 640 › ☑ ${v.dir.map((u) => u.ext).join(', ')} ; Voix & Chat › OVH › Numéros SDA › ${v.dids[2]} › Assigné à : Groupe d’appel Direction`, hints: ['Traitement des appels, puis l’onglet Numéros SDA du trunk.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked', 'tcx-group-saved', 'tcx-in-saved'].includes(e.type) && !!st.fixed },
     { text: 'Teste : appelle le numéro direct depuis ton portable.', solution: (v) => `📱 ${v.dids[2]}`, hints: ['Onglet 📱.'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok }],
   quizzes: [{ after: 3, q: () => 'Pourquoi migrer service par service, et pas tout d’un coup ?', options: () => [{ t: 'Si ça se passe mal, seul un service est touché', ok: true, f: 'Oui : on teste en petit, puis on continue.' }, { t: 'Parce que 3CX l’impose', f: 'Non : c’est une question de prudence.' }] }],
   lesson: () => ['Lire dans l’ancien, recopier dans le nouveau.', 'Postes, téléphones (MAC), groupes, règles.', 'Tester, puis continuer service par service.'],

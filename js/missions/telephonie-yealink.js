@@ -49,9 +49,9 @@ export default mission({
     { goal: 'Ouvrir la page web du téléphone', clic: ['⊞ Démarrer', 'Microsoft Edge', 'barre d’adresse : http://adresse', 'Entrée'], raccourci: ['⊞ Windows + R', 'taper http://adresse', 'OK'] },
   ],
   notes: (v) => [
-    `Dans Wazo : Utilisateurs › ${v.u.first} › onglet Ligne : nom d’utilisateur, mot de passe (👁 pour le voir) et serveur.`,
+    `Dans Wazo : Utilisateurs › ${v.u.first} › onglet Lignes : nom d’utilisateur, mot de passe (👁 pour le voir) et serveur.`,
     'La page web d’un Yealink demande un identifiant : ceux d’usine sont admin / admin (après une remise à zéro, ce sont ceux-là).',
-    'Dans la page du téléphone : Compte › Enregistrement. Le « Nom d’enregistrement » ET le « Nom d’utilisateur », c’est le même identifiant SIP.',
+    'Dans la page du téléphone : Account › Register. Le « Register Name » (nom d’enregistrement) ET le « User Name » (identifiant), c’est le même identifiant SIP.',
   ],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Bureau ${de(v.u.first)} · son téléphone, puis ton PC`,
@@ -87,8 +87,8 @@ export default mission({
       if (webOk(e.via, r)) { st.webOpen = true; S.coach('Voici la page du téléphone ✓ Connecte-toi avec les identifiants d’usine des Yealink (regarde l’étiquette à l’arrière, ou les notes).'); }
       else S.coach(r === 'clic' ? 'Ça marche aussi ! Mais aujourd’hui, on s’entraîne en cliquant : barre d’adresse d’Edge.' : 'Ça marche aussi ! Mais aujourd’hui, on s’entraîne au raccourci : ⊞ Windows + R, puis http://adresse.');
     }
-    if (e.type === 'yw-login') S.coach(e.ok ? 'Connecté ✓ Onglet « Compte ».' : 'Refusé. Les identifiants d’usine d’un Yealink : admin / admin (c’est aussi écrit sur son étiquette).');
-    if (e.type === 'yw-tab' && e.tab === 'account' && !st.reg) S.coach('Compte activé, libellé (ce qui s’affiche : son numéro), nom affiché, nom d’enregistrement + nom d’utilisateur (identifiant SIP), mot de passe, serveur SIP (Wazo), port 5060.');
+    if (e.type === 'yw-login') S.coach(e.ok ? 'Connecté ✓ Onglet « Account » (compte).' : 'Refusé. Les identifiants d’usine d’un Yealink : admin / admin (c’est aussi écrit sur son étiquette).');
+    if (e.type === 'yw-tab' && e.tab === 'account' && !st.reg) S.coach('Line Active : Enabled, Label (ce qui s’affiche : son numéro), Display Name, Register Name + User Name (identifiant SIP), Password, Server Host (Wazo), port 5060.');
     if (e.type === 'yw-save' && e.ok) {
       if (e.reg) { st.reg = true; S.coach(`« Enregistré » ✓ Le téléphone a retrouvé sa ligne. Retourne au téléphone et appelle ${v.col.first} (${v.col.ext}).`); }
       else S.coach(problem(e.acc, st.me));
@@ -110,7 +110,7 @@ export default mission({
     openWazoObj(),
     {
       text: 'Trouve les identifiants SIP de sa ligne dans Wazo.',
-      solution: (v) => `Utilisateurs › ${v.u.first} ${v.u.last} › onglet Ligne › 👁 (mot de passe).`,
+      solution: (v) => `Utilisateurs › ${v.u.first} ${v.u.last} › onglet Lignes › 👁 (mot de passe).`,
       hints: [(v) => `Dans « Utilisateurs », touche ${v.u.first} ${v.u.last}.`, 'Onglet « Ligne » : le mot de passe est caché, touche 👁 pour le voir.'],
       done: (e, v, st) => e.type === 'wz-secret-see' && !!st.creds,
     },
@@ -122,14 +122,14 @@ export default mission({
     },
     {
       text: 'Connecte-toi à la page du téléphone.',
-      solution: 'Nom d’utilisateur : admin · Mot de passe : admin.',
+      solution: 'Username : admin · Password : admin.',
       hints: ['Après une remise à zéro, ce sont les identifiants d’usine.', 'Ils sont écrits sur l’étiquette à l’arrière du téléphone.'],
       done: (e) => e.type === 'yw-login' && e.ok,
     },
     {
-      text: 'Compte : remplis le compte SIP et confirme (il doit être « Enregistré »).',
-      solution: (v) => `Compte › Activé · Libellé ${v.u.ext} · Nom affiché ${v.u.first} ${v.u.last} · Nom d’enregistrement et Nom d’utilisateur = l’identifiant SIP · Mot de passe SIP · Serveur ${WAZO} · Port 5060 › Confirmer.`,
-      hints: ['Recopie ce que tu as lu dans Wazo (onglet Ligne). « Compte activé » doit être sur « Activé ».', `Le serveur SIP, c’est le serveur Wazo : ${WAZO}.`],
+      text: 'Account : remplis le compte SIP et confirme (il doit être « Enregistré »).',
+      solution: (v) => `Account › Line Active : Enabled · Label ${v.u.ext} · Display Name ${v.u.first} ${v.u.last} · Register Name et User Name = l’identifiant SIP · Password SIP · Server Host ${WAZO} · Port 5060 › Confirm.`,
+      hints: ['Recopie ce que tu as lu dans Wazo (onglet Lignes). « Line Active » doit être sur « Enabled ».', `Le Server Host (serveur SIP), c’est le serveur Wazo : ${WAZO}.`],
       done: (e, v, st) => e.type === 'yw-save' && !!st.reg,
     },
     {
@@ -163,9 +163,9 @@ export default mission({
     'Menu › État sur le téléphone : son adresse IP et l’état du compte.',
     `Wazo › Utilisateurs › ${v.u.first} › Ligne : identifiant, mot de passe (👁), serveur.`,
     'Page web du téléphone : Edge › http://IP, ou ⊞ + R http://IP · admin / admin après une remise à zéro.',
-    'Compte › Enregistrement : identifiant SIP (2 fois), mot de passe, serveur Wazo, port 5060 › « Enregistré ».',
+    'Account › Register : identifiant SIP (2 fois), mot de passe, serveur Wazo, port 5060 › « Registered ».',
   ],
-  flemme: () => 'Menu › État (IP) › Wazo (identifiants SIP) › http://IP › admin/admin › Compte › Confirmer › appel de test.',
+  flemme: () => 'Menu › État (IP) › Wazo (identifiants SIP) › http://IP › admin/admin › Account › Confirm › appel de test.',
 });
 
 function fiche(v) {
@@ -177,13 +177,13 @@ function fiche(v) {
 }
 // Pourquoi le téléphone n'est pas enregistré (sans donner la réponse).
 function problem(a, u) {
-  if (!a.on) return 'Le compte est « Désactivé » : passe-le sur « Activé ».';
+  if (!a.on) return 'Le compte est « Disabled » : passe « Line Active » sur « Enabled ».';
   const s = a.server.trim().toLowerCase();
   if (!s) return 'Il manque le serveur SIP : c’est l’adresse du serveur Wazo.';
-  if (s !== WAZO && !/^\d/.test(s)) return `Le téléphone ne trouve pas le serveur « ${a.server} ». Le serveur SIP, c’est le serveur Wazo (regarde l’onglet Ligne).`;
+  if (s !== WAZO && !/^\d/.test(s)) return `Le téléphone ne trouve pas le serveur « ${a.server} ». Le serveur SIP, c’est le serveur Wazo (regarde l’onglet Lignes).`;
   if (String(a.port) !== '5060') return 'Le port SIP habituel est 5060.';
-  if (a.user.trim() !== u.line.user) return 'Le serveur ne connaît pas ce « Nom d’enregistrement ». Recopie l’identifiant SIP de l’onglet Ligne (pas le numéro, pas le prénom).';
-  if (a.auth && a.auth.trim() !== u.line.user) return 'Le « Nom d’utilisateur » doit être le même identifiant SIP que le nom d’enregistrement.';
+  if (a.user.trim() !== u.line.user) return 'Le serveur ne connaît pas ce « Register Name ». Recopie l’identifiant SIP de l’onglet Lignes (pas le numéro, pas le prénom).';
+  if (a.auth && a.auth.trim() !== u.line.user) return 'Le « User Name » doit être le même identifiant SIP que le « Register Name ».';
   if (a.pass !== u.line.secret) return 'Le serveur refuse le mot de passe. Recopie-le lettre par lettre (👁 dans Wazo).';
   return 'Le téléphone n’arrive pas à s’enregistrer. Vérifie l’adresse du serveur.';
 }

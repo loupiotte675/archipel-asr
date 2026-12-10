@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v13';
+const CACHE = 'archipel-v14';
 const FILES = [
   './',
   'index.html',
@@ -71,6 +71,7 @@ const FILES = [
   'js/sim/oui.js',
   'js/sim/phone.js',
   'js/sim/printing.js',
+  'js/sim/printlab.js',
   'js/sim/shell.js',
   'js/sim/threecx.js',
   'js/sim/unifi.js',

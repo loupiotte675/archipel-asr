@@ -71,13 +71,13 @@ export default mission({
     const resp = `vm:${v.resp.id}`;
     if (wazoDeskCoach(e, v, st, S)) return;
     if (e.type === 'web-go' && e.ok && e.site === 'wazo' && st.wazoOpen && !st.vmOk) S.coach(`Voici Wazo. Commence par la messagerie ${de(v.resp.first)} : Utilisateurs › ${v.resp.first} › onglet « Messagerie ».`);
-    if (e.type === 'wz-utab' && e.tab === 'vm' && e.user.id === v.resp.id && !st.vmOk) S.coach(`Coche « Activer », choisis un code secret de 4 chiffres (que tu donneras à ${v.resp.first}), puis Enregistrer.`);
+    if (e.type === 'wz-utab' && e.tab === 'vm' && e.user.id === v.resp.id && !st.vmOk) S.coach(`Coche « Activer », choisis un code secret de 4 chiffres (que tu donneras à ${v.resp.first}), puis ENREGISTRER.`);
     if (e.type === 'wz-vm-saved') {
       if (e.user.id !== v.resp.id) S.coach(`Ce n’est pas la messagerie ${de(v.resp.first)}, responsable de l’accueil.`);
-      else if (e.user.vm) { st.vmOk = true; S.coach('Messagerie activée ✓ Maintenant, le groupe : menu 👥 « Groupes d’appel » › ＋ Ajouter.'); }
+      else if (e.user.vm) { st.vmOk = true; S.coach('Messagerie activée ✓ Maintenant, le groupe : menu « Groupes d’appels » › ＋ CRÉER.'); }
       else S.coach('La case « Activer » n’est pas cochée.');
     }
-    if (e.type === 'wz-page' && e.page === 'groups' && !st.groupOk) S.coach('Regarde les groupes existants : leurs numéros commencent par 6. Choisis un numéro libre, puis « ＋ Ajouter ».');
+    if (e.type === 'wz-page' && e.page === 'groups' && !st.groupOk) S.coach('Regarde les groupes existants : leurs numéros commencent par 6. Choisis un numéro libre, puis « ＋ CRÉER ».');
     if (e.type === 'wz-group-bad' && e.err === 'taken') S.coach('Ce numéro est déjà pris. Choisis un numéro libre entre 600 et 699.');
     if (e.type === 'wz-group-add')S.coach('Nom « Accueil », un numéro libre en 6xx, stratégie « tous en même temps », les membres du service Accueil, et la messagerie si personne ne répond.');
     if (e.type === 'wz-group-saved') {
@@ -88,7 +88,7 @@ export default mission({
       else if (ids !== want) S.coach(missing ? `Il manque ${missing > 1 ? `${missing} personnes` : 'quelqu’un'} de l’accueil dans le groupe. Regarde la colonne « Service » des utilisateurs. Touche le groupe pour corriger.` : `${extra > 1 ? `${extra} membres ne sont` : 'Un membre n’est'} pas de l’accueil. Touche le groupe pour corriger.`);
       else if (g.strategy !== 'Sonner tous en même temps') S.coach('La direction veut que TOUS les postes sonnent en même temps. Change la stratégie.');
       else if (g.fallback !== resp) S.coach(st.vmOk ? `Si personne ne répond : choisis la messagerie ${de(v.resp.first)}. Touche le groupe pour corriger.` : `Si personne ne répond, il faut la messagerie ${de(v.resp.first)}… qui n’est pas encore activée. Active-la d’abord (Utilisateurs › ${v.resp.first} › Messagerie), puis reviens.`);
-      else S.coach('Groupe prêt ✓ Il reste à y envoyer les appels des clients : menu 📲 « Appels entrants » › ＋ Ajouter.');
+      else S.coach('Groupe prêt ✓ Il reste à y envoyer les appels des clients : menu « Appels entrants » › ＋ CRÉER.');
       const ok = isGroupExt(g.ext) && ids === want && g.strategy === 'Sonner tous en même temps' && g.name !== 'Commercial';
       st.groupOk = ok ? g : st.groupOk === g ? null : st.groupOk;
       st.fbOk = ok && g.fallback === resp;
@@ -114,26 +114,26 @@ export default mission({
     openWazoObj(),
     {
       text: (v) => `Active la messagerie ${de(v.resp.first)} ${v.resp.last}.`,
-      solution: (v) => `Utilisateurs › ${v.resp.first} ${v.resp.last} › onglet Messagerie › ☑ Activer › code (4 chiffres) › Enregistrer.`,
+      solution: (v) => `Utilisateurs › ${v.resp.first} ${v.resp.last} › onglet Messagerie vocale › ☑ Activer › code (4 chiffres) › ENREGISTRER.`,
       hints: [(v) => `Dans « Utilisateurs », touche ${v.resp.first} ${v.resp.last}.`, 'Onglet « Messagerie » : coche « Activer » et donne un code secret de 4 chiffres.'],
       done: (e, v, st) => e.type === 'wz-vm-saved' && !!st.vmOk,
     },
     {
       text: 'Crée le groupe d’appel de l’accueil : les bons membres, un numéro libre de la plage des groupes.',
-      solution: (v) => { let x = 601; return `Groupes d’appel › ＋ Ajouter › Nom Accueil · Numéro ${x} · Sonner tous en même temps · Membres : ${v.acc.map((u) => u.first).join(', ')}.`; },
-      hints: ['Menu 👥 « Groupes d’appel ». Le groupe Commercial a déjà le 600 : prends un numéro libre entre 600 et 699.', 'Les membres : tous ceux dont le service est « Accueil » (regarde la liste des utilisateurs).'],
+      solution: (v) => { let x = 601; return `Groupes d’appels › ＋ CRÉER › Nom Accueil · Numéro ${x} · Sonner tous en même temps · Membres : ${v.acc.map((u) => u.first).join(', ')}.`; },
+      hints: ['Menu « Groupes d’appels ». Le groupe Commercial a déjà le 600 : prends un numéro libre entre 600 et 699.', 'Les membres : tous ceux dont le service est « Accueil » (regarde la liste des utilisateurs).'],
       done: (e, v, st) => e.type === 'wz-group-saved' && !!st.groupOk,
     },
     {
       text: (v) => `Si personne ne répond : la messagerie ${de(v.resp.first)}.`,
-      solution: (v) => `Dans le groupe › Si personne ne répond › Destination : Messagerie ${de(v.resp.first)} ${v.resp.last} › Enregistrer.`,
+      solution: (v) => `Dans le groupe › Si personne ne répond › Destination : Messagerie ${de(v.resp.first)} ${v.resp.last} › ENREGISTRER.`,
       hints: ['C’est en bas du formulaire du groupe (touche le groupe pour le modifier).', 'Seules les messageries ACTIVÉES apparaissent dans la liste.'],
       done: (e, v, st) => e.type === 'wz-group-saved' && !!st.fbOk,
     },
     {
       text: 'Envoie le numéro principal vers le groupe (appel entrant).',
-      solution: (v) => `Appels entrants › ＋ Ajouter › ${v.did} › Destination : Groupe Accueil › Enregistrer.`,
-      hints: ['Menu 📲 « Appels entrants ».', 'Le numéro public est dans le ticket. La destination : ton nouveau groupe.'],
+      solution: (v) => `Appels entrants › ＋ CRÉER › ${v.did} › Destination : Groupe Accueil › CRÉER.`,
+      hints: ['Menu « Appels entrants ».', 'Le numéro public est dans le ticket. La destination : ton nouveau groupe.'],
       done: (e, v, st) => e.type === 'wz-incall-saved' && !!st.incallOk,
     },
     {
@@ -171,7 +171,7 @@ export default mission({
   ],
   lesson: (v) => [
     `Wazo › Utilisateurs › ${v.resp.first} › Messagerie : activer (code 4 chiffres).`,
-    'Groupes d’appel › ＋ : nom, numéro libre (6xx), « tous en même temps », les membres du service, « si personne ne répond » → messagerie.',
+    'Groupes d’appels › ＋ : nom, numéro libre (6xx), « tous en même temps », les membres du service, « si personne ne répond » → messagerie.',
     `Appels entrants › ＋ : ${v.did} → le groupe.`,
     'Toujours tester les deux cas : quelqu’un décroche, personne ne décroche.',
   ],

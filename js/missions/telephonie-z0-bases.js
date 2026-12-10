@@ -142,7 +142,7 @@ const sda = mission({
   schema: (v, st) => callSchema({ phones: [{ name: 'Postes', l1: '', state: 'neutral', link: 'ok' }], wazo: { l1: WAZO, l2: '', state: 'ok' }, trunk: 'ok', ext: { name: 'Client', l1: v.dids[0], state: st.ok ? 'ok' : 'neutral' }, flow: 'incoming' }),
   kid: () => 'L’immeuble a un gros tuyau qui le relie à la ville (le trunk). Chaque appartement a sa propre boîte aux lettres dans la rue (les SDA). Et quand on écrit, on met l’adresse de l’immeuble au dos de l’enveloppe (le numéro présenté).',
   compare: () => [['🚰', 'Trunk', 'Le gros tuyau entre Wazo et l’opérateur : plusieurs appels à la fois.'], ['📮', 'SDA', 'Un numéro public à 10 chiffres, qui arrive directement quelque part.'], ['✉️', 'Numéro présenté', 'L’adresse au dos de l’enveloppe : ce que voit la personne appelée.']],
-  paths: () => [PATH_WAZO, { goal: 'Lire les numéros', clic: ['Lignes opérateur (trunks)', 'Appels entrants'], raccourci: ['même chose, dans le portail'] }],
+  paths: () => [PATH_WAZO, { goal: 'Lire les numéros', clic: ['Interconnexions', 'Appels entrants'], raccourci: ['même chose, dans le portail'] }],
   notes: () => ['SDA = Sélection Directe à l’Arrivée.', 'Le numéro présenté est réglé dans la ligne opérateur (ou par utilisateur).'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -156,21 +156,21 @@ const sda = mission({
     const wz = wazoPortal({ S, pbx });
     const pc = telPC({ S, v, sites: [wazoSite(v, wz.el)] });
     const ex = exercises(S, [{ id: 'ask', kind: 'ask', title: '📮 Les numéros', questions: [
-      { q: 'L’état de la ligne opérateur (un mot) :', a: ['enregistre', 'enregistré', 'en service'], ph: 'Enregistré ?', why: 'Lignes opérateur (trunks) › colonne État.', ok: 'Oui : la ligne marche.' },
+      { q: 'L’état de la ligne opérateur (un mot) :', a: ['enregistre', 'enregistré', 'en service'], ph: 'Enregistré ?', why: 'Interconnexions › colonne État.', ok: 'Oui : la ligne marche.' },
       { q: `Le numéro direct (SDA) de ${fname(v.direct)} :`, a: [v.dids[2], v.dids[2].replace(/\s/g, '')], ph: '01 …', why: 'Appels entrants : quelle SDA va vers cette personne ?', ok: 'Oui.' },
-      { q: 'Le numéro que voient les clients quand on les appelle :', a: [v.dids[0], v.dids[0].replace(/\s/g, '')], ph: '01 …', why: 'Lignes opérateur › en bas : « Numéro présenté ».', ok: 'Oui : le numéro principal.' }] }]);
+      { q: 'Le numéro que voient les clients quand on les appelle :', a: [v.dids[0], v.dids[0].replace(/\s/g, '')], ph: '01 …', why: 'Interconnexions › en bas : « Numéro présenté ».', ok: 'Oui : le numéro principal.' }] }]);
     return h('div', {}, pc.el, ex.el);
   },
   react(e, v, st, S) {
-    if (siteCoach(e, v, st, S, 'wazo', 'Wazo', 'Voici Wazo. Va voir « Lignes opérateur (trunks) », puis « Appels entrants ».')) return;
+    if (siteCoach(e, v, st, S, 'wazo', 'Wazo', 'Voici Wazo. Va voir « Interconnexions », puis « Appels entrants ».')) return;
     if (e.type === 'wz-page' && (e.page === 'trunks' || e.page === 'incalls')) { (st.seen ||= {})[e.page] = true; st.ok = st.seen.trunks && st.seen.incalls; }
   },
   objectives: [siteObj('wazo', 'Wazo', `https://${WAZO}`),
-    { text: 'Va voir la ligne opérateur et les appels entrants.', solution: 'Menu de gauche : « Lignes opérateur (trunks) », puis « Appels entrants ».', hints: ['Les deux pages sont dans le menu de gauche de Wazo.'], done: (e, v, st) => e.type === 'wz-page' && !!st.ok },
+    { text: 'Va voir la ligne opérateur et les appels entrants.', solution: 'Menu de gauche : « Interconnexions », puis « Appels entrants ».', hints: ['Les deux pages sont dans le menu de gauche de Wazo.'], done: (e, v, st) => e.type === 'wz-page' && !!st.ok },
     exObj('ask', 'Note ce que tu as trouvé.', (v) => `Enregistré · ${v.dids[2]} · ${v.dids[0]}`)],
   quizzes: [{ after: 3, q: () => 'Le trunk tombe en panne. Que se passe-t-il ?', options: () => [{ t: 'Plus d’appels avec l’extérieur, mais les appels internes marchent', ok: true, f: 'Oui : les postes parlent toujours entre eux par Wazo.' }, { t: 'Plus aucun téléphone ne marche', f: 'Non : l’interne passe par Wazo, pas par le trunk.' }] }],
   lesson: () => ['Trunk = la ligne vers l’opérateur.', 'SDA = numéro public direct.', 'Numéro présenté = ce que voit l’appelé.'],
-  flemme: () => 'Wazo › Lignes opérateur + Appels entrants.',
+  flemme: () => 'Wazo › Interconnexions + Appels entrants.',
 });
 
 // ========== 6. 👑 Boss : premier jour au standard ==========
@@ -207,7 +207,7 @@ const boss = mission({
     return h('div', {}, pc.el, ex.el);
   },
   react(e, v, st, S) {
-    if (siteCoach(e, v, st, S, 'wazo', 'Wazo', 'Regarde le tableau de bord : la « Ligne opérateur » est-elle en service ?')) return;
+    if (siteCoach(e, v, st, S, 'wazo', 'Wazo', 'Regarde le tableau de bord : la « Interconnexion » est-elle en service ?')) return;
     if (e.type === 'wz-page' && e.page === 'trunks') S.coach('Le trunk est enregistré ✓ Maintenant, trie les demandes sous le PC.');
   },
   objectives: [siteObj('wazo', 'Wazo', `https://${WAZO}`), exObj('q', 'Pour chaque demande : où regarder ?', 'Câble/prise = réseau ; numéro, groupe = Wazo ; extérieur, mot de passe opérateur = trunk ; sonnerie = téléphone.')],

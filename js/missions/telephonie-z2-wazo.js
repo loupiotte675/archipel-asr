@@ -34,12 +34,12 @@ const numero = mission({
     const from = pick(t.users.filter((u) => u.service === wrongSvc));
     return { ...t, who, wrongSvc, wrong, from };
   },
-  ticket: (v) => ({ from: fname(v.from), service: v.from.service, host: 'Annuaire', category: 'Téléphonie › Numéro interne', subject: `Le ${v.wrong} n’est pas chez nous !`, message: `Bonjour, dans l’annuaire, le ${v.wrong} est rangé avec notre service (${v.wrongSvc}), mais c’est ${v.who.first} ${v.who.last}, du Commercial ! Les gens se trompent tout le temps. Tu peux lui donner un numéro du Commercial ?`, short: `Donner à ${v.who.first} un numéro libre de la plage Commercial (3xx).`, solved: `${v.who.first} a un numéro du Commercial.` }),
+  ticket: (v) => ({ from: fname(v.from), service: v.from.service, host: 'Annuaire', category: 'Téléphonie › Extension', subject: `Le ${v.wrong} n’est pas chez nous !`, message: `Bonjour, dans l’annuaire, le ${v.wrong} est rangé avec notre service (${v.wrongSvc}), mais c’est ${v.who.first} ${v.who.last}, du Commercial ! Les gens se trompent tout le temps. Tu peux lui donner un numéro du Commercial ?`, short: `Donner à ${v.who.first} un numéro libre de la plage Commercial (3xx).`, solved: `${v.who.first} a un numéro du Commercial.` }),
   intro: () => '🧭 Chaque service a sa centaine. Un numéro hors de sa plage, c’est comme un livre rangé dans le mauvais rayon : on ne le retrouve plus.',
   schema: (v, st) => simple(v, st, { name: `Poste ${de(v.who.first)}`, l1: st.ok ? st.ext : v.wrong }),
   kid: () => 'À la bibliothèque, les BD sont au rayon 3, les romans au rayon 2. Une BD rangée au rayon 2, personne ne la trouve. On la remet au rayon 3, à une place libre.',
-  compare: () => [['📚', 'La plage du service', 'Le rayon : 3xx = Commercial.'], ['🕳️', 'Un numéro libre', 'Une place vide dans le rayon : personne ne l’a déjà.'], ['✏️', 'Modifier le numéro', 'Wazo › Utilisateurs › la personne › Général › Numéro interne.']],
-  paths: () => [PATH_WAZO, { goal: 'Changer le numéro', clic: ['Utilisateurs', 'la personne', 'Général', 'Numéro interne', 'Enregistrer'], raccourci: ['même chemin'] }],
+  compare: () => [['📚', 'La plage du service', 'Le rayon : 3xx = Commercial.'], ['🕳️', 'Un numéro libre', 'Une place vide dans le rayon : personne ne l’a déjà.'], ['✏️', 'Modifier le numéro', 'Wazo › Utilisateurs › la personne › Général › Extension.']],
+  paths: () => [PATH_WAZO, { goal: 'Changer le numéro', clic: ['Utilisateurs', 'la personne', 'Général', 'Extension', 'ENREGISTRER'], raccourci: ['même chemin'] }],
   notes: () => [RULE, 'Son téléphone suit tout seul : il est associé par sa MAC, pas par son numéro.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -54,15 +54,15 @@ const numero = mission({
   },
   react(e, v, st, S) {
     if (wzCoach(e, v, st, S, 'Va dans « Utilisateurs » : regarde les numéros 3xx déjà pris, et trouve une place libre.')) return;
-    if (e.type === 'wz-user-open' && e.user.id === v.who.id) S.coach('Onglet Général : change le « Numéro interne », puis Enregistrer.');
+    if (e.type === 'wz-user-open' && e.user.id === v.who.id) S.coach('Onglet Général : change le « Extension », puis ENREGISTRER.');
     if (e.type === 'wz-user-bad' && e.err === 'taken') S.coach('Ce numéro est déjà pris. Choisis une place libre dans les 3xx.');
     if (e.type === 'wz-user-saved' && e.user.id === v.who.id && inRange(e.user.ext, 'Commercial')) { st.ok = true; st.ext = e.user.ext; S.coach(`${v.who.first} a maintenant le ${e.user.ext} ✓ Son téléphone suit tout seul (associé par sa MAC).`); }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: (v) => `Donne à ${v.who.first} un numéro libre du Commercial.`, solution: (v) => `Utilisateurs › ${fname(v.who)} › Général › Numéro interne : ${freeIn(v, 'Commercial')} › Enregistrer`, hints: ['Le Commercial, c’est les 3xx.', 'Regarde la liste : quels 3xx sont pris ?'], done: (e, v, st) => e.type === 'wz-user-saved' && !!st.ok },
+    { type: 'cmd', text: (v) => `Donne à ${v.who.first} un numéro libre du Commercial.`, solution: (v) => `Utilisateurs › ${fname(v.who)} › Général › Extension : ${freeIn(v, 'Commercial')} › ENREGISTRER`, hints: ['Le Commercial, c’est les 3xx.', 'Regarde la liste : quels 3xx sont pris ?'], done: (e, v, st) => e.type === 'wz-user-saved' && !!st.ok },
     exObj('q', 'Réponds à la question.', 'Le numéro doit dire le service.')],
   quizzes: [{ after: 2, q: () => 'Après le changement, le téléphone de la personne…', options: () => [{ t: 'Affiche son nouveau numéro, sans rien toucher dessus', ok: true, f: 'Oui : Wazo renvoie la configuration (provisioning).' }, { t: 'Doit être reconfiguré à la main', f: 'Non : il est provisionné par Wazo.' }] }],
-  lesson: () => ['Numéro interne = dans la plage du service.', 'Wazo › Utilisateurs › Général › Numéro interne.', 'Le téléphone suit (provisioning par MAC).'],
+  lesson: () => ['Extension = dans la plage du service.', 'Wazo › Utilisateurs › Général › Extension.', 'Le téléphone suit (provisioning par MAC).'],
   flemme: () => 'Wazo › Utilisateurs › Général › un 3xx libre.',
 });
 
@@ -84,7 +84,7 @@ const arpM = mission({
   schema: (v, st) => simple(v, st, { name: `Poste ${de(v.who.first)}`, l1: v.who.ext }),
   kid: () => 'Tu connais l’adresse de la maison (l’IP) mais pas le nom de la famille (la MAC). Tu sonnes (ping) : quelqu’un répond, et tu notes son nom dans ton carnet (la table ARP).',
   compare: () => [['🔔', 'ping', 'On sonne à l’adresse IP : l’appareil répond.'], ['📒', 'arp -a', 'Le carnet du PC : pour chaque IP du réseau, la MAC qui a répondu.'], ['✍️', 'Le format', 'Windows écrit 80-5e-c0-…, Wazo écrit 80:5E:C0:… : c’est la même MAC.']],
-  paths: () => [PATH_ARP, PATH_WAZO, { goal: 'Associer', clic: ['Utilisateurs', 'la personne', 'Ligne', 'Appareil : la MAC', 'Enregistrer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_ARP, PATH_WAZO, { goal: 'Associer', clic: ['Utilisateurs', 'la personne', 'Lignes', 'Périphérique : la MAC', 'ENREGISTRER'], raccourci: ['même chemin'] }],
   notes: () => ['arp -a ne montre que les appareils du MÊME réseau, et seulement ceux à qui le PC a déjà parlé : d’où le ping d’abord.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -102,7 +102,7 @@ const arpM = mission({
   react(e, v, st, S) {
     if (e.type === 'ping' && e.target === v.phIp) S.coach('Il répond ✓ Maintenant, arp -a : regarde la ligne de son IP.');
     if (e.type === 'arp' && (e.entries || []).some((x) => (x.ip || x[0]) === v.phIp)) { st.arp = true; S.coach('La voilà ! Note la MAC (Windows met des tirets). Puis ouvre Wazo.'); }
-    if (wzCoach(e, v, st, S, `Utilisateurs › ${fname(v.who)} › onglet Ligne › Appareil.`)) return;
+    if (wzCoach(e, v, st, S, `Utilisateurs › ${fname(v.who)} › onglet Lignes › Appareil.`)) return;
     if (e.type === 'wz-device-linked' && e.user.id === v.who.id) {
       if (e.mac === v.mac) { st.ok = true; S.coach('Associé ✓ Le téléphone se configure tout seul (provisioning).'); }
       else S.coach('Ce n’est pas la bonne MAC : compare avec la ligne de arp -a (mêmes chiffres, tirets ou deux-points).');
@@ -112,10 +112,10 @@ const arpM = mission({
     { type: 'cmd', text: 'Dans l’invite de commandes : fais un ping de l’IP du téléphone, puis arp -a.', solution: (v) => `ping ${v.phIp}, puis arp -a`, hints: [(v) => (v.route === 'clic' ? '⊞ Démarrer › Invite de commandes.' : '⊞ + R › cmd.'), 'arp -a liste les voisins connus.'], done: (e, v, st) => e.type === 'arp' && !!st.arp },
     exObj('ask', 'Note la MAC du téléphone.', (v) => dash(v.mac)),
     wzObj,
-    { type: 'cmd', text: (v) => `Associe ce téléphone à la ligne ${de(v.who.first)}.`, solution: (v) => `Utilisateurs › ${fname(v.who)} › Ligne › Appareil : ${v.mac} › Enregistrer`, hints: ['Onglet Ligne de la personne.', 'Même chiffres que dans arp -a.'], done: (e, v, st) => e.type === 'wz-device-linked' && !!st.ok }],
+    { type: 'cmd', text: (v) => `Associe ce téléphone à la ligne ${de(v.who.first)}.`, solution: (v) => `Utilisateurs › ${fname(v.who)} › Lignes › Périphérique : ${v.mac} › ENREGISTRER`, hints: ['Onglet Ligne de la personne.', 'Même chiffres que dans arp -a.'], done: (e, v, st) => e.type === 'wz-device-linked' && !!st.ok }],
   quizzes: [{ after: 4, q: () => 'arp -a ne montre pas le téléphone. Pourquoi, le plus souvent ?', options: () => [{ t: 'Le PC ne lui a jamais parlé (pas de ping), ou il est dans un autre réseau', ok: true, f: 'Oui : ARP, c’est seulement les voisins du même réseau.' }, { t: 'Le téléphone n’a pas de MAC', f: 'Non : tout appareil réseau en a une.' }] }],
-  lesson: () => ['ping IP, puis arp -a = la MAC.', 'Windows : tirets ; Wazo : deux-points.', 'Wazo › Ligne › Appareil.'],
-  flemme: () => 'ping + arp -a → MAC → Wazo › Ligne › Appareil.',
+  lesson: () => ['ping IP, puis arp -a = la MAC.', 'Windows : tirets ; Wazo : deux-points.', 'Wazo › Lignes › Appareil.'],
+  flemme: () => 'ping + arp -a → MAC → Wazo › Lignes › Appareil.',
 });
 
 // ========== 4. Le départ ==========
@@ -134,7 +134,7 @@ const depart = mission({
   schema: (v, st) => simple(v, st, { name: `Poste ${de(v.next.first)}`, l1: v.next.ext, ext: v.dids[2], flow: st.ok ? 'incoming' : null }),
   kid: () => 'Quand on déménage, on fait suivre son courrier à la poste. Sinon les lettres arrivent dans une boîte vide.',
   compare: () => [['📮', 'La SDA', 'Le numéro direct, géré dans « Appels entrants ».'], ['↪️', 'Changer la destination', 'La SDA arrive maintenant chez le remplaçant.'], ['🗑️', 'Supprimer l’utilisateur', 'Sa ligne disparaît, son téléphone est libéré.']],
-  paths: () => [PATH_WAZO, { goal: 'Rediriger, puis supprimer', clic: ['Appels entrants', 'la SDA', 'Destination', 'Enregistrer', 'Utilisateurs › la personne › Supprimer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_WAZO, { goal: 'Rediriger, puis supprimer', clic: ['Appels entrants', 'la SDA', 'Destination', 'ENREGISTRER', 'Utilisateurs › la personne › Supprimer'], raccourci: ['même chemin'] }],
   notes: () => ['Fais la redirection AVANT de supprimer : sinon la SDA pointe vers « utilisateur supprimé ».', 'Teste avec ton portable : appelle la SDA.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -156,7 +156,7 @@ const depart = mission({
     if (e.type === 'mob-call') { if (e.res?.reached === 'user' && e.res.user?.id === v.next.id) { st.ok = true; S.coach(`Ça sonne chez ${v.next.first} ✓`); } }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: (v) => `Trouve le numéro direct ${de(v.gone.first)} et fais-le arriver chez ${v.next.first}.`, solution: (v) => `Appels entrants › ${v.dids[2]} › Destination : ${fname(v.next)} › Enregistrer`, hints: ['Appels entrants, la ligne du numéro direct.', 'Destination : le remplaçant.'], done: (e, v, st) => e.type === 'wz-incall-saved' && !!st.redir },
+    { type: 'cmd', text: (v) => `Trouve le numéro direct ${de(v.gone.first)} et fais-le arriver chez ${v.next.first}.`, solution: (v) => `Appels entrants › ${v.dids[2]} › Destination : ${fname(v.next)} › ENREGISTRER`, hints: ['Appels entrants, la ligne du numéro direct.', 'Destination : le remplaçant.'], done: (e, v, st) => e.type === 'wz-incall-saved' && !!st.redir },
     { type: 'cmd', text: (v) => `Supprime l’utilisateur ${v.gone.first} ${v.gone.last}.`, solution: (v) => `Utilisateurs › ${fname(v.gone)} › Général › 🗑 Supprimer › Oui`, hints: ['Fiche de la personne, onglet Général.'], done: (e, v, st) => e.type === 'wz-user-deleted' && !!st.del },
     { text: 'Teste : depuis ton portable, appelle ce numéro direct.', solution: (v) => `📱 ${v.dids[2]} › Appeler`, hints: ['Onglet « 📱 Ton portable ».'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok }],
   quizzes: [{ after: 3, q: () => 'Pourquoi rediriger AVANT de supprimer ?', options: () => [{ t: 'Pour qu’aucun appel ne tombe dans le vide entre les deux', ok: true, f: 'Oui : l’ordre compte.' }, { t: 'Parce que Wazo refuse sinon', f: 'Non, Wazo laisse faire… et les clients tombent sur rien.' }] }],
@@ -180,8 +180,8 @@ const bureau = mission({
   schema: (v, st) => callSchema({ phones: [{ name: `Bureau ${de(v.a.first)}`, l1: st.ok ? v.a.ext : v.b.ext, state: st.ok ? 'ok' : 'bad', link: 'ok' }, { name: `Bureau ${de(v.b.first)}`, l1: st.ok ? v.b.ext : v.a.ext, state: st.ok ? 'ok' : 'bad', link: 'ok' }], wazo: { l1: WAZO, l2: '', state: 'ok' }, trunk: 'ok', ext: { name: 'Extérieur', l1: '', state: 'neutral' } }),
   kid: () => 'Deux élèves échangent de place. Leurs prénoms (les numéros) les suivent, mais les tables (les téléphones) restent. On change les étiquettes sur les tables.',
   compare: () => [['🏷️', 'La MAC', 'L’étiquette du téléphone : il reste sur le bureau.'], ['👤', 'La ligne', 'Le numéro de la personne : il la suit.'], ['🔄', 'L’échange', 'D’abord libérer un téléphone (« aucun »), sinon Wazo ne le propose pas.']],
-  paths: () => [PATH_WAZO, { goal: 'Échanger', clic: ['Appareils (noter qui a quelle MAC)', 'Utilisateur B › Ligne › aucun', 'Utilisateur A › Ligne › MAC de B', 'Utilisateur B › Ligne › MAC de A'], raccourci: ['même chemin'] }],
-  notes: () => ['Un téléphone ne peut être associé qu’à UNE ligne à la fois : Wazo ne propose que les MAC libres.', 'Note les deux MAC avant de commencer (page « Appareils »).'],
+  paths: () => [PATH_WAZO, { goal: 'Échanger', clic: ['Périphériques (noter qui a quelle MAC)', 'Utilisateur B › Lignes › aucun', 'Utilisateur A › Lignes › MAC de B', 'Utilisateur B › Lignes › MAC de A'], raccourci: ['même chemin'] }],
+  notes: () => ['Un téléphone ne peut être associé qu’à UNE ligne à la fois : Wazo ne propose que les MAC libres.', 'Note les deux MAC avant de commencer (page « Périphériques »).'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
   sim(v, S) {
@@ -190,11 +190,11 @@ const bureau = mission({
     st.pbx = pbx;
     const wz = wazoPortal({ S, pbx, services: SVCS });
     const pc = telPC({ S, v, sites: [wazoSite(v, wz.el)] });
-    const ex = exercises(S, [{ id: 'order', kind: 'order', title: '🔄 Dans l’ordre', items: ['Noter les deux MAC (page Appareils)', `Libérer un téléphone (ligne ${de(v.b.first)} : « aucun »)`, `Donner à ${v.a.first} le téléphone ${de(v.b.first)}`, `Donner à ${v.b.first} le téléphone ${de(v.a.first)}`, 'Appel de test'], labels: { top: 'D’abord', bottom: 'À la fin' } }]);
+    const ex = exercises(S, [{ id: 'order', kind: 'order', title: '🔄 Dans l’ordre', items: ['Noter les deux MAC (page Périphériques)', `Libérer un téléphone (ligne ${de(v.b.first)} : « aucun »)`, `Donner à ${v.a.first} le téléphone ${de(v.b.first)}`, `Donner à ${v.b.first} le téléphone ${de(v.a.first)}`, 'Appel de test'], labels: { top: 'D’abord', bottom: 'À la fin' } }]);
     return h('div', {}, pc.el, ex.el);
   },
   react(e, v, st, S) {
-    if (wzCoach(e, v, st, S, 'Va d’abord dans « Appareils » : note quelle MAC est associée à qui.')) return;
+    if (wzCoach(e, v, st, S, 'Va d’abord dans « Périphériques » : note quelle MAC est associée à qui.')) return;
     if (e.type === 'wz-device-linked') {
       const A = st.pbx.users.find((u) => u.id === v.a.id), B = st.pbx.users.find((u) => u.id === v.b.id);
       if (A.line.device === v.macB && B.line.device === v.macA) { st.ok = true; S.coach('Échangé ✓ Chaque téléphone reçoit la nouvelle configuration.'); }
@@ -203,10 +203,10 @@ const bureau = mission({
     }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: (v) => `Échange les téléphones ${de(v.a.first)} et ${v.b.first}.`, solution: (v) => `${v.b.first} › Ligne › aucun ; ${v.a.first} › Ligne › ${v.macB} ; ${v.b.first} › Ligne › ${v.macA}`, hints: ['Commence par libérer un des deux téléphones (« — aucun — »).', 'Ensuite, chacun prend la MAC de l’autre.'], done: (e, v, st) => e.type === 'wz-device-linked' && !!st.ok },
+    { type: 'cmd', text: (v) => `Échange les téléphones ${de(v.a.first)} et ${v.b.first}.`, solution: (v) => `${v.b.first} › Lignes › aucun ; ${v.a.first} › Lignes › ${v.macB} ; ${v.b.first} › Lignes › ${v.macA}`, hints: ['Commence par libérer un des deux téléphones (« — aucun — »).', 'Ensuite, chacun prend la MAC de l’autre.'], done: (e, v, st) => e.type === 'wz-device-linked' && !!st.ok },
     exObj('order', 'Remets les étapes dans l’ordre.', 'Noter, libérer, A, B, tester.')],
   quizzes: [{ after: 2, q: () => 'Pourquoi ne pas simplement échanger les téléphones de bureau ?', options: () => [{ t: 'On peut aussi ! Mais s’ils sont vissés ou câblés, Wazo est plus rapide', ok: true, f: 'Oui : les deux marchent. En vrai, on choisit le plus simple.' }, { t: 'C’est interdit', f: 'Non.' }] }],
-  lesson: () => ['Numéro = la personne ; téléphone = le bureau.', 'Libérer d’abord, puis échanger les MAC.', 'Wazo › Ligne › Appareil.'],
+  lesson: () => ['Numéro = la personne ; téléphone = le bureau.', 'Libérer d’abord, puis échanger les MAC.', 'Wazo › Lignes › Appareil.'],
   flemme: () => 'Libérer, puis échanger les MAC dans Wazo.',
 });
 
@@ -231,7 +231,7 @@ const boss = mission({
   intro: () => '👑 Le boss de Wazo : tout ce que tu as appris dans la zone, en une matinée.',
   schema: (v, st) => simple(v, st, { w2: `${[st.a, st.b, st.c].filter(Boolean).length}/3` }),
   kid: () => 'Le lundi matin à l’hôtel : un nouveau client arrive, un autre est parti, et une chambre est mal numérotée.',
-  compare: () => [['👤', 'Nouveau', 'Numéro libre de la plage + MAC (ping, arp -a).'], ['🚪', 'Départ', 'Rediriger la SDA, puis supprimer.'], ['📚', 'Mauvaise plage', 'Général › Numéro interne.']],
+  compare: () => [['👤', 'Nouveau', 'Numéro libre de la plage + MAC (ping, arp -a).'], ['🚪', 'Départ', 'Rediriger la SDA, puis supprimer.'], ['📚', 'Mauvaise plage', 'Général › Extension.']],
   paths: () => [PATH_WAZO, PATH_ARP],
   notes: () => [RULE],
   start: () => 'Aller sur mon PC →',
@@ -267,7 +267,7 @@ const boss = mission({
     }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: (v) => `Crée ${v.nu.first} et associe son téléphone (MAC par ping + arp -a).`, solution: (v) => `Utilisateurs › ＋ Ajouter (${v.svc}, ${freeIn(v, v.svc)}) › Ligne › Appareil ${v.mac}`, hints: ['cmd : ping de l’IP du téléphone, puis arp -a.', 'Puis Utilisateurs › ＋ Ajouter, et onglet Ligne.'], done: (e, v, st) => e.type?.startsWith('wz-') && !!st.a },
+    { type: 'cmd', text: (v) => `Crée ${v.nu.first} et associe son téléphone (MAC par ping + arp -a).`, solution: (v) => `Utilisateurs › ＋ CRÉER (${v.svc}, ${freeIn(v, v.svc)}) › Lignes › Appareil ${v.mac}`, hints: ['cmd : ping de l’IP du téléphone, puis arp -a.', 'Puis Utilisateurs › ＋ CRÉER, et onglet Lignes.'], done: (e, v, st) => e.type?.startsWith('wz-') && !!st.a },
     { type: 'cmd', text: (v) => `Départ ${de(v.gone.first)} : SDA vers ${v.next.first}, puis suppression.`, solution: (v) => `Appels entrants › ${v.dids[2]} › ${fname(v.next)} ; Utilisateurs › ${fname(v.gone)} › Supprimer`, hints: ['Appels entrants d’abord.'], done: (e, v, st) => e.type?.startsWith('wz-') && !!st.b },
     { type: 'cmd', text: (v) => `Donne à ${v.mis.first} un numéro de la Direction (4xx).`, solution: (v) => `Utilisateurs › ${fname(v.mis)} › Général › un 4xx libre`, hints: ['La Direction, c’est les 4xx.'], done: (e, v, st) => e.type?.startsWith('wz-') && !!st.c }],
   quizzes: [{ after: 4, q: () => 'Quel est le point commun des trois demandes ?', options: () => [{ t: 'Tout se fait dans Wazo, sans toucher aux téléphones', ok: true, f: 'Oui : c’est la force du provisioning.' }, { t: 'Il faut redémarrer Wazo', f: 'Non !' }] }],

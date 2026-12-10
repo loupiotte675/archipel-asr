@@ -113,7 +113,7 @@ export const WORDS = {
   gigue: { t: 'Gigue (jitter)', d: 'Les paquets de voix arrivent de façon irrégulière : voix hachée, de robot. Bien : moins de 30 ms.' },
   sipalg: { t: 'SIP ALG', d: 'Une « aide » SIP du routeur qui réécrit les adresses… et casse souvent la voix (son dans un seul sens). On la désactive.' },
   softphone: { t: 'Softphone', d: 'Un téléphone en logiciel : sur le PC ou dans une appli du portable. Le poste de bureau dans la poche.' },
-  threecx: { t: '3CX', d: 'Un autre IPBX (standard téléphonique), très répandu. Mêmes idées que Wazo : postes, trunks, règles entrantes et sortantes.' },
+  threecx: { t: '3CX', d: 'Un autre IPBX (standard téléphonique), très répandu. Mêmes idées que Wazo : postes, trunks (Voix & Chat) et numéros SDA, règles sortantes.' },
   lan: { t: "LAN", d: "Le réseau local : les appareils d’un même bâtiment, reliés par des câbles et des switchs (ou le Wi-Fi)." },
   wan: { t: "WAN", d: "Un réseau étendu : il relie des sites éloignés (le siège et une agence), souvent par l’opérateur." },
   routeur: { t: "Routeur", d: "L’appareil qui relie deux réseaux et choisit le chemin des messages. La box est un routeur." },

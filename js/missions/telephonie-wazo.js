@@ -81,7 +81,7 @@ export default mission({
     if (e.type === 'ph-see' && e.key === 'mac' && !st.mac) { st.mac = true; S.coach('Note bien cette adresse MAC : c’est elle qui dira à Wazo « ce téléphone-là, c’est celui de ' + v.nu.first + ' ».'); }
     if (wazoDeskCoach(e, v, st, S)) return;
     if (e.type === 'web-go' && e.ok && e.site === 'wazo' && st.wazoOpen && !st.created) S.coach(`Voici le portail Wazo. Va dans « Utilisateurs » : regarde quels numéros du service ${v.service} sont déjà pris.`);
-    if (e.type === 'wz-page' && e.page === 'users' && !st.created) S.coach(`Les numéros du service ${v.service} commencent par ${String(rangeOf(v.service))[0]}. Lesquels sont pris ? Choisis-en un libre, puis « ＋ Ajouter ».`);
+    if (e.type === 'wz-page' && e.page === 'users' && !st.created) S.coach(`Les numéros du service ${v.service} commencent par ${String(rangeOf(v.service))[0]}. Lesquels sont pris ? Choisis-en un libre, puis « ＋ CRÉER ».`);
     if (e.type === 'wz-user-add') S.coach('Prénom, nom, service, et un numéro libre de la plage du service. Laisse cochée « Créer une ligne SIP ».');
     if (e.type === 'wz-user-bad' && e.err === 'taken') S.coach('Ce numéro est déjà pris par quelqu’un. Regarde la liste des utilisateurs : choisis un trou dans la plage.');
     if (e.type === 'wz-user-created') {
@@ -104,8 +104,8 @@ export default mission({
     openWazoObj(),
     {
       text: 'Crée l’utilisateur : son service, et un numéro LIBRE dans la plage du service.',
-      solution: (v) => { const b = rangeOf(v.service); let x = b; while (v.users.some((u) => +u.ext === x)) x++; return `Utilisateurs › ＋ Ajouter › ${v.nu.first} / ${v.nu.last} / ${v.service} / ${x} › ☑ ligne SIP › Enregistrer.`; },
-      hints: [(v) => `La plage du service ${v.service} : de ${rangeOf(v.service)} à ${rangeOf(v.service) + 99}. Regarde les numéros déjà pris dans « Utilisateurs ».`, 'Prends un numéro qui n’apparaît pas dans la liste (un « trou »), puis « ＋ Ajouter ».'],
+      solution: (v) => { const b = rangeOf(v.service); let x = b; while (v.users.some((u) => +u.ext === x)) x++; return `Utilisateurs › ＋ CRÉER › ${v.nu.first} / ${v.nu.last} / ${v.service} / ${x} › ☑ ligne SIP › CRÉER.`; },
+      hints: [(v) => `La plage du service ${v.service} : de ${rangeOf(v.service)} à ${rangeOf(v.service) + 99}. Regarde les numéros déjà pris dans « Utilisateurs ».`, 'Prends un numéro qui n’apparaît pas dans la liste (un « trou »), puis « ＋ CRÉER ».'],
       done: (e, v, st) => e.type === 'wz-user-created' && !!st.created?.line,
     },
     {
@@ -116,7 +116,7 @@ export default mission({
     },
     {
       text: 'Associe son téléphone à sa ligne (par l’adresse MAC).',
-      solution: (v) => `Utilisateur ${v.nu.first} › onglet Ligne › Appareil : ${v.newMac} › Enregistrer.`,
+      solution: (v) => `Utilisateur ${v.nu.first} › onglet Lignes › Périphérique : ${v.newMac} › ENREGISTRER.`,
       hints: [(v) => `Ouvre l’utilisateur ${v.nu.first} › onglet « Ligne ».`, 'Dans « Appareil », choisis l’adresse MAC lue sur l’étiquette du téléphone (pas une autre !).'],
       done: (e, v, st) => e.type === 'wz-device-linked' && !!st.reg,
     },
@@ -149,11 +149,11 @@ export default mission({
   ],
   lesson: (v) => [
     'Portail Wazo : Edge › favori ★ Wazo, ou ⊞ + R › https://' + WAZO + '.',
-    `Utilisateurs › ＋ Ajouter : nom, service, numéro libre de la plage (${String(rangeOf(v.service))[0]}xx pour ${v.service}), ligne SIP.`,
-    'Onglet Ligne › Appareil : l’adresse MAC lue sur l’étiquette → le téléphone se configure tout seul (provisioning).',
+    `Utilisateurs › ＋ CRÉER : nom, service, numéro libre de la plage (${String(rangeOf(v.service))[0]}xx pour ${v.service}), ligne SIP.`,
+    'Onglet Ligne › Périphérique : l’adresse MAC lue sur l’étiquette → le téléphone se configure tout seul (provisioning).',
     'Toujours finir par un appel de test.',
   ],
-  flemme: () => 'Wazo › Utilisateurs › Ajouter (numéro libre de la plage) › Ligne › Appareil = MAC de l’étiquette › appel de test.',
+  flemme: () => 'Wazo › Utilisateurs › ＋ CRÉER (numéro libre de la plage) › Lignes › Appareil = MAC de l’étiquette › appel de test.',
 });
 
 function fiche(v) {

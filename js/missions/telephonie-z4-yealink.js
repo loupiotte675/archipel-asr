@@ -67,20 +67,20 @@ const web = mission({
   where: (v) => `Le téléphone ${de(v.me.first)}, et ton PC`,
   sim(v, S) {
     const el = ySim(v, S);
-    const ex = exercises(S, [{ id: 'ask', kind: 'ask', title: '📋 L’inventaire', questions: [{ q: 'Version du firmware :', a: [S.st.phone.fw], ph: '96.…', why: 'Page web › État › Firmware.', ok: 'Oui.' }, { q: 'Adresse MAC :', a: [S.st.phone.mac, S.st.phone.mac.toLowerCase()], ph: '80:5E:…', why: 'Page web › État.', ok: 'Oui.' }] }]);
+    const ex = exercises(S, [{ id: 'ask', kind: 'ask', title: '📋 L’inventaire', questions: [{ q: 'Version du firmware :', a: [S.st.phone.fw], ph: '96.…', why: 'Page web › Status › Firmware.', ok: 'Oui.' }, { q: 'Adresse MAC :', a: [S.st.phone.mac, S.st.phone.mac.toLowerCase()], ph: '80:5E:…', why: 'Page web › Status.', ok: 'Oui.' }] }]);
     return h('div', {}, el, ex.el);
   },
   react(e, v, st, S) {
     if (ywCoach(e, v, st, S)) return;
     if (e.type === 'ph-see' && e.key === 'ip' && !st.ip) { st.ip = true; S.coach('Note l’IP, puis passe sur « 💻 Ton PC ».'); }
     if (e.type === 'web-go' && e.ok && e.site === 'yealink') S.coach('Connecte-toi : admin / admin.');
-    if (e.type === 'yw-login' && e.ok) { st.ok = true; S.coach('L’onglet « État » montre le firmware et la MAC.'); }
+    if (e.type === 'yw-login' && e.ok) { st.ok = true; S.coach('L’onglet « Status » (état) montre le firmware et la MAC.'); }
   },
   objectives: [{ text: 'Lis l’adresse IP du téléphone.', solution: (v) => (v.route === 'clic' ? 'Menu › État' : 'OK'), hints: ['Sur l’écran du téléphone.'], done: (e) => e.type === 'ph-see' && e.key === 'ip' }, webObj,
-    { text: 'Connecte-toi à la page web.', solution: 'admin / admin', hints: ['admin / admin'], done: (e) => e.type === 'yw-login' && e.ok }, exObj('ask', 'Note le firmware et la MAC.', 'Page web › État.')],
+    { text: 'Connecte-toi à la page web.', solution: 'admin / admin', hints: ['admin / admin'], done: (e) => e.type === 'yw-login' && e.ok }, exObj('ask', 'Note le firmware et la MAC.', 'Page web › Status.')],
   quizzes: [{ after: 4, q: () => 'Pourquoi changer le mot de passe admin des téléphones ?', options: () => [{ t: 'N’importe qui du réseau pourrait changer le compte ou écouter', ok: true, f: 'Oui : admin/admin, tout le monde le connaît.' }, { t: 'Pour faire joli', f: 'Non : c’est la sécurité.' }] }],
-  lesson: () => ['Page web : http://IP du téléphone.', 'admin / admin par défaut (à changer !).', 'État : modèle, MAC, firmware.'],
-  flemme: () => 'IP sur le téléphone → page web → État.',
+  lesson: () => ['Page web : http://IP du téléphone.', 'admin / admin par défaut (à changer !).', 'Status : modèle, MAC, firmware.'],
+  flemme: () => 'IP sur le téléphone → page web → Status.',
 });
 
 // ========== 3. Le provisioning ==========
@@ -89,28 +89,28 @@ const prov = mission({
   title: 'Le téléphone qui se configure tout seul',
   words: ['provisioning', 'mac'],
   variant: () => vY(),
-  ticket: (v) => ({ from: SAM, service: 'Support informatique', host: `TEL-${v.me.ext}`, category: 'Téléphonie › Provisioning', subject: 'Il ne va pas chercher sa configuration', message: `Le téléphone ${de(v.me.first)} vient d’un autre site : il ne connaît pas l’adresse de NOTRE serveur de provisioning. Sa MAC est déjà associée à sa ligne dans Wazo. Donne-lui l’URL de provisioning (Wazo la montre dans « Appareils »).`, short: 'Mettre l’URL de provisioning de Wazo dans la page web du téléphone.', solved: 'Le téléphone s’est configuré tout seul.' }),
+  ticket: (v) => ({ from: SAM, service: 'Support informatique', host: `TEL-${v.me.ext}`, category: 'Téléphonie › Provisioning', subject: 'Il ne va pas chercher sa configuration', message: `Le téléphone ${de(v.me.first)} vient d’un autre site : il ne connaît pas l’adresse de NOTRE serveur de provisioning. Sa MAC est déjà associée à sa ligne dans Wazo. Donne-lui l’URL de provisioning (Wazo la montre dans « Périphériques »).`, short: 'Mettre l’URL de provisioning de Wazo dans la page web du téléphone.', solved: 'Le téléphone s’est configuré tout seul.' }),
   intro: () => '🧭 Le provisioning : le téléphone va chercher sa configuration sur un serveur (Wazo), en donnant sa MAC. Encore faut-il qu’il connaisse l’adresse du serveur : l’URL de provisioning.',
   schema: (v, st) => ysch(v, st),
   kid: () => 'Un colis à retirer : il faut l’adresse du point relais (l’URL), et ton nom (la MAC). Le colis (la configuration) est déjà prêt là-bas.',
   compare: () => [['📦', 'Provisioning', 'Le téléphone télécharge sa configuration tout seul.'], ['📍', 'L’URL', `L’adresse du serveur : ${PROV}.`], ['🏷️', 'La MAC', 'Wazo sait quelle configuration donner à quelle MAC.']],
-  paths: () => [PATH_WAZO, { goal: 'Lire l’URL', clic: ['Wazo › Appareils'], raccourci: ['même chemin'] }, PATH_IP, PATH_WEB, { goal: 'Provisionner', clic: ['Paramètres', 'URL du serveur', 'Provisionner maintenant'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_WAZO, { goal: 'Lire l’URL', clic: ['Wazo › Périphériques'], raccourci: ['même chemin'] }, PATH_IP, PATH_WEB, { goal: 'Provisionner', clic: ['Settings › Auto Provision', 'Server URL', 'Auto Provision Now'], raccourci: ['même chemin'] }],
   notes: () => ['En vrai, le DHCP peut donner cette URL tout seul (option 66). Ici, on la tape.'],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Le téléphone ${de(v.me.first)}, et ton PC`,
   sim(v, S) { return ySim(v, S, { provisioned: false, provUrl: 'http://prov.ancien-site.local' }); },
   react(e, v, st, S) {
     if (ywCoach(e, v, st, S)) return;
-    if (siteCoach(e, v, st, S, 'wazo', 'Wazo', 'Va dans « Appareils » : l’URL de provisioning est écrite en haut.')) return;
-    if (e.type === 'yw-login' && e.ok) S.coach('Onglet « Paramètres » : URL du serveur de provisioning.');
+    if (siteCoach(e, v, st, S, 'wazo', 'Wazo', 'Va dans « Périphériques » : l’URL de provisioning est écrite en haut.')) return;
+    if (e.type === 'yw-login' && e.ok) S.coach('Onglet « Settings » › Auto Provision : la « Server URL » (adresse du serveur de provisioning).');
     if (e.type === 'yw-prov') { if (e.ok) { st.ok = true; S.coach('Configuration reçue ✓ Regarde le téléphone : il affiche son numéro.'); } else S.coach('Le serveur ne répond pas à cette adresse : recopie l’URL de Wazo exactement.'); }
   },
-  objectives: [wzObj, { text: 'Trouve l’URL de provisioning dans Wazo.', solution: 'Wazo › Appareils', hints: ['Page « Appareils ».'], done: (e) => e.type === 'wz-page' && e.page === 'devices' }, webObj,
-    { type: 'cmd', text: 'Mets l’URL de Wazo dans le téléphone et provisionne.', solution: `Paramètres › URL : ${PROV} › Provisionner maintenant`, hints: ['Onglet Paramètres de la page web.'], done: (e, v, st) => e.type === 'yw-prov' && !!st.ok },
+  objectives: [wzObj, { text: 'Trouve l’URL de provisioning dans Wazo.', solution: 'Wazo › Périphériques', hints: ['Page « Périphériques ».'], done: (e) => e.type === 'wz-page' && e.page === 'devices' }, webObj,
+    { type: 'cmd', text: 'Mets l’URL de Wazo dans le téléphone et provisionne.', solution: `Settings › Auto Provision › Server URL : ${PROV} › Auto Provision Now`, hints: ['Onglet Settings › Auto Provision.'], done: (e, v, st) => e.type === 'yw-prov' && !!st.ok },
     { text: 'Vérifie sur le téléphone : il est enregistré.', solution: 'Onglet du téléphone', hints: ['Il affiche son numéro.'], done: (e, v, st) => e.type === 'machine' && e.m === 'tel' && reg(st) }],
   quizzes: [{ after: 4, q: () => 'Avec le provisioning, pour 50 nouveaux téléphones, on…', options: () => [{ t: 'Associe 50 MAC dans Wazo : les téléphones font le reste', ok: true, f: 'Oui : aucun réglage à la main sur les téléphones.' }, { t: 'Configure les 50 à la main', f: 'Non : c’est justement ce qu’on évite.' }] }],
-  lesson: () => ['Provisioning = configuration automatique.', 'URL du serveur + MAC associée dans Wazo.', 'Page web › Paramètres.'],
-  flemme: () => `Paramètres › ${PROV} › Provisionner.`,
+  lesson: () => ['Provisioning = configuration automatique.', 'URL du serveur + MAC associée dans Wazo.', 'Page web › Settings › Auto Provision.'],
+  flemme: () => `Settings › Auto Provision › ${PROV}.`,
 });
 
 // ========== 4. Le firmware ==========
@@ -124,7 +124,7 @@ const fw = mission({
   schema: (v, st) => ysch(v, st),
   kid: () => 'Une mise à jour de jeu vidéo : il faut celle de TA console, et pas une vieille version. Et on n’éteint pas pendant l’installation.',
   compare: () => [['🏷️', 'Le modèle', 'Le nom du fichier commence par le modèle (T54W-…).'], ['🔢', 'La version', 'On compare bloc par bloc, comme des nombres : 96.86.0.9 est plus ANCIENNE que 96.86.0.10 (9 < 10).'], ['🔌', 'Ne pas débrancher', 'Un firmware coupé en plein milieu peut « tuer » le téléphone.']],
-  paths: () => [PATH_IP, PATH_WEB, { goal: 'Mettre à jour', clic: ['Paramètres', 'Fichier', 'Mettre à jour'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_IP, PATH_WEB, { goal: 'Mettre à jour', clic: ['Settings › Upgrade', 'le fichier', 'Upgrade'], raccourci: ['même chemin'] }],
   notes: () => ['Compare les versions bloc par bloc, de gauche à droite : le premier bloc différent décide.'],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Le téléphone ${de(v.me.first)}, et ton PC`,
@@ -136,13 +136,13 @@ const fw = mission({
   },
   react(e, v, st, S) {
     if (ywCoach(e, v, st, S)) return;
-    if (e.type === 'yw-login' && e.ok) S.coach('Onglet « Paramètres » › Mise à jour du firmware. Regarde bien les noms des fichiers.');
+    if (e.type === 'yw-login' && e.ok) S.coach('Onglet « Settings » › Upgrade (mise à jour du firmware). Regarde bien les noms des fichiers.');
     if (e.type === 'yw-upgrade') { if (!e.ok) S.coach('Refusé : mauvais modèle.'); else if (e.older) S.coach(`Oups : ${e.fw} est PLUS ANCIEN. Recommence avec le bon fichier.`); else if (e.fw === NEWFW) { st.ok = true; S.coach(`Firmware ${NEWFW} ✓`); } }
   },
-  objectives: [webObj, { type: 'cmd', text: 'Mets à jour avec le firmware le plus récent pour son modèle.', solution: `Paramètres › T54W-${NEWFW}.rom › Mettre à jour`, hints: ['Le fichier doit commencer par T54W.', 'Et la version doit être plus grande.'], done: (e, v, st) => e.type === 'yw-upgrade' && !!st.ok }, exObj('sort', 'Range les fichiers.', 'Seul T54W-96.86.0.100 est bon.')],
+  objectives: [webObj, { type: 'cmd', text: 'Mets à jour avec le firmware le plus récent pour son modèle.', solution: `Settings › Upgrade › T54W-${NEWFW}.rom › Upgrade`, hints: ['Le fichier doit commencer par T54W.', 'Et la version doit être plus grande.'], done: (e, v, st) => e.type === 'yw-upgrade' && !!st.ok }, exObj('sort', 'Range les fichiers.', 'Seul T54W-96.86.0.100 est bon.')],
   quizzes: [{ after: 2, q: () => 'Pendant la mise à jour, l’utilisateur débranche le téléphone. Risque ?', options: () => [{ t: 'Le téléphone peut ne plus démarrer', ok: true, f: 'Oui : c’est pour ça qu’on prévient avant, et qu’on fait ça le soir.' }, { t: 'Aucun', f: 'Si, un vrai risque.' }] }],
   lesson: () => ['Firmware : bon modèle + version plus récente.', 'Comparer bloc par bloc.', 'Ne jamais débrancher pendant la mise à jour.'],
-  flemme: () => `Page web › Paramètres › T54W-${NEWFW}.rom.`,
+  flemme: () => `Page web › Settings › Upgrade › T54W-${NEWFW}.rom.`,
 });
 
 // ========== 5. Les touches BLF ==========
@@ -156,7 +156,7 @@ const blf = mission({
   schema: (v, st) => ysch(v, st),
   kid: () => 'Devant la porte des toilettes, le petit voyant « libre / occupé ». Pas besoin de frapper pour savoir.',
   compare: () => [['🟢', 'Lampe verte', 'Le collègue est libre.'], ['🔴', 'Lampe rouge', 'Il est en ligne (ou en « ne pas déranger »).'], ['⚙️', 'Le réglage', 'Type BLF, valeur = son numéro, libellé = son prénom.']],
-  paths: () => [PATH_IP, PATH_WEB, { goal: 'Régler les touches', clic: ['Touches', 'Type BLF', 'Valeur : numéro', 'Libellé', 'Confirmer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_IP, PATH_WEB, { goal: 'Régler les touches', clic: ['Touches', 'Type BLF', 'Value : numéro', 'Label', 'Confirm'], raccourci: ['même chemin'] }],
   notes: () => ['Les numéros des collègues : dans Wazo, ou l’annuaire.'],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Le téléphone de l’accueil (${v.me.first}), et ton PC`,
@@ -164,14 +164,14 @@ const blf = mission({
   react(e, v, st, S) {
     if (ywCoach(e, v, st, S)) return;
     if (siteCoach(e, v, st, S, 'wazo', 'Wazo', 'Utilisateurs : note les numéros de la Direction.')) return;
-    if (e.type === 'yw-login' && e.ok) S.coach('Onglet « Touches ».');
+    if (e.type === 'yw-login' && e.ok) S.coach('Onglet « DSSKey » (les touches).');
     if (e.type === 'yw-dss-saved') { const ok = v.watch.every((u) => e.dss.some((d) => d.type === 'BLF' && d.value === String(u.ext))); if (ok) { st.ok = true; S.coach('Touches enregistrées ✓ Regarde le téléphone : deux lampes. Une est rouge : ce collègue est en « ne pas déranger ».'); } else S.coach('Il faut une touche BLF par personne, avec son numéro comme valeur.'); }
   },
-  objectives: [webObj, { type: 'cmd', text: (v) => `Crée deux touches BLF : ${v.watch.map((u) => u.first).join(' et ')}.`, solution: (v) => `Touches › BLF ${v.watch.map((u) => `${u.ext} (${u.first})`).join(', ')} › Confirmer`, hints: ['Type : BLF.', 'Valeur : le numéro interne.'], done: (e, v, st) => e.type === 'yw-dss-saved' && !!st.ok },
+  objectives: [webObj, { type: 'cmd', text: (v) => `Crée deux touches BLF : ${v.watch.map((u) => u.first).join(' et ')}.`, solution: (v) => `DSSKey › Line Key › BLF ${v.watch.map((u) => `${u.ext} (${u.first})`).join(', ')} › Confirm`, hints: ['Type : BLF.', 'Value : le numéro interne.'], done: (e, v, st) => e.type === 'yw-dss-saved' && !!st.ok },
     { text: 'Regarde les lampes sur le téléphone.', solution: 'Onglet du téléphone', hints: ['Les touches s’affichent sur l’écran.'], done: (e, v, st) => e.type === 'machine' && e.m === 'tel' && !!st.ok }],
   quizzes: [{ after: 3, q: (v) => `La lampe de ${v.watch[1].first} est rouge. Pourquoi ?`, options: () => [{ t: 'Il est en « ne pas déranger » (ou en ligne)', ok: true, f: 'Oui.' }, { t: 'Sa ligne est cassée', f: 'Non : une ligne cassée = lampe éteinte.' }] }],
-  lesson: () => ['BLF = lampe d’occupation d’un collègue.', 'Page web › Touches › BLF + numéro.', 'Vert libre, rouge occupé, éteint = hors ligne.'],
-  flemme: () => 'Touches › BLF › numéro.',
+  lesson: () => ['BLF = lampe d’occupation d’un collègue.', 'Page web › DSSKey › BLF + numéro.', 'Vert libre, rouge occupé, éteint = hors ligne.'],
+  flemme: () => 'DSSKey › BLF › numéro.',
 });
 
 // ========== 6. La remise à zéro ==========
@@ -184,8 +184,8 @@ const reset = mission({
   intro: () => '🧭 La réinitialisation d’usine efface tout : compte SIP, touches, URL de provisioning, mot de passe admin. On la fait avant de donner un téléphone à quelqu’un d’autre (ou quand on a perdu le mot de passe admin).',
   schema: (v, st) => ysch(v, st),
   kid: () => 'Avant de donner ton ancien téléphone portable, tu l’effaces : sinon le suivant voit tes photos et tes messages.',
-  compare: () => [['🧽', 'Réinitialiser', 'Tout effacer : comme sorti du carton.'], ['📱', 'Par le téléphone', 'Menu › Paramètres › Paramètres avancés › Réinitialiser.'], ['🌐', 'Par la page web', 'Paramètres › Réinitialiser aux paramètres d’usine.']],
-  paths: () => [{ goal: 'Réinitialiser', clic: ['sur le téléphone : Menu', 'Paramètres', 'Paramètres avancés › Réinitialiser', 'OK', 'Oui'], raccourci: ['page web du téléphone', 'Paramètres', 'Réinitialiser aux paramètres d’usine'] }],
+  compare: () => [['🧽', 'Réinitialiser', 'Tout effacer : comme sorti du carton.'], ['📱', 'Par le téléphone', 'Menu › Paramètres › Paramètres avancés › Réinitialiser.'], ['🌐', 'Par la page web', 'Settings › Configuration › Reset to Factory Settings.']],
+  paths: () => [{ goal: 'Réinitialiser', clic: ['sur le téléphone : Menu', 'Paramètres', 'Paramètres avancés › Réinitialiser', 'OK', 'Oui'], raccourci: ['page web du téléphone', 'Settings', 'Reset to Factory Settings'] }],
   notes: () => ['Sur les vrais Yealink, on peut aussi rester appuyé 10 s sur OK (attention : pas un appui court !).'],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Le téléphone ${de(v.me.first)}, et ton PC`,
@@ -201,7 +201,7 @@ const reset = mission({
     if (e.type === 'ph-resetq') S.coach('Le téléphone demande confirmation : touche « Oui » (sous l’écran).');
     if (e.type === 'ph-reset' || e.type === 'yw-reset') { st.ok = true; st.via = e.type === 'ph-reset' ? 'phone' : 'web'; S.coach('Réinitialisé ✓ Le téléphone redémarre, sans compte.'); }
   },
-  objectives: [{ type: 'cmd', text: (v) => (v.route === 'clic' ? 'Réinitialise le téléphone par son menu.' : 'Réinitialise le téléphone par sa page web.'), solution: (v) => (v.route === 'clic' ? 'Menu › Paramètres › Paramètres avancés › Réinitialiser › OK › Oui' : 'Page web › Paramètres › Réinitialiser aux paramètres d’usine'), hints: [(v) => (v.route === 'clic' ? 'Touche Menu, puis descends jusqu’à Paramètres.' : 'IP du téléphone, admin / admin, onglet Paramètres.')], done: (e, v) => (v.route === 'clic' ? e.type === 'ph-reset' : e.type === 'yw-reset') }, exObj('sort', 'Range : effacé ou pas ?', 'Compte, touches, mot de passe : effacés ; MAC et modèle : restent.')],
+  objectives: [{ type: 'cmd', text: (v) => (v.route === 'clic' ? 'Réinitialise le téléphone par son menu.' : 'Réinitialise le téléphone par sa page web.'), solution: (v) => (v.route === 'clic' ? 'Menu › Paramètres › Paramètres avancés › Réinitialiser › OK › Oui' : 'Page web › Settings › Reset to Factory Settings'), hints: [(v) => (v.route === 'clic' ? 'Touche Menu, puis descends jusqu’à Paramètres.' : 'IP du téléphone, admin / admin, onglet Paramètres.')], done: (e, v) => (v.route === 'clic' ? e.type === 'ph-reset' : e.type === 'yw-reset') }, exObj('sort', 'Range : effacé ou pas ?', 'Compte, touches, mot de passe : effacés ; MAC et modèle : restent.')],
   quizzes: [{ after: 2, q: () => 'Le téléphone est associé (MAC) à une ligne dans Wazo. Après la réinitialisation…', options: () => [{ t: 'Il peut se reconfigurer par provisioning si on lui redonne l’URL (ou par DHCP)', ok: true, f: 'Oui : sa MAC n’a pas changé. Pense à changer l’association dans Wazo pour le nouveau propriétaire !' }, { t: 'Il est cassé', f: 'Non.' }] }],
   lesson: () => ['Réinitialiser avant de réutiliser.', 'Par le menu, ou par la page web.', 'La MAC ne change pas.'],
   flemme: () => 'Menu › Paramètres › Réinitialiser.',
@@ -217,7 +217,7 @@ const boss = mission({
   intro: () => '👑 Le boss Yealink : le mot de passe admin est inconnu… Par où commencer ? Il y a UN réglage qu’on peut faire sans mot de passe.',
   schema: (v, st) => ysch(v, st),
   kid: () => 'Une tablette d’occasion verrouillée : on la remet à zéro, puis on la configure comme neuve.',
-  compare: () => [['🔒', 'Mot de passe inconnu', 'On réinitialise par le téléphone (pas besoin de mot de passe).'], ['📦', 'Provisioning', 'L’URL est dans Wazo › Appareils.'], ['💾', 'Firmware', 'Le plus récent, pour le bon modèle.']],
+  compare: () => [['🔒', 'Mot de passe inconnu', 'On réinitialise par le téléphone (pas besoin de mot de passe).'], ['📦', 'Provisioning', 'L’URL est dans Wazo › Périphériques.'], ['💾', 'Firmware', 'Le plus récent, pour le bon modèle.']],
   paths: () => [{ goal: 'Réinitialiser', clic: ['Menu', 'Paramètres', 'Paramètres avancés › Réinitialiser'], raccourci: ['même chemin (la page web est verrouillée)'] }, PATH_WEB],
   notes: () => ['Après la réinitialisation : admin / admin.'],
   start: () => 'Aller voir le téléphone →',
@@ -232,7 +232,7 @@ const boss = mission({
     if (['yw-prov', 'yw-upgrade', 'ph-boot'].includes(e.type)) { st.ok = reg(st) && st.phone.fw === NEWFW; if (st.ok) S.coach('Enregistré et à jour ✓'); }
   },
   objectives: [{ type: 'cmd', text: 'Rends la page web accessible.', solution: 'Menu › Paramètres › Paramètres avancés › Réinitialiser', hints: ['Le menu du téléphone ne demande pas de mot de passe.'], done: (e) => e.type === 'ph-reset' },
-    { type: 'cmd', text: 'Enregistre le téléphone et mets-le à jour.', solution: `Page web : Paramètres › ${PROV} › Provisionner ; T54W-${NEWFW}.rom › Mettre à jour`, hints: ['Paramètres : provisioning, puis firmware.'], done: (e, v, st) => ['yw-prov', 'yw-upgrade'].includes(e.type) && !!st.ok }],
+    { type: 'cmd', text: 'Enregistre le téléphone et mets-le à jour.', solution: `Page web : Settings › Auto Provision › ${PROV} › Auto Provision Now ; Settings › Upgrade › T54W-${NEWFW}.rom › Upgrade`, hints: ['Settings : Auto Provision, puis firmware.'], done: (e, v, st) => ['yw-prov', 'yw-upgrade'].includes(e.type) && !!st.ok }],
   quizzes: [{ after: 2, q: () => 'Pourquoi réinitialiser un téléphone d’occasion, même s’il « marche » ?', options: () => [{ t: 'On ne sait pas ce que l’ancien propriétaire a réglé (mots de passe, serveurs…)', ok: true, f: 'Oui : on repart d’une base propre.' }, { t: 'Ce n’est pas utile', f: 'Si : c’est une question de sécurité.' }] }],
   lesson: () => ['Occasion : réinitialiser d’abord.', 'Puis provisioning et firmware.', 'Menu du téléphone = pas de mot de passe.'],
   flemme: () => 'Réinitialiser, provisionner, firmware.',

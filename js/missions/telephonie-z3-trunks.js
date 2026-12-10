@@ -16,7 +16,7 @@ const OPIP = '91.121.40.12';
 const wzObj = siteObj('wazo', 'Wazo', `https://${WAZO}`);
 const opObj = siteObj('op', 'Espace client opérateur', `https://${OPSITE}`);
 const PATH_OP = { goal: 'Ouvrir l’espace client de l’opérateur', clic: ['⊞ Démarrer', 'Microsoft Edge', 'favori ★ Espace client opérateur'], raccourci: ['⊞ Windows + R', `https://${OPSITE}`, 'OK'] };
-const PATH_TRUNK = { goal: 'Modifier le trunk', clic: ['Wazo', 'Lignes opérateur (trunks)', 'la ligne', 'Enregistrer'], raccourci: ['même chemin'] };
+const PATH_TRUNK = { goal: 'Modifier le trunk', clic: ['Wazo', 'Interconnexions', 'la ligne', 'ENREGISTRER'], raccourci: ['même chemin'] };
 const genPass = () => Array.from({ length: 10 }, () => 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'[rint(0, 53)]).join('');
 const TYPOS = ['sip.operateru.fr', 'sip.operater.fr', 'sip-operateur.fr', 'sip.operateur.com', 'sip.opérateur.fr'];
 
@@ -69,7 +69,7 @@ const etat = mission({
   schema: (v, st) => tschema(v, st, true),
   kid: () => 'Tu appelles un ami : soit « ce numéro n’existe pas » (mauvaise adresse), soit il décroche mais dit « je ne te connais pas » (mauvais mot de passe).',
   compare: () => [['🔍', 'Serveur introuvable', 'Le NOM du serveur de l’opérateur est faux, ou il ne répond pas.'], ['🔐', 'Authentification refusée (403)', 'Le serveur répond, mais refuse l’identifiant ou le mot de passe.'], ['✅', 'Enregistré', 'Tout va bien.']],
-  paths: () => [PATH_WAZO, { goal: 'Lire l’état', clic: ['Tableau de bord', 'Lignes opérateur (trunks)'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_WAZO, { goal: 'Lire l’état', clic: ['Tableau de bord', 'Interconnexions'], raccourci: ['même chemin'] }],
   notes: () => ['Entre nous ça marche = Wazo et le réseau vont bien. Le problème est entre Wazo et l’opérateur.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -81,13 +81,13 @@ const etat = mission({
     return h('div', {}, s.el, ex.el);
   },
   react(e, v, st, S) {
-    if (wzCoach(e, v, st, S, 'Regarde le tableau de bord, puis « Lignes opérateur (trunks) ».')) return;
+    if (wzCoach(e, v, st, S, 'Regarde le tableau de bord, puis « Interconnexions ».')) return;
     if (e.type === 'wz-page' && e.page === 'trunks') { st.seen = true; S.coach('Lis l’état et la phrase en dessous : elle dit quelle sorte de panne.'); }
   },
-  objectives: [wzObj, { text: 'Ouvre la page des lignes opérateur.', solution: 'Wazo › Lignes opérateur (trunks)', hints: ['Menu de gauche.'], done: (e) => e.type === 'wz-page' && e.page === 'trunks' }, exObj('q', 'Fais le diagnostic.', (v) => (v.cause === 'dns' ? 'Serveur introuvable → nom du serveur' : 'Authentification refusée → mot de passe'))],
+  objectives: [wzObj, { text: 'Ouvre la page des lignes opérateur.', solution: 'Wazo › Interconnexions', hints: ['Menu de gauche.'], done: (e) => e.type === 'wz-page' && e.page === 'trunks' }, exObj('q', 'Fais le diagnostic.', (v) => (v.cause === 'dns' ? 'Serveur introuvable → nom du serveur' : 'Authentification refusée → mot de passe'))],
   quizzes: [{ after: 3, q: () => '« 403 Forbidden », c’est…', options: () => [{ t: 'Le serveur répond, mais refuse', ok: true, f: 'Oui : comme sur le web, 403 = interdit.' }, { t: 'Le serveur n’existe pas', f: 'Non, ça c’est « introuvable ».' }] }],
   lesson: () => ['Lire avant de réparer.', 'Introuvable = nom / réseau ; 403 = identifiants.', 'Entre nous ça marche = regarder le trunk.'],
-  flemme: () => 'Wazo › Lignes opérateur : lire l’état.',
+  flemme: () => 'Wazo › Interconnexions : lire l’état.',
 });
 
 // ========== 2. Le mot de passe de l'opérateur ==========
@@ -108,12 +108,12 @@ const secret = mission({
   sim(v, S) { return trunkSim(v, S, { op: true, phone: true, setup: (pbx) => { pbx.opSecret = v.newPass; } }).el; },
   react(e, v, st, S) {
     if (siteCoach(e, v, st, S, 'op', 'Espace client opérateur', 'Voici l’espace client. Le mot de passe est caché : touche 👁.')) return;
-    if (wzCoach(e, v, st, S, 'Lignes opérateur (trunks) › la ligne : colle le nouveau mot de passe.')) return;
+    if (wzCoach(e, v, st, S, 'Interconnexions › la ligne : colle le nouveau mot de passe.')) return;
     if (e.type === 'op-see') S.coach('Note-le (ou copie-le). Puis ouvre Wazo.');
     if (e.type === 'wz-trunk-saved') { if (e.ok) { st.ok = true; S.coach('● Enregistré ✓ Fais un appel de test depuis le téléphone.'); } else S.coach(e.state === 'auth' ? 'Toujours refusé : vérifie le mot de passe, lettre par lettre.' : 'Oups, « serveur introuvable » : tu as changé le nom du serveur ? Il doit rester ' + OPH + '.'); }
   },
   objectives: [opObj, { text: 'Lis le nouveau mot de passe SIP.', solution: 'Espace client › 👁', hints: ['Le bouton 👁 à côté du mot de passe.'], done: (e) => e.type === 'op-see' }, wzObj,
-    { type: 'cmd', text: 'Mets le nouveau mot de passe dans le trunk Wazo.', solution: 'Lignes opérateur › la ligne › Mot de passe › Enregistrer', hints: ['Lignes opérateur (trunks), touche la ligne.'], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.ok }, extCall()],
+    { type: 'cmd', text: 'Mets le nouveau mot de passe dans le trunk Wazo.', solution: 'Interconnexions › la ligne › Mot de passe › ENREGISTRER', hints: ['Interconnexions, touche la ligne.'], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.ok }, extCall()],
   quizzes: [{ after: 4, q: () => 'Pourquoi l’opérateur change-t-il parfois le mot de passe ?', options: () => [{ t: 'Des pirates essayaient de l’utiliser pour appeler à nos frais', ok: true, f: 'Oui : un trunk piraté peut coûter des milliers d’euros (appels vers l’étranger).' }, { t: 'Pour nous embêter', f: 'Non : c’est pour notre sécurité.' }] }],
   lesson: () => ['Trunk = identifiant + mot de passe chez l’opérateur.', 'Espace client › nouveau mot de passe › Wazo.', 'Toujours un appel de test.'],
   flemme: () => 'Espace client › 👁 › Wazo › trunk › mot de passe.',
@@ -136,20 +136,20 @@ const dns = mission({
   where: () => 'Ton PC · tu pars du bureau',
   sim(v, S) {
     const s = trunkSim(v, S, { op: true, phone: true, setup: (pbx) => { pbx.trunk.host = v.typo; } });
-    const ex = exercises(S, [{ id: 'ask', kind: 'ask', title: '📖 Ce que dit le DNS', questions: [{ q: 'L’adresse IP du vrai serveur de l’opérateur :', a: [OPIP], ph: 'x.x.x.x', why: `nslookup ${OPH}`, ok: 'Oui.' }, { q: 'Le nom écrit (avec l’erreur) dans Wazo :', a: [v.typo], ph: 'sip…', why: 'Wazo › Lignes opérateur, colonne Serveur.', ok: 'Oui : une erreur de frappe.' }] }]);
+    const ex = exercises(S, [{ id: 'ask', kind: 'ask', title: '📖 Ce que dit le DNS', questions: [{ q: 'L’adresse IP du vrai serveur de l’opérateur :', a: [OPIP], ph: 'x.x.x.x', why: `nslookup ${OPH}`, ok: 'Oui.' }, { q: 'Le nom écrit (avec l’erreur) dans Wazo :', a: [v.typo], ph: 'sip…', why: 'Wazo › Interconnexions, colonne Serveur.', ok: 'Oui : une erreur de frappe.' }] }]);
     return h('div', {}, s.el, ex.el);
   },
   react(e, v, st, S) {
     if (e.type === 'nslookup') S.coach(e.ok ? `${e.name} existe : ${e.ip}.` : `« ${e.name} » n’existe pas dans le DNS. C’est sûrement le nom écrit dans Wazo !`);
     if (e.type === 'tnc' && e.port === 5060) { if (e.ok) { st.tnc = true; S.coach('TcpTestSucceeded : True ✓ Le port SIP du bon serveur répond. Va corriger Wazo.'); } else S.coach('Pas de réponse sur 5060 : vérifie le nom tapé.'); }
-    if (wzCoach(e, v, st, S, 'Lignes opérateur : compare le serveur écrit avec celui de l’espace client.')) return;
+    if (wzCoach(e, v, st, S, 'Interconnexions : compare le serveur écrit avec celui de l’espace client.')) return;
     if (e.type === 'wz-trunk-saved') { if (e.ok) { st.ok = true; S.coach('● Enregistré ✓ Appel de test depuis le téléphone !'); } else S.coach(e.state === 'dns' ? 'Toujours introuvable : recopie le nom exactement.' : 'Le serveur répond, mais refuse : tu as touché au mot de passe ?'); }
   },
   objectives: [
     { type: 'cmd', text: 'Lis le bon nom dans l’espace client, puis vérifie-le : nslookup (cmd), puis Test-NetConnection sur le port 5060 (PowerShell).', solution: `cmd : nslookup ${OPH} ; PowerShell : Test-NetConnection ${OPH} -Port 5060`, hints: [(v) => (v.route === 'clic' ? '⊞ Démarrer › Système Windows › Invite de commandes, puis Windows PowerShell.' : '⊞ + R › cmd, puis ⊞ + R › powershell.'), 'Test-NetConnection nom -Port 5060'], done: (e, v, st) => e.type === 'tnc' && !!st.tnc },
     exObj('ask', 'Note ce que tu as trouvé.', (v) => `${OPIP} · ${v.typo}`),
     wzObj,
-    { type: 'cmd', text: 'Corrige le nom du serveur dans le trunk.', solution: `Lignes opérateur › la ligne › Serveur : ${OPH} › Enregistrer`, hints: ['Lignes opérateur, la ligne.'], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.ok }, extCall()],
+    { type: 'cmd', text: 'Corrige le nom du serveur dans le trunk.', solution: `Interconnexions › la ligne › Serveur : ${OPH} › ENREGISTRER`, hints: ['Interconnexions, la ligne.'], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.ok }, extCall()],
   quizzes: [{ after: 5, q: () => 'Le ping vers le serveur de l’opérateur échoue, mais Test-NetConnection -Port 5060 réussit. Le serveur…', options: () => [{ t: 'Marche : il bloque juste le ping', ok: true, f: 'Oui : beaucoup de serveurs ignorent le ping.' }, { t: 'Est en panne', f: 'Non : la porte SIP a répondu.' }] }],
   lesson: () => ['nslookup : le nom existe ?', 'Test-NetConnection nom -Port 5060 : le port SIP répond ?', 'Recopier le nom exactement.'],
   flemme: () => `nslookup + tnc ${OPH} -Port 5060, puis corriger le trunk.`,
@@ -166,22 +166,22 @@ const sda = mission({
   schema: (v, st) => callSchema({ phones: [{ name: `Poste ${de(v.boss.first)}`, l1: v.boss.ext, state: 'ok', link: 'ok' }], wazo: { l1: WAZO, l2: '', state: 'ok' }, trunk: 'ok', ext: { name: 'Client', l1: v.dids[1], state: st.ok ? 'ok' : 'neutral' }, flow: st.ok ? 'incoming' : null }),
   kid: () => 'L’immeuble a 3 boîtes aux lettres dans la rue. Une n’a pas de nom dessus : le facteur ne sait pas à qui donner le courrier. On y colle un nom.',
   compare: () => [['📮', 'SDA libre', 'Un numéro loué, mais dirigé vers personne.'], ['🏷️', 'Appel entrant', 'La règle « ce numéro → cette personne ».'], ['📱', 'Test', 'Appeler le numéro depuis l’extérieur.']],
-  paths: () => [PATH_WAZO, { goal: 'Ajouter l’appel entrant', clic: ['Appels entrants', '＋ Ajouter', 'Numéro', 'Destination', 'Enregistrer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_WAZO, { goal: 'Ajouter l’appel entrant', clic: ['Appels entrants', '＋ CRÉER', 'Numéro', 'Destination', 'ENREGISTRER'], raccourci: ['même chemin'] }],
   notes: () => ['La liste « Numéro public » ne propose que les SDA pas encore utilisées.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
   sim(v, S) {
     const s = trunkSim(v, S, { mob: true, setup: (pbx) => { pbx.groups.push({ name: 'Accueil', ext: '600', strategy: 'Sonner tous en même temps', ring: 20, members: v.users.filter((u) => u.service === 'Accueil').map((u) => u.id), fallback: '' }); pbx.incalls.push({ did: v.dids[0], dest: 'group:600' }, { did: v.dids[2], dest: `user:${pick(v.users.filter((u) => u.service === 'Direction')).id}` }); } });
-    const ex = exercises(S, [{ id: 'ask', kind: 'ask', title: '📮 La SDA libre', questions: [{ q: 'Le numéro qui n’était utilisé par personne :', a: [v.dids[1], v.dids[1].replace(/\s/g, '')], ph: '01 …', why: 'Appels entrants : quelle SDA manque ? (l’espace client ou ＋ Ajouter les liste)', ok: 'Oui.' }] }]);
+    const ex = exercises(S, [{ id: 'ask', kind: 'ask', title: '📮 La SDA libre', questions: [{ q: 'Le numéro qui n’était utilisé par personne :', a: [v.dids[1], v.dids[1].replace(/\s/g, '')], ph: '01 …', why: 'Appels entrants : quelle SDA manque ? (l’espace client ou ＋ CRÉER les liste)', ok: 'Oui.' }] }]);
     return h('div', {}, s.el, ex.el);
   },
   react(e, v, st, S) {
-    if (wzCoach(e, v, st, S, 'Appels entrants : quels numéros sont déjà utilisés ? Puis ＋ Ajouter.')) return;
+    if (wzCoach(e, v, st, S, 'Appels entrants : quels numéros sont déjà utilisés ? Puis ＋ CRÉER.')) return;
     if (e.type === 'wz-incall-saved') { const i = st.pbx.incalls.find((x) => x.did === v.dids[1]); if (i?.dest === `user:${v.boss.id}`) { st.set = true; S.coach(`${v.dids[1]} → ${v.boss.first} ✓ Teste depuis ton portable.`); } else if (i) S.coach('Ce n’est pas la bonne destination.'); }
     if (e.type === 'mob-call' && e.res?.reached === 'user' && e.res.user?.id === v.boss.id) { st.ok = true; S.coach(`Ça sonne chez ${v.boss.first} ✓`); }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: (v) => `Dirige la SDA libre vers ${v.boss.first}.`, solution: (v) => `Appels entrants › ＋ Ajouter › ${v.dids[1]} › ${fname(v.boss)} › Enregistrer`, hints: ['Appels entrants › ＋ Ajouter.', 'Destination : la personne.'], done: (e, v, st) => e.type === 'wz-incall-saved' && !!st.set },
+    { type: 'cmd', text: (v) => `Dirige la SDA libre vers ${v.boss.first}.`, solution: (v) => `Appels entrants › ＋ CRÉER › ${v.dids[1]} › ${fname(v.boss)} › CRÉER`, hints: ['Appels entrants › ＋ CRÉER.', 'Destination : la personne.'], done: (e, v, st) => e.type === 'wz-incall-saved' && !!st.set },
     { text: 'Teste depuis ton portable (quelqu’un décroche).', solution: (v) => `📱 ${v.dids[1]} › 📞 › Quelqu’un décroche`, hints: ['Onglet 📱.'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok },
     exObj('ask', 'Note la SDA.', (v) => v.dids[1])],
   quizzes: [{ after: 3, q: () => 'Avant, on appelait ce numéro. Que se passait-il ?', options: () => [{ t: 'Wazo ne savait pas où l’envoyer : message d’erreur', ok: true, f: 'Oui : pas d’appel entrant = pas de destination.' }, { t: 'Ça sonnait à l’accueil', f: 'Non : seulement si une règle le dit.' }] }],
@@ -208,12 +208,12 @@ const presente = mission({
     return trunkSim(v, S, { phone: true, setup: (pbx) => { pbx.groups.push({ name: 'Accueil', ext: '600', strategy: 'Sonner tous en même temps', ring: 20, members: v.users.filter((u) => u.service === 'Accueil').map((u) => u.id), fallback: '' }); pbx.incalls.push({ did: v.dids[0], dest: 'group:600' }, { did: v.dids[2], dest: `user:${v.dir.id}` }); pbx.trunk.callerid = v.dids[2]; } }).el;
   },
   react(e, v, st, S) {
-    if (wzCoach(e, v, st, S, 'Regarde d’abord « Appels entrants » : quel numéro arrive à l’accueil ? Puis Lignes opérateur.')) return;
+    if (wzCoach(e, v, st, S, 'Regarde d’abord « Appels entrants » : quel numéro arrive à l’accueil ? Puis Interconnexions.')) return;
     if (e.type === 'wz-trunk-saved') { if (e.trunk.callerid === v.dids[0]) { st.set = true; S.coach('Numéro présenté : le principal ✓ Teste avec un appel vers un portable.'); } else S.coach('Ce n’est pas le numéro principal (celui de l’accueil).'); }
     if (e.type === 'ph-call' && e.res.kind === 'external') { if (e.res.cid === v.dids[0]) { st.ok = true; S.coach(`Le client voit ${v.dids[0]} ✓`); } else S.coach(`Le client voit encore ${e.res.cid}.`); }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: 'Mets le numéro principal comme numéro présenté.', solution: (v) => `Lignes opérateur › la ligne › Numéro présenté : ${v.dids[0]} › Enregistrer`, hints: ['Appels entrants : la SDA qui va au groupe Accueil.', 'Lignes opérateur, champ « Numéro présenté ».'], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.set },
+    { type: 'cmd', text: 'Mets le numéro principal comme numéro présenté.', solution: (v) => `Interconnexions › la ligne › Numéro présenté : ${v.dids[0]} › ENREGISTRER`, hints: ['Appels entrants : la SDA qui va au groupe Accueil.', 'Interconnexions, champ « Numéro présenté ».'], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.set },
     { text: (v) => `Teste : depuis le téléphone ${de(v.me.first)}, appelle un portable (${v.client}).`, solution: (v) => `☎️ ${v.client.replace(/\s/g, '')} › Envoyer`, hints: ['Regarde la ligne « l’autre voit ».'], done: (e, v, st) => e.type === 'ph-call' && !!st.ok }],
   quizzes: [{ after: 3, q: () => 'Peut-on présenter le numéro d’une autre entreprise ?', options: () => [{ t: 'Non : seulement nos propres numéros', ok: true, f: 'Oui : c’est la loi (contre les arnaques).' }, { t: 'Oui, n’importe lequel', f: 'Non, c’est interdit.' }] }],
   lesson: () => ['Numéro présenté : réglé dans le trunk.', 'En général : le numéro principal.', 'Tester vers un portable.'],
@@ -231,7 +231,7 @@ const sortants = mission({
   schema: (v, st) => tschema(v, st, false),
   kid: () => 'Le téléphone de la maison peut appeler partout. Les parents bloquent les numéros payants (jeux à la télé)… mais pas le 15 ou le 18 !',
   compare: () => [['💸', '089…', 'Numéros surtaxés : chers. On les bloque.'], ['🚑', '15, 17, 18, 112', 'Urgences : TOUJOURS autorisées (c’est la loi).'], ['🧪', 'Test', 'Appeler un 089 : « bloqué ».']],
-  paths: () => [PATH_WAZO, { goal: 'Régler', clic: ['Appels sortants', '☑ Bloquer les surtaxés', 'Enregistrer'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_WAZO, { goal: 'Régler', clic: ['Appels sortants', '☑ Bloquer les surtaxés', 'ENREGISTRER'], raccourci: ['même chemin'] }],
   notes: () => ['112 = urgences dans toute l’Europe. 114 = urgences par SMS (personnes sourdes).'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -248,7 +248,7 @@ const sortants = mission({
     if (e.type === 'ph-call' && e.res.reason === 'premium') { st.ok = true; S.coach('« Bloqué » ✓'); }
   },
   objectives: [wzObj,
-    { type: 'cmd', text: 'Bloque les surtaxés, garde les urgences.', solution: 'Appels sortants › ☑ Bloquer les surtaxés (urgences cochées) › Enregistrer', hints: ['Page « Appels sortants ».'], done: (e, v, st) => e.type === 'wz-out-saved' && !!st.set && e.out.emergency },
+    { type: 'cmd', text: 'Bloque les surtaxés, garde les urgences.', solution: 'Appels sortants › ☑ Bloquer les surtaxés (urgences cochées) › ENREGISTRER', hints: ['Page « Appels sortants ».'], done: (e, v, st) => e.type === 'wz-out-saved' && !!st.set && e.out.emergency },
     { text: 'Teste : appelle un 0899 depuis le téléphone.', solution: '☎️ 0899123456 › Envoyer', hints: ['Onglet du téléphone.'], done: (e, v, st) => e.type === 'ph-call' && !!st.ok },
     exObj('sort', 'Range les numéros.', 'Urgences : toujours ; 089 : bloquer.')],
   quizzes: [{ after: 3, q: () => 'Bloquer le 112 sur le standard, c’est…', options: () => [{ t: 'Interdit : les urgences doivent toujours passer', ok: true, f: 'Oui.' }, { t: 'Une bonne idée pour éviter les erreurs', f: 'Non ! Jamais.' }] }],

@@ -198,16 +198,82 @@ Les deux chemins : **clic** = menu Démarrer › Outils d'administration, Gestio
 6. **Ne montrer que ce qu'on peut ouvrir** — l'énumération basée sur l'accès.
 7. 👑 **Le dossier Direction visible par tous** — un groupe « Tout le monde » de trop, un héritage cassé, un partage en Contrôle total.
 
-## 3. Imprimantes — l'île de l'atelier
-- Z0 Les bases : laser ou jet d'encre, multifonction, pilote, port, file d'attente, spouleur.
-- Z1 L'imprimante sur le réseau (déjà faite : adresse fixe, page web).
-- Z2 Pilotes : PCL, PostScript, pilote universel, 32 ou 64 bits, caractères bizarres, supprimer un pilote (printui).
-- Z3 Port TCP/IP standard : installer à la main sur un PC, WSD contre TCP/IP.
-- Z4 Serveur d'impression et files d'attente (déjà faite) : plusieurs files, priorités, pool d'imprimantes.
-- Z5 Déploiement par GPO (déjà faite) : imprimante par défaut, ciblage.
-- Z6 Copieurs multifonctions : codes utilisateurs, quotas, carnet d'adresses.
-- Z7 Scan vers dossier (partage SMB, compte, droits) et vers e-mail (SMTP Microsoft 365, port 587).
-- Z8 Dépannage (déjà faite : file bloquée, spouleur) : hors ligne, bourrage, toner, mauvais pilote.
+## 3. Imprimantes — l'île de l'atelier (plan détaillé, à valider)
+9 zones · 54 missions (dont 9 boss) · environ 11 à 13 heures. 👑 = boss de la zone. « déjà faite » = mission existante, rangée ici.
+Appareils : imprimante Kyocera ECOSYS (bureau), copieur multifonction Kyocera TASKalfa (étage), HP LaserJet (accueil). Outils : panneau de l'imprimante, sa page web, serveur d'impression SRV-PRINT01 (Gestion de l'impression), « Périphériques et imprimantes », GPMC, UniFi, Explorateur, Exchange/Microsoft 365 pour le scan vers e-mail.
+Les deux chemins : **clic** = menu Démarrer › Paramètres / Panneau de configuration / Edge › favori · **raccourci** = ⊞ + R puis `control printers`, `printmanagement.msc`, `printui /s`, `services.msc`, `https://IP-de-l-imprimante`, et les commandes (`ping`, `Test-NetConnection -Port 9100`, `Get-Printer`, `Get-PrintJob`, `Restart-Service Spooler`).
+
+### Zone 0 — Les bases
+1. **Laser ou jet d'encre ?** — *Comparaison : le tampon encreur contre le pochoir et la poudre.* Exercice : ranger 8 situations.
+2. **Le multifonction** — *Comparaison : un couteau suisse.* Imprimer, copier, scanner, faxer : relier chaque besoin à sa fonction.
+3. **Pilote, port, file d'attente** — *Comparaison : le traducteur, l'adresse, la file à la boulangerie.* Manipulation : sur le PC, lire le pilote et le port d'une imprimante.
+4. **Le spouleur** — *Comparaison : le secrétaire qui range les lettres avant de les poster.* Voir la file d'une imprimante, mettre en pause, reprendre.
+5. **Locale, réseau, partagée** — *Comparaison : la radio de ta chambre, celle du salon, celle qu'on prête.* Exercice : reconnaître les 3 sortes.
+6. 👑 **Premier jour à l'atelier** — 6 demandes : dire pour chacune s'il faut regarder l'imprimante, le PC, le serveur ou le réseau.
+
+### Zone 1 — L'imprimante sur le réseau
+1. **Son adresse** — lire l'IP sur le panneau de l'imprimante (page d'état).
+2. **Sa page web** — l'ouvrir depuis le PC, identifiants d'usine sur l'étiquette.
+3. **Adresse fixe** — *déjà faite* (plage des imprimantes, hors DHCP).
+4. **Ou une réservation DHCP** — dans UniFi, *comparaison* avec l'adresse fixe : qui décide ?
+5. **Les ports qui comptent** — 9100 (RAW), 515 (LPD), 631 (IPP), 443 : Test-NetConnection.
+6. 👑 **L'imprimante fantôme** — elle ne répond plus : adresse changée après une coupure, et un PC qui a pris son adresse.
+
+### Zone 2 — Les pilotes
+1. **PCL ou PostScript ?** — *Comparaison : deux langues pour dire la même chose.* Choisir selon le besoin (bureautique, PAO).
+2. **Le pilote universel** — Kyocera KX / HP Universal : un pilote pour plusieurs modèles.
+3. **32 ou 64 bits** — le pilote qui manque sur le serveur.
+4. **Des caractères bizarres** — mauvais pilote : des pages de symboles. Changer le pilote.
+5. **Supprimer un pilote** — printui /s : retirer un vieux pilote qui gêne.
+6. 👑 **Le service Communication** — pages de symboles, couleurs fausses, et un pilote qui refuse de s'installer.
+
+### Zone 3 — Installer à la main sur un PC
+1. **Ajouter une imprimante par son IP** — port TCP/IP standard, bon pilote.
+2. **WSD contre TCP/IP** — *Comparaison : l'invité qui se présente tout seul contre l'adresse écrite.* Pourquoi on préfère TCP/IP.
+3. **L'imprimante par défaut** — et « Laisser Windows gérer mon imprimante par défaut ».
+4. **Les préférences** — recto verso, noir et blanc par défaut, bac.
+5. **La page de test** — l'imprimer et la lire.
+6. 👑 **Le poste du stagiaire** — imprimante ajoutée en WSD, mauvais pilote, couleur par défaut : tout remettre propre.
+
+### Zone 4 — Le serveur d'impression
+1. **L'imprimante sur le serveur** — *déjà faite* (nom selon la règle, partagée).
+2. **Les files et leurs droits** — qui peut imprimer, qui peut gérer les documents.
+3. **Deux files, une imprimante** — une file « Direction » prioritaire (priorité 99).
+4. **Les horaires** — la file des gros travaux qui n'imprime que la nuit.
+5. **Le pool d'imprimantes** — deux imprimantes identiques, une seule file.
+6. 👑 **Migration vers SRV-PRINT02** — recopier les files, les pilotes et les droits.
+
+### Zone 5 — Le déploiement par GPO
+1. **L'imprimante pour tout le service** — *déjà faite* (GPO, par défaut).
+2. **Par utilisateur ou par ordinateur ?** — *Comparaison : le badge de la personne contre la clé du bureau.*
+3. **Le ciblage** — une seule GPO, une imprimante par étage (ciblage par groupe).
+4. **Retirer une vieille imprimante** — action « Supprimer » dans la GPO.
+5. **Vérifier sur le PC** — gpresult, gpupdate, Get-Printer.
+6. 👑 **Le 2ᵉ étage n'a rien** — GPO liée à la mauvaise OU, mauvais chemin, filtrage oublié.
+
+### Zone 6 — Les copieurs multifonctions
+1. **Le panneau du copieur** — compteurs, état, consommables (page web du TASKalfa).
+2. **Les codes utilisateurs** — un code par service, pour compter les copies.
+3. **Les quotas** — limiter la couleur pour un service.
+4. **Le carnet d'adresses** — ajouter des contacts e-mail et des dossiers.
+5. **Le relevé des compteurs** — pour le loueur, en fin de mois.
+6. 👑 **La facture couleur explose** — pas de code sur un service, quota trop haut, couleur par défaut partout.
+
+### Zone 7 — Scanner
+1. **Scan vers dossier : le partage** — dossier partagé, droits du compte « scan ».
+2. **Scan vers dossier : le copieur** — chemin \\serveur\partage, compte et mot de passe dans le carnet.
+3. **Scan vers e-mail** — SMTP de Microsoft 365 : smtp.office365.com, port 587, TLS.
+4. **Le mot de passe a expiré** — le scan échoue : lire l'erreur, corriger le compte.
+5. **SMB1, SMB2** — le vieux copieur qui ne parle que SMB1 : *comparaison* avec une vieille clé qui ne rentre plus.
+6. 👑 **Plus aucun scan** — partage renommé, mot de passe changé, port SMTP faux.
+
+### Zone 8 — Le dépannage
+1. **Rien ne sort !** — *déjà faite* (file bloquée, spouleur).
+2. **Hors ligne** — l'imprimante apparaît « hors connexion » : port, IP, SNMP.
+3. **Bourrage et messages du panneau** — lire le code d'erreur, suivre le panneau.
+4. **Toner et consommables** — page web : niveaux, commander le bon toner.
+5. **Le spouleur plante** — un pilote abîmé fait tomber le service : journaux, Restart-Service.
+6. 👑 **Lundi noir à l'atelier** — 3 plaintes mélangées : file bloquée, imprimante hors ligne, pilote qui fait planter le spouleur.
 
 ## 4. Téléphonie — l'île des antennes (✅ construite et testée, v11)
 9 zones · 53 missions (dont 9 boss) · environ 11 à 13 heures. 👑 = boss de la zone. « déjà faite » = mission existante, rangée ici.
@@ -355,3 +421,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-10 : île Téléphonie entièrement construite : 9 zones, 53 missions (34 nouvelles), un boss par zone, testées sur les deux chemins. Nouveautés dans les simulateurs : stratégie de sonnerie visible dans le déroulé d'un appel, fichiers son à téléverser par mission, page « Routeur » (SIP ALG), console 3CX branchée (postes, téléphones, trunk, règles, QR code). L'écho est traité dans le boss de la zone 7 au lieu d'une mission à part. Les 4 anciennes missions gardent leur identifiant (progression conservée). Correction : « de Antoine » → « d’Antoine » partout dans l'île. Version 11.
 - 2026-12-10 : bouton « ⚙️ Réglages » sur l'accueil, avec « Remettre ma progression à zéro » (demande de confirmation). Version 12.
 - 2026-12-10 : corrections avant Imprimantes — carte recentrée en portrait (noms lisibles), consigne repliable sur téléphone, Yealink T54W fidèle (combiné, touches de ligne, touches de fonction, Messages/Bis/Casque/Transfert/Attente/Muet, volume, haut-parleur), tickets relus : plus de valeur à trouver donnée (numéros, serveur, firmware, routeur VPN, DNS). Version 13.
+- 2026-12-10 : simulateurs Téléphonie rendus fidèles aux vrais portails (d'après les guides de l'utilisateur, sans aucune donnée réelle). Wazo : vrai menu en sections (Gestion utilisateurs, Rapports, Gestion des appels, Services, Sons & Musiques), boutons CRÉER / EXPORTER / ENREGISTRER, création d'utilisateur en 5 étapes, sièges (« Plus de sièges restants… »), pages Lignes, Messagerie vocales, Numéros de téléphone, Périphériques (Configuré / Autoprov / Pas configuré / Corrompu), Interconnexions. 3CX V20 : barre noire, menu Admin complet, fiche utilisateur à 9 onglets, Voix & Chat avec onglet Numéros SDA (« Assigné à »), Traitement des appels, Règles sortantes à routes, téléphone lié par MAC tapée. Page web Yealink en anglais (Status, Account, Network, DSSKey, Settings…) avec traductions. Consignes et indices des 53 missions mis à jour. Version 14.

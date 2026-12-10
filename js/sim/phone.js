@@ -72,7 +72,7 @@ export function makePbx(o) {
     const [t, id] = String(d || '').split(':');
     if (t === 'group') { const g = pbx.groupByExt(id); return g ? `Groupe ${g.name} (${g.ext})` : 'groupe supprimé'; }
     if (t === 'user') { const u = pbx.users.find((x) => x.id === id); return u ? `${fullName(u)} (${u.ext})` : 'utilisateur supprimé'; }
-    if (t === 'ivr') { const m = pbx.ivrs.find((x) => String(x.ext) === id); return m ? `Menu vocal ${m.name}` : 'menu supprimé'; }
+    if (t === 'ivr') { const m = pbx.ivrs.find((x) => String(x.ext) === id); return m ? `SVI ${m.name}` : 'menu supprimé'; }
     if (t === 'vm') { const u = pbx.users.find((x) => x.id === id); return u ? `Messagerie de ${fullName(u)}` : 'messagerie supprimée'; }
     if (t === 'sound') return `Message « ${id} », puis raccrocher`;
     return 'Raccrocher';
@@ -104,7 +104,7 @@ export function makePbx(o) {
     if (type === 'ivr') {
       const m = pbx.ivrs.find((x) => String(x.ext) === id);
       if (!m) { steps.push(['🤷', 'Le menu vocal n’existe plus.']); return { reached: 'none' }; }
-      steps.push(['🎙️', `Menu vocal « ${m.name} » : message ${m.sound || '(aucun message !)'}.`]);
+      steps.push(['🎙️', `SVI « ${m.name} » : son des menus ${m.sound || '(aucun message !)'}.`]);
       if (opts.key === undefined) return { reached: 'ivr', askKey: m };
       const k = String(opts.key);
       const d = m.choices[k];
@@ -327,8 +327,8 @@ export function yealinkWeb({ S, phone, pbx, onSave = () => null }) {
   const el = h('div', { class: 'ews yw' });
   let tab = 'status', logged = false;
   const head = () => h('div', { class: 'ews-head yw-head' }, h('span', { class: 'ews-logo' }, 'Yealink'), h('span', {}, h('b', {}, phone.model), h('br'), h('small', {}, phone.curIp ? phone.curIp() : phone.ip)));
-  const nav = () => h('div', { class: 'ews-nav' }, [['status', 'État'], ['account', 'Compte'], ['network', 'Réseau'], ['dss', 'Touches'], ['features', 'Fonctions'], ['settings', 'Paramètres']].map(([k, t]) => h('button', { class: k === tab ? 'on' : '', type: 'button', onclick: () => { tab = k; S.emit('yw-tab', { tab: k }); draw(); } }, t)),
-    h('span', { class: 'grow' }), h('button', { type: 'button', onclick: () => { logged = false; draw(); } }, 'Déconnexion'));
+  const nav = () => h('div', { class: 'ews-nav' }, [['status', 'Status', 'État'], ['account', 'Account', 'Compte'], ['network', 'Network', 'Réseau'], ['dss', 'DSSKey', 'Touches'], ['features', 'Features', 'Fonctions'], ['settings', 'Settings', 'Paramètres'], ['directory', 'Directory', 'Annuaire'], ['security', 'Security', 'Sécurité']].map(([k, t, fr]) => h('button', { class: k === tab ? 'on' : '', type: 'button', title: fr, onclick: () => { tab = k; S.emit('yw-tab', { tab: k }); draw(); } }, t)),
+    h('span', { class: 'grow' }), h('button', { type: 'button', onclick: () => { logged = false; draw(); } }, 'Logout'));
   function login() {
     const us = input('', { 'aria-label': 'Nom d’utilisateur' }), pw = input('', { type: 'password', 'aria-label': 'Mot de passe' });
     const msg = h('p', { class: 'ews-err' });
@@ -336,87 +336,87 @@ export function yealinkWeb({ S, phone, pbx, onSave = () => null }) {
       e.preventDefault();
       const ok = us.value.trim() === 'admin' && pw.value === (phone.adminPass || 'admin');
       S.emit('yw-login', { ok });
-      if (ok) { logged = true; draw(); } else { msg.textContent = 'Nom d’utilisateur ou mot de passe incorrect.'; pw.value = ''; }
-    } }, h('h3', {}, 'Yealink · Connexion'), h('label', { class: 'ad-f' }, h('span', {}, 'Nom d’utilisateur :'), us), h('label', { class: 'ad-f' }, h('span', {}, 'Mot de passe :'), pw), msg, h('button', { class: 'ews-btn', type: 'submit' }, 'Se connecter'));
+      if (ok) { logged = true; draw(); } else { msg.textContent = 'Incorrect username or password. (Nom d’utilisateur ou mot de passe incorrect.)'; pw.value = ''; }
+    } }, h('h3', {}, 'Yealink · Login'), h('label', { class: 'ad-f' }, h('span', {}, 'Username :'), us), h('label', { class: 'ad-f' }, h('span', {}, 'Password :'), pw), msg, h('button', { class: 'ews-btn', type: 'submit' }, 'Login'));
   }
   function account() {
     const a = phone.account;
-    const f = { on: sel([['1', 'Activé'], ['0', 'Désactivé']], a.on ? '1' : '0'), label: input(a.label), display: input(a.display), user: input(a.user), auth: input(a.auth), pass: input(a.pass, { type: 'password' }), server: input(a.server), port: input(a.port || '5060') };
+    const f = { on: sel([['1', 'Enabled'], ['0', 'Disabled']], a.on ? '1' : '0'), label: input(a.label), display: input(a.display), user: input(a.user), auth: input(a.auth), pass: input(a.pass, { type: 'password' }), server: input(a.server), port: input(a.port || '5060') };
     const msg = h('p', { class: 'ews-err' });
     async function save() {
       const acc = { on: f.on.value === '1', label: f.label.value.trim(), display: f.display.value.trim(), user: f.user.value.trim(), auth: f.auth.value.trim(), pass: f.pass.value, server: f.server.value.trim(), port: f.port.value.trim() || '5060' };
       const err = onSave(acc);
       if (err) { msg.textContent = err; S.emit('yw-save', { acc, ok: false, err }); return; }
       Object.assign(phone.account, acc);
-      put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Enregistrement… le téléphone contacte le serveur.'));
+      put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Saving… (le téléphone contacte le serveur)'));
       await wait(1100);
       draw();
       S.emit('yw-save', { acc, ok: true, reg: !!pbx.regOf(phone) });
     }
-    return h('div', { class: 'ews-sec' }, h('h3', {}, 'Compte › Enregistrement › Compte 1'),
-      h('div', { class: 'ews-fields yw-fields' }, [['Compte activé', f.on], ['Libellé', f.label], ['Nom affiché', f.display], ['Nom d’enregistrement', f.user], ['Nom d’utilisateur (authentification)', f.auth], ['Mot de passe', f.pass], ['Serveur SIP 1', f.server], ['Port', f.port]].map(([t, x]) => h('label', { class: 'ad-f' }, h('span', {}, t + ' :'), x))),
-      h('p', { class: 'small' }, `État : ${pbx.regOf(phone) ? '✔ Enregistré' : '✕ Non enregistré'}`), msg,
-      h('div', { class: 'brow' }, h('button', { class: 'ews-btn', type: 'button', onclick: save }, 'Confirmer'), h('button', { class: 'ews-btn sec', type: 'button', onclick: () => draw() }, 'Annuler')));
+    return h('div', { class: 'ews-sec' }, h('h3', {}, 'Account › Register › Account 1'),
+      h('div', { class: 'ews-fields yw-fields' }, [['Line Active (compte activé)', f.on], ['Label (libellé)', f.label], ['Display Name (nom affiché)', f.display], ['Register Name (nom d’enregistrement)', f.user], ['User Name (identifiant)', f.auth], ['Password (mot de passe)', f.pass], ['SIP Server 1 · Server Host (serveur)', f.server], ['Port', f.port]].map(([t, x]) => h('label', { class: 'ad-f' }, h('span', {}, t + ' :'), x))),
+      h('p', { class: 'small' }, `Register Status : ${pbx.regOf(phone) ? '✔ Registered (enregistré)' : '✕ Disabled (non enregistré)'}`), msg,
+      h('div', { class: 'brow' }, h('button', { class: 'ews-btn', type: 'button', onclick: save }, 'Confirm'), h('button', { class: 'ews-btn sec', type: 'button', onclick: () => draw() }, 'Cancel')));
   }
   const kv = (list) => h('div', { class: 'ews-kv' }, ...list.flatMap(([k, x]) => [h('span', {}, k), h('span', {}, x)]));
   function network() {
-    const lldp = sel([['1', 'Activé'], ['0', 'Désactivé']], phone.lldp === false ? '0' : '1');
+    const lldp = sel([['1', 'Enabled'], ['0', 'Disabled']], phone.lldp === false ? '0' : '1');
     const vlan = input(phone.vlanManual ? String(phone.vlanManual) : '', { inputmode: 'numeric', placeholder: 'vide = aucun' });
     const msg = h('p', { class: 'ews-err' });
     const q = phone.qos || { voice: 46, sip: 26 };
-    return h('div', { class: 'ews-sec' }, h('h3', {}, 'Réseau'),
-      kv([['Type', 'DHCP'], ['Adresse IP', phone.curIp ? phone.curIp() : phone.ip], ['Masque', phone.mask], ['Passerelle', phone.gw], ['VLAN utilisé', String((phone.curVlan ? phone.curVlan() : phone.vlan) || 'aucun')]]),
-      h('h3', {}, 'VLAN'), h('div', { class: 'ews-fields yw-fields' }, h('label', { class: 'ad-f' }, h('span', {}, 'LLDP (le switch dit le VLAN) :'), lldp), h('label', { class: 'ad-f' }, h('span', {}, 'VLAN du port Internet (manuel) :'), vlan)),
-      h('h3', {}, 'QoS (priorité de la voix)'), kv([['DSCP de la voix (RTP)', String(q.voice)], ['DSCP de la signalisation (SIP)', String(q.sip)]]), msg,
+    return h('div', { class: 'ews-sec' }, h('h3', {}, 'Network › Basic'),
+      kv([['Internet Port Type', 'DHCP'], ['IP Address (adresse IP)', phone.curIp ? phone.curIp() : phone.ip], ['Subnet Mask (masque)', phone.mask], ['Gateway (passerelle)', phone.gw], ['VLAN (utilisé)', String((phone.curVlan ? phone.curVlan() : phone.vlan) || 'aucun')]]),
+      h('h3', {}, 'Network › Advanced › VLAN'), h('div', { class: 'ews-fields yw-fields' }, h('label', { class: 'ad-f' }, h('span', {}, 'LLDP Active (le switch dit le VLAN) :'), lldp), h('label', { class: 'ad-f' }, h('span', {}, 'Internet Port VLAN ID (manuel) :'), vlan)),
+      h('h3', {}, 'Network › Advanced › Voice QoS (priorité de la voix)'), kv([['Voice QoS (RTP)', String(q.voice)], ['SIP QoS', String(q.sip)]]), msg,
       h('div', { class: 'brow' }, h('button', { class: 'ews-btn', type: 'button', onclick: async () => {
         const v = vlan.value.trim();
         if (v && !(/^\d+$/.test(v) && +v >= 1 && +v <= 4094)) { msg.textContent = 'Le VLAN est un nombre entre 1 et 4094 (ou vide).'; return; }
         phone.lldp = lldp.value === '1'; phone.vlanManual = v ? +v : null;
-        put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Le téléphone redémarre son réseau…')); await wait(1100); draw();
+        put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Rebooting network… (le téléphone redémarre son réseau)')); await wait(1100); draw();
         S.emit('yw-net-saved', { lldp: phone.lldp, vlan: phone.vlanManual });
-      } }, 'Confirmer')));
+      } }, 'Confirm')));
   }
-  const DSS_TYPES = ['N/A', 'Ligne', 'BLF', 'Numérotation rapide'];
+  const DSS_TYPES = ['N/A', 'Line', 'BLF', 'Speed Dial'];
   function dss() {
     const rows = Array.from({ length: 6 }, (_, i) => { const d = phone.dss[i] || { type: 'N/A', value: '', label: '' }; return { type: sel(DSS_TYPES.map((t) => [t, t]), d.type), value: input(d.value, { inputmode: 'numeric' }), label: input(d.label) }; });
     const msg = h('p', { class: 'ews-err' });
-    return h('div', { class: 'ews-sec' }, h('h3', {}, 'Touches › Touches programmables (DSS)'), h('p', { class: 'small' }, 'BLF = une touche qui s’allume quand un collègue est en ligne, et l’appelle d’un appui. Valeur = son numéro.'),
-      h('div', { class: 'yw-dss' }, h('b', {}, 'Touche'), h('b', {}, 'Type'), h('b', {}, 'Valeur'), h('b', {}, 'Libellé'), rows.flatMap((r, i) => [h('span', {}, `Touche ${i + 1}`), r.type, r.value, r.label])), msg,
+    return h('div', { class: 'ews-sec' }, h('h3', {}, 'DSSKey › Line Key'), h('p', { class: 'small' }, 'BLF = une touche qui s’allume quand un collègue est en ligne, et l’appelle d’un appui. Value = son numéro. Speed Dial = numérotation rapide.'),
+      h('div', { class: 'yw-dss' }, h('b', {}, 'Key'), h('b', {}, 'Type'), h('b', {}, 'Value'), h('b', {}, 'Label'), rows.flatMap((r, i) => [h('span', {}, `Line Key ${i + 1}`), r.type, r.value, r.label])), msg,
       h('div', { class: 'brow' }, h('button', { class: 'ews-btn', type: 'button', onclick: () => {
         const val = rows.map((r) => ({ type: r.type.value, value: num(r.value.value), label: r.label.value.trim() }));
-        if (val.some((d) => (d.type === 'BLF' || d.type === 'Numérotation rapide') && !d.value)) { msg.textContent = 'Une touche BLF ou de numérotation rapide a besoin d’un numéro.'; return; }
+        if (val.some((d) => (d.type === 'BLF' || d.type === 'Speed Dial') && !d.value)) { msg.textContent = 'Une touche BLF ou de numérotation rapide a besoin d’un numéro.'; return; }
         phone.dss = val; draw(); S.emit('yw-dss-saved', { dss: val }); refreshPhone();
-      } }, 'Confirmer')));
+      } }, 'Confirm')));
   }
   const FW_FILES = [`${phone.model}-96.86.0.100.rom`, 'T46U-108.86.0.45.rom', `${phone.model}-96.85.0.5.rom`];
   function settings() {
-    const url = input(phone.provUrl || '', { placeholder: 'http://…' });
+    const url = input(phone.provUrl || '', { placeholder: 'http://…', 'aria-label': 'Server URL' });
     const file = sel(FW_FILES.map((f) => [f, f]), FW_FILES[0]);
     const msg = h('p', { class: 'ews-err' }), msg2 = h('p', { class: 'ews-err' });
-    return h('div', { class: 'ews-sec' }, h('h3', {}, 'Paramètres › Provisioning automatique'), h('p', { class: 'small' }, 'L’adresse du serveur où le téléphone va chercher sa configuration tout seul.'),
-      h('label', { class: 'ad-f' }, h('span', {}, 'URL du serveur :'), url), msg,
+    return h('div', { class: 'ews-sec' }, h('h3', {}, 'Settings › Auto Provision'), h('p', { class: 'small' }, 'L’adresse du serveur où le téléphone va chercher sa configuration tout seul.'),
+      h('label', { class: 'ad-f' }, h('span', {}, 'Server URL (adresse du serveur) :'), url), msg,
       h('div', { class: 'brow' }, h('button', { class: 'ews-btn', type: 'button', onclick: async () => {
         phone.provUrl = url.value.trim();
         const ok = !!pbx.provUrl && cleanU(phone.provUrl) === cleanU(pbx.provUrl);
-        put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Le téléphone contacte le serveur de provisioning…')); await wait(1200);
+        put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Auto Provision… (le téléphone contacte le serveur)')); await wait(1200);
         if (ok) phone.provisioned = true;
-        draw(); if (!ok) put(el.querySelector('.ews-err') || el, ok ? '' : 'Échec : le serveur ne répond pas à cette adresse.');
+        draw(); if (!ok) put(el.querySelector('.ews-err') || el, ok ? '' : 'Provision failed (échec : le serveur ne répond pas à cette adresse).');
         S.emit('yw-prov', { url: phone.provUrl, ok }); refreshPhone();
-      } }, 'Provisionner maintenant')),
-      h('h3', {}, 'Paramètres › Mise à jour du firmware'), kv([['Version actuelle', phone.fw]]), h('label', { class: 'ad-f' }, h('span', {}, 'Fichier (sur ton PC) :'), file), msg2,
+      } }, 'Auto Provision Now')),
+      h('h3', {}, 'Settings › Upgrade'), kv([['Firmware Version (version actuelle)', phone.fw]]), h('label', { class: 'ad-f' }, h('span', {}, 'Select and Upgrade Firmware (fichier sur ton PC) :'), file), msg2,
       h('div', { class: 'brow' }, h('button', { class: 'ews-btn', type: 'button', onclick: async () => {
-        if (!file.value.startsWith(phone.model)) { msg2.textContent = `Fichier refusé : il est fait pour un autre modèle (ce téléphone est un ${phone.model}).`; S.emit('yw-upgrade', { ok: false, file: file.value, err: 'model' }); return; }
+        if (!file.value.startsWith(phone.model)) { msg2.textContent = `Firmware not match (fichier refusé : il est fait pour un autre modèle, ce téléphone est un ${phone.model}).`; S.emit('yw-upgrade', { ok: false, file: file.value, err: 'model' }); return; }
         const ver = file.value.replace(`${phone.model}-`, '').replace('.rom', '');
-        put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Mise à jour… NE DÉBRANCHE PAS le téléphone.')); await wait(1600);
+        put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Upgrading… Do not power off! (NE DÉBRANCHE PAS le téléphone)')); await wait(1600);
         const cmpV = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
         const older = cmpV(ver, phone.fw) < 0;
         phone.fw = ver; draw(); S.emit('yw-upgrade', { ok: true, fw: ver, older }); refreshPhone();
-      } }, 'Mettre à jour')),
-      h('h3', {}, 'Paramètres › Réinitialisation'), h('p', { class: 'small' }, 'Remet le téléphone comme sorti du carton : compte, touches, provisioning… tout est effacé.'),
+      } }, 'Upgrade')),
+      h('h3', {}, 'Settings › Configuration › Reset to Factory'), h('p', { class: 'small' }, 'Remet le téléphone comme sorti du carton : compte, touches, provisioning… tout est effacé.'),
       h('div', { class: 'brow' }, h('button', { class: 'ews-btn sec', type: 'button', onclick: () => {
         if (phone.factoryReset) phone.factoryReset(); else { phone.provisioned = false; phone.dss = []; phone.provUrl = ''; }
         logged = false; tab = 'status'; draw(); S.emit('yw-reset');
-      } }, 'Réinitialiser aux paramètres d’usine')));
+      } }, 'Reset to Factory Settings')));
   }
   const cleanU = (u) => String(u || '').trim().toLowerCase().replace(/\/+$/, '');
   let refreshPhone = () => null;
@@ -424,12 +424,12 @@ export function yealinkWeb({ S, phone, pbx, onSave = () => null }) {
     if (!logged) return put(el, head(), login());
     const u = pbx.regOf(phone);
     const body = tab === 'status'
-      ? h('div', { class: 'ews-sec' }, h('h3', {}, 'État'), kv([['Modèle', phone.model], ['Adresse MAC', phone.mac], ['Adresse IP', phone.curIp ? phone.curIp() : phone.ip], ['Firmware', phone.fw || '96.86.0.70'], ['Provisioning', phone.provisioned ? `✔ ${phone.provUrl || 'serveur Wazo'}` : '—'], ['Compte 1', u ? `✔ ${u.ext}@${phone.account.server || pbx.host} : enregistré` : '✕ non enregistré']]))
+      ? h('div', { class: 'ews-sec' }, h('h3', {}, 'Status'), kv([['Product Name (modèle)', phone.model], ['MAC Address', phone.mac], ['IPv4 Address', phone.curIp ? phone.curIp() : phone.ip], ['Firmware Version', phone.fw || '96.86.0.70'], ['Auto Provision', phone.provisioned ? `✔ ${phone.provUrl || 'serveur Wazo'}` : '—'], ['Account 1', u ? `✔ ${u.ext}@${phone.account.server || pbx.host} : Registered` : '✕ Disabled (non enregistré)']]))
       : tab === 'account' ? account()
         : tab === 'network' ? network()
           : tab === 'dss' ? dss()
             : tab === 'settings' ? settings()
-              : h('div', { class: 'ews-sec' }, h('h3', {}, 'Fonctions'), h('p', {}, 'Rien à régler ici pour cette mission.'));
+              : h('div', { class: 'ews-sec' }, h('h3', {}, { features: 'Features', directory: 'Directory', security: 'Security' }[tab]), h('p', {}, 'Rien à régler ici pour cette mission.'));
     put(el, head(), nav(), body);
   }
   draw();
@@ -442,11 +442,23 @@ export function yealinkWeb({ S, phone, pbx, onSave = () => null }) {
 //    wz-line-see { user }, wz-device-linked { user, mac }, wz-vm-saved { user }, wz-group-saved { group }, wz-group-bad,
 //    wz-incall-saved { incall }, wz-trunk-saved { ok }
 // ===================================================================================
-const WZ_NAV = [['home', '🏠', 'Tableau de bord'], ['users', '👤', 'Utilisateurs'], ['devices', '☎️', 'Appareils'], ['groups', '👥', 'Groupes d’appel'], ['incalls', '📲', 'Appels entrants'], ['ivrs', '🎙️', 'Menus vocaux'], ['schedules', '🕘', 'Horaires'], ['sounds', '🔊', 'Sons'], ['outcalls', '📤', 'Appels sortants'], ['trunks', '☁️', 'Lignes opérateur (trunks)'], ['cdr', '📊', 'Journal des appels']];
+// Menu de gauche du Portal Wazo : les vraies rubriques, dans le vrai ordre (noms relevés sur un vrai Portal).
+const WZ_NAV = [
+  [null, [['home', 'Tableau de bord']]],
+  ['Gestion utilisateurs', [['users', 'Utilisateurs'], ['lines', 'Lignes'], ['devices', 'Périphériques'], ['groups', 'Groupes d’appels'], ['vms', 'Messagerie vocales']]],
+  ['Rapports', [['cdr', 'Journaux d’appels']]],
+  ['Gestion des appels', [['numbers', 'Numéros de téléphone'], ['incalls', 'Appels entrants'], ['outcalls', 'Appels sortants'], ['schedules', 'Plages horaires'], ['trunks', 'Interconnexions']]],
+  ['Services', [['ivrs', 'SVI']]],
+  ['Sons & Musiques', [['sounds', 'Sons']]],
+];
+const WZ_ICON = { 'Gestion utilisateurs': '👥', Rapports: '📈', 'Gestion des appels': '📞', Services: '🧩', 'Sons & Musiques': '🎵' };
 const DAYS = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
 const CODECS = ['G.711 (alaw)', 'G.729', 'Opus', 'G.722'];
 const TRUNK_ERR = { dns: '● Échec : serveur introuvable', auth: '● Échec : authentification refusée' };
-const STRATS = ['Sonner tous en même temps', 'Chacun son tour (linéaire)', 'Au hasard'];
+// Valeur gardée (utilisée par les missions) › libellé affiché comme dans Wazo.
+const STRATS = [['Sonner tous en même temps', 'Tous en même temps (ring all)'], ['Chacun son tour (linéaire)', 'Linéaire (linear)'], ['Au hasard', 'Au hasard (random)']];
+const SUBS = [['voice', 'Voix', 'Permet toutes les fonctions téléphoniques de base'], ['uc', 'Communication Unifiée', 'Permet l’utilisation des applications Wazo en plus des fonctionnalités de la souscription Voix'], ['cr', 'Relation Client', 'Permet l’utilisation du Support Center en plus des capacités de la souscription UC']];
+const WIZ = [['👤', 'Utilisateur'], ['📞', 'Lignes'], ['📼', 'Messagerie vocale'], ['↪️', 'Transfert'], ['🏁', 'Finaliser']];
 const genSecret = () => Array.from({ length: 10 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join('');
 const genUser = () => Array.from({ length: 8 }, () => 'abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random() * 23)]).join('');
 
@@ -454,57 +466,129 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
   const el = h('div', { class: 'wz' });
   const main = h('div', { class: 'wz-page' });
   const navEl = h('div', { class: 'wz-nav' });
+  const closed = new Set();
   let page = 'home', cur = null, utab = 'general', form = null;
   const uById = (id) => pbx.users.find((u) => u.id === id);
+  const subUsed = (k) => pbx.users.filter((u) => (u.sub || 'uc') === k).length;
+  pbx.seats ||= { voice: subUsed('voice') + 1, uc: subUsed('uc') + 4, cr: subUsed('cr') + 1 };
   const lineState = (u) => (!u.line ? h('span', { class: 'wz-mut' }, 'pas de ligne') : pbx.lineUp(u) ? h('span', { class: 'wz-ok' }, '● Connecté') : h('span', { class: 'wz-bad' }, '● Non connecté'));
   const row = (cls, cells, onclick) => h(onclick ? 'button' : 'div', { class: 'wz-row ' + cls, type: onclick ? 'button' : null, onclick }, cells.map((c) => h('span', {}, c)));
-  const go = (p, extra) => { page = p; form = null; if (p !== 'user') cur = null; Object.assign({}, extra); S.emit('wz-page', { page: p }); draw(); };
+  const go = (p) => { page = p; form = null; if (p !== 'user') cur = null; S.emit('wz-page', { page: p }); draw(); };
   const err = () => h('p', { class: 'wz-err' });
   const field = (t, x, sub) => h('label', { class: 'wz-f' }, h('span', {}, t), x, sub ? h('small', {}, sub) : null);
+  const crumb = (...parts) => h('h2', { class: 'wz-crumb' }, parts.join(' › '));
+  const cancel = () => { form = null; draw(); };
+  // Boutons de formulaire comme dans Wazo : « ＋ CRÉER » pour un nouvel élément, « ✎ ENREGISTRER » pour une modification.
+  const btns = (save, isNew) => h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: save }, isNew ? '＋ Créer' : '✎ Enregistrer'), h('button', { class: 'wz-btn', type: 'button', onclick: cancel }, 'Annuler'));
+  // Une page « liste » de Wazo : titre, Rechercher, ＋ CRÉER, ⬇ EXPORTER, tableau, « Lignes par page ».
+  function listPage(title, { create, cls, cols, rows, empty, intro }) {
+    const q = input('', { placeholder: 'Rechercher', 'aria-label': 'Rechercher' });
+    const list = h('div', { class: 'wz-list' }, row('head ' + cls, cols), rows.length ? rows : h('div', { class: 'wz-empty' }, h('span', { class: 'wz-empty-ic' }, '🗂️'), empty));
+    q.addEventListener('input', () => { const t = q.value.toLowerCase(); list.querySelectorAll('.wz-row:not(.head)').forEach((r) => { r.style.display = r.textContent.toLowerCase().includes(t) ? '' : 'none'; }); });
+    return [crumb(title), intro ? h('p', { class: 'wz-mut' }, intro) : null,
+      h('div', { class: 'wz-tool' }, h('label', { class: 'wz-search' }, '🔍', q), h('span', { class: 'wz-acts' },
+        create ? h('button', { class: 'wz-btn link', type: 'button', onclick: create }, '＋ Créer') : null,
+        h('button', { class: 'wz-btn link', type: 'button', onclick: () => S.emit('wz-export', { page }) }, '⬇ Exporter'))),
+      list, h('p', { class: 'wz-foot' }, `Lignes par page : 25 · ${rows.length ? `1-${rows.length} sur ${rows.length}` : '0 sur 0'}`)];
+  }
+  // Un formulaire à onglets (Groupes d'appels, SVI) : les champs restent en vie quand on change d'onglet.
+  function tabbed(tabs) {
+    const secs = tabs.map(([, body]) => h('div', { class: 'wz-sec' }, body));
+    const bar = h('div', { class: 'wz-vtabs' }, tabs.map(([t], i) => h('button', { type: 'button', class: i ? '' : 'on', onclick: (e) => { secs.forEach((s, j) => { s.hidden = j !== i; }); [...bar.children].forEach((b) => b.classList.toggle('on', b === e.currentTarget)); S.emit('wz-ftab', { tab: t }); } }, t)));
+    secs.forEach((s, j) => { s.hidden = j > 0; });
+    return h('div', { class: 'wz-tabbed' }, bar, h('div', { class: 'wz-tabbody' }, secs));
+  }
 
   function home() {
-    return [h('h2', {}, 'Tableau de bord'),
-      h('div', { class: 'wz-cards' },
-        h('div', { class: 'wz-card' }, h('small', {}, 'Utilisateurs'), h('b', {}, String(pbx.users.length))),
-        h('div', { class: 'wz-card' }, h('small', {}, 'Lignes connectées'), h('b', {}, `${pbx.users.filter((u) => pbx.lineUp(u)).length} / ${pbx.users.filter((u) => u.line).length}`)),
-        h('div', { class: 'wz-card' }, h('small', {}, 'Ligne opérateur'), h('b', { class: pbx.trunkOk() ? 'wz-ok' : 'wz-bad' }, pbx.trunkOk() ? '● En service' : '● Hors service'))),
-      h('p', { class: 'wz-mut' }, `Serveur : ${pbx.host} (${pbx.ip}) · Wazo Platform 24.10`)];
+    const seat = ([k, t]) => {
+      const used = subUsed(k), max = pbx.seats[k], left = Math.max(0, max - used);
+      return h('div', { class: 'wz-card seat' }, h('div', { class: 'seat-top' }, h('b', {}, { voice: 'Voix', uc: 'UC', cr: 'CR' }[k]), h('b', {}, `${used}/${max}`)),
+        h('div', { class: 'seat-bar' }, h('i', { style: `width:${Math.min(100, Math.round((used / max) * 100))}%` })), h('small', {}, `💺 ${left ? `${left} siège${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''}` : 'Aucun siège restant'}`), t ? null : null);
+    };
+    return [crumb('Tableau de bord'), h('div', { class: 'wz-wizbtn' }, '🏠 Wizard Configuration'),
+      h('h3', { class: 'wz-link' }, 'Utilisation actuelle des sièges ›'), h('div', { class: 'wz-cards' }, SUBS.map(seat)),
+      h('h3', { class: 'wz-link' }, 'Utilisateurs ›'),
+      h('div', { class: 'wz-list' }, row('head u4', ['Prénom', 'Nom', 'Courriel public', 'Extension']),
+        [...pbx.users].sort((a, b) => a.ext - b.ext).slice(0, 8).map((u) => row('u4', [u.first, u.last, u.email || '—', String(u.ext)], () => openUser(u)))),
+      h('p', { class: 'wz-mut' }, `Stack : ${pbx.host} (${pbx.ip}) · Interconnexion : `, pbx.trunkOk() ? h('span', { class: 'wz-ok' }, '● Enregistrée') : h('span', { class: 'wz-bad' }, '● Hors service'))];
   }
+  const openUser = (u, tab = 'general') => { cur = u.id; page = 'user'; utab = tab; form = null; S.emit('wz-user-open', { user: u }); if (tab === 'line') S.emit('wz-line-see', { user: u }); draw(); };
   function users() {
-    if (form === 'add') return addUser();
-    return [h('div', { class: 'wz-h' }, h('h2', {}, 'Utilisateurs'), h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { form = 'add'; S.emit('wz-user-add'); draw(); } }, '＋ Ajouter')),
-      h('div', { class: 'wz-list' }, row('head u5', ['Nom', 'Service', 'Numéro', 'Ligne', 'Messagerie']),
-        [...pbx.users].sort((a, b) => a.ext - b.ext).map((u) => row('u5', [fullName(u) + (u.dnd ? ' 🔕' : '') + (u.fwd?.always ? ' ↪️' : ''), u.service, String(u.ext), lineState(u), u.vm ? '✔' : '—'], () => { cur = u.id; page = 'user'; utab = 'general'; S.emit('wz-user-open', { user: u }); draw(); })))];
+    if (form?.wiz) return addUser(form);
+    return listPage('Utilisateurs', { create: () => { form = { wiz: true, step: 0, d: { sub: 'uc', first: '', last: '', service: services[0], email: '', line: true, ext: '', vm: false, pin: '', fwd: '' } }; S.emit('wz-user-add'); draw(); },
+      cls: 'u5', cols: ['Prénom', 'Nom', 'Service', 'Extension', 'Ligne'], empty: 'Aucun utilisateur trouvé(e)',
+      rows: [...pbx.users].sort((a, b) => a.ext - b.ext).map((u) => row('u5', [u.first + (u.dnd ? ' 🔕' : '') + (u.fwd?.always ? ' ↪️' : ''), u.last, u.service || '—', String(u.ext), lineState(u)], () => openUser(u))) });
   }
-  function addUser() {
-    const f = { first: input(''), last: input(''), service: sel(services.map((s) => [s, s]), services[0]), ext: input('', { inputmode: 'numeric' }), line: h('input', { type: 'checkbox', checked: true }) };
-    const msg = err();
-    function save() {
-      const u = { id: `u${Date.now().toString(36)}`, first: f.first.value.trim(), last: f.last.value.trim(), service: f.service.value, ext: num(f.ext.value), vm: false, online: false };
-      if (!u.first || !u.last) { msg.textContent = 'Le prénom et le nom sont obligatoires.'; return; }
-      if (!/^\d{3,4}$/.test(u.ext)) { msg.textContent = 'Le numéro interne doit être fait de 3 ou 4 chiffres.'; return; }
-      const taken = pbx.userByExt(u.ext) || pbx.groupByExt(u.ext);
-      if (taken) { msg.textContent = `Le numéro ${u.ext} est déjà utilisé (${taken.first ? fullName(taken) : `groupe ${taken.name}`}).`; S.emit('wz-user-bad', { err: 'taken', ext: u.ext }); return; }
+  // Créer un utilisateur : 5 étapes, comme le vrai Portal (Utilisateur › Lignes › Messagerie vocale › Transfert › Finaliser).
+  function addUser(wz) {
+    const d = wz.d, msg = err();
+    const bind = (x, k, chk) => { x.addEventListener(chk ? 'change' : 'input', () => { d[k] = chk ? x.checked : x.value; }); return x; };
+    const full = (k) => subUsed(k) >= pbx.seats[k];
+    const steps = h('div', { class: 'wz-steps' }, WIZ.map(([ic, t], i) => h('div', { class: 'wz-step' + (i === wz.step ? ' on' : '') }, h('span', {}, ic), h('b', {}, t), h('small', { class: i < wz.step ? 'done' : i === wz.step ? 'now' : '' }, i < wz.step ? '✔ Terminé' : i === wz.step ? '● En cours' : 'En attente'))));
+    let body, next;
+    if (wz.step === 0) {
+      const radios = SUBS.map(([k, t, sub]) => { const r = h('input', { type: 'radio', name: 'wz-sub', checked: d.sub === k, disabled: full(k) && d.sub !== k }); r.addEventListener('change', () => { d.sub = k; draw(); }); return h('label', { class: 'wz-radio' + (full(k) ? ' off' : '') }, r, h('span', {}, h('b', {}, `${t} (${Math.max(0, pbx.seats[k] - subUsed(k))} / ${pbx.seats[k]} souscriptions restantes)`), h('small', {}, sub))); });
+      const f = { first: bind(input(d.first, { 'aria-label': 'Prénom' }), 'first'), last: bind(input(d.last, { 'aria-label': 'Nom' }), 'last'), email: bind(input(d.email, { inputmode: 'email', 'aria-label': 'Courriel' }), 'email'), service: services.length ? bind(sel(services.map((s) => [s, s]), d.service), 'service', false) : null };
+      if (f.service) f.service.addEventListener('change', () => { d.service = f.service.value; });
+      body = [h('h3', {}, 'Type de souscription'), h('div', { class: 'wz-radios' }, radios),
+        full(d.sub) ? h('div', { class: 'wz-alert' }, h('b', {}, 'ⓘ Plus de sièges restants.'), ' Veuillez contacter votre administrateur pour ajuster la limite de cette souscription.') : null,
+        h('h3', {}, 'Renseignements personnels'), h('p', { class: 'wz-mut' }, 'Les informations suivantes seront utilisées entre autres pour identifier cet utilisateur dans le répertoire téléphonique.'),
+        h('div', { class: 'wz-form' }, field('Prénom *', f.first), field('Nom', f.last), f.service ? field('Service', f.service) : null),
+        h('h3', {}, 'Authentification'), h('p', { class: 'wz-mut' }, 'Un compte est requis pour les utilisateurs qui souhaitent accéder aux applications Wazo.'), h('div', { class: 'wz-form' }, field('Courriel', f.email))];
+      next = () => {
+        if (full(d.sub)) { msg.textContent = 'Plus de sièges restants pour cette souscription : choisis-en une autre.'; S.emit('wz-user-bad', { err: 'seats' }); return false; }
+        if (!d.first.trim() || !d.last.trim()) { msg.textContent = 'Le prénom et le nom sont obligatoires.'; return false; }
+        return true;
+      };
+    } else if (wz.step === 1) {
+      const line = bind(h('input', { type: 'checkbox', checked: d.line }), 'line', true);
+      const ext = bind(input(d.ext, { inputmode: 'numeric', 'aria-label': 'Extension' }), 'ext');
+      body = [h('h3', {}, 'Lignes'), h('label', { class: 'wcheck' }, line, ' Ajouter une ligne SIP (téléphone de bureau)'), h('div', { class: 'wz-form' }, field('Extension *', ext, 'Contexte : Interne (default)'))];
+      next = () => {
+        const x = num(d.ext);
+        if (!/^\d{3,4}$/.test(x)) { msg.textContent = 'Le numéro interne doit être fait de 3 ou 4 chiffres.'; return false; }
+        const taken = pbx.userByExt(x) || pbx.groupByExt(x);
+        if (taken) { msg.textContent = `Le numéro ${x} est déjà utilisé (${taken.first ? fullName(taken) : `groupe ${taken.name}`}).`; S.emit('wz-user-bad', { err: 'taken', ext: x }); return false; }
+        return true;
+      };
+    } else if (wz.step === 2) {
+      const on = bind(h('input', { type: 'checkbox', checked: d.vm }), 'vm', true);
+      const pin = bind(input(d.pin, { inputmode: 'numeric', 'aria-label': 'Mot de passe' }), 'pin');
+      body = [h('h3', {}, 'Messagerie vocale'), h('label', { class: 'wcheck' }, on, ' Activer la messagerie vocale'), h('div', { class: 'wz-form' }, field('Mot de passe (4 chiffres)', pin, 'Facultatif maintenant : tu pourras l’activer plus tard sur la fiche.'))];
+      next = () => { if (d.vm && !/^\d{4}$/.test(String(d.pin).trim())) { msg.textContent = 'Le code secret doit faire 4 chiffres.'; return false; } return true; };
+    } else if (wz.step === 3) {
+      const fw = bind(input(d.fwd, { inputmode: 'numeric', 'aria-label': 'Renvoi inconditionnel' }), 'fwd');
+      body = [h('h3', {}, 'Transfert'), h('p', { class: 'wz-mut' }, 'Facultatif. Laisse vide pour « pas de renvoi ».'), h('div', { class: 'wz-form' }, field('Renvoi inconditionnel', fw, 'Chiffres, *, # et un + au début seulement.'))];
+      next = () => { const x = num(d.fwd); if (x && !/^\d{2,10}$/.test(x)) { msg.textContent = 'Un renvoi doit être un numéro (chiffres seulement).'; return false; } if (x && x === num(d.ext)) { msg.textContent = 'On ne peut pas renvoyer un poste vers lui-même.'; return false; } return true; };
+    } else {
+      body = [h('h3', {}, 'Finaliser'), h('div', { class: 'wz-kv' }, ...[['Souscription', SUBS.find(([k]) => k === d.sub)[1]], ['Prénom', d.first], ['Nom', d.last], ['Service', d.service || '—'], ['Extension', num(d.ext)], ['Ligne', d.line ? 'SIP' : 'aucune'], ['Messagerie vocale', d.vm ? 'activée' : 'non'], ['Renvoi', num(d.fwd) || '—']].flatMap(([k, x]) => [h('span', {}, k), h('b', {}, String(x))]))];
+    }
+    const last = wz.step === WIZ.length - 1;
+    const create = () => {
+      const u = { id: `u${Date.now().toString(36)}`, first: d.first.trim(), last: d.last.trim(), service: d.service, email: d.email.trim().toLowerCase() || undefined, ext: num(d.ext), sub: d.sub, vm: !!d.vm, pin: d.vm ? String(d.pin).trim() : '', online: false };
       const bad = validate.user?.(u);
       if (bad) { msg.textContent = bad; S.emit('wz-user-bad', { err: bad }); return; }
-      if (f.line.checked) u.line = { user: genUser(), secret: genSecret(), device: null };
+      if (d.line) u.line = { user: genUser(), secret: genSecret(), device: null };
+      if (num(d.fwd)) u.fwd = { always: num(d.fwd), busy: '', noanswer: '' };
       pbx.users.push(u);
-      cur = u.id; page = 'user'; utab = u.line ? 'line' : 'general'; form = null;
+      form = null;
       S.emit('wz-user-created', { user: u });
-      draw();
-    }
-    return [h('h2', {}, 'Ajouter un utilisateur'),
-      h('div', { class: 'wz-form' }, field('Prénom', f.first), field('Nom', f.last), field('Service', f.service), field('Numéro interne', f.ext, 'Contexte : Interne (default)'),
-        h('label', { class: 'wcheck' }, f.line, ' Créer une ligne SIP pour cet utilisateur')), msg,
-      h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: save }, 'Enregistrer'), h('button', { class: 'wz-btn', type: 'button', onclick: () => { form = null; draw(); } }, 'Annuler'))];
+      if (u.vm) S.emit('wz-vm-saved', { user: u });
+      if (u.fwd) S.emit('wz-fwd-saved', { user: u, fwd: u.fwd, dnd: false });
+      openUser(u, u.line ? 'line' : 'general');
+    };
+    return [crumb('Créer un utilisateur'), h('div', { class: 'wz-wiz' }, steps, h('div', { class: 'wz-sec' }, body, msg,
+      h('div', { class: 'brow' }, wz.step ? h('button', { class: 'wz-btn', type: 'button', onclick: () => { wz.step--; draw(); } }, '‹ Précédent') : null,
+        last ? h('button', { class: 'wz-btn primary', type: 'button', onclick: create }, '＋ Créer') : h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { if (next()) { wz.step++; S.emit('wz-wiz-step', { step: wz.step }); draw(); } } }, 'Suivant ›'),
+        h('button', { class: 'wz-btn', type: 'button', onclick: cancel }, 'Annuler'))))];
   }
   function user() {
     const u = uById(cur);
     if (!u) return users();
-    const tabs = h('div', { class: 'wz-tabs' }, [['general', 'Général'], ['line', 'Ligne'], ['vm', 'Messagerie'], ['fwd', 'Renvois']].map(([k, t]) => h('button', { type: 'button', class: k === utab ? 'on' : '', onclick: () => { utab = k; if (k === 'line') S.emit('wz-line-see', { user: u }); S.emit('wz-utab', { tab: k, user: u }); draw(); } }, t)));
+    const tabs = h('div', { class: 'wz-tabs' }, [['general', 'Général'], ['line', 'Lignes'], ['vm', 'Messagerie vocale'], ['fwd', 'Renvois']].map(([k, t]) => h('button', { type: 'button', class: k === utab ? 'on' : '', onclick: () => { utab = k; if (k === 'line') S.emit('wz-line-see', { user: u }); S.emit('wz-utab', { tab: k, user: u }); draw(); } }, t)));
     let body;
     if (utab === 'general') {
-      const ext = input(String(u.ext), { inputmode: 'numeric', 'aria-label': 'Numéro interne' });
+      const ext = input(String(u.ext), { inputmode: 'numeric', 'aria-label': 'Extension' });
       const svc = services.length ? sel(services.map((s) => [s, s]), u.service) : null;
       const msg = err();
       const saveGen = () => {
@@ -516,16 +600,16 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
         if (bad) { msg.textContent = bad; S.emit('wz-user-bad', { err: bad }); return; }
         const old = u.ext; u.ext = x; u.service = s; S.emit('wz-user-saved', { user: u, old }); draw();
       };
-      body = [h('div', { class: 'wz-kv' }, ...[['Prénom', u.first], ['Nom', u.last]].flatMap(([k, x]) => [h('span', {}, k), h('b', {}, String(x))])),
-      h('div', { class: 'wz-form' }, svc ? field('Service', svc) : null, field('Numéro interne', ext, 'Contexte : Interne (default)')), msg,
-      h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: saveGen }, 'Enregistrer'), h('button', { class: 'wz-btn danger', type: 'button', onclick: () => {
-        put(main, h('h2', {}, `Supprimer ${fullName(u)} ?`), h('p', {}, 'Sa ligne SIP est supprimée et son téléphone est libéré. Ses messages vocaux sont effacés.'),
-          h('div', { class: 'brow' }, h('button', { class: 'wz-btn danger', type: 'button', onclick: () => {
-            pbx.users.splice(pbx.users.indexOf(u), 1);
-            pbx.groups.forEach((g) => { g.members = g.members.filter((id) => id !== u.id); if (g.fallback === `vm:${u.id}`) g.fallback = ''; });
-            cur = null; page = 'users'; draw(); S.emit('wz-user-deleted', { user: u });
-          } }, 'Oui, supprimer'), h('button', { class: 'wz-btn', type: 'button', onclick: () => draw() }, 'Annuler')));
-      } }, '🗑 Supprimer l’utilisateur'))];
+      body = [h('div', { class: 'wz-kv' }, ...[['Prénom', u.first], ['Nom', u.last], ['Souscription', SUBS.find(([k]) => k === (u.sub || 'uc'))[1]]].flatMap(([k, x]) => [h('span', {}, k), h('b', {}, String(x))])),
+        h('div', { class: 'wz-form' }, svc ? field('Service', svc) : null, field('Extension', ext, 'Contexte : Interne (default)')), msg,
+        h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: saveGen }, '✎ Enregistrer'), h('button', { class: 'wz-btn danger', type: 'button', onclick: () => {
+          put(main, crumb('Utilisateurs', fullName(u)), h('p', {}, h('b', {}, `Supprimer ${fullName(u)} ?`)), h('p', {}, 'Sa ligne SIP est supprimée et son téléphone est libéré. Ses messages vocaux sont effacés.'),
+            h('div', { class: 'brow' }, h('button', { class: 'wz-btn danger', type: 'button', onclick: () => {
+              pbx.users.splice(pbx.users.indexOf(u), 1);
+              pbx.groups.forEach((g) => { g.members = g.members.filter((id) => id !== u.id); if (g.fallback === `vm:${u.id}`) g.fallback = ''; });
+              cur = null; page = 'users'; draw(); S.emit('wz-user-deleted', { user: u });
+            } }, 'Oui, supprimer'), h('button', { class: 'wz-btn', type: 'button', onclick: () => draw() }, 'Annuler')));
+        } }, '🗑 Supprimer l’utilisateur'))];
     } else if (utab === 'line') {
       if (!u.line) body = h('p', {}, 'Cet utilisateur n’a pas de ligne.');
       else {
@@ -533,72 +617,93 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
         const pw = h('code', {}, '••••••••••');
         const devs = pbx.devices.filter((d) => !pbx.users.some((x) => x !== u && x.line?.device === d.mac));
         const dsel = sel([['', '— aucun —'], ...devs.map((d) => [d.mac, `${d.mac} (${d.model})`])], u.line.device || '');
-        const msg = err();
         body = [h('div', { class: 'wz-kv' },
-          h('span', {}, 'Protocole'), h('b', {}, 'SIP'), h('span', {}, 'Numéro'), h('b', {}, String(u.ext)),
+          h('span', {}, 'Protocole'), h('b', {}, 'SIP'), h('span', {}, 'Extension'), h('b', {}, String(u.ext)),
           h('span', {}, 'Nom d’utilisateur'), h('code', {}, u.line.user),
           h('span', {}, 'Mot de passe'), h('span', {}, pw, ' ', h('button', { class: 'wz-btn sm', type: 'button', onclick: (e) => { shown = !shown; pw.textContent = shown ? u.line.secret : '••••••••••'; e.target.textContent = shown ? '🙈' : '👁'; if (shown) S.emit('wz-secret-see', { user: u }); } }, '👁')),
           h('span', {}, 'Serveur'), h('code', {}, pbx.host),
           h('span', {}, 'État'), lineState(u)),
-        h('h3', {}, 'Appareil (téléphone)'), field('Adresse MAC du téléphone', dsel, 'Wazo envoie alors toute la configuration au téléphone (provisioning).'), msg,
-        h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { u.line.device = dsel.value || null; S.emit('wz-device-linked', { user: u, mac: u.line.device }); draw(); } }, 'Enregistrer'))];
+        h('h3', {}, 'Périphérique'), field('Périphérique (adresse MAC)', dsel, 'Wazo envoie alors toute la configuration au téléphone (provisioning). Compte 5 à 7 minutes, ou redémarre le poste.'),
+        h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { u.line.device = dsel.value || null; S.emit('wz-device-linked', { user: u, mac: u.line.device }); draw(); } }, '✎ Enregistrer'))];
       }
     } else if (utab === 'vm') {
       const on = h('input', { type: 'checkbox', checked: u.vm });
       const pin = input(u.pin || '', { inputmode: 'numeric', 'aria-label': 'Code' });
       const msg = err();
-      body = [h('label', { class: 'wcheck' }, on, ' Activer la messagerie vocale'), field('Numéro de messagerie', h('code', {}, String(u.ext))), field('Code secret (4 chiffres)', pin), msg,
+      body = [h('label', { class: 'wcheck' }, on, ' Activer la messagerie vocale'), field('Numéro de boîte de messagerie', h('code', {}, String(u.ext))), field('Mot de passe (4 chiffres)', pin), msg,
         h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => {
           if (on.checked && !/^\d{4}$/.test(pin.value.trim())) { msg.textContent = 'Le code secret doit faire 4 chiffres.'; return; }
           u.vm = on.checked; u.pin = pin.value.trim(); S.emit('wz-vm-saved', { user: u }); draw();
-        } }, 'Enregistrer'))];
+        } }, '✎ Enregistrer'))];
     } else {
       const fw = u.fwd || {};
-      const f = { always: input(fw.always || '', { inputmode: 'numeric' }), busy: input(fw.busy || '', { inputmode: 'numeric' }), noanswer: input(fw.noanswer || '', { inputmode: 'numeric' }), dnd: h('input', { type: 'checkbox', checked: !!u.dnd }) };
+      const f = { always: input(fw.always || '', { inputmode: 'numeric', 'aria-label': 'Inconditionnel' }), busy: input(fw.busy || '', { inputmode: 'numeric', 'aria-label': 'Sur occupation' }), noanswer: input(fw.noanswer || '', { inputmode: 'numeric', 'aria-label': 'Sur non-réponse' }), dnd: h('input', { type: 'checkbox', checked: !!u.dnd }) };
       const msg = err();
       body = [h('p', {}, 'Renvoyer les appels de cet utilisateur vers un autre numéro. Laisse vide pour « pas de renvoi ».'),
-        h('div', { class: 'wz-form' }, field('Renvoi immédiat (toujours)', f.always, 'Le téléphone ne sonne plus du tout : tout part vers ce numéro.'), field('Renvoi si occupé', f.busy), field('Renvoi si pas de réponse', f.noanswer)),
+        h('div', { class: 'wz-form' }, field('Renvoi inconditionnel', f.always, 'Le téléphone ne sonne plus du tout : tout part vers ce numéro.'), field('Renvoi sur occupation', f.busy), field('Renvoi sur non-réponse', f.noanswer, 'Le délai avant la non-réponse se règle dans « Services Voix ».')),
         h('label', { class: 'wcheck' }, f.dnd, ' Ne pas déranger (le téléphone ne sonne plus)'), msg,
         h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => {
           const val = { always: num(f.always.value), busy: num(f.busy.value), noanswer: num(f.noanswer.value) };
           if (Object.values(val).some((x) => x && !/^\d{2,10}$/.test(x))) { msg.textContent = 'Un renvoi doit être un numéro (chiffres seulement).'; return; }
           if (Object.values(val).includes(String(u.ext))) { msg.textContent = 'On ne peut pas renvoyer un poste vers lui-même.'; return; }
           u.fwd = val; u.dnd = f.dnd.checked; S.emit('wz-fwd-saved', { user: u, fwd: val, dnd: u.dnd }); draw();
-        } }, 'Enregistrer'))];
+        } }, '✎ Enregistrer'))];
     }
-    return [h('div', { class: 'wz-h' }, h('button', { class: 'wz-btn', type: 'button', onclick: () => go('users') }, '‹ Utilisateurs'), h('h2', {}, `${fullName(u)} · ${u.ext}`)), tabs, h('div', { class: 'wz-sec' }, body)];
+    return [h('div', { class: 'wz-h' }, h('button', { class: 'wz-btn', type: 'button', onclick: () => go('users') }, '‹ Utilisateurs'), crumb(`${fullName(u)} (${u.ext})`)), tabs, h('div', { class: 'wz-sec' }, body)];
   }
+  function lines() {
+    const withLine = pbx.users.filter((u) => u.line).sort((a, b) => a.ext - b.ext);
+    return listPage('Lignes', { cls: 'u5', cols: ['Protocole', 'Nom', 'Extension', 'Utilisateur lié', 'Périphérique lié'], empty: 'Aucune ligne trouvée',
+      intro: 'Le Portal génère les réglages avancés des lignes : on ne les modifie pas à la main.',
+      rows: withLine.map((u) => row('u5', ['SIP', h('code', {}, u.line.user), String(u.ext), fullName(u), u.line.device ? h('span', { class: 'wz-link' }, 'Appareil ↗') : '—'], () => openUser(u, 'line'))) });
+  }
+  // Les 4 états d'un périphérique, comme dans Wazo.
+  const devState = (d) => {
+    if (d.corrupt) return h('span', { class: 'wz-bad' }, '✖ Corrompu');
+    const u = pbx.users.find((x) => x.line?.device === d.mac);
+    if (!u) return h('span', { class: 'wz-info' }, 'ⓘ Autoprov');
+    return pbx.lineUp(u) ? h('span', { class: 'wz-ok' }, '✔ Configuré') : h('span', { class: 'wz-bad' }, '✖ Pas configuré');
+  };
   function devices() {
-    return [h('h2', {}, 'Appareils'), h('p', { class: 'wz-mut' }, 'Les téléphones qui se sont présentés au serveur.'), pbx.provUrl ? h('p', {}, 'URL de provisioning (à donner aux téléphones) : ', h('code', {}, pbx.provUrl)) : null,
-      h('div', { class: 'wz-list' }, row('head u5', ['Adresse MAC', 'Modèle', 'Firmware', 'Associé à', 'État']),
-        pbx.devices.map((d) => { const u = pbx.users.find((x) => x.line?.device === d.mac); return row('u5', [h('code', {}, d.mac), d.model, d.fw || '96.86.0.70', u ? fullName(u) : '—', u && pbx.lineUp(u) ? h('span', { class: 'wz-ok' }, '● Connecté') : h('span', { class: 'wz-bad' }, '● Non connecté')]); }))];
+    return [...listPage('Périphériques', { cls: 'u6', cols: ['Statut', 'Adresse IP', 'MAC', 'Greffon', 'Modèle', 'Version'], empty: 'Aucun périphérique trouvé',
+      rows: pbx.devices.map((d) => { const u = pbx.users.find((x) => x.line?.device === d.mac); return row('u6', [devState(d), d.ip || '—', h('code', {}, d.mac), 'wazo-yealink-v87', d.model, d.fw || '96.86.0.70'], u ? () => openUser(u, 'line') : null); }) }),
+      h('p', { class: 'wz-legend' }, h('span', { class: 'wz-ok' }, '✔ Configuré'), h('span', { class: 'wz-info' }, 'ⓘ Autoprov'), h('span', { class: 'wz-bad' }, '✖ Pas configuré'), h('span', { class: 'wz-bad' }, '✖ Corrompu')),
+      pbx.provUrl ? h('p', {}, 'URL de provisioning (à donner aux téléphones) : ', h('code', {}, pbx.provUrl)) : null];
+  }
+  function vms() {
+    return listPage('Messagerie vocales', { cls: 'u3', cols: ['Nom', 'Numéro de boîte de messagerie', 'Courriel'], empty: 'Aucune messagerie vocale trouvée',
+      rows: pbx.users.filter((u) => u.vm).sort((a, b) => a.ext - b.ext).map((u) => row('u3', [fullName(u), String(u.ext), u.email || '—'], () => openUser(u, 'vm'))) });
+  }
+  function numbers() {
+    return [...listPage('Numéros de téléphone', { cls: 'u4', cols: ['Numéro', 'Nom d’identification de l’appelant', 'Principal', 'Partagé'], empty: 'Aucun numéro trouvé',
+      intro: 'Configurer les numéros de téléphone : les numéros publics (SDA) que l’opérateur a donnés à l’entreprise.',
+      rows: pbx.dids.map((d, i) => row('u4', [d, i ? '—' : 'Standard', i ? '—' : '✔', '—'])) })];
   }
   function groups() {
     if (form) return groupForm(form === 'add' ? null : form);
-    return [h('div', { class: 'wz-h' }, h('h2', {}, 'Groupes d’appel'), h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { form = 'add'; S.emit('wz-group-add'); draw(); } }, '＋ Ajouter')),
-      h('p', { class: 'wz-mut' }, 'Un groupe = un numéro qui fait sonner plusieurs personnes.'),
-      h('div', { class: 'wz-list' }, row('head u4', ['Nom', 'Numéro', 'Membres', 'Si personne ne répond']),
-        pbx.groups.length ? pbx.groups.map((g) => row('u4', [g.name, String(g.ext), g.members.map((id) => uById(id)?.first).join(', ') || '—', fbLabel(g.fallback)], () => { form = g; draw(); })) : h('div', { class: 'wz-empty' }, 'Aucun groupe.'))];
+    return listPage('Groupes d’appels', { create: () => { form = 'add'; S.emit('wz-group-add'); draw(); }, cls: 'u4', cols: ['Nom affiché', 'Extension', 'Membres', 'Si personne ne répond'], empty: 'Aucun groupe d’appels trouvé(e)',
+      intro: 'Un groupe = un numéro qui fait sonner plusieurs personnes.',
+      rows: pbx.groups.map((g) => row('u4', [g.name, `interne : ${g.ext}`, g.members.map((id) => uById(id)?.first).join(', ') || '—', fbLabel(g.fallback)], () => { form = g; draw(); })) });
   }
   const fbLabel = (fb) => pbx.destLabel(fb);
   // Toutes les destinations possibles d'un appel (pour les listes déroulantes).
   const destOpts = ({ none = true, users = true } = {}) => [
     ...(none ? [['', 'Raccrocher']] : []),
     ...pbx.groups.map((g) => [`group:${g.ext}`, `Groupe ${g.name} (${g.ext})`]),
-    ...pbx.ivrs.map((m) => [`ivr:${m.ext}`, `Menu vocal ${m.name} (${m.ext})`]),
+    ...pbx.ivrs.map((m) => [`ivr:${m.ext}`, `SVI ${m.name} (${m.ext})`]),
     ...(users ? pbx.users.slice().sort((a, b) => a.ext - b.ext).map((u) => [`user:${u.id}`, `Utilisateur ${fullName(u)} (${u.ext})`]) : []),
     ...pbx.users.filter((u) => u.vm).map((u) => [`vm:${u.id}`, `Messagerie de ${fullName(u)}`]),
-    ...pbx.sounds.map((s) => [`sound:${s}`, `Message « ${s} », puis raccrocher`]),
+    ...pbx.sounds.map((s) => [`sound:${s}`, `Son « ${s} », puis raccrocher`]),
   ];
   function groupForm(g) {
-    const f = { name: input(g?.name || ''), ext: input(g ? String(g.ext) : '', { inputmode: 'numeric' }), strategy: sel(STRATS.map((s) => [s, s]), g?.strategy || STRATS[0]), ring: input(String(g?.ring || 20), { inputmode: 'numeric' }),
+    const f = { name: input(g?.name || '', { 'aria-label': 'Label' }), ext: input(g ? String(g.ext) : '', { inputmode: 'numeric', 'aria-label': 'Extension de groupe' }), strategy: sel(STRATS, g?.strategy || STRATS[0][0]), ring: input(String(g?.ring || 20), { inputmode: 'numeric' }),
       fallback: sel(destOpts().filter(([d]) => d !== `group:${g?.ext}`), g?.fallback || '') };
     const checks = pbx.users.slice().sort((a, b) => a.ext - b.ext).map((u) => ({ u, c: h('input', { type: 'checkbox', checked: !!g?.members.includes(u.id) }) }));
     const msg = err();
     function save() {
       const val = { name: f.name.value.trim(), ext: num(f.ext.value), strategy: f.strategy.value, ring: +f.ring.value || 20, members: checks.filter((x) => x.c.checked).map((x) => x.u.id), fallback: f.fallback.value };
-      if (!val.name) { msg.textContent = 'Donne un nom au groupe.'; return; }
-      if (!/^\d{3,4}$/.test(val.ext)) { msg.textContent = 'Le numéro doit être fait de 3 ou 4 chiffres.'; return; }
+      if (!val.name) { msg.textContent = 'Donne un nom (Label) au groupe.'; return; }
+      if (!/^\d{3,4}$/.test(val.ext)) { msg.textContent = 'L’extension de groupe doit être faite de 3 ou 4 chiffres (onglet Extensions).'; return; }
       const taken = pbx.userByExt(val.ext) || pbx.groups.find((x) => x !== g && String(x.ext) === val.ext);
       if (taken) { msg.textContent = `Le numéro ${val.ext} est déjà utilisé (${taken.first ? fullName(taken) : `groupe ${taken.name}`}).`; S.emit('wz-group-bad', { err: 'taken' }); return; }
       const bad = validate.group?.(val);
@@ -608,62 +713,65 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
       form = null; draw();
       S.emit('wz-group-saved', { group: saved });
     }
-    return [h('h2', {}, g ? `Groupe « ${g.name} »` : 'Ajouter un groupe d’appel'),
-      h('div', { class: 'wz-form' }, field('Nom', f.name), field('Numéro', f.ext), field('Stratégie de sonnerie', f.strategy), field('Durée de sonnerie (secondes)', f.ring)),
-      h('h3', {}, 'Membres'), h('div', { class: 'wz-checks' }, checks.map(({ u, c }) => h('label', { class: 'wcheck' }, c, ` ${fullName(u)} · ${u.service} · ${u.ext}`))),
-      h('h3', {}, 'Si personne ne répond'), field('Destination', f.fallback, 'Seules les messageries ACTIVÉES apparaissent ici.'), msg,
-      h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: save }, 'Enregistrer'), h('button', { class: 'wz-btn', type: 'button', onclick: () => { form = null; draw(); } }, 'Annuler'))];
+    return [crumb(g ? `Modifier le groupe d’appel « ${g.name} »` : 'Créer un groupe d’appel'), tabbed([
+      ['Général', [h('p', { class: 'wz-mut' }, 'Informations minimales pour que ce groupe d’appel reçoive des appels téléphoniques.'),
+        h('div', { class: 'wz-form' }, field('Label *', f.name, 'Un nom simple et lisible pour identifier cette ressource'), field('Stratégie de sonnerie', f.strategy), field('Durée de sonnerie (secondes)', f.ring), field('Si personne ne répond', f.fallback, 'Seules les messageries ACTIVÉES apparaissent ici.'))]],
+      ['Utilisateurs', [h('p', { class: 'wz-mut' }, 'Les membres du groupe : leur téléphone sonne quand on appelle le groupe.'), h('div', { class: 'wz-checks' }, checks.map(({ u, c }) => h('label', { class: 'wcheck' }, c, ` ${fullName(u)} · ${u.service} · ${u.ext}`)))]],
+      ['Extensions', [h('div', { class: 'wz-form' }, field('Extension de groupe', f.ext, 'Extension à saisir pour atteindre ce groupe d’appels'))]],
+    ]), msg, btns(save, !g)];
   }
   const destLabel = (d) => pbx.destLabel(d);
   function incalls() {
     if (form) return incallForm(form === 'add' ? null : form);
-    return [h('div', { class: 'wz-h' }, h('h2', {}, 'Appels entrants'), h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { form = 'add'; S.emit('wz-incall-add'); draw(); } }, '＋ Ajouter')),
-      h('p', { class: 'wz-mut' }, 'Pour chaque numéro public (SDA), où envoyer l’appel quand il arrive de l’extérieur.'),
-      h('div', { class: 'wz-list' }, row('head u3', ['Numéro public (SDA)', 'Destination', 'Horaire']),
-        pbx.incalls.length ? pbx.incalls.map((i) => row('u3', [i.did, destLabel(i.dest), i.schedule || '— (toujours ouvert)'], () => { form = i; S.emit('wz-incall-open', { incall: i }); draw(); })) : h('div', { class: 'wz-empty' }, 'Aucun appel entrant.'))];
+    return listPage('Appels entrants', { create: () => { form = 'add'; S.emit('wz-incall-add'); draw(); }, cls: 'u3', cols: ['Extension (SDA)', 'Destination', 'Plage horaire'], empty: 'Aucun appel entrant trouvé(e)',
+      intro: 'Pour chaque numéro public (SDA), où envoyer l’appel quand il arrive de l’extérieur.',
+      rows: pbx.incalls.map((i) => row('u3', [i.did, destLabel(i.dest), i.schedule || '— (toujours ouvert)'], () => { form = i; S.emit('wz-incall-open', { incall: i }); draw(); })) });
   }
   function incallForm(i) {
     const used = pbx.incalls.filter((x) => x !== i).map((x) => num(x.did));
     const did = sel(pbx.dids.filter((d) => !used.includes(num(d))).map((d) => [d, d]), i?.did || '');
     const dest = sel(destOpts({ none: false }), i?.dest || '');
-    const sched = sel([['', '— aucun (toujours ouvert)'], ...pbx.schedules.map((s) => [s.name, s.name])], i?.schedule || '');
+    const pre = sel([['', '—'], ...pbx.sounds.map((s) => [s, s])], i?.pre || '');
+    const sched = sel([['', '— aucune (toujours ouvert)'], ...pbx.schedules.map((s) => [s.name, s.name])], i?.schedule || '');
+    const fmt = h('div', { class: 'wz-radios row' }, h('label', { class: 'wcheck' }, h('input', { type: 'radio', name: 'wz-fmt', checked: true }), ' Numéro'), h('label', { class: 'wcheck' }, h('input', { type: 'radio', name: 'wz-fmt', disabled: true }), ' Dial Pattern'));
     const msg = err();
     function save() {
       if (!did.value) { msg.textContent = 'Choisis un numéro.'; return; }
-      const val = { did: did.value, dest: dest.value, schedule: sched.value || null };
+      const val = { did: did.value, dest: dest.value, schedule: sched.value || null, pre: pre.value || null };
       const bad = validate.incall?.(val);
       if (bad) { msg.textContent = bad; return; }
       if (i) Object.assign(i, val); else pbx.incalls.push(val);
       form = null; draw();
       S.emit('wz-incall-saved', { incall: i || val });
     }
-    return [h('h2', {}, i ? 'Modifier l’appel entrant' : 'Ajouter un appel entrant'),
-      h('div', { class: 'wz-form' }, field('Numéro public (SDA)', did, 'Les numéros que l’opérateur nous a donnés.'), field('Destination', dest), field('Horaire', sched, 'En dehors de l’horaire, l’appel va à la destination « fermé » de l’horaire.')), msg,
-      h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: save }, 'Enregistrer'), h('button', { class: 'wz-btn', type: 'button', onclick: () => { form = null; draw(); } }, 'Annuler'))];
+    return [crumb(i ? 'Modifier un appel entrant' : 'Créer un appel entrant'), h('p', { class: 'wz-mut' }, 'Les appels entrants sont traités en fonction de la configuration d’appel.'),
+      h('div', { class: 'wz-form' }, field('Format d’extension *', fmt), field('Extension *', did, 'Les numéros publics (SDA) que l’opérateur nous a donnés.'), field('Destination *', dest), field('Pré-décroché', pre, 'Le fichier son à jouer avant de rediriger l’appelant vers la destination'), field('Plage horaire', sched, 'En dehors des périodes d’ouverture, l’appel va à la « destination hors périodes d’ouverture » de la plage.')), msg,
+      btns(save, !i)];
   }
   function trunks() {
     const t = pbx.trunk;
     if (form === 'trunk') {
       t.codecs ||= ['G.711 (alaw)', 'G.729'];
-      const f = { host: input(t.host), user: input(t.user), secret: input(t.secret, { type: 'password' }), cid: sel([['', '— celui de l’opérateur'], ...pbx.dids.map((d) => [d, d])], t.callerid || '') };
+      const f = { host: input(t.host, { 'aria-label': 'server_uri' }), user: input(t.user, { 'aria-label': 'username' }), secret: input(t.secret, { type: 'password', 'aria-label': 'password' }), cid: sel([['', '— celui de l’opérateur'], ...pbx.dids.map((d) => [d, d])], t.callerid || '') };
       const cod = CODECS.map((c) => ({ c, box: h('input', { type: 'checkbox', checked: t.codecs.includes(c) }) }));
       const first = sel(CODECS.map((c) => [c, c]), t.codecs[0]);
       const msg = err();
-      return [h('h2', {}, `Ligne opérateur « ${t.name} »`),
-        h('div', { class: 'wz-form' }, field('Serveur de l’opérateur', f.host), field('Identifiant', f.user), field('Mot de passe', f.secret), field('Numéro présenté', f.cid, 'Le numéro que voient les personnes qu’on appelle.')),
-        h('h3', {}, 'Codecs (langues de la voix)'), h('div', { class: 'wz-checks' }, cod.map(({ c, box }) => h('label', { class: 'wcheck' }, box, ` ${c}`))), field('Codec préféré', first), msg,
+      return [crumb('Interconnexions', t.name),
+        h('h3', {}, 'Registration'), h('div', { class: 'wz-form' }, field('Serveur de l’opérateur (server_uri)', f.host), field('Identifiant (username)', f.user), field('Mot de passe (password)', f.secret)),
+        h('h3', {}, 'Endpoint'), h('div', { class: 'wz-form' }, field('Numéro présenté (callerid)', f.cid, 'Le numéro que voient les personnes qu’on appelle.')),
+        h('p', { class: 'wz-mut' }, 'Codecs (allow) : la « langue » de la voix. Liste courte, identique à celle de l’opérateur.'), h('div', { class: 'wz-checks' }, cod.map(({ c, box }) => h('label', { class: 'wcheck' }, box, ` ${c}`))), field('Codec préféré', first), msg,
         h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: async () => {
           const codecs = cod.filter((x) => x.box.checked).map((x) => x.c);
           if (!codecs.length) { msg.textContent = 'Il faut au moins un codec.'; return; }
           if (!codecs.includes(first.value)) { msg.textContent = 'Le codec préféré doit être coché.'; return; }
           Object.assign(t, { host: f.host.value.trim(), user: f.user.value.trim(), secret: f.secret.value, callerid: f.cid.value, codecs: [first.value, ...codecs.filter((c) => c !== first.value)] });
-          put(main, h('p', { class: 'wz-mut' }, '⏳ Connexion à l’opérateur…')); await wait(1000);
+          put(main, h('p', { class: 'wz-mut' }, '⏳ Enregistrement auprès de l’opérateur (Registration)…')); await wait(1000);
           form = null; draw(); S.emit('wz-trunk-saved', { ok: pbx.trunkOk(), state: pbx.trunkState(), trunk: t });
-        } }, 'Enregistrer'), h('button', { class: 'wz-btn', type: 'button', onclick: () => { form = null; draw(); } }, 'Annuler'))];
+        } }, '✎ Enregistrer'), h('button', { class: 'wz-btn', type: 'button', onclick: cancel }, 'Annuler'))];
     }
-    return [h('h2', {}, 'Lignes opérateur (trunks)'), h('p', { class: 'wz-mut' }, 'La « ligne » qui relie Wazo à l’opérateur, pour appeler l’extérieur.'),
-      h('div', { class: 'wz-list' }, row('head u4', ['Nom', 'Serveur', 'Identifiant', 'État']),
-        row('u4', [t.name, t.host, t.user, pbx.trunkOk() ? h('span', { class: 'wz-ok' }, '● Enregistré') : h('span', { class: 'wz-bad' }, TRUNK_ERR[pbx.trunkState()])], () => { form = 'trunk'; S.emit('wz-trunk-open'); draw(); })),
+    return [...listPage('Interconnexions', { cls: 'u4', cols: ['Nom', 'Serveur', 'Identifiant', 'État'], empty: 'Aucune interconnexion trouvée',
+      intro: 'L’interconnexion (le « trunk ») relie Wazo à l’opérateur, pour appeler l’extérieur et recevoir les appels.',
+      rows: [row('u4', [t.name, t.host, t.user, pbx.trunkOk() ? h('span', { class: 'wz-ok' }, '● Enregistré') : h('span', { class: 'wz-bad' }, TRUNK_ERR[pbx.trunkState()])], () => { form = 'trunk'; S.emit('wz-trunk-open'); draw(); })] }),
       pbx.trunkOk() ? null : h('p', { class: 'wz-mut' }, pbx.trunkState() === 'dns' ? `Wazo n’arrive pas à joindre « ${t.host} » : le nom n’existe pas, ou le serveur est injoignable.` : 'L’opérateur répond « 403 Forbidden » : il refuse l’identifiant ou le mot de passe.'),
       h('p', { class: 'wz-mut' }, `Numéro présenté : ${t.callerid || 'celui de l’opérateur'} · Codecs : ${(t.codecs || ['G.711 (alaw)', 'G.729']).join(', ')}`)];
   }
@@ -671,38 +779,38 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
   function outcalls() {
     const o = pbx.out;
     const f = { emergency: h('input', { type: 'checkbox', checked: o.emergency }), premium: h('input', { type: 'checkbox', checked: o.blockPremium }) };
-    return [h('h2', {}, 'Appels sortants'), h('p', { class: 'wz-mut' }, 'Les règles pour appeler l’extérieur : par où passent les appels, et ce qui est interdit.'),
-      h('div', { class: 'wz-list' }, row('head u3', ['Règle', 'Numéros', 'Ligne']), row('u3', ['France', '0 + 9 chiffres', pbx.trunk.name]), row('u3', ['Urgences', '15, 17, 18, 112, 114', o.emergency ? pbx.trunk.name : '⛔ bloqué']), row('u3', ['Surtaxés', '089…', o.blockPremium ? '⛔ bloqué' : pbx.trunk.name])),
+    return [crumb('Appels sortants'), h('p', { class: 'wz-mut' }, 'Les règles pour appeler l’extérieur : par quelle interconnexion passent les appels, et ce qui est interdit.'),
+      h('div', { class: 'wz-list' }, row('head u3', ['Nom', 'Description', 'Interconnexion']), row('u3', ['France', '0 + 9 chiffres', pbx.trunk.name]), row('u3', ['Urgences', '15, 17, 18, 112, 114', o.emergency ? pbx.trunk.name : '⛔ bloqué']), row('u3', ['Surtaxés', '089…', o.blockPremium ? '⛔ bloqué' : pbx.trunk.name])),
       h('label', { class: 'wcheck' }, f.emergency, ' Autoriser les numéros d’urgence (obligatoire !)'), h('label', { class: 'wcheck' }, f.premium, ' Bloquer les numéros surtaxés (089…)'),
-      h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { o.emergency = f.emergency.checked; o.blockPremium = f.premium.checked; S.emit('wz-out-saved', { out: { ...o } }); draw(); } }, 'Enregistrer'))];
+      h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { o.emergency = f.emergency.checked; o.blockPremium = f.premium.checked; S.emit('wz-out-saved', { out: { ...o } }); draw(); } }, '✎ Enregistrer'))];
   }
   // ----- Sons (messages enregistrés) -----
   function sounds() {
     const files = (pbx.uploads || [['fermeture-mai.wav', 'WAV · 8 kHz · mono'], ['attente-musique.mp3', 'MP3 · 44 kHz · stéréo'], ['accueil-2027.wav', 'WAV · 8 kHz · mono']]).filter(([n]) => !pbx.sounds.includes(n));
     const pick = sel(files.map(([n, d]) => [n, `${n} (${d})`]), files[0]?.[0] || '');
     const msg = err();
-    return [h('h2', {}, 'Sons'), h('p', { class: 'wz-mut' }, 'Les messages que Wazo fait écouter : accueil, fermeture, attente. Format accepté : WAV, 8 kHz, mono.'),
-      h('div', { class: 'wz-list' }, row('head u2', ['Fichier', 'Utilisé par']), pbx.sounds.map((s) => row('u2', [s, [...pbx.ivrs.filter((m) => m.sound === s).map((m) => `menu ${m.name}`), ...pbx.schedules.filter((x) => x.closedDest === `sound:${s}`).map((x) => `horaire ${x.name}`)].join(', ') || '—']))),
+    return [...listPage('Sons', { cls: 'u2', cols: ['Nom du fichier', 'Utilisé par'], empty: 'Aucun son trouvé',
+      intro: 'Les messages que Wazo fait écouter : accueil, fermeture, attente. Format accepté : WAV, 8 kHz, mono.',
+      rows: pbx.sounds.map((s) => row('u2', [s, [...pbx.ivrs.filter((m) => m.sound === s).map((m) => `SVI ${m.name}`), ...pbx.schedules.filter((x) => x.closedDest === `sound:${s}`).map((x) => `plage ${x.name}`)].join(', ') || '—'])) }),
       files.length ? [h('h3', {}, 'Téléverser un fichier (depuis ton PC)'), field('Fichier', pick), msg, h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => {
         if (/\.mp3$/.test(pick.value)) { msg.textContent = 'Format refusé : Wazo attend un fichier WAV, 8 kHz, mono.'; S.emit('wz-sound-bad', { file: pick.value }); return; }
         pbx.sounds.push(pick.value); S.emit('wz-sound-added', { file: pick.value }); draw();
       } }, '⬆ Téléverser'))] : null];
   }
-  // ----- Menus vocaux (SVI) -----
+  // ----- SVI (serveur vocal interactif) -----
   function ivrs() {
     if (form) return ivrForm(form === 'add' ? null : form);
-    return [h('div', { class: 'wz-h' }, h('h2', {}, 'Menus vocaux'), h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { form = 'add'; S.emit('wz-ivr-add'); draw(); } }, '＋ Ajouter')),
-      h('p', { class: 'wz-mut' }, '« Tapez 1 pour…, tapez 2 pour… » : chaque touche envoie l’appel quelque part.'),
-      h('div', { class: 'wz-list' }, row('head u3', ['Nom', 'Numéro', 'Touches']),
-        pbx.ivrs.length ? pbx.ivrs.map((m) => row('u3', [m.name, String(m.ext), Object.entries(m.choices).map(([k, d]) => `${k} › ${destLabel(d)}`).join(' · ') || '—'], () => { form = m; S.emit('wz-ivr-open', { ivr: m }); draw(); })) : h('div', { class: 'wz-empty' }, 'Aucun menu vocal.'))];
+    return listPage('SVI', { create: () => { form = 'add'; S.emit('wz-ivr-add'); draw(); }, cls: 'u3', cols: ['Nom', 'Numéro', 'Menu interactif'], empty: 'Aucun SVI trouvé(e)',
+      intro: '« Tapez 1 pour…, tapez 2 pour… » : chaque touche envoie l’appel quelque part.',
+      rows: pbx.ivrs.map((m) => row('u3', [m.name, String(m.ext), Object.entries(m.choices).map(([k, d]) => `${k} › ${destLabel(d)}`).join(' · ') || '—'], () => { form = m; S.emit('wz-ivr-open', { ivr: m }); draw(); })) });
   }
   function ivrForm(m) {
-    const f = { name: input(m?.name || ''), ext: input(m ? String(m.ext) : '', { inputmode: 'numeric' }), sound: sel([['', '— aucun —'], ...pbx.sounds.map((s) => [s, s])], m?.sound || ''), timeout: sel(destOpts(), m?.timeout || '') };
+    const f = { name: input(m?.name || '', { 'aria-label': 'Nom' }), ext: input(m ? String(m.ext) : '', { inputmode: 'numeric', 'aria-label': 'Numéro' }), sound: sel([['', '— aucun —'], ...pbx.sounds.map((s) => [s, s])], m?.sound || ''), timeout: sel(destOpts(), m?.timeout || '') };
     const keys = ['1', '2', '3', '4', '9', '0'].map((k) => ({ k, s: sel(destOpts(), m?.choices[k] || '') }));
     const msg = err();
     function save() {
       const val = { name: f.name.value.trim(), ext: num(f.ext.value), sound: f.sound.value, timeout: f.timeout.value, choices: Object.fromEntries(keys.filter((x) => x.s.value).map((x) => [x.k, x.s.value])) };
-      if (!val.name) { msg.textContent = 'Donne un nom au menu.'; return; }
+      if (!val.name) { msg.textContent = 'Donne un nom au SVI.'; return; }
       if (!/^\d{3,4}$/.test(val.ext)) { msg.textContent = 'Le numéro doit être fait de 3 ou 4 chiffres.'; return; }
       const taken = pbx.userByExt(val.ext) || pbx.groupByExt(val.ext) || pbx.ivrs.find((x) => x !== m && String(x.ext) === val.ext);
       if (taken) { msg.textContent = `Le numéro ${val.ext} est déjà utilisé.`; return; }
@@ -711,21 +819,20 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
       if (m) { const old = String(m.ext); Object.assign(m, val); pbx.incalls.forEach((i) => { if (i.dest === `ivr:${old}`) i.dest = `ivr:${m.ext}`; }); } else pbx.ivrs.push(val);
       form = null; draw(); S.emit('wz-ivr-saved', { ivr: m || val });
     }
-    return [h('h2', {}, m ? `Menu vocal « ${m.name} »` : 'Ajouter un menu vocal'),
-      h('div', { class: 'wz-form' }, field('Nom', f.name), field('Numéro', f.ext), field('Message d’accueil', f.sound, 'Le son joué : « Bienvenue… tapez 1 pour… »')),
-      h('h3', {}, 'Touches'), h('div', { class: 'wz-form' }, keys.map(({ k, s }) => field(`Touche ${k}`, s))), field('Si aucune touche (ou mauvaise touche)', f.timeout), msg,
-      h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: save }, 'Enregistrer'), h('button', { class: 'wz-btn', type: 'button', onclick: () => { form = null; draw(); } }, 'Annuler'))];
+    return [crumb(m ? `Modifier le SVI « ${m.name} »` : 'Créer un SVI'), tabbed([
+      ['Général', [h('p', { class: 'wz-mut' }, 'Un SVI est un système qui agit en réponse à des pressions sur les touches.'), h('div', { class: 'wz-form' }, field('Nom *', f.name), field('Numéro', f.ext), field('Son des menus *', f.sound, 'Le son joué pour inviter l’appelant à entrer : « Bienvenue… tapez 1 pour… »'))]],
+      ['Menu Interactif', [h('div', { class: 'wz-form' }, keys.map(({ k, s }) => field(`Touche ${k}`, s)))]],
+      ['Choix invalides', [h('div', { class: 'wz-form' }, field('Si aucune touche (ou mauvaise touche)', f.timeout))]],
+    ]), msg, btns(save, !m)];
   }
-  // ----- Horaires -----
+  // ----- Plages horaires -----
   function schedules() {
     if (form) return schedForm(form === 'add' ? null : form);
-    return [h('div', { class: 'wz-h' }, h('h2', {}, 'Horaires'), h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { form = 'add'; S.emit('wz-sched-add'); draw(); } }, '＋ Ajouter')),
-      h('p', { class: 'wz-mut' }, 'Quand l’entreprise est ouverte. En dehors, l’appel va vers la destination « fermé ».'),
-      h('div', { class: 'wz-list' }, row('head u4', ['Nom', 'Ouvert', 'Jours fériés', 'Si fermé']),
-        pbx.schedules.length ? pbx.schedules.map((s) => row('u4', [s.name, `${s.days.join(', ')} · ${s.from}–${s.to}`, (s.holidays || []).join(', ') || '—', destLabel(s.closedDest)], () => { form = s; S.emit('wz-sched-open', { sched: s }); draw(); })) : h('div', { class: 'wz-empty' }, 'Aucun horaire.'))];
+    return listPage('Plages horaires', { create: () => { form = 'add'; S.emit('wz-sched-add'); draw(); }, cls: 'u5', cols: ['Nom', 'Périodes d’ouverture', 'Fermetures exceptionnelles', 'Destination hors périodes d’ouverture', 'Fuseau horaire'], empty: 'Aucune plage horaire trouvée',
+      rows: pbx.schedules.map((s) => row('u5', [s.name, `${s.days.join(', ')} · ${s.from}–${s.to}`, (s.holidays || []).join(', ') || '—', destLabel(s.closedDest), 'Europe/Paris'], () => { form = s; S.emit('wz-sched-open', { sched: s }); draw(); })) });
   }
   function schedForm(s) {
-    const f = { name: input(s?.name || ''), from: input(s?.from || '08:30', { 'aria-label': 'De' }), to: input(s?.to || '18:00', { 'aria-label': 'À' }), hol: input((s?.holidays || []).join(', '), { placeholder: 'JJ/MM, JJ/MM…' }), closed: sel(destOpts(), s?.closedDest || '') };
+    const f = { name: input(s?.name || '', { 'aria-label': 'Nom' }), from: input(s?.from || '08:30', { 'aria-label': 'De' }), to: input(s?.to || '18:00', { 'aria-label': 'À' }), hol: input((s?.holidays || []).join(', '), { placeholder: 'JJ/MM, JJ/MM…' }), closed: sel(destOpts(), s?.closedDest || '') };
     const days = DAYS.map((d) => ({ d, c: h('input', { type: 'checkbox', checked: s ? s.days.includes(d) : DAYS.indexOf(d) < 5 }) }));
     const msg = err();
     function save() {
@@ -733,39 +840,49 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
       if (hol.includes(null)) { msg.textContent = 'Les jours fériés s’écrivent JJ/MM, séparés par des virgules (ex. 01/05, 08/05).'; return; }
       const tm = (x) => { const m = x.trim().replace('h', ':').match(/^(\d{1,2}):(\d{2})$/); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : null; };
       const val = { name: f.name.value.trim(), days: days.filter((x) => x.c.checked).map((x) => x.d), from: tm(f.from.value), to: tm(f.to.value), holidays: hol, closedDest: f.closed.value };
-      if (!val.name) { msg.textContent = 'Donne un nom à l’horaire.'; return; }
+      if (!val.name) { msg.textContent = 'Donne un nom à la plage horaire.'; return; }
       if (!val.from || !val.to || val.from >= val.to) { msg.textContent = 'Heures au format HH:MM, et l’ouverture avant la fermeture.'; return; }
       const bad = validate.sched?.(val);
       if (bad) { msg.textContent = bad; return; }
       if (s) { const old = s.name; Object.assign(s, val); pbx.incalls.forEach((i) => { if (i.schedule === old) i.schedule = s.name; }); } else pbx.schedules.push(val);
       form = null; draw(); S.emit('wz-sched-saved', { sched: s || val });
     }
-    return [h('h2', {}, s ? `Horaire « ${s.name} »` : 'Ajouter un horaire'),
-      h('div', { class: 'wz-form' }, field('Nom', f.name), field('Ouverture', f.from), field('Fermeture', f.to)),
-      h('h3', {}, 'Jours ouverts'), h('div', { class: 'wz-checks row' }, days.map(({ d, c }) => h('label', { class: 'wcheck' }, c, ` ${d}`))),
-      h('div', { class: 'wz-form' }, field('Jours fériés (fermé toute la journée)', f.hol), field('Si fermé, envoyer vers', f.closed)), msg,
-      h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: save }, 'Enregistrer'), h('button', { class: 'wz-btn', type: 'button', onclick: () => { form = null; draw(); } }, 'Annuler'))];
+    return [crumb(s ? `Modifier la plage horaire « ${s.name} »` : 'Créer une plage horaire'), h('p', { class: 'wz-mut' }, 'Les plages horaires peuvent servir à ouvrir ou à fermer un service : périodes d’ouverture, et périodes de fermeture exceptionnelle.'),
+      h('div', { class: 'wz-form' }, field('Nom *', f.name), field('Destination hors périodes d’ouverture *', f.closed), field('Fuseau horaire', h('code', {}, 'Europe/Paris'))),
+      h('h3', {}, 'Périodes d’ouverture'), h('div', { class: 'wz-form' }, field('Ouverture', f.from), field('Fermeture', f.to)),
+      h('div', { class: 'wz-checks row' }, days.map(({ d, c }) => h('label', { class: 'wcheck' }, c, ` ${d}`))),
+      h('h3', {}, 'Fermetures exceptionnelles'), h('div', { class: 'wz-form' }, field('Jours fériés (fermé toute la journée)', f.hol)), msg,
+      btns(save, !s)];
   }
-  // ----- Journal des appels (avec la qualité) -----
+  // ----- Journaux d'appels (avec la qualité) -----
   function cdr() {
     if (form) {
       const c = form;
       const q = (v, bad, unit) => h('b', { class: v >= bad ? 'wz-bad' : 'wz-ok' }, `${v} ${unit}`);
-      return [h('div', { class: 'wz-h' }, h('button', { class: 'wz-btn', type: 'button', onclick: () => { form = null; draw(); } }, '‹ Journal'), h('h2', {}, `Appel ${c.from} › ${c.to}`)),
+      return [h('div', { class: 'wz-h' }, h('button', { class: 'wz-btn', type: 'button', onclick: cancel }, '‹ Journaux d’appels'), crumb(`Appel ${c.from} › ${c.to}`)),
         h('div', { class: 'wz-kv' }, h('span', {}, 'Date'), h('b', {}, c.time), h('span', {}, 'Durée'), h('b', {}, c.dur), h('span', {}, 'Codec'), h('b', {}, c.codec),
           h('span', {}, 'Paquets perdus'), q(c.loss, 2, '%'), h('span', {}, 'Gigue'), q(c.jitter, 30, 'ms'), h('span', {}, 'Latence (aller)'), q(c.rtt, 150, 'ms'),
           h('span', {}, 'Voix reçue (RTP)'), h('b', { class: c.oneWay ? 'wz-bad' : 'wz-ok' }, c.oneWay ? `seulement dans un sens (${c.oneWay})` : 'dans les deux sens'), h('span', {}, 'Note (MOS)'), h('b', { class: c.mos < 3.6 ? 'wz-bad' : 'wz-ok' }, `${c.mos} / 5`)),
         h('p', { class: 'wz-mut' }, 'Repères : perte < 1 %, gigue < 30 ms, latence < 150 ms. MOS 4 et plus = très bien, moins de 3,6 = les gens se plaignent.')];
     }
-    return [h('h2', {}, 'Journal des appels'), h('p', { class: 'wz-mut' }, 'Les derniers appels. Touche un appel pour voir sa qualité.'),
-      h('div', { class: 'wz-list' }, row('head u4', ['Date', 'De › Vers', 'Durée', 'Note']),
-        pbx.cdr.length ? pbx.cdr.map((c) => row('u4', [c.time, `${c.from} › ${c.to}`, c.dur, h('span', { class: c.mos < 3.6 ? 'wz-bad' : 'wz-ok' }, `${c.mos} / 5`)], () => { form = c; S.emit('wz-cdr-open', { call: c }); draw(); })) : h('div', { class: 'wz-empty' }, 'Aucun appel.'))];
+    return listPage('Journaux d’appels', { cls: 'u4', cols: ['Date', 'De › Vers', 'Durée', 'Note'], empty: 'Aucun appel trouvé',
+      intro: 'Les derniers appels. Touche un appel pour voir sa qualité.',
+      rows: pbx.cdr.map((c) => row('u4', [c.time, `${c.from} › ${c.to}`, c.dur, h('span', { class: c.mos < 3.6 ? 'wz-bad' : 'wz-ok' }, `${c.mos} / 5`)], () => { form = c; S.emit('wz-cdr-open', { call: c }); draw(); })) });
   }
   function draw() {
-    put(navEl, WZ_NAV.filter(([k]) => !(hide || []).includes(k)).map(([k, ic, t]) => h('button', { type: 'button', class: (page === k || (page === 'user' && k === 'users')) ? 'on' : '', title: t, onclick: () => go(k) }, h('span', {}, ic), h('small', {}, t))));
-    put(main, { home, users, user, devices, groups, incalls, trunks, outcalls, sounds, ivrs, schedules, cdr }[page]());
+    const hid = hide || [];
+    put(navEl, WZ_NAV.map(([sec, items]) => {
+      const vis = items.filter(([k]) => !hid.includes(k));
+      if (!vis.length) return null;
+      const btnsEl = vis.map(([k, t]) => h('button', { type: 'button', class: (page === k || (page === 'user' && k === 'users')) ? 'on' : '', title: t, onclick: () => go(k) }, h('small', {}, t)));
+      if (!sec) return h('div', { class: 'wz-ngrp top' }, btnsEl.map((b) => { b.prepend(h('span', {}, '▦')); return b; }));
+      const shut = closed.has(sec) && !matchMedia('(max-width: 700px)').matches;
+      return h('div', { class: 'wz-ngrp' + (shut ? ' shut' : '') }, h('div', { class: 'wz-nsec', role: 'button', tabindex: 0, onclick: () => { if (shut) closed.delete(sec); else closed.add(sec); draw(); } }, h('span', {}, WZ_ICON[sec]), sec, h('i', {}, shut ? '›' : '⌄')), shut ? null : btnsEl);
+    }));
+    put(main, { home, users, user, lines, devices, vms, numbers, groups, incalls, trunks, outcalls, sounds, ivrs, schedules, cdr }[page]());
   }
-  el.append(h('div', { class: 'wz-top' }, h('span', { class: 'wz-logo' }, 'W'), h('b', {}, 'Wazo'), h('span', { class: 'wz-mut' }, pbx.host), h('span', { class: 'wz-who' }, '👤 technicien')), h('div', { class: 'wz-main' }, navEl, main));
+  el.append(h('div', { class: 'wz-main' }, h('div', { class: 'wz-rail' }, h('span', { class: 'wz-bird', title: 'Wazo' }, '🕊️'), h('span', { class: 'on', title: 'Site' }, '#'), h('span', { title: 'Emplacements' }, '📍'), h('span', { title: 'Clients' }, '👤'), h('span', { title: 'Aide' }, '?')),
+    h('div', { class: 'wz-body' }, h('div', { class: 'wz-top' }, h('b', {}, 'Wazo Portal'), h('span', { class: 'wz-mut' }, `Site · ${pbx.host}`), h('span', { class: 'wz-who' }, '👤 technicien')), h('div', { class: 'wz-inner' }, navEl, main))));
   draw();
   return { el, refresh: draw, go };
 }

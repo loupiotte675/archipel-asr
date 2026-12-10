@@ -155,8 +155,8 @@ const lldp = mission({
   schema: (v, st) => schema(v, st),
   kid: () => 'Le surveillant crie « les grands, à gauche ! ». Mais un élève a mis un casque sur ses oreilles (LLDP coupé) : il n’entend rien et reste au mauvais endroit.',
   compare: () => [['📢', 'LLDP', 'Le switch annonce au téléphone le VLAN à prendre.'], ['🎧', 'LLDP désactivé', 'Le téléphone n’écoute plus : il reste dans le VLAN 1.'], ['✍️', 'VLAN manuel', 'L’autre solution : écrire le VLAN à la main dans le téléphone (moins pratique).']],
-  paths: () => [{ goal: 'Lire l’IP du téléphone', clic: ['Menu › État'], raccourci: ['OK'] }, PATH_PHONE, { goal: 'Réactiver LLDP', clic: ['admin / admin', 'Réseau', 'LLDP : Activé', 'Confirmer'], raccourci: ['même chose'] }],
-  notes: () => ['Compte de la page web : admin / admin.', 'Après « Confirmer », le téléphone redémarre son réseau : son adresse IP CHANGE (il passe dans le VLAN 20).'],
+  paths: () => [{ goal: 'Lire l’IP du téléphone', clic: ['Menu › État'], raccourci: ['OK'] }, PATH_PHONE, { goal: 'Réactiver LLDP', clic: ['admin / admin', 'Network › Advanced', 'LLDP Active : Enabled', 'Confirm'], raccourci: ['même chose'] }],
+  notes: () => ['Compte de la page web : admin / admin.', 'Après « Confirm », le téléphone redémarre son réseau : son adresse IP CHANGE (il passe dans le VLAN 20).'],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Le téléphone ${de(v.who[0].first)}, et ton PC`,
   sim(v, S) {
@@ -167,18 +167,18 @@ const lldp = mission({
   },
   react(e, v, st, S) {
     if (e.type === 'ph-see' && e.key === 'ip' && !st.ip) { st.ip = true; S.coach('Note cette adresse : elle n’est pas en 192.168.20.x, le téléphone est dans le réseau des PC. Passe sur « 💻 Ton PC » et ouvre sa page web.'); }
-    if (e.type === 'web-go' && e.ok && e.site === 'tel0') S.coach('Connecte-toi (admin / admin), puis l’onglet « Réseau ».');
-    if (e.type === 'yw-tab' && e.tab === 'network') S.coach('LLDP : « Désactivé ». Remets-le sur « Activé », puis Confirmer.');
+    if (e.type === 'web-go' && e.ok && e.site === 'tel0') S.coach('Connecte-toi (admin / admin), puis l’onglet « Network » (réseau).');
+    if (e.type === 'yw-tab' && e.tab === 'network') S.coach('LLDP Active : « Disabled ». Remets-le sur « Enabled », puis Confirm.');
     if (e.type === 'yw-net-saved') { st.refreshPhones(); if (regOk(st)) { st.ok = true; S.coach('Le téléphone a entendu le switch ✓ Il est dans le VLAN 20 et enregistré. (Sa page web n’est plus à l’ancienne adresse : normal.)'); } else S.coach('Toujours pas : LLDP doit être « Activé ».'); }
   },
   objectives: [
     { text: 'Lis l’adresse IP du téléphone.', solution: 'Menu › État (ou OK)', hints: ['Sur le téléphone.'], done: (e) => e.type === 'ph-see' && e.key === 'ip' },
     phoneWebObj(0),
-    { type: 'cmd', text: 'Réactive LLDP dans la page web du téléphone.', solution: 'admin/admin › Réseau › LLDP : Activé › Confirmer', hints: ['Onglet « Réseau » de la page.', 'LLDP : Activé.'], done: (e, v, st) => e.type === 'yw-net-saved' && regOk(st) },
+    { type: 'cmd', text: 'Réactive LLDP dans la page web du téléphone.', solution: 'admin/admin › Network › LLDP Active : Enabled › Confirm', hints: ['Onglet « Network » de la page.', 'LLDP Active : Enabled.'], done: (e, v, st) => e.type === 'yw-net-saved' && regOk(st) },
     exObj('q', 'Réponds à la question.', 'Il a changé de VLAN.')],
   quizzes: [{ after: 3, q: () => 'Qui « parle » en LLDP ?', options: () => [{ t: 'Le switch et le téléphone', ok: true, f: 'Oui : entre voisins directs, sur le même câble.' }, { t: 'Wazo et l’opérateur', f: 'Non, ça c’est SIP sur le trunk.' }] }],
   lesson: () => ['LLDP : le switch annonce le VLAN voix au téléphone.', 'LLDP coupé = téléphone dans le VLAN 1 = pas de service.', 'Page web du téléphone › Réseau.'],
-  flemme: () => 'Page web du téléphone › Réseau › LLDP : Activé',
+  flemme: () => 'Page web du téléphone › Network › LLDP Active : Enabled',
 });
 
 // ========== 4. Le PC derrière le téléphone ==========
@@ -226,7 +226,7 @@ const qos = mission({
   schema: (v, st) => schema(v, st),
   kid: () => 'L’ambulance a un gyrophare (la marque DSCP 46) : les voitures la laissent passer. Un téléchargement peut attendre une seconde ; une voix qui attend, ça hache.',
   compare: () => [['🚑', 'DSCP 46 (EF)', 'Le gyrophare de la voix : priorité maximale.'], ['🚓', 'DSCP 26 (AF31)', 'La signalisation SIP : prioritaire aussi, un peu moins.'], ['🚗', 'DSCP 0', 'Le trafic normal des PC.']],
-  paths: () => [{ goal: 'Lire l’IP du téléphone', clic: ['Menu › État'], raccourci: ['OK'] }, PATH_PHONE, { goal: 'Lire la QoS', clic: ['admin / admin', 'Réseau', 'QoS'], raccourci: ['même chose'] }],
+  paths: () => [{ goal: 'Lire l’IP du téléphone', clic: ['Menu › État'], raccourci: ['OK'] }, PATH_PHONE, { goal: 'Lire la QoS', clic: ['admin / admin', 'Network', 'Voice QoS'], raccourci: ['même chose'] }],
   notes: () => ['EF = Expedited Forwarding (« envoi express »).', 'Il faut aussi que les switchs et le routeur RESPECTENT ces marques.'],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Le téléphone ${de(v.who[0].first)}, et ton PC`,
@@ -239,13 +239,13 @@ const qos = mission({
     return h('div', {}, phoneTabs(S, pc, tels, 'tel0').el, ex.el);
   },
   react(e, v, st, S) {
-    if (e.type === 'web-go' && e.ok && e.site === 'tel0') S.coach('admin / admin, puis l’onglet « Réseau ».');
+    if (e.type === 'web-go' && e.ok && e.site === 'tel0') S.coach('admin / admin, puis l’onglet « Network ».');
     if (e.type === 'yw-tab' && e.tab === 'network') { st.ok = true; S.coach('En bas : « QoS ». Note les deux valeurs.'); }
   },
   objectives: [
     { text: 'Lis l’adresse IP du téléphone.', solution: 'Menu › État (ou OK)', hints: ['Sur le téléphone.'], done: (e) => e.type === 'ph-see' && e.key === 'ip' },
     phoneWebObj(0),
-    { text: 'Ouvre l’onglet Réseau de la page web.', solution: 'admin / admin › Réseau', hints: ['Connexion : admin / admin.'], done: (e) => e.type === 'yw-tab' && e.tab === 'network' },
+    { text: 'Ouvre l’onglet Network (réseau) de la page web.', solution: 'admin / admin › Network', hints: ['Connexion : admin / admin.'], done: (e) => e.type === 'yw-tab' && e.tab === 'network' },
     exObj('ask', 'Note les deux valeurs DSCP.', '46 et 26'), exObj('q', 'Réponds à la question.', 'Quand le réseau est chargé.')],
   quizzes: [{ after: 4, q: () => 'Pourquoi la voix a-t-elle besoin de priorité, et pas un e-mail ?', options: () => [{ t: 'La voix est en direct : un retard s’entend tout de suite', ok: true, f: 'Oui : un e-mail en retard d’une seconde, personne ne le voit.' }, { t: 'La voix est plus lourde', f: 'Non : c’est même léger. C’est le temps réel qui compte.' }] }],
   lesson: () => ['QoS = priorité à la voix.', 'DSCP 46 (EF) pour la voix, 26 pour SIP.', 'Utile quand le réseau est chargé.'],

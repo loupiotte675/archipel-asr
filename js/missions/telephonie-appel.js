@@ -1,7 +1,7 @@
 // Île Téléphonie · Zone 1 · « Le chemin d'un appel » : un téléphone ne marche plus, on suit le chemin de l'appel.
 // 2 causes selon la partie (`?cause=cable|trunk`) :
 //   cable : le câble du mur est branché dans la prise « PC » du téléphone → le remettre dans « Internet » ;
-//   trunk : l'opérateur a changé le mot de passe de la ligne → le corriger dans Wazo (Lignes opérateur).
+//   trunk : l'opérateur a changé le mot de passe de la ligne → le corriger dans Wazo (Interconnexions).
 import { mission } from '../engine.js';
 import { callSchema } from '../schema.js';
 import { yealink, wazoPortal } from '../sim/phone.js';
@@ -105,7 +105,7 @@ export default mission({
     if (e.type === 'ph-cable') S.coach(e.port === 'internet' ? '⏳ Le téléphone redémarre et cherche le réseau…' : 'Dans la prise « PC », le téléphone ne reçoit pas le réseau. Le câble du mur va dans « Internet ».');
     if (e.type === 'ph-boot') { if (e.reg) { st.fixed = true; S.coach('Le téléphone a son adresse et s’est enregistré ✓ Retourne-le (avant) et refais un appel vers l’extérieur.'); } }
     if (e.type === 'wz-trunk-saved') {
-      if (e.ok) { st.fixed = true; S.coach('Ligne opérateur : « Enregistré » ✓ Retourne au téléphone et refais un appel vers l’extérieur.'); }
+      if (e.ok) { st.fixed = true; S.coach('Interconnexion : « Enregistré » ✓ Retourne au téléphone et refais un appel vers l’extérieur.'); }
       else S.coach('Toujours refusé. Recopie le mot de passe du mail lettre par lettre (majuscules, chiffres, tiret), et ne touche pas à l’identifiant ni au serveur.');
     }
     if (['wz-trunk-saved', 'ph-boot', 'ph-cable'].includes(e.type)) st.refresh?.();
@@ -126,13 +126,13 @@ export default mission({
     openWazoObj(),
     {
       text: 'Trouve à quel endroit le chemin de l’appel est coupé.',
-      solution: (v) => (v.cause === 'cable' ? 'Wazo › Utilisateurs : la ligne est « Non connecté » › sur le téléphone : « Voir l’arrière » : le câble est dans la prise « PC ».' : 'Wazo › ☁️ Lignes opérateur : « Échec : authentification refusée ».'),
-      hints: [(v) => (v.cause === 'cable' ? 'Rien ne passe : regarde dans Wazo si la ligne du poste est connectée.' : 'L’interne marche, l’extérieur non : regarde le « pont » vers l’opérateur dans Wazo.'), (v) => (v.cause === 'cable' ? 'Sur le téléphone, touche « 🔄 Voir l’arrière du téléphone » et regarde où est branché le câble.' : 'Dans Wazo, menu ☁️ « Lignes opérateur (trunks) ».')],
+      solution: (v) => (v.cause === 'cable' ? 'Wazo › Utilisateurs : la ligne est « Non connecté » › sur le téléphone : « Voir l’arrière » : le câble est dans la prise « PC ».' : 'Wazo › Interconnexions : « Échec : authentification refusée ».'),
+      hints: [(v) => (v.cause === 'cable' ? 'Rien ne passe : regarde dans Wazo si la ligne du poste est connectée.' : 'L’interne marche, l’extérieur non : regarde le « pont » vers l’opérateur dans Wazo.'), (v) => (v.cause === 'cable' ? 'Sur le téléphone, touche « 🔄 Voir l’arrière du téléphone » et regarde où est branché le câble.' : 'Dans Wazo, menu « Interconnexions ».')],
       done: (e, v, st) => ['ph-back', 'wz-page'].includes(e.type) && !!st.found,
     },
     {
       text: 'Répare.',
-      solution: (v) => (v.cause === 'cable' ? 'Arrière du téléphone : touche la prise « PC » (le câble se débranche), puis la prise « Internet ».' : `Lignes opérateur › Opérateur SIP › Mot de passe : ${v.newSecret} › Enregistrer.`),
+      solution: (v) => (v.cause === 'cable' ? 'Arrière du téléphone : touche la prise « PC » (le câble se débranche), puis la prise « Internet ».' : `Interconnexions › Opérateur SIP › Mot de passe : ${v.newSecret} › ENREGISTRER.`),
       hints: [(v) => (v.cause === 'cable' ? 'Le câble du mur doit aller dans la prise « Internet ».' : 'Le nouveau mot de passe est dans le mail de l’opérateur (fiche).'), (v) => (v.cause === 'cable' ? 'Touche la prise où il est, puis la prise « Internet ».' : 'Touche la ligne « Opérateur SIP » pour la modifier. Change seulement le mot de passe.')],
       done: (e, v, st) => ['ph-boot', 'wz-trunk-saved'].includes(e.type) && !!st.fixed,
     },
@@ -169,7 +169,7 @@ export default mission({
     'Interne OK mais pas l’extérieur → regarder la ligne opérateur (trunk) dans Wazo. Rien ne marche → regarder le téléphone et son câble.',
     `Aujourd’hui, c’était : ${CAUSES[v.cause]}.`,
   ],
-  flemme: (v) => (v.cause === 'cable' ? 'Menu › État › appels de test › Wazo › arrière du téléphone › câble dans « Internet ».' : 'Menu › État › appels de test › Wazo › Lignes opérateur › nouveau mot de passe.'),
+  flemme: (v) => (v.cause === 'cable' ? 'Menu › État › appels de test › Wazo › arrière du téléphone › câble dans « Internet ».' : 'Menu › État › appels de test › Wazo › Interconnexions › nouveau mot de passe.'),
 });
 
 function fiche(v) {
