@@ -33,6 +33,7 @@ function renderPort() {
     h('div', { class: 'row' },
       h('button', { class: 'btn primary stack', onclick: startFlemme }, '😴 Mode flemme', h('small', {}, 'une mission de 2 min')),
       h('button', { class: 'btn stack', onclick: openCarnet }, '📖 Carnet', h('small', {}, `${n} mot${n > 1 ? 's' : ''} appris`))),
+    h('button', { class: 'btn ghost settings-btn', onclick: openSettings }, '⚙️ Réglages'),
   );
 }
 renderPort();
@@ -130,6 +131,27 @@ function openCarnet() {
     ids.length
       ? h('dl', { class: 'carnet' }, ids.map((id) => [h('dt', {}, WORDS[id].t), h('dd', {}, WORDS[id].d)]))
       : h('p', { class: 'muted' }, 'Ton carnet se remplira au fil des missions.'),
+  ], { onDismiss: back });
+  pushLayer(close);
+}
+
+// ---------- Réglages ----------
+function openSettings() {
+  const done = Object.keys(store.get().missions).length, words = store.get().carnet.length;
+  const body = h('div', {});
+  const ask = () => body.replaceChildren(
+    h('p', {}, h('b', {}, 'Tout effacer ?'), ` Les ${done} mission${done > 1 ? 's' : ''} jouée${done > 1 ? 's' : ''} et les ${words} mot${words > 1 ? 's' : ''} du carnet disparaissent. On ne peut pas revenir en arrière.`),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn danger', onclick: () => { store.reset(); location.replace(location.pathname + location.search); } }, '🗑️ Oui, tout effacer'),
+      h('button', { class: 'btn', onclick: show }, 'Non, garder')));
+  const show = () => body.replaceChildren(
+    h('h3', {}, 'Ma progression'),
+    h('p', { class: 'muted' }, `${done} mission${done > 1 ? 's' : ''} jouée${done > 1 ? 's' : ''} · ${words} mot${words > 1 ? 's' : ''} dans le carnet. Tout est gardé sur ce téléphone seulement.`),
+    h('button', { class: 'btn', onclick: ask }, '🔄 Remettre ma progression à zéro'));
+  show();
+  const close = modal([
+    h('div', { class: 'sheet-head' }, h('h2', {}, '⚙️ Réglages'), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
+    body,
   ], { onDismiss: back });
   pushLayer(close);
 }

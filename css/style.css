@@ -54,6 +54,8 @@ body.in-mission #labels, body.in-mission .topbar, body.in-mission .port-card { d
 .btn.stack small { font-size: 12px; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.ghost { background: transparent; border-color: transparent; }
+.btn.danger { background: #c0392b; border-color: #c0392b; color: #fff; }
+.settings-btn { margin-top: 8px; width: 100%; min-height: 40px; font-size: 14px; opacity: .85; }
 .btn.icon { min-width: 44px; padding: 0; font-size: 18px; }
 .btn.big { width: 100%; margin-top: 16px; font-size: 1.05rem; }
 .btn:disabled { opacity: 0.5; cursor: default; }

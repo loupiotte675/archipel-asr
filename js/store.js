@@ -26,3 +26,6 @@ export function addWords(ids) {
   data.carnet.push(...added); save();
   return added;
 }
+
+// Tout effacer : missions jouées, carnet, date de visite (bouton des réglages).
+export function reset() { data = base(); try { localStorage.removeItem(KEY); } catch { /* rien */ } }
