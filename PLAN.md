@@ -209,16 +209,81 @@ Les deux chemins : **clic** = menu Démarrer › Outils d'administration, Gestio
 - Z7 Scan vers dossier (partage SMB, compte, droits) et vers e-mail (SMTP Microsoft 365, port 587).
 - Z8 Dépannage (déjà faite : file bloquée, spouleur) : hors ligne, bourrage, toner, mauvais pilote.
 
-## 4. Téléphonie — l'île des antennes
-- Z0 Les bases : téléphone classique ou VoIP, SIP, IPBX, trunk, SDA, codec (comparaisons).
-- Z1 Le chemin d'un appel (déjà faite) : enregistrement SIP, appels de test.
-- Z2 Le réseau de la voix : PoE, VLAN voix, LLDP, priorité de la voix (QoS).
-- Z3 Codecs et qualité : G.711, G.729, Opus ; voix hachée, écho, appel sans son (NAT).
-- Z4 Wazo : utilisateurs et lignes (déjà faite).
-- Z5 Yealink en détail (déjà faite : configuration à la main) : provisioning, firmware, touches de supervision, réinitialisation.
-- Z6 Groupes, messagerie, SDA, renvois (déjà faite : groupe d'accueil).
-- Z7 Menu vocal, horaires d'ouverture, jours fériés.
-- Z8 3CX : postes, trunk, règles entrantes, application mobile.
+## 4. Téléphonie — l'île des antennes (🚧 prioritaire depuis le 2026-12-10 — plan détaillé, à valider)
+9 zones · 54 missions (dont 9 boss) · environ 11 à 13 heures. 👑 = boss de la zone. « déjà faite » = mission existante, rangée ici.
+Les deux chemins : **clic** = menu Démarrer › Edge › favori ★ (Wazo, 3CX, page du téléphone), menus du téléphone avec ses touches · **raccourci** = ⊞ + R puis l'adresse (`https://wazo.entreprise.local`, `https://IP-du-téléphone`), invite de commandes / PowerShell (`ping`, `nslookup`, `Test-NetConnection -Port 5060`, `arp -a`) et codes du téléphone (`*97`, `#`).
+
+### Zone 0 — Les bases
+1. **Le téléphone ne marche plus** — *déjà faite* (le chemin d'un appel : câble ou trunk).
+2. **Classique ou VoIP ?** — *Comparaison : la lettre papier contre l'e-mail.* Exercice : ranger 8 situations (ligne cuivre, SIP, softphone…).
+3. **IPBX, poste, ligne, numéro interne** — *Comparaison : le standard d'un hôtel et le numéro des chambres.* Manipulation : trouver le numéro interne et l'IP de son téléphone (touche OK / Menu › État).
+4. **SIP et RTP** — *Comparaison : SIP = le coup de sonnette, RTP = la conversation.* Exercice : remettre dans l'ordre les étapes d'un appel (REGISTER, INVITE, 180 Ringing, 200 OK, BYE).
+5. **Trunk, SDA, numéro présenté** — *Comparaison : la grosse ligne de l'immeuble, les numéros directs des appartements, l'adresse sur l'enveloppe.*
+6. 👑 **Premier jour au standard** — 6 demandes : dire pour chacune s'il faut toucher au poste, à Wazo, au trunk ou au réseau.
+
+### Zone 1 — Le réseau de la voix
+1. **Le PoE** — le téléphone alimenté par le câble (UniFi : port PoE, budget du switch).
+2. **Le VLAN voix** — *Comparaison : une voie réservée aux bus.* Vérifier le VLAN du port (UniFi) et l'IP reçue par le téléphone.
+3. **LLDP** — le switch dit au téléphone quel VLAN prendre ; ce que le téléphone affiche.
+4. **Le PC derrière le téléphone** — le port PC du Yealink : PC sur le VLAN données, téléphone sur le VLAN voix.
+5. **La priorité de la voix (QoS)** — DSCP 46, pourquoi la voix passe avant les téléchargements.
+6. 👑 **Le nouveau bureau** — 3 téléphones éteints ou sans ligne : port sans PoE, mauvais VLAN, câble sur le port PC.
+
+### Zone 2 — Wazo : utilisateurs et lignes
+1. **Un poste pour le nouvel arrivant** — *déjà faite.*
+2. **Le bon numéro interne** — la règle des centaines par service : trouver un numéro libre soi-même.
+3. **Associer le téléphone** — lier l'appareil (adresse MAC lue sous le téléphone ou par `arp -a`) à la ligne.
+4. **Le départ** — supprimer la ligne, libérer l'appareil, garder ou non la messagerie.
+5. **Changer de bureau** — la personne garde son numéro, le téléphone change.
+6. 👑 **Le lundi du standard** — une arrivée, un départ, un échange de bureaux.
+
+### Zone 3 — Les trunks SIP (la ligne opérateur)
+1. **Lire l'état du trunk** — Wazo › Lignes opérateur : enregistré ou en échec.
+2. **Le mot de passe de l'opérateur** — « authentification refusée » : remettre l'identifiant et le mot de passe fournis par l'opérateur.
+3. **Trouver l'opérateur** — `nslookup sip.operateur.fr` et `Test-NetConnection sip.operateur.fr -Port 5060` : DNS, pare-feu.
+4. **Les SDA** — à quel numéro direct correspond quel appel entrant.
+5. **Le numéro présenté** — ce que voit la personne appelée (numéro du standard ou numéro direct).
+6. **Appels sortants** — le préfixe 0, les numéros d'urgence (15, 17, 18, 112), les numéros surtaxés bloqués.
+7. 👑 **Plus aucun appel vers l'extérieur** — le DNS de l'opérateur, puis le mot de passe changé.
+
+### Zone 4 — Yealink en détail
+1. **Configurer le téléphone à la main** — *déjà faite.*
+2. **La page web du téléphone** — l'ouvrir par son IP (clic : Edge ; raccourci : ⊞ + R `https://IP`), compte admin.
+3. **Le provisioning automatique** — *Comparaison : le téléphone qui va chercher sa fiche tout seul.* Adresse du serveur de provisioning, redémarrage.
+4. **Le firmware** — lire la version, savoir quand mettre à jour.
+5. **Les touches de supervision (BLF)** — voir si un collègue est en ligne, l'appeler d'une touche.
+6. **Remettre à zéro** — réinitialisation usine (menu ou touche OK longue), puis reprovisionner.
+7. 👑 **Le téléphone d'occasion** — ancien compte encore dedans : remettre à zéro, provisionner, BLF de l'accueil.
+
+### Zone 5 — Groupes, messagerie et renvois
+1. **Un seul numéro pour l'accueil** — *déjà faite* (groupe d'appel).
+2. **Sonner tous ensemble ou chacun son tour** — stratégies de sonnerie, délai.
+3. **La messagerie vocale** — l'activer, le code, le message d'accueil, écouter (`*98`).
+4. **Les renvois** — renvoi immédiat, sur occupation, sur non-réponse (Wazo ou touches du téléphone).
+5. **Ne pas déranger** — et pourquoi une personne « ne reçoit plus d'appels ».
+6. 👑 **Personne ne répond à l'accueil** — un renvoi oublié, un « ne pas déranger », un groupe vide.
+
+### Zone 6 — Menu vocal et horaires
+1. **Le menu vocal (SVI)** — « Tapez 1 pour la comptabilité… » : relier chaque touche à un groupe.
+2. **Les horaires d'ouverture** — en dehors des heures, le message de fermeture.
+3. **Les jours fériés** — ajouter une fermeture exceptionnelle.
+4. **Le message d'attente** — enregistrer ou téléverser un message.
+5. 👑 **Le 1er mai** — le standard sonne alors que l'entreprise est fermée, et la touche 2 mène au mauvais service.
+
+### Zone 7 — Qualité des appels
+1. **Les codecs** — G.711 (qualité, bande passante), G.729 (économe), Opus. *Comparaison : la photo en grand format ou compressée.*
+2. **La voix hachée** — perte de paquets, gigue, latence : lire les statistiques de l'appel.
+3. **On n'entend pas l'autre (son à sens unique)** — le NAT et le SIP ALG du routeur.
+4. **L'écho** — combiné, casque, volume.
+5. 👑 **« On s'entend mal depuis lundi »** — QoS désactivée, codec forcé, SIP ALG réactivé.
+
+### Zone 8 — 3CX
+1. **La console 3CX** — la retrouver (clic : favori ★ 3CX ; raccourci : ⊞ + R adresse), comparer avec Wazo.
+2. **Créer un poste** — numéro, e-mail de bienvenue, lier un Yealink.
+3. **Le trunk 3CX** — modèle d'opérateur, identifiants, état.
+4. **Les règles entrantes et sortantes** — quelle SDA va où, quel préfixe sort par quel trunk.
+5. **L'application mobile et le softphone** — QR code de provisioning, appels depuis le portable.
+6. 👑 **La migration Wazo → 3CX** — recréer 3 postes, le trunk, le groupe de l'accueil et la règle entrante.
 
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
@@ -285,3 +350,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-09 : plan détaillé de l'île Windows & GPO écrit (9 zones, 57 missions), présenté à l'utilisateur, en attente de validation.
 - 2026-12-10 : île Windows & GPO entièrement construite : 9 zones, 54 missions, un boss par zone, testées sur les deux chemins. Nouveaux outils simulés : stratégie de mots de passe et observateur d'événements (4740), étendues de groupes et AGDLP, délégation de contrôle, héritage et filtrage des GPO (bloquer, appliqué, gpresult), profils (sysdm.cpl, profil temporaire), dossier de base, redirection de dossiers, sécurité avancée NTFS (héritage, propriétaire, accès effectif), Services de fichiers (ABE), PowerShell SMB et icacls. Mise en ligne (cache archipel-v10).
 - 2026-12-10 : demande de l'utilisateur : Téléphonie en priorité (Wazo, trunks, Yealink, 3CX), puis reprise de l'ordre prévu.
+- 2026-12-10 : plan détaillé de l'île Téléphonie écrit (9 zones, 54 missions : Wazo, trunks SIP, Yealink, 3CX), présenté à l'utilisateur, en attente de validation.
