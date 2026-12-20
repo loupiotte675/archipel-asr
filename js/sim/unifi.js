@@ -10,6 +10,7 @@ const ICON = {
   clients: svg('<rect x="3" y="4" width="14" height="10" rx="1"/><path d="M7 18h6M10 14v4"/><rect x="17" y="9" width="4" height="9" rx="1"/>'),
   topology: svg('<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/>'),
   stats: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  alarms: svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'),
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
   phone: svg('<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="5" rx="1"/><path d="M9 15h.01M12 15h.01M15 15h.01M9 18h.01M12 18h.01M15 18h.01"/>'),
   pc: svg('<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>'),
@@ -37,7 +38,7 @@ export function unifi({ S, model, start = 'devices' }) {
   const subnetOf = (n) => `${prefix3(n.gw)}.0/${n.prefix}`;
 
   function render() {
-    const nav = [['dashboard', 'Dashboard', 'Tableau de bord'], ['devices', 'UniFi Devices', 'Appareils UniFi'], ['clients', 'Client Devices', 'Clients (appareils connectés)'], ['topology', 'Topology', 'Plan du réseau'], ['stats', 'Insights', 'Statistiques'], ['settings', 'Settings', 'Paramètres']];
+    const nav = [['dashboard', 'Dashboard', 'Tableau de bord'], ['topology', 'Topology', 'Plan du réseau'], ['devices', 'UniFi Devices', 'Appareils UniFi'], ['clients', 'Client Devices', 'Clients (appareils connectés)'], ['stats', 'Insights', 'Statistiques'], ['alarms', 'Alarm Manager', 'Alarmes'], ['settings', 'Settings', 'Paramètres']];
     root.className = 'uf' + (fr ? ' fr' : '');
     root.replaceChildren(
       h('div', { class: 'uf-top' },
@@ -55,16 +56,20 @@ export function unifi({ S, model, start = 'devices' }) {
   const PAGES = {
     dashboard: () => h('div', { class: 'uf-cards' },
       card('Internet', h('b', { class: 'ok' }, '● Online'), model.wanIp ? `WAN IP ${model.wanIp}` : 'Fournisseur d’accès connecté'),
-      card(L('UniFi Devices', 'appareils UniFi'), h('b', {}, String(model.devices.length)), 'tous en ligne'),
+      card(L('UniFi Devices', 'appareils UniFi'), h('b', {}, String(model.devices.length)), model.devices.every((d) => !d.state || d.state === 'online') ? 'tous en ligne' : `${model.devices.filter((d) => d.state && d.state !== 'online').length} à regarder`),
       card(L('Clients', 'appareils connectés'), h('b', {}, String(model.clients.length)), 'branchés au switch')),
     topology: () => h('p', { class: 'uf-empty' }, 'Le plan du réseau n’est pas utile pour cette mission. Va dans « UniFi Devices » ou « Settings ».'),
-    stats: () => h('p', { class: 'uf-empty' }, 'Les statistiques ne sont pas utiles pour cette mission.'),
+    stats: () => h('p', { class: 'uf-empty' }, 'Les statistiques (Flows, journaux) ne sont pas utiles pour cette mission.'),
+    alarms: () => h('div', {},
+      h('div', { class: 'uf-bar' }, h('b', {}, L('Alarms', 'alarmes : un déclencheur + une portée + une action')), btn(L('Create Alarm', 'créer une alarme'), () => S.emit('uf-alarm-new'), 'dim')),
+      h('div', { class: 'uf-list' }, h('div', { class: 'uf-row head' }, h('span', {}, L('Trigger', 'déclencheur')), h('span', {}, L('Scope', 'portée')), h('span', {}, L('Action', 'action')), h('span', {}, '')),
+        [['Internet Disconnected', 'WAN1', 'Notify'], ['Device Disconnected', 'All Devices', 'Notify'], ['STP Port Blocked', 'All Switches', 'Notify'], ['Threat Detected', 'All', 'Notify']].map(([t, s, a]) => h('div', { class: 'uf-row' }, h('b', {}, t), h('span', {}, s), h('span', {}, a), h('span', { class: 'ok' }, '● On'))))),
 
     devices: () => {
       const list = h('div', { class: 'uf-list' },
         h('div', { class: 'uf-row head' }, h('span', {}, L('Name', 'nom')), h('span', {}, 'Model'), h('span', {}, L('IP Address', 'adresse IP')), h('span', {}, 'Status')),
-        model.devices.map((d) => h('button', { class: 'uf-row' + (selDevice === d.id ? ' sel' : ''), onclick: () => { selDevice = d.id; devTab = 'overview'; selPorts.clear(); render(); S.emit('uf-device', { id: d.id }); } },
-          h('span', {}, h('b', {}, d.name)), h('span', {}, d.model), h('span', { class: 'mono' }, d.ip), h('span', { class: 'ok' }, '● Online'))));
+        model.devices.map((d) => h('button', { class: 'uf-row' + (selDevice === d.id ? ' sel' : ''), onclick: () => { selDevice = d.id; devTab = 'overview'; selPorts.clear(); render(); S.emit('uf-device', { id: d.id, state: d.state || 'online' }); } },
+          h('span', {}, h('b', {}, d.name)), h('span', {}, d.model), h('span', { class: 'mono' }, d.ip || '—'), devState(d))));
       return [list, selDevice ? devicePanel(model.devices.find((d) => d.id === selDevice)) : h('p', { class: 'uf-empty' }, 'Touche un appareil pour l’ouvrir.')];
     },
 
@@ -82,10 +87,11 @@ export function unifi({ S, model, start = 'devices' }) {
     },
 
     settings: () => {
-      const sub = [['wifi', 'WiFi'], ['networks', 'Networks', 'Réseaux'], ['internet', 'Internet'], ['vpn', 'VPN'], ['security', 'Security', 'Sécurité'], ['routing', 'Routing', 'Routage'], ['profiles', 'Profiles', 'Profils'], ['system', 'System', 'Système']];
+      const sub = [['wifi', 'WiFi'], ['networks', 'Networks', 'Réseaux'], ['internet', 'Internet'], ['vpn', 'VPN'], ['cybersecure', 'CyberSecure', 'sécurité : IPS, filtrage'], ['policy', 'Policy Table', 'règles : pare-feu, redirections, DNS, QoS'], ['routing', 'Routing', 'Routage'], ['control', 'Control Plane', 'console : sauvegardes, mises à jour']];
+      const cur = settingsPage === 'new-network' || settingsPage.startsWith('edit:') || settingsPage === 'leases' ? 'networks' : settingsPage;
       return h('div', { class: 'uf-settings' },
-        h('div', { class: 'uf-sub' }, sub.map(([id, en, f]) => h('button', { class: settingsPage === id ? 'on' : '', onclick: () => { settingsPage = id; routingEdit = null; wifiEdit = null; render(); S.emit('uf-settings', { page: id }); } }, L(en, f)))),
-        h('div', { class: 'uf-subpage' }, settingsPage === 'networks' ? networksPage() : settingsPage === 'new-network' ? newNetworkForm() : settingsPage.startsWith('edit:') ? networkEdit(netOf(settingsPage.slice(5))) : settingsPage === 'routing' && (model.forwards || model.routes) ? routingPage() : settingsPage === 'internet' && model.wanIp ? internetPage() : settingsPage === 'wifi' && model.wifis ? wifiPage() : h('p', { class: 'uf-empty' }, 'Cette rubrique n’est pas utile pour cette mission.')));
+        h('div', { class: 'uf-sub' }, sub.map(([id, en, f]) => h('button', { class: cur === id ? 'on' : '', onclick: () => { settingsPage = id; routingEdit = null; policyEdit = null; wifiEdit = null; render(); S.emit('uf-settings', { page: id }); } }, L(en, f)))),
+        h('div', { class: 'uf-subpage' }, settingsPage === 'networks' || settingsPage === 'leases' ? networksPage() : settingsPage === 'new-network' ? newNetworkForm() : settingsPage.startsWith('edit:') ? networkEdit(netOf(settingsPage.slice(5))) : settingsPage === 'policy' && model.forwards ? policyPage() : settingsPage === 'routing' && model.routes ? routingPage() : settingsPage === 'internet' && model.wanIp ? internetPage() : settingsPage === 'wifi' && model.wifis ? wifiPage() : h('p', { class: 'uf-empty' }, 'Cette rubrique n’est pas utile pour cette mission.')));
     },
   };
 
@@ -105,9 +111,13 @@ export function unifi({ S, model, start = 'devices' }) {
     const eye = h('button', { class: 'uf-btn', type: 'button', onclick: () => { pass.type = pass.type === 'password' ? 'text' : 'password'; S.emit('uf-wifi-reveal', { name: wf?.name }); } }, '👁');
     const net = h('select', { class: 'uf-in' }, model.networks.map((n) => h('option', { value: n.name, selected: (wf?.network || 'Default') === n.name }, `${n.name} (${n.vlan})`)));
     const sec = h('select', { class: 'uf-in' }, ['WPA2', 'WPA2/WPA3', 'WPA3', 'Open'].map((s) => h('option', { selected: (wf?.security || 'WPA2/WPA3') === s }, s)));
+    const aps = model.devices.filter((x) => x.type === 'ap');
+    const bcast = h('select', { class: 'uf-in' }, h('option', { value: 'all', selected: !wf?.aps || wf.aps === 'all' }, 'All APs'), aps.map((a) => h('option', { value: a.name, selected: wf?.aps === a.name }, `Specific : ${a.name}`)));
+    const chk = (on) => h('input', { type: 'checkbox', checked: on });
+    const iso = chk(!!wf?.isolation), bss = chk(wf?.bss !== false), roam = chk(!!wf?.fastRoaming);
     const err = h('p', { class: 'uf-err' });
     function save() {
-      const e = { name: name.value.trim(), pass: pass.value, network: net.value, security: sec.value };
+      const e = { name: name.value.trim(), pass: pass.value, network: net.value, security: sec.value, aps: bcast.value, isolation: iso.checked, bss: bss.checked, fastRoaming: roam.checked };
       const problem = !e.name ? 'Name is required. (Il faut un nom de Wi-Fi.)' : e.security !== 'Open' && e.pass.length < 8 ? 'Password must be at least 8 characters. (8 caractères minimum.)'
         : model.wifis.some((x) => x !== wf && x.name.toLowerCase() === e.name.toLowerCase()) ? 'This name is already used. (Ce nom existe déjà.)' : null;
       if (problem) { err.textContent = problem; S.emit('uf-wifi-save', { ok: false }); return; }
@@ -121,7 +131,11 @@ export function unifi({ S, model, start = 'devices' }) {
       field(L('Name', 'nom du Wi-Fi (SSID), celui que les gens voient'), name),
       field(L('Password', 'mot de passe (clé)'), h('div', { class: 'uf-inline' }, pass, eye), '8 caractères minimum. 👁 pour l’afficher.'),
       field(L('Network', 'réseau (VLAN) où arrivent les appareils'), net),
+      field(L('Broadcasting APs', 'bornes qui diffusent ce Wi-Fi'), bcast, 'All : toutes les bornes. Specific : une seule (ex. le Wi-Fi invités dans la salle d’attente).'),
       field(L('Security Protocol', 'sécurité'), sec, 'WPA2/WPA3 : le bon choix aujourd’hui. « Open » : sans mot de passe (à éviter).'),
+      h('label', { class: 'uf-field uf-check' }, iso, ' ', L('Client Device Isolation', 'les appareils de ce Wi-Fi ne se voient pas entre eux (invités)')),
+      h('label', { class: 'uf-field uf-check' }, bss, ' ', L('BSS Transition', 'aide les appareils à changer de borne')),
+      h('label', { class: 'uf-field uf-check' }, roam, ' ', L('Fast Roaming (802.11r)', 'passage d’une borne à l’autre sans coupure')),
       err,
       h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), save, 'primary'), btn(L('Cancel', 'annuler'), () => { wifiEdit = null; render(); })));
   }
@@ -146,49 +160,75 @@ export function unifi({ S, model, start = 'devices' }) {
   function internetPage() {
     S.emit('uf-internet', { wanIp: model.wanIp });
     return h('div', { class: 'uf-form' }, h('div', { class: 'uf-bar' }, h('b', {}, L('Primary (WAN1)', 'connexion Internet principale'))),
-      h('dl', { class: 'uf-dl' }, h('dt', {}, L('ISP', 'opérateur')), h('dd', {}, model.isp || 'Orange Business'), h('dt', {}, L('WAN IP Address', 'adresse publique')), h('dd', { class: 'mono' }, model.wanIp), h('dt', {}, 'Status'), h('dd', { class: 'ok' }, '● Online')));
+      h('dl', { class: 'uf-dl' }, h('dt', {}, L('ISP', 'opérateur')), h('dd', {}, model.isp || 'Orange Business'), h('dt', {}, L('WAN IP Address', 'adresse publique')), h('dd', { class: 'mono' }, model.wanIp), h('dt', {}, 'Status'), h('dd', { class: 'ok' }, '● Online'),
+        h('dt', {}, L('Connection', 'type de connexion')), h('dd', {}, 'DHCP'), h('dt', {}, L('WAN Mode', 'plusieurs accès Internet')), h('dd', {}, 'Failover Only'), h('dt', {}, 'Smart Queues'), h('dd', {}, 'Off (utile seulement sous 300 Mbit/s)')));
   }
 
-  // ---------- Routing : redirections de port (Port Forwarding) et routes statiques ----------
-  let routingEdit = null; // 'fwd:new' | 'fwd:<i>' | 'route:new'
+  // ---------- Policy Table (Network 10) : pare-feu, redirections de port, DNS, QoS ----------
+  let policyEdit = null; // null | 'type' | 'fwd:new' | 'fwd:<i>'
+  function policyPage() {
+    const fw = model.forwards || [];
+    if (policyEdit?.startsWith('fwd:')) return fwdForm(policyEdit === 'fwd:new' ? null : fw[+policyEdit.slice(4)]);
+    if (policyEdit === 'type') return h('div', { class: 'uf-form' },
+      h('div', { class: 'uf-bar' }, h('b', {}, L('Create New Policy', 'nouvelle règle : quel type ?'))),
+      h('div', { class: 'uf-types' }, [['Firewall', 'pare-feu', false], ['Port Forwarding', 'redirection de port', true], ['DNS', 'nom local', false], ['QoS', 'priorité', false], ['Route', 'route par règle', false]].map(([t, f, ok]) => h('button', { class: 'uf-btn' + (ok ? '' : ' dim'), type: 'button', onclick: () => { if (!ok) { S.coach?.('Ce type de règle n’est pas utile pour cette mission.'); return; } policyEdit = 'fwd:new'; render(); S.emit('uf-fwd-new'); } }, L(t, f)))),
+      h('div', { class: 'uf-actions' }, btn(L('Cancel', 'annuler'), () => { policyEdit = null; render(); })));
+    const rows = fw.flatMap((f, i) => [
+      h('button', { class: 'uf-row c4', type: 'button', onclick: () => { policyEdit = 'fwd:' + i; render(); S.emit('uf-fwd-open', { name: f.name }); } }, h('b', {}, f.name), h('span', {}, 'Port Forwarding'), h('span', { class: 'mono' }, `WAN :${f.wanPort} → ${f.ip}:${f.port}`), h('span', { class: 'ok' }, '● On')),
+      h('div', { class: 'uf-row c4 ro' }, h('span', {}, `Allow Port Forward (${f.name})`), h('span', {}, 'Firewall'), h('span', { class: 'mono' }, `External → ${f.ip}:${f.port}`), h('span', { class: 'uf-help' }, '🔒 auto'))]);
+    return h('div', {},
+      h('div', { class: 'uf-bar' }, h('b', {}, L('Policy Table', 'toutes les règles')), btn(L('Create New Policy', 'nouvelle règle'), () => { policyEdit = 'type'; render(); }, 'primary')),
+      h('div', { class: 'uf-list' }, h('div', { class: 'uf-row head c4' }, h('span', {}, L('Name', 'nom')), h('span', {}, L('Type', 'type')), h('span', {}, L('Details', 'détail')), h('span', {}, 'Status')),
+        rows.length ? rows : h('p', { class: 'uf-empty' }, 'Aucune règle personnalisée.')),
+      h('p', { class: 'uf-help' }, '🔒 « Allow Port Forward » : règle de pare-feu créée toute seule avec chaque redirection (lecture seule).'));
+  }
+  // ---------- Routing : routes statiques ----------
+  let routingEdit = null; // null | 'route:new'
   function routingPage() {
-    const fw = model.forwards || [], rt = model.routes || [];
-    if (routingEdit?.startsWith('fwd:')) return fwdForm(routingEdit === 'fwd:new' ? null : fw[+routingEdit.slice(4)]);
+    const rt = model.routes || [];
     if (routingEdit === 'route:new') return routeForm();
     return h('div', {},
-      model.forwards ? [h('div', { class: 'uf-bar' }, h('b', {}, L('Port Forwarding', 'redirection de port')), btn(L('Create Entry', 'ajouter'), () => { routingEdit = 'fwd:new'; render(); S.emit('uf-fwd-new'); })),
-        h('div', { class: 'uf-list' }, h('div', { class: 'uf-row head c4' }, h('span', {}, L('Name', 'nom')), h('span', {}, L('WAN Port', 'porte côté Internet')), h('span', {}, L('Forward IP', 'appareil interne')), h('span', {}, L('Forward Port', 'sa porte'))),
-          fw.length ? fw.map((f, i) => h('button', { class: 'uf-row c4', type: 'button', onclick: () => { routingEdit = 'fwd:' + i; render(); S.emit('uf-fwd-open', { name: f.name }); } }, h('b', {}, f.name), h('span', { class: 'mono' }, String(f.wanPort)), h('span', { class: 'mono' }, f.ip), h('span', { class: 'mono' }, String(f.port)))) : h('p', { class: 'uf-empty' }, 'Aucune redirection.'))] : null,
-      model.routes ? [h('div', { class: 'uf-bar' }, h('b', {}, L('Static Routes', 'routes statiques')), btn(L('Create Entry', 'ajouter'), () => { routingEdit = 'route:new'; render(); S.emit('uf-route-new'); })),
-        h('div', { class: 'uf-list' }, h('div', { class: 'uf-row head' }, h('span', {}, L('Name', 'nom')), h('span', {}, L('Destination Network', 'réseau à joindre')), h('span', {}, L('Next Hop', 'routeur à qui donner')), h('span', {}, '')),
-          rt.length ? rt.map((r) => h('div', { class: 'uf-row' }, h('b', {}, r.name), h('span', { class: 'mono' }, r.dest), h('span', { class: 'mono' }, r.nextHop), h('span', {}))) : h('p', { class: 'uf-empty' }, 'Aucune route statique.'))] : null);
+      h('div', { class: 'uf-bar' }, h('b', {}, L('Static Routes', 'routes statiques')), btn(L('Create Entry', 'ajouter'), () => { routingEdit = 'route:new'; render(); S.emit('uf-route-new'); })),
+      h('div', { class: 'uf-list' }, h('div', { class: 'uf-row head' }, h('span', {}, L('Name', 'nom')), h('span', {}, L('Destination Network', 'réseau à joindre')), h('span', {}, L('Next Hop', 'routeur à qui donner')), h('span', {}, '')),
+        rt.length ? rt.map((r) => h('div', { class: 'uf-row' }, h('b', {}, r.name), h('span', { class: 'mono' }, r.dest), h('span', { class: 'mono' }, r.nextHop), h('span', {}))) : h('p', { class: 'uf-empty' }, 'Aucune route statique.')),
+      h('p', { class: 'uf-help' }, 'BGP et OSPF (routage dynamique entre gros sites) : pas utiles ici.'));
   }
   function fwdForm(f) {
     const name = h('input', { class: 'uf-in', value: f?.name || '' });
+    const wanIf = h('select', { class: 'uf-in' }, h('option', {}, 'Primary (WAN1)'));
     const wan = h('input', { class: 'uf-in mono', value: f?.wanPort || '', inputmode: 'numeric' });
+    const from = h('select', { class: 'uf-in' }, [['any', 'Any'], ['limited', 'Limited']].map(([v, t]) => h('option', { value: v, selected: (f?.from || 'any') === v }, t)));
+    const srcIp = h('input', { class: 'uf-in mono', value: f?.src || '', placeholder: 'ex. 203.0.113.10', inputmode: 'decimal', hidden: (f?.from || 'any') !== 'limited' });
+    from.onchange = () => { srcIp.hidden = from.value !== 'limited'; };
     const ip = h('input', { class: 'uf-in mono', value: f?.ip || '', inputmode: 'decimal' });
     const port = h('input', { class: 'uf-in mono', value: f?.port || '', inputmode: 'numeric' });
     const proto = h('select', { class: 'uf-in' }, ['TCP', 'UDP', 'TCP/UDP'].map((p) => h('option', { selected: (f?.proto || 'TCP') === p }, p)));
+    const syslog = h('input', { type: 'checkbox', checked: !!f?.syslog });
     const err = h('p', { class: 'uf-err' });
     const lan = model.networks[0];
     function save() {
-      const w = +wan.value, p = +port.value, i = ip.value.trim();
-      const problem = !name.value.trim() ? 'Name is required. (Donne un nom.)' : !(w > 0 && w < 65536) || !(p > 0 && p < 65536) ? 'Port must be between 1 and 65535.' : !validIp(i) || prefix3(i) !== prefix3(lan.gw) ? `Forward IP must be in ${subnetOf(lan)}. (L’appareil doit être dans le réseau interne.)` : null;
+      const w = +wan.value, p = +port.value, i = ip.value.trim(), lim = from.value === 'limited', src = srcIp.value.trim();
+      const problem = !name.value.trim() ? 'Name is required. (Donne un nom.)' : !(w > 0 && w < 65536) || !(p > 0 && p < 65536) ? 'Port must be between 1 and 65535.'
+        : lim && !validIp(src) ? 'Source IP is invalid. (« Limited » : donne l’adresse autorisée.)'
+          : !validIp(i) || prefix3(i) !== prefix3(lan.gw) ? `Forward IP Address must be in ${subnetOf(lan)}. (L’appareil doit être dans le réseau interne.)` : null;
       if (problem) { err.textContent = problem; S.emit('uf-fwd-save', { ok: false }); return; }
-      const entry = { name: name.value.trim(), wanPort: w, ip: i, port: p, proto: proto.value };
+      const entry = { name: name.value.trim(), wanPort: w, ip: i, port: p, proto: proto.value, from: from.value, src: lim ? src : '', syslog: syslog.checked };
       if (f) Object.assign(f, entry); else model.forwards.push(entry);
-      routingEdit = null; render();
+      policyEdit = null; render();
       S.emit('uf-fwd-save', { ok: true, ...entry });
     }
     return h('div', { class: 'uf-form' },
-      h('div', { class: 'uf-bar' }, h('b', {}, f ? `Port Forwarding · ${f.name}` : L('New Port Forwarding', 'nouvelle redirection'))),
+      h('div', { class: 'uf-bar' }, h('b', {}, f ? `Port Forwarding · ${f.name}` : L('Create New Policy · Port Forwarding', 'nouvelle redirection de port'))),
       field(L('Name', 'nom'), name),
+      field(L('WAN Interface', 'quelle connexion Internet'), wanIf),
       field(L('WAN Port', 'porte ouverte côté Internet'), wan, 'Le numéro de porte que l’on tape depuis l’extérieur.'),
-      field(L('Forward IP', 'appareil interne qui reçoit'), ip, 'L’adresse privée de l’appareil dans le bureau.'),
+      field(L('From', 'qui a le droit de venir'), h('div', { class: 'uf-inline' }, from, srcIp), 'Any : tout Internet. Limited : seulement l’adresse donnée (plus sûr, dès que possible).'),
+      field(L('Forward IP Address', 'appareil interne qui reçoit'), ip, 'L’adresse privée de l’appareil dans le bureau.'),
       field(L('Forward Port', 'porte de l’appareil'), port, 'La porte sur laquelle l’appareil écoute vraiment.'),
       field(L('Protocol', 'protocole'), proto),
+      h('label', { class: 'uf-field uf-check' }, syslog, ' ', L('Syslog Logging', 'noter chaque connexion dans le journal')),
       err,
-      h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), save, 'primary'), btn(L('Cancel', 'annuler'), () => { routingEdit = null; render(); })));
+      h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), save, 'primary'), btn(L('Cancel', 'annuler'), () => { policyEdit = null; render(); })));
   }
   function routeForm() {
     const name = h('input', { class: 'uf-in' });
@@ -215,16 +255,22 @@ export function unifi({ S, model, start = 'devices' }) {
 
   function card(title, value, sub) { return h('div', { class: 'uf-card' }, h('span', { class: 'uf-lbl' }, title), value, h('small', {}, sub)); }
 
-  // ---------- Settings › Networks ----------
+  // ---------- Settings › Networks (et l'onglet IP Leases : qui a reçu quelle adresse) ----------
   function networksPage() {
-    return [
-      h('div', { class: 'uf-bar' }, h('b', {}, L('Networks', 'réseaux')), btn(L('Create New', 'créer'), () => { settingsPage = 'new-network'; render(); S.emit('uf-new-network'); }, 'primary')),
+    const leases = settingsPage === 'leases';
+    const tabs = h('div', { class: 'uf-tabs' }, [['networks', 'Networks'], ['leases', 'IP Leases']].map(([id, t]) => h('button', { class: (leases ? 'leases' : 'networks') === id ? 'on' : '', type: 'button', onclick: () => { settingsPage = id; render(); if (id === 'leases') S.emit('uf-leases'); } }, t)));
+    if (leases) return [tabs, h('div', { class: 'uf-list' },
+      h('div', { class: 'uf-row head' }, h('span', {}, L('Name', 'nom')), h('span', {}, L('Network', 'réseau')), h('span', {}, L('IP Address', 'adresse donnée')), h('span', {}, L('Type', 'type'))),
+      model.clients.filter((c) => powered(c)).map((cl) => h('div', { class: 'uf-row' }, h('span', {}, h('b', {}, cl.name || cl.mac), cl.mac ? h('small', { class: 'mono uf-mac' }, cl.mac) : null), h('span', {}, cnet(cl)), h('span', { class: 'mono' }, clientIp(cl)), h('span', {}, cl.fixed ? 'Fixed IP' : 'DHCP'))))];
+    return [tabs,
+      h('div', { class: 'uf-bar' }, h('b', {}, L('Networks', 'réseaux')), btn(L('New Virtual Network', 'nouveau réseau (VLAN)'), () => { settingsPage = 'new-network'; render(); S.emit('uf-new-network'); }, 'primary')),
       h('div', { class: 'uf-list' },
         h('div', { class: 'uf-row head' }, h('span', {}, L('Name', 'nom')), h('span', {}, 'VLAN ID'), h('span', {}, L('Subnet', 'sous-réseau')), h('span', {}, 'DHCP')),
         model.networks.map((n, i) => h('div', { class: 'uf-row' },
           h('span', {}, h('i', { class: 'dot', style: `background:${colorOf(n.name)}` }), n.dhcpStart ? h('button', { class: 'uf-link', type: 'button', onclick: () => { settingsPage = 'edit:' + n.name; render(); S.emit('uf-net-open', { name: n.name }); } }, n.name) : h('b', {}, n.name)),
           h('span', {}, String(n.vlan)), h('span', { class: 'mono' }, subnetOf(n)),
           h('span', { class: 'uf-rowend' }, n.dhcp ? 'Server' : 'None', i ? h('button', { class: 'uf-del', title: 'Delete (supprimer)', onclick: () => delNet(n) }, '🗑') : null)))),
+      h('p', { class: 'uf-help' }, 'Réglages globaux : DHCP Guarding (bloque les faux serveurs DHCP) et Spanning Tree (RSTP) sont actifs : on les laisse.'),
     ];
   }
   function delNet(n) {
@@ -242,6 +288,7 @@ export function unifi({ S, model, start = 'devices' }) {
     const dhcp = h('select', { class: 'uf-in' }, h('option', { value: 'server' }, 'DHCP Server'), h('option', { value: 'none' }, 'None'), h('option', { value: 'relay' }, 'DHCP Relay'));
     let manual = false;
     const isolate = h('input', { type: 'checkbox' });
+    const router = h('select', { class: 'uf-in' }, h('option', { value: 'unifi' }, `UniFi Gateway (${model.gatewayName})`), h('option', { value: 'third' }, 'Third-party Gateway'));
     const adv = h('div', { class: 'uf-adv', hidden: true },
       field(L('VLAN ID', 'numéro du VLAN'), vlan, 'Entre 2 et 4009.'),
       field(L('DHCP Mode', 'mode DHCP'), dhcp),
@@ -253,7 +300,7 @@ export function unifi({ S, model, start = 'devices' }) {
     drawSeg();
     const err = h('p', { class: 'uf-err' });
     function add() {
-      const n = { name: name.value.trim(), gw: gw.value.trim(), prefix: +pfx.value, vlan: manual ? parseInt(vlan.value, 10) : nextAutoVlan(), dhcp: !manual || dhcp.value === 'server', isolate: manual && isolate.checked };
+      const n = { name: name.value.trim(), gw: gw.value.trim(), prefix: +pfx.value, vlan: manual ? parseInt(vlan.value, 10) : nextAutoVlan(), dhcp: router.value === 'unifi' && (!manual || dhcp.value === 'server'), isolate: manual && isolate.checked, router: router.value };
       const problem = !n.name ? 'Network Name is required. (Il faut un nom.)'
         : model.networks.some((x) => x.name.toLowerCase() === n.name.toLowerCase()) ? 'This name is already used. (Ce nom existe déjà.)'
           : !validIp(n.gw) ? 'Gateway IP is invalid. (L’adresse de la passerelle n’est pas valide.)'
@@ -266,9 +313,9 @@ export function unifi({ S, model, start = 'devices' }) {
       S.emit('uf-net-created', { ...n, manual });
     }
     return h('div', { class: 'uf-form' },
-      h('div', { class: 'uf-bar' }, h('b', {}, L('Create New Network', 'nouveau réseau'))),
+      h('div', { class: 'uf-bar' }, h('b', {}, L('New Virtual Network', 'nouveau réseau (VLAN)'))),
       field(L('Network Name', 'nom du réseau'), name),
-      field(L('Router', 'routeur'), h('select', { class: 'uf-in' }, h('option', {}, model.gatewayName))),
+      field(L('Router', 'qui route ce réseau'), router, 'UniFi Gateway : la passerelle UniFi route et donne les adresses. Third-party Gateway : un autre routeur le fait, le switch ne fait que poser l’étiquette du VLAN.'),
       field(L('Gateway IP/Subnet', 'adresse de la passerelle / taille du réseau'), h('div', { class: 'uf-inline' }, gw, pfx), 'L’adresse de la passerelle de ce réseau, par exemple 192.168.20.1.'),
       field(L('Advanced', 'avancé'), seg, 'En « Auto », UniFi choisit le VLAN tout seul. En « Manual », on le choisit.'),
       adv, err,
@@ -321,6 +368,9 @@ export function unifi({ S, model, start = 'devices' }) {
     const fixed = h('input', { type: 'checkbox', checked: !!cl.fixed });
     const ip = h('input', { class: 'uf-in mono', value: cl.fixed || clientIp(cl), inputmode: 'decimal', disabled: !cl.fixed });
     fixed.onchange = () => { ip.disabled = !fixed.checked; S.emit('uf-fixed-toggle', { mac: cl.mac, on: fixed.checked }); };
+    const dnsOn = h('input', { type: 'checkbox', checked: !!cl.dnsName });
+    const dnsName = h('input', { class: 'uf-in mono', value: cl.dnsName || '', placeholder: 'ex. imprimante-accueil', disabled: !cl.dnsName });
+    dnsOn.onchange = () => { dnsName.disabled = !dnsOn.checked; };
     const err = h('p', { class: 'uf-err' });
     function save() {
       const want = ip.value.trim(), name = alias.value.trim();
@@ -334,9 +384,10 @@ export function unifi({ S, model, start = 'devices' }) {
       }
       cl.name = name || cl.name;
       cl.fixed = fixed.checked ? want : null;
+      cl.dnsName = dnsOn.checked && dnsName.value.trim() ? dnsName.value.trim().toLowerCase() : null;
       if (cl.fixed) cl.ip = cl.fixed;
       render();
-      S.emit('uf-client-save', { mac: cl.mac, ok: true, name: cl.name, fixed: cl.fixed, ip: clientIp(cl) });
+      S.emit('uf-client-save', { mac: cl.mac, ok: true, name: cl.name, fixed: cl.fixed, ip: clientIp(cl), dns: cl.dnsName });
     }
     return h('div', { class: 'uf-panel' },
       h('div', { class: 'uf-panel-head' }, h('b', {}, cl.name || cl.mac), h('span', {}, cl.vendor || 'Unknown'), h('button', { class: 'uf-del', type: 'button', title: 'Fermer', onclick: () => { selClient = null; render(); } }, '✕')),
@@ -350,57 +401,91 @@ export function unifi({ S, model, start = 'devices' }) {
         field(L('Alias', 'nom affiché'), alias, 'Un nom clair pour reconnaître l’appareil dans la liste.'),
         h('label', { class: 'uf-field uf-check' }, fixed, ' ', L('Fixed IP Address', 'adresse IP fixe : le DHCP donnera toujours la même')),
         field(L('IP Address', 'adresse réservée'), ip, `Dans le réseau ${subnetOf(net)}.`),
+        h('label', { class: 'uf-field uf-check' }, dnsOn, ' ', L('Local DNS Record', 'un nom pour le joindre sans retenir son adresse')),
+        field(L('Hostname', 'nom'), dnsName, 'Les PC du bureau pourront taper ce nom au lieu de l’adresse IP.'),
         err,
         h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), save, 'primary'))));
   }
 
+  // ---------- État d'un appareil UniFi : Online, Offline, Pending Adoption, Managed by Other, Adopting ----------
+  const STATES = { online: ['● Online', 'ok', 'en ligne'], offline: ['● Offline', 'bad', 'hors ligne'], pending: ['Pending Adoption', 'warn', 'en attente : à adopter'], other: ['Managed by Other', 'warn', 'appartient à une autre console'], adopting: ['Adopting…', 'warn', 'adoption en cours'], provisioning: ['Provisioning…', 'warn', 'reçoit sa configuration'] };
+  function devState(d) { const [t, c, f] = STATES[d.state || 'online']; return h('span', { class: c }, L(t, d.state && d.state !== 'online' ? f : null)); }
+  function adopt(d) {
+    d.state = 'adopting'; render(); S.emit('uf-adopt', { id: d.id, name: d.name });
+    setTimeout(() => { d.state = 'provisioning'; render(); }, 900);
+    setTimeout(() => { d.state = 'online'; if (!d.ip && d.futureIp) d.ip = d.futureIp; render(); S.emit('uf-adopted', { id: d.id, name: d.name }); }, 1900);
+  }
+
   // ---------- Fiche d'un appareil + gestion des ports ----------
   function devicePanel(d) {
+    const st = d.state || 'online';
+    const head = h('div', { class: 'uf-panel-head' }, h('b', {}, d.name), h('span', {}, d.model));
+    if (st === 'pending') return h('div', { class: 'uf-panel' }, head, h('p', {}, devState(d)), h('p', { class: 'uf-help' }, 'Cet appareil est sur le réseau mais pas encore rattaché à cette console.'), h('div', { class: 'uf-actions' }, btn(L('Adopt', 'adopter : le rattacher à cette console'), () => adopt(d), 'primary')));
+    if (st === 'other') return h('div', { class: 'uf-panel' }, head, h('p', {}, devState(d)), h('p', { class: 'uf-help' }, 'Il est encore rattaché à une autre console. Sur l’ancienne console : Forget (oublier). Sinon : réinitialisation (bouton reset 10 s), puis il repasse en « Pending Adoption ».'));
+    if (st === 'offline') return h('div', { class: 'uf-panel' }, head, h('p', {}, devState(d)), h('p', { class: 'uf-help' }, 'La console ne l’entend plus : câble, courant (PoE), ou appareil éteint.'));
+    if (st !== 'online') return h('div', { class: 'uf-panel' }, head, h('p', {}, devState(d)));
     const tabs = d.type === 'switch' ? [['overview', 'Overview'], ['ports', 'Port Manager']] : d.type === 'ap' ? [['overview', 'Overview'], ['radios', 'Radios']] : [['overview', 'Overview']];
-    return h('div', { class: 'uf-panel' },
-      h('div', { class: 'uf-panel-head' }, h('b', {}, d.name), h('span', {}, d.model)),
+    return h('div', { class: 'uf-panel' }, head,
       h('div', { class: 'uf-tabs' }, tabs.map(([id, t]) => h('button', { class: devTab === id ? 'on' : '', onclick: () => { devTab = id; selPorts.clear(); render(); if (id === 'ports') S.emit('uf-ports'); if (id === 'radios') S.emit('uf-radios', { id: d.id }); } }, t))),
       devTab === 'overview'
         ? h('dl', { class: 'uf-dl' }, h('dt', {}, 'IP Address'), h('dd', { class: 'mono' }, d.ip), h('dt', {}, 'Uptime'), h('dd', {}, '12d 4h 17m'), h('dt', {}, 'Version'), h('dd', {}, d.type === 'switch' ? '7.1.26' : '4.1.13'), d.ports ? [h('dt', {}, 'Ports'), h('dd', {}, `${d.ports} × GbE (PoE+)`)] : null,
           d.poeBudget ? [h('dt', {}, L('PoE Budget', 'courant disponible')), h('dd', {}, `${poeUsed()} W / ${d.poeBudget} W`)] : null)
         : devTab === 'radios' ? apRadios(d) : portManager(d));
   }
-  // PoE : un appareil qui vit du câble (poeW) s'éteint si son port ne donne plus de courant.
-  const powered = (cl) => !cl.poeW || model.ports[cl.port]?.poe !== false;
+  // PoE : un appareil qui vit du câble (poeW) s'éteint si son port ne donne plus de courant. Un port « Disabled » coupe tout.
+  const powered = (cl) => model.ports[cl.port]?.state !== 'disabled' && !cl.cycling && (!cl.poeW || model.ports[cl.port]?.poe !== false);
   const poeUsed = () => model.clients.filter((c) => c.poeW && powered(c)).reduce((s, c) => s + c.poeW, 0);
 
   function portManager(d) {
     const grid = h('div', { class: 'uf-ports' });
     for (let p = 1; p <= d.ports; p++) {
-      const cfg = model.ports[p], cl = model.clients.find((x) => x.port === p), on = cl && powered(cl);
+      const cfg = model.ports[p], cl = model.clients.find((x) => x.port === p), on = cl && powered(cl), dis = cfg.state === 'disabled';
       grid.append(h('button', {
-        class: 'uf-port' + (selPorts.has(p) ? ' sel' : '') + (on ? ' up' : ''), style: `--net:${colorOf(cfg.network)}`,
+        class: 'uf-port' + (selPorts.has(p) ? ' sel' : '') + (on ? ' up' : '') + (dis ? ' dis' : ''), style: `--net:${colorOf(cfg.network)}`, title: cfg.name || '',
         onclick: () => { selPorts.has(p) ? selPorts.delete(p) : selPorts.add(p); render(); S.emit('uf-port-sel', { port: p }); },
       }, h('span', { class: 'pn' }, String(p)), cl ? h('span', { class: 'pi', html: ICON[cl.kind === 'phone' ? 'phone' : 'pc'] }) : h('span', { class: 'pi' }, '—'),
         cfg.poe !== false && on && cl.poeW ? h('span', { class: 'pw' }, '⚡') : null, cfg.tagged === 'Allow All' && cl?.trunk ? h('span', { class: 'pw' }, '⇅') : null));
     }
-    const legend = h('div', { class: 'uf-legend' }, model.networks.map((n) => h('span', {}, h('i', { class: 'dot', style: `background:${colorOf(n.name)}` }), `${n.name} (VLAN ${n.vlan})`)));
+    const legend = h('div', { class: 'uf-legend' }, h('span', {}, h('i', { class: 'dot', style: 'background:#27b36a' }), 'actif'), h('span', {}, h('i', { class: 'dot', style: 'background:#9aa1ab' }), 'désactivé'), h('span', {}, '⚡ PoE'),
+      model.networks.map((n) => h('span', {}, h('i', { class: 'dot sq', style: `background:${colorOf(n.name)}` }), `${n.name} (VLAN ${n.vlan})`)));
     const ports = [...selPorts].sort((a, b) => a - b);
     let form = h('p', { class: 'uf-empty' }, 'Touche un ou plusieurs ports pour les régler.');
     if (ports.length) {
       const first = model.ports[ports[0]];
+      const one = ports.length === 1;
+      const pname = one ? h('input', { class: 'uf-in', value: first.name || '', placeholder: 'ex. Accueil · Téléphone' }) : null;
+      const state = h('select', { class: 'uf-in' }, [['active', 'Active'], ['disabled', 'Disabled']].map(([v, t]) => h('option', { value: v, selected: (first.state || 'active') === v }, t)));
       const native = h('select', { class: 'uf-in' }, model.networks.map((n) => h('option', { value: n.name, selected: n.name === first.network }, `${n.name} (${n.vlan})`)));
-      const tagged = h('select', { class: 'uf-in' }, ['Allow All', 'Block All'].map((t) => h('option', { selected: (first.tagged || 'Allow All') === t }, t)));
-      const poe = h('select', { class: 'uf-in' }, [['on', 'PoE+'], ['off', 'Off']].map(([val, t]) => h('option', { value: val, selected: (first.poe === false ? 'off' : 'on') === val }, t)));
+      const tagged = h('select', { class: 'uf-in' }, ['Allow All', 'Block All', 'Custom'].map((t) => h('option', { selected: (first.tagged || 'Allow All') === t }, t)));
+      const custom = h('div', { class: 'uf-checks', hidden: (first.tagged || 'Allow All') !== 'Custom' }, model.networks.filter((n) => n.vlan !== 1).map((n) => h('label', { class: 'uf-check' }, h('input', { type: 'checkbox', value: n.name, checked: (first.custom || []).includes(n.name) }), ` ${n.name} (${n.vlan})`)));
+      tagged.onchange = () => { custom.hidden = tagged.value !== 'Custom'; };
+      const poe = h('select', { class: 'uf-in' }, [['on', 'PoE+ (Auto)'], ['off', 'Off']].map(([val, t]) => h('option', { value: val, selected: (first.poe === false ? 'off' : 'on') === val }, t)));
       const voice = model.voice ? h('select', { class: 'uf-in' }, [['', 'None'], ...model.networks.filter((n) => n.vlan !== 1).map((n) => [n.name, `${n.name} (${n.vlan})`])].map(([val, t]) => h('option', { value: val, selected: (first.voice || '') === val }, t))) : null;
-      const cl1 = ports.length === 1 ? model.clients.find((x) => x.port === ports[0]) : null;
+      const cl1 = one ? model.clients.find((x) => x.port === ports[0]) : null;
+      const out = h('p', { class: 'uf-help mono' });
+      const tools = one ? h('div', { class: 'uf-actions' },
+        btn(L('Run Cable Test', 'tester le câble'), () => { out.textContent = 'Test en cours…'; setTimeout(() => { out.textContent = cl1 ? `Cable Test : OK · ${12 + (ports[0] * 7) % 30} m · 1 Gbps` : 'Cable Test : Open (aucun câble branché)'; S.emit('uf-cable-test', { port: ports[0], ok: !!cl1 }); }, 700); }),
+        btn(L('Power Cycle', 'couper puis rendre le courant'), () => {
+          if (!cl1?.poeW || !powered(cl1)) { out.textContent = 'Power Cycle : rien d’alimenté en PoE sur ce port.'; return; }
+          cl1.cycling = true; render(); S.emit('uf-power-cycle', { port: ports[0], name: cl1.name });
+          setTimeout(() => { cl1.cycling = false; render(); S.emit('uf-power-back', { port: ports[0], name: cl1.name }); }, 1500);
+        })) : null;
       form = h('div', { class: 'uf-form' },
-        h('div', { class: 'uf-bar' }, h('b', {}, ports.length === 1 ? `Port ${ports[0]}` : `${ports.length} ports selected (${ports.join(', ')})`)),
-        ports.length === 1 ? h('p', { class: 'uf-help' }, cl1 ? `Branché : ${cl1.name}${cl1.poeW ? ` · PoE : ${powered(cl1) ? cl1.poeW + ' W' : '0 W (éteint ⚠️)'}` : ''}` : 'Rien n’est branché sur ce port.') : null,
-        field(L('Primary Network (Native VLAN)', 'réseau principal du port'), native, 'Le réseau dans lequel arrive l’appareil branché sur ce port (sans étiquette).'),
-        field(L('Tagged VLAN Management', 'VLAN étiquetés'), tagged, '« Allow All » : le port transporte AUSSI les autres VLAN, avec une étiquette (pour une borne Wi-Fi ou un autre switch). « Block All » : seulement le réseau principal.'),
-        voice ? field(L('Voice Network', 'réseau voix'), voice, 'Le réseau annoncé aux téléphones par LLDP : le téléphone se met tout seul dans ce VLAN (étiqueté), le PC branché derrière reste dans le réseau principal.') : null,
-        field('PoE', poe, 'PoE+ : le port donne aussi le courant (téléphones, bornes Wi-Fi). Off : pas de courant.'),
+        h('div', { class: 'uf-bar' }, h('b', {}, one ? `Port ${ports[0]}` : `${ports.length} ports selected (${ports.join(', ')})`)),
+        one ? h('p', { class: 'uf-help' }, cl1 ? `Branché : ${cl1.name}${cl1.poeW ? ` · PoE : ${powered(cl1) ? cl1.poeW + ' W' : '0 W (éteint ⚠️)'}` : ''}` : 'Rien n’est branché sur ce port.') : null,
+        one ? field(L('Name', 'nom du port'), pname) : null,
+        field(L('State', 'état du port'), state, 'Disabled : le port est coupé, plus rien ne passe.'),
+        field(L('Native VLAN / Network', 'réseau du port, sans étiquette'), native, 'Le réseau dans lequel arrive l’appareil branché sur ce port (le PC).'),
+        field(L('Tagged VLAN Management', 'VLAN étiquetés'), h('div', {}, tagged, custom), '« Allow All » : le port transporte AUSSI les autres VLAN, avec une étiquette (borne Wi-Fi, autre switch). « Block All » : seulement le réseau du port. « Custom » : seulement ceux cochés.'),
+        voice ? field(L('Voice VLAN', 'réseau voix'), voice, 'Le réseau annoncé aux téléphones par LLDP-MED : le téléphone se met tout seul dans ce VLAN (étiqueté), le PC branché derrière reste dans le réseau du port.') : null,
+        field('PoE', poe, 'PoE+ (Auto) : le port donne aussi le courant (téléphones, bornes Wi-Fi). Off : pas de courant.'),
         h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), () => {
-          for (const p of ports) Object.assign(model.ports[p], { network: native.value, tagged: tagged.value, poe: poe.value === 'on', ...(voice ? { voice: voice.value } : {}) });
+          const cust = [...custom.querySelectorAll('input:checked')].map((x) => x.value);
+          for (const p of ports) Object.assign(model.ports[p], { network: native.value, tagged: tagged.value, custom: cust, poe: poe.value === 'on', state: state.value, ...(one ? { name: pname.value.trim() } : {}), ...(voice ? { voice: voice.value } : {}) });
           selPorts.clear(); render();
-          S.emit('uf-ports-applied', { ports, network: native.value, tagged: tagged.value, poe: poe.value === 'on', voice: voice?.value });
-        }, 'primary')));
+          S.emit('uf-ports-applied', { ports, network: native.value, tagged: tagged.value, custom: cust, poe: poe.value === 'on', state: state.value, voice: voice?.value });
+        }, 'primary')),
+        tools, out);
     }
     return h('div', {}, grid, legend, form);
   }

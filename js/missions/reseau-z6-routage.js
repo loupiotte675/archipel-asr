@@ -229,7 +229,7 @@ const redir = mission({
     ['🏢', 'Forward IP + Forward Port', 'L’appareil du bureau qui reçoit, et SA porte.'],
     ['⚠️', 'Prudence', 'Chaque porte ouverte est visible de tout Internet. Mieux : un VPN. Sinon, un port non standard et un bon mot de passe.'],
   ],
-  paths: () => [UNIFI_P, { goal: 'Créer la redirection', clic: ['Settings', 'Routing', 'Port Forwarding', 'Create Entry'], raccourci: 'pareil' }, { goal: 'Tester depuis Internet', clic: ['Edge', 'favori « ★ Testeur de port »'], raccourci: ['⊞ Windows + R', `taper ${CHECK}`, 'OK'] }],
+  paths: () => [UNIFI_P, { goal: 'Créer la redirection', clic: ['Settings', 'Policy Table', 'Create New Policy', 'Port Forwarding'], raccourci: 'pareil' }, { goal: 'Tester depuis Internet', clic: ['Edge', 'favori « ★ Testeur de port »'], raccourci: ['⊞ Windows + R', `taper ${CHECK}`, 'OK'] }],
   notes: (v) => [`L’enregistreur : ${v.net}.${v.nvr} (fiche dans UniFi › Client Devices).`, 'Un test depuis le bureau ne prouve rien : il faut tester depuis Internet.'],
   start: () => 'Aller sur le PC →',
   where: (v) => `Sur le PC ${de(v.user.first)} · tu pars du bureau`,
@@ -241,9 +241,9 @@ const redir = mission({
     return net.el;
   },
   react(e, v, st, S) {
-    if (webCoach(e, v, st, S, { unifi: `Console ouverte ✓ ${settings('Routing')}`, check: 'Le testeur frappe depuis Internet. Il lui faut l’adresse PUBLIQUE (UniFi › Settings › Internet, ou le site Mon IP) et le port.', monip: 'Voilà l’adresse publique à utiliser dans le testeur.' })) return;
+    if (webCoach(e, v, st, S, { unifi: `Console ouverte ✓ ${settings('Policy Table')}`, check: 'Le testeur frappe depuis Internet. Il lui faut l’adresse PUBLIQUE (UniFi › Settings › Internet, ou le site Mon IP) et le port.', monip: 'Voilà l’adresse publique à utiliser dans le testeur.' })) return;
     if (deskCoach(e, v, st, S, {})) return;
-    if (e.type === 'uf-fwd-new') S.coach(`Nom : Caméras · WAN Port : ${v.wan} · Forward IP : l’enregistreur · Forward Port : 443 · TCP.`);
+    if (e.type === 'uf-fwd-new') S.coach(`Nom : Caméras · WAN Port : ${v.wan} · Forward IP Address : l’enregistreur · Forward Port : 443 · TCP.`);
     if (e.type === 'uf-fwd-save' && e.ok) {
       if (e.ip !== `${v.net}.${v.nvr}`) S.coach('Cette adresse n’est pas celle de l’enregistreur. Regarde dans Client Devices (NVR-CAMERAS).');
       else if (e.port !== 443) S.coach('L’enregistreur écoute sur 443 (son site https). Corrige « Forward Port ».');
@@ -259,7 +259,7 @@ const redir = mission({
   objectives: [
     webObj('unifi', UNIFI_P, 'la console UniFi'),
     { text: 'Trouve l’adresse de l’enregistreur.', solution: 'Client Devices › NVR-CAMERAS.', hints: ['La liste des appareils branchés.', 'Client Devices (l’icône écran).'], done: (e) => e.type === 'uf-clients' || e.type === 'uf-client-open' },
-    { text: 'Crée la redirection de port.', solution: (v) => `${settings('Routing')} Create Entry : WAN ${v.wan} → ${v.net}.${v.nvr}:443 TCP.`, hints: [settings('Routing'), (v) => `WAN Port ${v.wan} · Forward IP ${v.net}.${v.nvr} · Forward Port 443.`], done: (e, v, st) => e.type === 'uf-fwd-save' && !!st.fwd },
+    { text: 'Crée la redirection de port.', solution: (v) => `${settings('Policy Table')} Create New Policy › Port Forwarding : WAN ${v.wan} → ${v.net}.${v.nvr}:443 TCP.`, hints: [settings('Policy Table'), (v) => `WAN Port ${v.wan} · Forward IP ${v.net}.${v.nvr} · Forward Port 443.`], done: (e, v, st) => e.type === 'uf-fwd-save' && !!st.fwd },
     webObj('check', { goal: 'Testeur', clic: ['⊞ Démarrer', 'Microsoft Edge', 'favori « ★ Testeur de port »'], raccourci: ['⊞ Windows + R', `taper ${CHECK}`, 'OK'] }, 'le testeur de port'),
     { text: 'Teste depuis Internet : la porte répond ?', solution: (v) => `Adresse publique ${v.pub}, port ${v.wan} → OUVERT.`, hints: ['L’adresse publique : UniFi › Settings › Internet.', (v) => `Port ${v.wan}.`], done: (e, v) => e.type === 'portcheck' && e.open && e.port === v.wan },
   ],
@@ -267,8 +267,8 @@ const redir = mission({
     { t: 'Le 443 est très scanné par les robots ; un port non standard attire moins (mais un VPN reste le mieux)', ok: true, f: 'Oui. Et ça laisse le 443 libre pour un autre service.' },
     { t: 'Le 443 est interdit par la loi', f: 'Non. C’est une question de prudence.' },
     { t: 'Ça ne marcherait pas', f: 'Ça marcherait, mais c’est plus exposé.' }] }],
-  lesson: (v) => ['Redirection de port : UniFi › Settings › Routing › Port Forwarding.', `WAN Port (dehors) ${v.wan} → Forward IP ${v.net}.${v.nvr} : Forward Port 443.`, 'Tester DEPUIS Internet. Et le mieux reste le VPN.'],
-  flemme: () => 'UniFi › Routing › Port Forwarding : WAN port → IP interne:port. Tester depuis l’extérieur.',
+  lesson: (v) => ['Redirection de port : UniFi › Settings › Policy Table › Create New Policy › Port Forwarding.', `WAN Port (dehors) ${v.wan} → Forward IP ${v.net}.${v.nvr} : Forward Port 443.`, 'Tester DEPUIS Internet. Et le mieux reste le VPN.'],
+  flemme: () => 'UniFi › Policy Table › Port Forwarding : WAN port → IP interne:port. Tester depuis l’extérieur.',
 });
 
 // ========== 5. Deux sites reliés ==========
@@ -380,7 +380,7 @@ const boss = mission({
     { text: 'Trouve la vraie adresse du serveur SRV-WEB.', solution: (v) => `ping srv-web → ${v.net}.${v.web} (ou UniFi › Client Devices).`, hints: ['Un ping par son nom donne son adresse.', 'ping srv-web'], done: (e, v, st) => !!st.found },
     { type: 'cmd', text: 'Vérifie sur quelle porte il répond vraiment.', solution: 'Test-NetConnection srv-web -Port 443 (True) — et -Port 80 (False).', hints: ['PowerShell : Test-NetConnection … -Port …', 'Le portail est en https.'], done: (e, v, st) => !!st.p443 },
     webObj('unifi', UNIFI_P, 'la console UniFi'),
-    { text: 'Corrige la redirection.', solution: (v) => `${settings('Routing')} Portail : WAN 443 → ${v.net}.${v.web}:443.`, hints: [settings('Routing'), 'Deux champs sont faux : Forward IP et Forward Port.'], done: (e, v, st) => e.type === 'uf-fwd-save' && !!st.fixed },
+    { text: 'Corrige la redirection.', solution: (v) => `${settings('Policy Table')} Portail : WAN 443 → ${v.net}.${v.web}:443.`, hints: [settings('Policy Table'), 'Deux champs sont faux : Forward IP Address et Forward Port.'], done: (e, v, st) => e.type === 'uf-fwd-save' && !!st.fixed },
     { text: 'Prouve-le depuis Internet.', solution: (v) => `Testeur de port : ${v.pub} · 443 → OUVERT.`, hints: ['Le testeur de port (Edge).', 'Adresse publique : UniFi › Settings › Internet.'], done: (e, v, st) => !!st.ok },
   ],
   quizzes: [{ after: 4, q: () => 'Pourquoi le portail marchait-il au bureau ?', options: () => [

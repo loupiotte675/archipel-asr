@@ -97,7 +97,7 @@ const trunk = mission({
   compare: () => [
     ['🚪', 'Port access', 'Un seul réseau, sans étiquette : un PC, une imprimante.'],
     ['🛗', 'Port trunk', 'Le réseau principal + d’autres VLAN avec étiquette : borne Wi-Fi, autre switch, parfois un téléphone avec un PC derrière.'],
-    ['🏷️', 'Dans UniFi', '« Primary Network » = sans étiquette · « Tagged VLAN Management : Allow All » = les autres aussi.'],
+    ['🏷️', 'Dans UniFi', '« Native VLAN » = sans étiquette · « Tagged VLAN Management : Allow All » = les autres aussi.'],
   ],
   paths: () => [UNIFI_P, { goal: 'Régler le port', clic: ['UniFi Devices', 'Switch bureau', 'Port Manager', 'port de la borne', 'Tagged VLAN Management', 'Apply Changes'], raccourci: 'pareil' }],
   notes: () => ['La borne Wi-Fi est branchée sur le switch : Client Devices te dit quel port.', 'Son Wi-Fi personnel = réseau principal (Default) ; son Wi-Fi invités = VLAN étiqueté.'],
@@ -127,14 +127,14 @@ const trunk = mission({
   objectives: [
     webObj('unifi', UNIFI_P, 'la console UniFi'),
     { text: 'Trouve sur quel port est la borne Wi-Fi.', solution: (v) => `Client Devices › Borne Wi-Fi Accueil : port ${v.apPort}.`, hints: ['Client Devices (l’icône écran).', 'Colonne « Uplink ».'], done: (e) => e.type === 'uf-client-open' && /borne/i.test(e.name) },
-    { text: 'Fais transporter tous les VLAN par ce port.', solution: (v) => `${PM} › port ${v.apPort} › Primary Network : Default · Tagged VLAN Management : Allow All › Apply Changes.`, hints: [PM, '« Tagged VLAN Management » : Allow All.'], done: (e, v, st) => e.type === 'uf-ports-applied' && !!st.fixed },
+    { text: 'Fais transporter tous les VLAN par ce port.', solution: (v) => `${PM} › port ${v.apPort} › Native VLAN : Default · Tagged VLAN Management : Allow All › Apply Changes.`, hints: [PM, '« Tagged VLAN Management » : Allow All.'], done: (e, v, st) => e.type === 'uf-ports-applied' && !!st.fixed },
     { text: 'Range : access ou trunk ?', solution: 'Access : PC, imprimante, caméra · Trunk : borne Wi-Fi, 2ᵉ switch.', hints: ['Combien de réseaux l’appareil utilise-t-il ?', 'Une borne avec 2 Wi-Fi = 2 réseaux.'], done: (e) => e.type === 'ex-done' && e.id === 'kind' },
   ],
   quizzes: [{ after: 2, q: () => 'Pourquoi le Wi-Fi du personnel marchait-il encore ?', options: () => [
     { t: 'Il utilise le réseau principal du port (Default), qui passe sans étiquette', ok: true, f: 'Oui : « Block All » bloque seulement les VLAN étiquetés (les invités).' },
     { t: 'Il a un meilleur mot de passe', f: 'Rien à voir : c’est une question de VLAN.' },
     { t: 'Il passe par un autre câble', f: 'Non : un seul câble pour la borne.' }] }],
-  lesson: (v) => ['Access = un seul réseau (PC, imprimante). Trunk = le principal + d’autres étiquetés (borne Wi-Fi, switch).', `UniFi : port ${v.apPort} · Primary Network Default · Tagged VLAN Management : Allow All.`, '« Block All » sur une borne = son Wi-Fi invités ne passe plus.'],
+  lesson: (v) => ['Access = un seul réseau (PC, imprimante). Trunk = le principal + d’autres étiquetés (borne Wi-Fi, switch).', `UniFi : port ${v.apPort} · Native VLAN Default · Tagged VLAN Management : Allow All.`, '« Block All » sur une borne = son Wi-Fi invités ne passe plus.'],
   flemme: () => 'Borne Wi-Fi à 2 réseaux : son port en « Tagged : Allow All » (trunk).',
 });
 
@@ -209,9 +209,9 @@ const invites = mission({
   compare: () => [
     ['🏷️', 'Un nouveau réseau', 'Un nom, une passerelle (192.168.x.1), un numéro de VLAN (réglage « Manual »).'],
     ['🔒', 'Isolate Network', 'Le réseau a Internet, mais ne peut pas parler aux autres réseaux.'],
-    ['🔌', 'La prise', 'On met ensuite le port de la salle dans ce réseau (Primary Network).'],
+    ['🔌', 'La prise', 'On met ensuite le port de la salle dans ce réseau (Native VLAN).'],
   ],
-  paths: () => [UNIFI_P, { goal: '1. Créer le réseau', clic: ['Settings', 'Networks', 'Create New', 'Advanced : Manual', 'VLAN ID', 'Isolate Network', 'Add Network'], raccourci: 'pareil' }, { goal: '2. La prise', clic: ['UniFi Devices', 'Switch bureau', 'Port Manager', 'le port', 'Primary Network : Invités', 'Apply Changes'], raccourci: 'pareil' }],
+  paths: () => [UNIFI_P, { goal: '1. Créer le réseau', clic: ['Settings', 'Networks', 'New Virtual Network', 'Advanced : Manual', 'VLAN ID', 'Isolate Network', 'Add Network'], raccourci: 'pareil' }, { goal: '2. La prise', clic: ['UniFi Devices', 'Switch bureau', 'Port Manager', 'le port', 'Native VLAN : Invités', 'Apply Changes'], raccourci: 'pareil' }],
   notes: (v) => [`Invités · VLAN ${v.vG} · passerelle 192.168.${v.vG}.1 /24 · isolé.`],
   start: () => 'Aller sur le PC →',
   where: (v) => `Sur le PC ${de(v.user.first)} · tu pars du bureau`,
@@ -221,7 +221,7 @@ const invites = mission({
     return net.el;
   },
   react(e, v, st, S) {
-    if (webCoach(e, v, st, S, { unifi: 'Console ouverte ✓ D’abord le réseau : Settings › Networks › Create New.' })) return;
+    if (webCoach(e, v, st, S, { unifi: 'Console ouverte ✓ D’abord le réseau : Settings › Networks › New Virtual Network.' })) return;
     if (deskCoach(e, v, st, S, {})) return;
     if (e.type === 'uf-new-network') S.coach(`Nom : Invités · Router : la passerelle · Gateway : 192.168.${v.vG}.1 /24 · Advanced : Manual (VLAN ${v.vG}, Isolate Network).`);
     if (e.type === 'uf-advanced') S.coach(`VLAN ID : ${v.vG}. Et coche « Isolate Network » : c’est tout l’intérêt !`);
@@ -234,22 +234,22 @@ const invites = mission({
     if (e.type === 'uf-net-deleted') st.net = false;
     if (e.type === 'uf-ports-applied' && e.ports.includes(v.roomP)) {
       if (!st.net) S.coach('Crée d’abord un réseau « Invités » isolé.');
-      else if (!/^invit/i.test(e.network)) S.coach('Primary Network : Invités.');
+      else if (!/^invit/i.test(e.network)) S.coach('Native VLAN : Invités.');
       else if (e.ports.some((p) => p !== v.roomP)) S.coach('Attention : tu as aussi changé d’autres ports ! Seul le port de la salle doit aller dans Invités.');
       else { st.port = true; S.coach('La salle de réunion est chez les invités ✓ Va voir Client Devices : le portable du visiteur a changé de réseau.'); }
     }
   },
   objectives: [
     webObj('unifi', UNIFI_P, 'la console UniFi'),
-    { text: 'Crée le réseau « Invités », isolé.', solution: (v) => `Settings › Networks › Create New : Invités · 192.168.${v.vG}.1 /24 · Manual · VLAN ${v.vG} · Isolate Network › Add.`, hints: ['Settings (la roue ⚙) › Networks › Create New.', '« Manual » fait apparaître le VLAN et « Isolate Network ».'], done: (e, v, st) => e.type === 'uf-net-created' && !!st.net },
-    { text: (v) => `Mets la prise de la salle (port ${v.roomP}) dans Invités.`, solution: (v) => `${PM} › port ${v.roomP} › Primary Network : Invités › Apply Changes.`, hints: [PM, 'Primary Network : Invités.'], done: (e, v, st) => e.type === 'uf-ports-applied' && !!st.port },
+    { text: 'Crée le réseau « Invités », isolé.', solution: (v) => `Settings › Networks › New Virtual Network : Invités · 192.168.${v.vG}.1 /24 · Manual · VLAN ${v.vG} · Isolate Network › Add.`, hints: ['Settings (la roue ⚙) › Networks › New Virtual Network.', '« Manual » fait apparaître le VLAN et « Isolate Network ».'], done: (e, v, st) => e.type === 'uf-net-created' && !!st.net },
+    { text: (v) => `Mets la prise de la salle (port ${v.roomP}) dans Invités.`, solution: (v) => `${PM} › port ${v.roomP} › Native VLAN : Invités › Apply Changes.`, hints: [PM, 'Native VLAN : Invités.'], done: (e, v, st) => e.type === 'uf-ports-applied' && !!st.port },
     { text: 'Vérifie : dans quel réseau est le portable du visiteur ?', solution: 'Client Devices › Portable-Visiteur : Invités.', hints: ['Client Devices.', 'Colonne « Network ».'], done: (e, v, st) => e.type === 'uf-clients' && !!st.port && e.list.some((c) => /visiteur/i.test(c.name) && /^invit/i.test(c.network)) },
   ],
   quizzes: [{ after: 2, q: () => 'Sans « Isolate Network », que pourrait faire un visiteur ?', options: () => [
     { t: 'Passer par la passerelle pour joindre nos PC et serveurs', ok: true, f: 'Oui : un VLAN seul sépare, mais la passerelle relie les réseaux entre eux. L’isolation bloque ce passage.' },
     { t: 'Rien de plus', f: 'Si : par défaut, la passerelle laisse les réseaux se parler.' },
     { t: 'Il n’aurait pas Internet', f: 'Il aurait Internet ET nos réseaux.' }] }],
-  lesson: (v) => [`Réseau invités : Settings › Networks › Create New › Manual · VLAN ${v.vG} · Isolate Network.`, `Puis la prise : Port Manager › port ${v.roomP} › Primary Network : Invités.`, 'Un VLAN sépare ; l’isolation empêche de repasser par la passerelle.'],
+  lesson: (v) => [`Réseau invités : Settings › Networks › New Virtual Network › Manual · VLAN ${v.vG} · Isolate Network.`, `Puis la prise : Port Manager › port ${v.roomP} › Native VLAN : Invités.`, 'Un VLAN sépare ; l’isolation empêche de repasser par la passerelle.'],
   flemme: () => 'Invités : nouveau réseau + VLAN + Isolate Network, puis le port de la salle dedans.',
 });
 
@@ -267,7 +267,7 @@ const boss = mission({
   kid: () => 'Deux erreurs sur le même bureau : la rallonge du téléphone est débranchée (PoE), et le badge du PC ouvre le mauvais étage (le réseau Voix).',
   compare: () => [
     ['🔎', 'Client Devices', 'Qui est branché où, et dans quel réseau.'],
-    ['🎛️', 'Port Manager', 'Primary Network et PoE, port par port.'],
+    ['🎛️', 'Port Manager', 'Native VLAN et PoE, port par port.'],
   ],
   paths: () => [UNIFI_P],
   notes: () => ['Le PC de l’utilisateur doit être dans « Default », comme les autres PC.'],
@@ -292,7 +292,7 @@ const boss = mission({
   },
   objectives: [
     webObj('unifi', UNIFI_P, 'la console UniFi'),
-    { text: 'Remets le PC de l’utilisateur dans le bon réseau.', solution: (v) => `${PM} › port ${v.pcP} › Primary Network : Default.`, hints: ['Client Devices : dans quel réseau est son PC ? Sur quel port ?', 'Les PC vont dans « Default ».'], done: (e, v, st) => !!st.pc },
+    { text: 'Remets le PC de l’utilisateur dans le bon réseau.', solution: (v) => `${PM} › port ${v.pcP} › Native VLAN : Default.`, hints: ['Client Devices : dans quel réseau est son PC ? Sur quel port ?', 'Les PC vont dans « Default ».'], done: (e, v, st) => !!st.pc },
     { text: 'Rallume son téléphone.', solution: (v) => `${PM} › port ${v.telP} › PoE : PoE+ (réseau Voix).`, hints: ['Un téléphone éteint n’apparaît pas dans Client Devices : cherche le port éteint dans le Port Manager.', 'Regarde les ports du réseau Voix (couleur), un par un.'], done: (e, v, st) => !!st.tel },
     { text: 'Vérifie dans Client Devices.', solution: 'Le PC en Default, le téléphone de nouveau présent en Voix.', hints: ['Client Devices.', 'Les deux doivent y être, dans le bon réseau.'], done: (e, v, st) => e.type === 'uf-clients' && !!st.pc && !!st.tel },
   ],

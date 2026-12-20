@@ -46,15 +46,15 @@ export default mission({
   compare: (v) => [
     ['🎨', 'Le VLAN', `Un couloir de couleur dans l’immeuble. Les PC sont dans le couloir vert (VLAN 1), les téléphones iront dans le couloir bleu (VLAN ${v.vlan}). Même bâtiment, mais ils ne se mélangent pas.`],
     ['🔌', 'Le switch et ses ports', 'Le switch est la grande multiprise du réseau. Chaque prise (un port) a un numéro : 1, 2, 3…'],
-    ['🏷️', 'Le « Primary Network » d’un port', 'La couleur de la prise : l’appareil branché dessus arrive dans ce couloir-là.'],
+    ['🏷️', 'Le « Native VLAN » d’un port', 'La couleur de la prise : l’appareil branché dessus arrive dans ce couloir-là.'],
     ['🚪', 'La passerelle du réseau Voix', 'La porte de ce couloir. Par habitude, c’est le numéro 1 de la rue : 192.168.x.1.'],
     ['🎛️', 'La console UniFi', 'Le tableau de commande du bâtiment, dans le navigateur. Elle est installée sur la passerelle (la box UniFi).'],
   ],
   paths: () => [
     { goal: '1. Ouvrir la console UniFi', clic: ['⊞ Démarrer', 'Microsoft Edge', 'favori ★ UniFi Network'], raccourci: ['⊞ Windows + R', 'taper https:// suivi de l’adresse de la passerelle', 'OK'] },
     { goal: '2. Trouver les ports des téléphones', clic: ['Client Devices (3ᵉ icône à gauche)', 'colonne « Uplink »'], raccourci: 'pas de raccourci : on clique' },
-    { goal: '3. Créer le réseau « Voix »', clic: ['Settings (roue dentée)', 'Networks', 'Create New', 'Advanced : Manual', 'VLAN ID', 'Add Network'], raccourci: 'pas de raccourci : on clique' },
-    { goal: '4. Mettre les ports dans « Voix »', clic: ['UniFi Devices (2ᵉ icône)', 'Switch bureau', 'Port Manager', 'touche les ports', 'Primary Network : Voix', 'Apply Changes'], raccourci: 'pas de raccourci : on clique' },
+    { goal: '3. Créer le réseau « Voix »', clic: ['Settings (roue dentée)', 'Networks', 'New Virtual Network', 'Advanced : Manual', 'VLAN ID', 'Add Network'], raccourci: 'pas de raccourci : on clique' },
+    { goal: '4. Mettre les ports dans « Voix »', clic: ['UniFi Devices (2ᵉ icône)', 'Switch bureau', 'Port Manager', 'touche les ports', 'Native VLAN : Voix', 'Apply Changes'], raccourci: 'pas de raccourci : on clique' },
   ],
   notes: () => [
     'Aujourd’hui, tout le monde est dans le même réseau, « Default » (VLAN 1).',
@@ -151,8 +151,8 @@ export default mission({
     },
     {
       text: 'Crée le réseau « Voix » avec le bon VLAN.',
-      solution: (v) => `Settings (roue dentée) › Networks › Create New : nom « Voix », passerelle ${v.voiceGw} /24, Advanced › Manual › VLAN ID ${v.vlan} › Add Network.`,
-      hints: ['Les réglages sont dans « Settings » : la roue dentée, en bas du menu de gauche. Puis « Networks » › « Create New ».', (v) => `La passerelle = le n° 1 de la rue 192.168.${v.vlan}. Pour le numéro de VLAN, passe « Advanced » sur « Manual ».`],
+      solution: (v) => `Settings (roue dentée) › Networks › New Virtual Network : nom « Voix », passerelle ${v.voiceGw} /24, Advanced › Manual › VLAN ID ${v.vlan} › Add Network.`,
+      hints: ['Les réglages sont dans « Settings » : la roue dentée, en bas du menu de gauche. Puis « Networks » › « New Virtual Network ».', (v) => `La passerelle = le n° 1 de la rue 192.168.${v.vlan}. Pour le numéro de VLAN, passe « Advanced » sur « Manual ».`],
       done: (e, v, st) => !!st.netOk,
     },
     {
@@ -163,8 +163,8 @@ export default mission({
     },
     {
       text: 'Mets les ports des téléphones dans « Voix », puis applique.',
-      solution: (v) => `Touche les ports ${v.phonePorts.join(', ')} › Primary Network : Voix › Apply Changes.`,
-      hints: ['Ce sont les ports trouvés dans « Client Devices » (colonne Uplink). Tu peux en toucher plusieurs.', 'Dans « Primary Network (Native VLAN) », choisis « Voix », puis « Apply Changes ».'],
+      solution: (v) => `Touche les ports ${v.phonePorts.join(', ')} › Native VLAN : Voix › Apply Changes.`,
+      hints: ['Ce sont les ports trouvés dans « Client Devices » (colonne Uplink). Tu peux en toucher plusieurs.', 'Dans « Native VLAN / Network », choisis « Voix », puis « Apply Changes ».'],
       done: (e, v, st) => e.type === 'uf-ports-applied' && st.portsOk,
     },
     {
@@ -196,10 +196,10 @@ export default mission({
   ],
   lesson: (v) => [
     'La console UniFi s’ouvre dans le navigateur, à l’adresse de la passerelle (ou par un favori).',
-    `Client Devices › Uplink dit sur quel port est chaque appareil. Settings › Networks › Create New : un nom, la passerelle (n° 1 de la rue) et le VLAN (${v.vlan}) en « Manual ».`,
-    'UniFi Devices › le switch › Port Manager : chaque port a son « Primary Network ». On vérifie dans Client Devices.',
+    `Client Devices › Uplink dit sur quel port est chaque appareil. Settings › Networks › New Virtual Network : un nom, la passerelle (n° 1 de la rue) et le VLAN (${v.vlan}) en « Manual ».`,
+    'UniFi Devices › le switch › Port Manager : chaque port a son « Native VLAN ». On vérifie dans Client Devices.',
   ],
-  flemme: () => 'Edge › console UniFi → Client Devices (Uplink = ports) → Settings › Networks › Create New (VLAN en Manual) → Switch › Port Manager › Primary Network.',
+  flemme: () => 'Edge › console UniFi → Client Devices (Uplink = ports) → Settings › Networks › New Virtual Network (VLAN en Manual) → Switch › Port Manager › Native VLAN.',
 });
 
 function fiche(v) {
