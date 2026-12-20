@@ -23,7 +23,7 @@ const NAV = [['dashboard', '▦', 'Tableau de bord'], ['devices', '🖥', 'Appar
 const DTABS = [['overview', 'Vue d’ensemble'], ['details', 'Détails'], ['software', 'Logiciels'], ['patching', 'Correctifs'], ['activities', 'Activités'], ['ticketing', 'Tickets'], ['settings', 'Paramètres'], ['fields', 'Champs personnalisés']];
 const TOOLS = [['services', 'Services'], ['processes', 'Gestionnaire des tâches'], ['registry', 'Registre'], ['files', 'Fichiers'], ['terminal', 'Terminal (PowerShell)']];
 export const PRIORITIES = ['Aucune', 'Basse', 'Moyenne', 'Haute', 'Critique'];
-export const STATUSES = ['Nouveau', 'En cours', 'En attente retour client', 'En pause', 'Résolu', 'Fermé'];
+export const STATUSES = ['Nouveau', 'En cours', 'En attente retour client', 'En attente prestataire', 'En pause', 'Résolu', 'Fermé'];
 export const TYPES = [['PROBLEM', 'Problème (incident)'], ['SERVICE_REQUEST', 'Demande de service']];
 
 export function ninjaOne({ S, model, start = 'dashboard' }) {
@@ -39,7 +39,7 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
   const field = (label, ctrl, help) => h('label', { class: 'nj-field' }, h('span', { class: 'nj-lbl' }, label), ctrl, help ? h('small', { class: 'nj-help' }, help) : null);
   const table = (cols, rows, cls = '') => h('div', { class: 'nj-table ' + cls }, h('div', { class: 'nj-tr head' }, cols.map((c) => h('span', {}, c))), rows.length ? rows : h('p', { class: 'nj-empty' }, 'Aucun élément.'));
 
-  function go(p) { page = p; selDev = null; tool = null; selOrg = null; selTicket = null; ticketNew = false; toast = ''; render(); S.emit('nj-page', { page: p }); }
+  function go(p) { page = p; selDev = null; tool = null; selOrg = null; selTicket = null; ticketNew = false; selDoc = null; docNew = false; toast = ''; render(); S.emit('nj-page', { page: p }); }
   function render() {
     root.replaceChildren(
       h('div', { class: 'nj-side' },
@@ -48,7 +48,7 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
         h('div', { class: 'nj-sp' }),
         h('button', { class: page === 'admin' ? 'on' : '', type: 'button', title: 'Administration', onclick: () => go('admin') }, h('span', { class: 'ico' }, '⚙'), h('span', { class: 'lb' }, 'Administration'))),
       h('div', { class: 'nj-main' },
-        h('div', { class: 'nj-top' }, search(), h('button', { class: 'nj-plus', type: 'button', title: 'Ajouter : appareil, organisation, ticket', onclick: () => { page = 'tickets'; selTicket = null; ticketNew = true; render(); S.emit('nj-ticket-new', {}); } }, '＋'), h('span', { class: 'nj-me' }, (model.me || 'Toi').split(' ').map((x) => x[0]).join(''))),
+        h('div', { class: 'nj-top' }, search(), h('button', { class: 'nj-plus', type: 'button', title: 'Ajouter : appareil, organisation, ticket', onclick: () => { page = 'tickets'; selTicket = null; ticketNew = true; render(); S.emit('nj-ticket-new', { via: 'plus' }); } }, '＋'), h('span', { class: 'nj-me' }, (model.me || 'Toi').split(' ').map((x) => x[0]).join(''))),
         toast ? h('div', { class: 'nj-toast' }, toast, h('button', { type: 'button', onclick: () => { toast = ''; render(); } }, '✕')) : null,
         h('div', { class: 'nj-page' }, PAGES[page]())));
   }
@@ -56,11 +56,11 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
   // ---------- Recherche en haut : PC, utilisateur, IP ----------
   function search() {
     const q = h('input', { class: 'nj-search', value: query, placeholder: 'Rechercher : appareil, utilisateur, IP…', 'aria-label': 'Rechercher' });
-    const form = h('form', { class: 'nj-sf', onsubmit: (e) => { e.preventDefault(); query = q.value.trim(); const hits = hitsOf(query); S.emit('nj-search', { q: query, n: hits.length }); if (hits.length === 1) openDev(hits[0].id); else { page = 'devices'; selDev = null; render(); } } }, h('span', {}, '🔍'), q);
+    const form = h('form', { class: 'nj-sf', onsubmit: (e) => { e.preventDefault(); query = q.value.trim(); const hits = hitsOf(query); S.emit('nj-search', { q: query, n: hits.length }); if (hits.length === 1) openDev(hits[0].id, 'search'); else { page = 'devices'; selDev = null; render(); } } }, h('span', {}, '🔍'), q);
     return form;
   }
   const hitsOf = (q) => { const s = q.toLowerCase(); return !s ? model.devices : model.devices.filter((d) => [d.name, d.user, d.ip, d.fields?.['Nom complet']].some((x) => x && String(x).toLowerCase().includes(s))); };
-  function openDev(id) { page = 'devices'; selDev = id; dTab = 'overview'; tool = null; toast = ''; render(); const d = devOf(id); S.emit('nj-device', { id, name: d.name, online: d.online }); }
+  function openDev(id, via = 'list') { page = 'devices'; selDev = id; dTab = 'overview'; tool = null; toast = ''; render(); const d = devOf(id); S.emit('nj-device', { id, name: d.name, online: d.online, via }); }
 
   const PAGES = {
     // ---------- Tableau de bord : intégrité du parc, tickets, alertes ----------
@@ -75,7 +75,7 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
           card('Intégrité du parc', h('div', { class: 'nj-bars' }, h('span', { class: 'ok' }, `● Sain ${n('ok')}`), h('span', { class: 'warn' }, `● Attention requise ${n('warn')}`), h('span', { class: 'off' }, `● Hors ligne ${n('off')}`)), `${model.devices.length} appareils`),
           card('Tickets', h('div', { class: 'nj-bars' }, h('span', {}, `Ouverts ${open.length}`), h('span', {}, `En attente ${open.filter((t) => t.status.startsWith('En attente')).length}`), h('span', {}, `Non attribués ${open.filter((t) => !t.assignee).length}`)), 'tous les clients')),
         h('h3', { class: 'nj-h3' }, 'Alertes en cours'),
-        table(['Appareil', 'Alerte', 'Organisation'], alerts.map(([d, a]) => h('button', { class: 'nj-tr', type: 'button', onclick: () => openDev(d.id) }, h('b', {}, d.name), h('span', { class: 'warn' }, a), h('span', {}, orgOf(d.org)?.name || '')))));
+        table(['Appareil', 'Alerte', 'Organisation'], alerts.map(([d, a]) => h('button', { class: 'nj-tr', type: 'button', onclick: () => openDev(d.id, 'alert') }, h('b', {}, d.name), h('span', { class: 'warn' }, a), h('span', {}, orgOf(d.org)?.name || '')))));
     },
 
     // ---------- Appareils : filtres + liste, ou la fiche d'un appareil ----------
@@ -101,9 +101,37 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
     },
 
     tickets: () => (ticketNew ? ticketForm() : selTicket ? ticketPage(model.tickets.find((t) => t.id === selTicket)) : ticketList()),
-    docs: () => h('div', {}, h('h2', { class: 'nj-h' }, 'Documentation'), h('p', { class: 'nj-empty' }, 'Documents, base de connaissances et checklists, rangés par organisation. Rien à lire pour cette mission.')),
+    docs: () => docsPage(),
     admin: () => adminPage(),
   };
+  // ---------- Documentation : base de connaissances et checklists (model.docs) ----------
+  let selDoc = null, docNew = false, docQ = '';
+  function docsPage() {
+    const docs = (model.docs ||= []);
+    if (docNew) {
+      const title = h('input', { class: 'nj-in', placeholder: 'ex. Procédure - nouveau poste' });
+      const folder = h('select', { class: 'nj-in' }, ['Procédures', 'Base de connaissances', 'Checklists'].map((f) => h('option', { selected: f === 'Checklists' }, f)));
+      const items = h('textarea', { class: 'nj-in', rows: 6, placeholder: 'Une étape par ligne' });
+      const err = h('p', { class: 'nj-err' });
+      return h('div', { class: 'nj-form' }, h('h2', { class: 'nj-h' }, 'Nouvelle checklist'), field('Nom *', title), field('Dossier', folder), field('Étapes (une par ligne) *', items, 'Des étapes courtes, dans l’ordre, avec le chemin exact. Jamais de mot de passe.'), err,
+        h('div', { class: 'nj-row' }, btn('Enregistrer', () => {
+          const lines = items.value.split('\n').map((x) => x.trim()).filter(Boolean);
+          if (!title.value.trim() || !lines.length) { err.textContent = 'Il faut un nom et au moins une étape.'; return; }
+          const d = { id: 'd' + (docs.length + 1), title: title.value.trim(), folder: folder.value, kind: 'checklist', body: lines, by: model.me };
+          docs.unshift(d); docNew = false; selDoc = d.id; toast = 'Document enregistré ✓'; render(); S.emit('nj-doc-save', { ...d });
+        }, 'primary'), btn('Annuler', () => { docNew = false; render(); })));
+    }
+    const d = docs.find((x) => x.id === selDoc);
+    if (d) return h('div', { class: 'nj-form' }, h('button', { class: 'nj-link', type: 'button', onclick: () => { selDoc = null; render(); } }, '‹ Documentation'),
+      h('h2', { class: 'nj-h' }, d.title), h('small', { class: 'nj-help' }, `${d.folder} · ${d.kind === 'checklist' ? 'Checklist' : 'Article'}${d.by ? ` · ${d.by}` : ''}`),
+      d.kind === 'checklist' ? h('ol', { class: 'nj-check' }, d.body.map((l) => h('li', {}, h('label', {}, h('input', { type: 'checkbox' }), ' ', l)))) : d.body.map((l) => h('p', {}, l)));
+    const q = h('input', { class: 'nj-in', value: docQ, placeholder: 'Rechercher dans la documentation…', 'aria-label': 'Rechercher dans la documentation' });
+    const s = docQ.toLowerCase();
+    const list = docs.filter((x) => !s || [x.title, ...x.body].some((t) => t.toLowerCase().includes(s)));
+    return h('div', {}, h('div', { class: 'nj-bar' }, h('h2', { class: 'nj-h' }, 'Documentation'), btn('＋ Nouvelle checklist', () => { docNew = true; render(); S.emit('nj-doc-new', {}); }, 'primary')),
+      h('form', { class: 'nj-row', onsubmit: (e) => { e.preventDefault(); docQ = q.value.trim(); render(); S.emit('nj-doc-search', { q: docQ, n: docs.filter((x) => [x.title, ...x.body].some((t) => t.toLowerCase().includes(docQ.toLowerCase()))).length }); } }, q, h('button', { class: 'nj-btn', type: 'submit' }, '🔍')),
+      table(['Document', 'Dossier', 'Type'], list.map((x) => h('button', { class: 'nj-tr', type: 'button', onclick: () => { selDoc = x.id; render(); S.emit('nj-doc', { id: x.id, title: x.title }); } }, h('b', {}, x.title), h('span', {}, x.folder), h('span', {}, x.kind === 'checklist' ? 'Checklist' : 'Article')))));
+  }
   function card(title, value, sub) { return h('div', { class: 'nj-card' }, h('span', { class: 'nj-lbl' }, title), value, h('small', {}, sub)); }
 
   // ---------- La fiche d'un appareil ----------
@@ -185,7 +213,7 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
       const s = (d.services || []).find((x) => x.name.toLowerCase() === m[2].toLowerCase() || x.display.toLowerCase() === m[2].toLowerCase());
       if (!s) return `${m[1]} : Impossible de trouver un service correspondant au nom « ${m[2]} ».`;
       const v = m[1].toLowerCase();
-      if (v !== 'get-service') { s.status = v === 'stop-service' ? 'Stopped' : 'Running'; if (s.onFix && v !== 'stop-service') s.onFix(d); S.emit('nj-service', { id: d.id, name: s.name, action: v.split('-')[0], status: s.status }); return ''; }
+      if (v !== 'get-service') { s.status = v === 'stop-service' ? 'Stopped' : 'Running'; if (s.onFix && v !== 'stop-service') s.onFix(d); S.emit('nj-service', { id: d.id, name: s.name, action: v.split('-')[0], status: s.status, via: 'term' }); return ''; }
       return `Status   Name        DisplayName\n------   ----        -----------\n${s.status.padEnd(9)}${s.name.padEnd(12)}${s.display}`;
     }
     if (/^ipconfig/i.test(c)) return `Adresse IPv4. . . . . . . : ${d.ip}`;
@@ -220,7 +248,13 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
         h('div', { class: 'nj-row' }, btn('Enregistrer', () => { d.policy = pol.value; log(d, `Stratégie : ${d.policy}`); say('Enregistré : la stratégie part tout de suite vers l’appareil.'); S.emit('nj-policy', { id: d.id, policy: d.policy }); }, 'primary'),
           (d.overrides || []).length ? btn('Effacer les remplacements (Clear overrides)', () => { const n = d.overrides.length; d.overrides = []; log(d, 'Remplacements effacés : retour à la policy'); say('Remplacements effacés : l’appareil suit de nouveau sa policy.'); S.emit('nj-clear-overrides', { id: d.id, n }); }) : null));
     },
-    fields: (d) => h('dl', { class: 'nj-dl' }, ...kv(Object.entries(d.fields || {}))),
+    fields: (d) => {
+      const names = [...new Set([...(model.fieldNames || ['Nom complet', 'Service', 'Téléphone']), ...Object.keys(d.fields || {})])];
+      const ins = names.map((k) => [k, h('input', { class: 'nj-in', value: d.fields?.[k] || '', 'aria-label': k })]);
+      return h('div', { class: 'nj-form' }, h('p', { class: 'nj-help' }, 'Champs remplis par l’équipe : ils servent à retrouver l’appareil (la recherche lit « Nom complet »).'),
+        ins.map(([k, i]) => field(k, i)),
+        h('div', { class: 'nj-row' }, btn('Enregistrer', () => { d.fields ||= {}; ins.forEach(([k, i]) => { d.fields[k] = i.value.trim(); }); log(d, 'Champs personnalisés modifiés'); say('Champs enregistrés ✓'); S.emit('nj-fields', { id: d.id, fields: { ...d.fields } }); }, 'primary')));
+    },
   };
   const kv = (pairs) => pairs.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v ?? '—')]);
   function installPatch(d, p) {
@@ -246,13 +280,13 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
 
   // ---------- Gestion des tickets ----------
   function ticketList() {
-    const B = [['all', 'Tous les tickets ouverts'], ['mine', 'Mes tickets'], ['unassigned', 'Tickets non attribués'], ['waiting', 'En attente'], ['done', 'Résolus']];
+    const B = [['all', 'Tous les tickets ouverts'], ['mine', 'Mes tickets'], ['unassigned', 'Tickets non attribués'], ['waiting', 'En attente'], ['stale', 'Sans changement depuis 3 jours'], ['done', 'Résolus']];
     const open = (t) => !['Résolu', 'Fermé'].includes(t.status);
-    const f = { all: open, mine: (t) => open(t) && t.assignee === model.me, unassigned: (t) => open(t) && !t.assignee, waiting: (t) => t.status.startsWith('En attente'), done: (t) => !open(t) }[board];
+    const f = { all: open, mine: (t) => open(t) && t.assignee === model.me, unassigned: (t) => open(t) && !t.assignee, waiting: (t) => t.status.startsWith('En attente'), stale: (t) => open(t) && (t.age || 0) >= 3, done: (t) => !open(t) }[board];
     return h('div', { class: 'nj-tk' },
-      h('div', { class: 'nj-boards' }, B.map(([id, t]) => h('button', { class: board === id ? 'on' : '', type: 'button', onclick: () => { board = id; render(); } }, t, h('small', {}, ` ${model.tickets.filter({ all: open, mine: (x) => open(x) && x.assignee === model.me, unassigned: (x) => open(x) && !x.assignee, waiting: (x) => x.status.startsWith('En attente'), done: (x) => !open(x) }[id]).length}`)))),
-      h('div', {}, h('div', { class: 'nj-bar' }, h('h2', { class: 'nj-h' }, 'Gestion des tickets'), btn('＋ Créer un ticket', () => { ticketNew = true; render(); S.emit('nj-ticket-new', {}); }, 'primary')),
-        table(['N°', 'Objet', 'Organisation', 'Priorité', 'Statut'], model.tickets.filter(f).map((t) => h('button', { class: 'nj-tr c5', type: 'button', onclick: () => { selTicket = t.id; render(); S.emit('nj-ticket-open', { id: t.id }); } }, h('span', {}, `#${t.id}`), h('b', {}, t.subject), h('span', {}, orgOf(t.org)?.name || ''), h('span', { class: `pr${PRIORITIES.indexOf(t.priority)}` }, t.priority), h('span', {}, t.status))), 'c5')));
+      h('div', { class: 'nj-boards' }, B.map(([id, t]) => h('button', { class: board === id ? 'on' : '', type: 'button', onclick: () => { board = id; render(); S.emit('nj-board', { board: id }); } }, t, h('small', {}, ` ${model.tickets.filter({ all: open, mine: (x) => open(x) && x.assignee === model.me, unassigned: (x) => open(x) && !x.assignee, waiting: (x) => x.status.startsWith('En attente'), stale: (x) => open(x) && (x.age || 0) >= 3, done: (x) => !open(x) }[id]).length}`)))),
+      h('div', {}, h('div', { class: 'nj-bar' }, h('h2', { class: 'nj-h' }, 'Gestion des tickets'), btn('＋ Créer un ticket', () => { ticketNew = true; render(); S.emit('nj-ticket-new', { via: 'list' }); }, 'primary')),
+        table(['N°', 'Objet', 'Priorité', 'Statut', 'Attribué à'], model.tickets.filter(f).map((t) => h('button', { class: 'nj-tr c5', type: 'button', onclick: () => { selTicket = t.id; render(); S.emit('nj-ticket-open', { id: t.id }); } }, h('span', {}, `#${t.id}`), h('b', {}, t.subject, h('small', { class: 'nj-age' }, ` · ${t.age ? `il y a ${t.age} j` : 'aujourd’hui'}`)), h('span', { class: `pr${PRIORITIES.indexOf(t.priority)}` }, t.priority), h('span', {}, t.status), h('span', {}, t.assignee || '—'))), 'c5')));
   }
   function ticketForm() {
     const pre = typeof ticketNew === 'object' ? ticketNew : {};
@@ -280,7 +314,7 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
       if (problem) { err.textContent = problem; S.emit('nj-ticket-created', { ok: false, err: problem }); return; }
       t.id = Math.max(1000, ...model.tickets.map((x) => x.id)) + 1;
       model.tickets.unshift(t); ticketNew = false; selTicket = t.id; toast = `Ticket #${t.id} créé ✓`; render();
-      S.emit('nj-ticket-created', { ok: true, ...t });
+      { const { type: ttype, ...rest } = t; S.emit('nj-ticket-created', { ok: true, ...rest, ttype }); }
     }
     return h('div', { class: 'nj-form' }, h('h2', { class: 'nj-h' }, 'Nouveau ticket'),
       field('Objet *', subject, 'Court : « élément - symptôme ». Jamais de nom de client final.'),
@@ -302,14 +336,14 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
     return h('div', { class: 'nj-form' },
       h('div', { class: 'nj-crumb' }, h('button', { class: 'nj-link', type: 'button', onclick: () => { selTicket = null; render(); } }, '‹ Gestion des tickets')),
       h('h2', { class: 'nj-h' }, `#${t.id} · ${t.subject}`),
-      h('dl', { class: 'nj-dl' }, ...kv([['Organisation', orgOf(t.org)?.name], ['Emplacement', t.location || '—'], ['Demandeur', t.requester || '—'], ['Appareil', d ? h('button', { class: 'nj-link', type: 'button', onclick: () => openDev(d.id) }, d.name) : '—'], ['Type', TYPES.find((x) => x[0] === t.type)?.[1] || t.type]])),
+      h('dl', { class: 'nj-dl' }, ...kv([['Organisation', orgOf(t.org)?.name], ['Emplacement', t.location || '—'], ['Demandeur', t.requester || '—'], ['Appareil', d ? h('button', { class: 'nj-link', type: 'button', onclick: () => openDev(d.id, 'ticket') }, d.name) : '—'], ['Type', TYPES.find((x) => x[0] === t.type)?.[1] || t.type], ['Attribué à', t.assignee === model.me ? t.assignee : h('span', {}, t.assignee || '— ', btn('M’attribuer', () => { t.assignee = model.me; t.age = 0; toast = `Ticket #${t.id} attribué à ${model.me} ✓`; render(); S.emit('nj-assign', { id: t.id }); }))]])),
       h('div', { class: 'nj-grid2' }, field('Statut', status, '« Résolu » quand c’est réglé (jamais « Fermé » directement).'), field('Priorité', prio)),
       h('div', { class: 'nj-desc' }, h('small', {}, 'Description publique'), h('p', {}, t.desc || '—')),
       (t.notes || []).map((n) => h('div', { class: 'nj-note' + (n.priv ? ' priv' : '') }, h('small', {}, `${n.priv ? '🔒 Privé' : '✉️ Public'} · ${n.by || ''}`), h('p', {}, n.text))),
       field('Ajouter un commentaire', h('div', {}, seg, txt), 'Par défaut : privé. Un commentaire public part par e-mail chez le client.'),
       h('div', { class: 'nj-row' }, btn('Enregistrer', () => {
         if (txt.value.trim()) { (t.notes ||= []).push({ priv, text: txt.value.trim(), by: model.me }); S.emit('nj-comment', { id: t.id, priv, text: txt.value.trim() }); }
-        t.status = status.value; t.priority = prio.value; toast = `Ticket #${t.id} enregistré ✓`; render();
+        t.status = status.value; t.priority = prio.value; t.age = 0; toast = `Ticket #${t.id} enregistré ✓`; render();
         S.emit('nj-ticket-saved', { id: t.id, status: t.status, priority: t.priority });
       }, 'primary')));
   }

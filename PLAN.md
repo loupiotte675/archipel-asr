@@ -351,6 +351,91 @@ Les deux chemins : **clic** = menu Démarrer › Edge › favori ★ (Wazo, 3CX,
 5. **L'application mobile et le softphone** — QR code de provisioning, appels depuis le portable.
 6. 👑 **La migration Wazo → 3CX** — la Direction : recopier 2 postes (numéros et MAC lus dans Wazo), le groupe 640 et la règle entrante, tester au portable.
 
+## 12. Support — l'île du phare (plan détaillé, à valider)
+*Demandée par l'utilisateur le 2026-12-20, avant les autres îles du brouillard (la console NinjaOne est prête).*
+9 zones · 55 missions (dont 9 boss) · environ 11 à 14 heures. 👑 = boss de la zone.
+Le phare guide les bateaux perdus : le support guide les utilisateurs perdus.
+Les deux chemins : **clic** = Démarrer › Edge › favori ★ NinjaOne, puis le menu de gauche (Appareils, Gestion des tickets…) ; côté Windows : clic droit sur la barre des tâches, Panneau de configuration, Paramètres · **raccourci** = ⊞ + R puis `https://rmm.entreprise.local`, puis la **recherche en haut** de NinjaOne (nom du PC, utilisateur, IP) et le bouton ＋ ; côté Windows : `Ctrl + Maj + Échap`, `services.msc`, `eventvwr`, `msinfo32`, `cleanmgr`.
+Données toujours inventées (Entreprise, entreprise.local, Sophie Martin…). Les bonnes pratiques de tickets sont générales, sans aucun nom réel.
+
+### Zone 0 — Les bases
+1. **Le ticket** — *Comparaison : le bon de réparation du garagiste.* Ce qu'on y met, pourquoi on n'oublie rien.
+2. **Incident ou demande ?** — *Comparaison : la panne de voiture contre la révision.* Exercice : trier 10 appels.
+3. **Impact et urgence = priorité** — *Comparaison : le tri aux urgences de l'hôpital.* Exercice : la grille impact × urgence.
+4. **Le SLA** — *Comparaison : « livré en 24 h ou remboursé ».* Délai de réponse, délai de résolution.
+5. **N1, N2, N3 et le RMM** — *Comparaison : le médecin généraliste, puis le spécialiste.* Ce qu'est NinjaOne (l'agent sur chaque PC).
+6. 👑 **Lundi 8 h 30** — 6 appels : pour chacun, le type, la priorité et qui s'en occupe.
+
+### Zone 1 — Bien prendre un ticket (NinjaOne › Gestion des tickets)
+1. **Créer un ticket depuis un appel** — objet court « élément - symptôme ».
+2. **Le bon client, le bon PC** — organisation, emplacement, demandeur ; trouver le PC de la personne avec la recherche.
+3. **Public ou privé ?** — description publique (le client la lit) et note privée (le technique). Exercice : trier 8 phrases.
+4. **Le bon statut** — Nouveau, En cours, En attente retour client, En pause, Résolu (jamais « Fermé » directement).
+5. **Déjà signalé ?** — chercher le ticket ouvert avant d'en créer un deuxième.
+6. 👑 **Trois appels en dix minutes** — trois tickets propres à créer, sans rien oublier.
+
+### Zone 2 — Poser les bonnes questions (nouveau simulateur : l'appel de l'utilisateur)
+1. **Les 5 questions de base** — quoi, depuis quand, qui d'autre, qu'est-ce qui a changé, quel message exact. *Comparaison : le médecin qui pose ses questions avant l'ordonnance.*
+2. **Questions ouvertes, questions fermées** — et reformuler pour être sûr d'avoir compris.
+3. **Le message d'erreur exact** — le faire lire, le noter mot pour mot.
+4. **Un seul ou tout le monde ?** — la portée du problème dit où chercher (le PC, le réseau, le serveur).
+5. **Reproduire le problème** — le voir de ses yeux (NinjaOne Remote, avec l'accord de la personne).
+6. 👑 **« Plus rien ne marche ! »** — un appel confus : trouver la vraie panne avec les bonnes questions.
+
+### Zone 3 — Prioriser et s'organiser
+1. **La grille sur 8 tickets** — ranger la file par priorité.
+2. **Le SLA qui expire** — les tableaux « sans changement depuis 3 jours », relancer.
+3. **Le directeur ou le service entier ?** — l'impact passe avant le grade.
+4. **Un incident critique arrive** — mettre la demande en pause, prévenir, s'occuper de l'urgence.
+5. **Mes tickets et les non attribués** — prendre un ticket, se l'attribuer.
+6. 👑 **La file du lundi** — 10 tickets : l'ordre de traitement, et pourquoi.
+
+### Zone 4 — Aider à distance avec NinjaOne
+1. **Trouver le PC et lire sa fiche** — Vue d'ensemble, alertes, dernières activités.
+2. **Prévenir avant de prendre la main** — Remote (on voit l'écran) ou Outils (sans déranger) ; la bulle de chat s'ouvre chez l'utilisateur.
+3. **L'impression bloquée** — Outils › Services › Spouleur d'impression › Redémarrer.
+4. **Le disque plein** — lancer le script de nettoyage, vérifier l'espace libéré.
+5. **La mise à jour en échec** — redémarrage en attente : prévenir, redémarrer, relancer.
+6. **Le PC hors ligne** — allumé ? Wake on LAN, service NinjaRMMAgent, port 443.
+7. 👑 **Trois tickets sans déranger personne** — impression, disque, mise à jour.
+
+### Zone 5 — Dépanner sur le poste Windows (nouveaux simulateurs : Gestionnaire des tâches, Services, Stockage, Informations système)
+1. **Le programme figé** — Gestionnaire des tâches : clic droit sur la barre des tâches ou `Ctrl + Maj + Échap`, puis Fin de tâche.
+2. **Le PC lent** — onglet Processus et Démarrage : qui mange le processeur, la mémoire.
+3. **Un service arrêté** — Panneau de configuration › Outils Windows › Services, ou `services.msc`.
+4. **Lire l'Observateur d'événements** — le journal Système : trouver l'erreur et son heure (`eventvwr`).
+5. **Le disque presque plein** — Paramètres › Stockage, ou `cleanmgr`.
+6. 👑 **Le PC du comptable rame** — plusieurs causes mélangées à trouver.
+
+### Zone 6 — Escalader
+1. **Quand escalader ?** — au-delà de ses droits, de son temps ou de ses compétences. Exercice : trier 8 cas.
+2. **À qui ?** — N2 réseau, prestataire, opérateur, éditeur du logiciel. Exercice : relier.
+3. **Une escalade bien écrite** — ce qui a été fait, les résultats, les pistes : choisir la meilleure de 3 notes.
+4. **En attente du prestataire** — le bon statut, prévenir l'utilisateur, relancer.
+5. **L'incident majeur** — tout le monde est touché : prévenir le chef, un seul ticket principal, un message aux utilisateurs.
+6. 👑 **Le serveur de fichiers ne répond plus** — escalader proprement et tenir tout le monde au courant.
+
+### Zone 7 — Documenter
+1. **La note privée qui sert** — les actions avec le chemin exact, pour le collègue de demain.
+2. **Chercher avant de chercher** — la Documentation de NinjaOne : la procédure existe peut-être déjà.
+3. **Écrire une procédure** — une checklist claire (nouveau poste, départ d'un salarié).
+4. **Les champs de la fiche** — le nom de l'utilisateur sur la fiche du PC, pour le retrouver vite.
+5. **Jamais de secret** — pas de mot de passe ni de clé BitLocker dans un ticket. Exercice : trier.
+6. 👑 **Le collègue part en vacances** — reprendre ses tickets grâce à ses notes, compléter ce qui manque.
+
+### Zone 8 — Clôturer et expliquer
+1. **Vérifier avec l'utilisateur** — « ça marche chez vous ? » avant de passer en Résolu.
+2. **La description publique claire** — sans jargon : choisir et réécrire.
+3. **Expliquer simplement** — trouver la bonne comparaison pour l'utilisateur.
+4. **L'utilisateur mécontent** — rester calme, reformuler, proposer une solution et un délai.
+5. **Résolu, pas Fermé** — et la note de fin pour l'équipe.
+6. 👑 **Un ticket de A à Z** — de l'appel à la clôture : questions, ticket, dépannage à distance, note, explication.
+
+### Ce qu'il faut ajouter aux simulateurs
+- NinjaOne : la page Documentation (articles et checklists, recherche), les tableaux « sans changement depuis 3 jours », s'attribuer un ticket, le lien entre deux tickets (ticket principal).
+- Nouveau : **l'appel de l'utilisateur** (on choisit ses questions, la personne répond, on note).
+- Windows : **Gestionnaire des tâches**, **Services**, **Paramètres › Stockage / Nettoyage de disque**, **Informations système** (l'Observateur d'événements existe déjà).
+
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
 6. **Windows Server** — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
@@ -393,7 +478,8 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - ✅ Île Réseau agrandie : 9 zones, 56 missions (dont 5 déjà faites), toutes testées (cache archipel-v9). Ensuite : Windows & GPO.
 - ✅ Île Windows & GPO agrandie : 9 zones, 54 missions, toutes testées sur les deux chemins (cache archipel-v10).
 - ✅ Île Téléphonie agrandie : 9 zones, 53 missions, toutes testées sur les deux chemins (cache archipel-v11).
-- ⬜ Prochaine étape (ordre prévu) : Imprimantes agrandie.
+- ✅ Île Support (l’île du phare) : 9 zones, 55 missions, un boss par zone, toutes testées sur les deux chemins + téléphone (cache archipel-v16).
+- ⬜ Prochaine étape (ordre prévu) : Imprimantes agrandie (reprendre js/sim/printlab.js).
 - ⬜ Îles 5 à 14.
 
 ### Missions déjà faites (19), avec les règles bureau + 2 chemins + comprendre + trouver
@@ -423,3 +509,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-10 : corrections avant Imprimantes — carte recentrée en portrait (noms lisibles), consigne repliable sur téléphone, Yealink T54W fidèle (combiné, touches de ligne, touches de fonction, Messages/Bis/Casque/Transfert/Attente/Muet, volume, haut-parleur), tickets relus : plus de valeur à trouver donnée (numéros, serveur, firmware, routeur VPN, DNS). Version 13.
 - 2026-12-10 : simulateurs Téléphonie rendus fidèles aux vrais portails (d'après les guides de l'utilisateur, sans aucune donnée réelle). Wazo : vrai menu en sections (Gestion utilisateurs, Rapports, Gestion des appels, Services, Sons & Musiques), boutons CRÉER / EXPORTER / ENREGISTRER, création d'utilisateur en 5 étapes, sièges (« Plus de sièges restants… »), pages Lignes, Messagerie vocales, Numéros de téléphone, Périphériques (Configuré / Autoprov / Pas configuré / Corrompu), Interconnexions. 3CX V20 : barre noire, menu Admin complet, fiche utilisateur à 9 onglets, Voix & Chat avec onglet Numéros SDA (« Assigné à »), Traitement des appels, Règles sortantes à routes, téléphone lié par MAC tapée. Page web Yealink en anglais (Status, Account, Network, DSSKey, Settings…) avec traductions. Consignes et indices des 53 missions mis à jour. Version 14.
 - 2026-12-20 : UniFi fidèle à Network 10 (d'après le guide de l'utilisateur, sans donnée réelle) : menu de gauche dans le vrai ordre avec Alarm Manager, rubriques Settings (WiFi, Networks, Internet, VPN, CyberSecure, Policy Table, Routing, Control Plane), « New Virtual Network » avec Router UniFi / Third-party, onglet IP Leases, redirection de port dans Policy Table › Create New Policy › Port Forwarding (WAN Interface, From Any/Limited, Syslog, règle « Allow Port Forward » automatique), Port Manager (Name, State, Native VLAN, Tagged VLAN Management Allow All / Block All / Custom, Voice VLAN, PoE+ (Auto), Run Cable Test, Power Cycle), états des appareils (Online, Offline, Pending Adoption + Adopt, Managed by Other), Local DNS Record, Wi-Fi (Broadcasting APs, isolation, BSS Transition, Fast Roaming). Consignes des missions mises à jour. Nouvelle console NinjaOne (js/sim/ninja.js) prête pour l'île Support : tableau de bord, appareils, fiche (8 onglets, Outils, scripts, redémarrage, correctifs, hors ligne / Wake on LAN), organisations, tickets (note privée, priorités, statuts), stratégies. Version 15.
+- 2026-12-20 : île Support entièrement construite : 9 zones, 55 missions, 9 boss (bases du ticket, bien prendre un ticket, poser les bonnes questions, prioriser, aider à distance avec NinjaOne, dépanner sur Windows, escalader, documenter, clôturer et expliquer). Nouveaux simulateurs : l'appel téléphonique (call.js), Gestionnaire des tâches, Services, Stockage et Nettoyage de disque (wintools.js). NinjaOne : Documentation (recherche, checklists), champs personnalisés modifiables, statut « En attente prestataire », M'attribuer, tableau « Sans changement depuis 3 jours ». Correction : le mot « null » ne s'affiche plus dans le clavier à l'écran. Tout inventé, aucune donnée réelle. Version 16.

@@ -69,6 +69,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
   const icons = h('div', { class: 'sh-icons' });
   const overlay = h('div', { class: 'sh-over', hidden: true });
   const bar = h('div', { class: 'taskbar' });
+  bar.addEventListener('contextmenu', (e) => { if (e.target.closest('.tb-start')) return; e.preventDefault(); tbMenu(); });
   const keys = h('div', { class: 'sh-keys' });
   const el = h('div', { class: 'desk sh' }, stage, bar, keys);
 
@@ -151,7 +152,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
         const L = name[0];
         if (!letters[L]) { letters[L] = 1; rows.push(h('div', { class: 'sm-letter' }, L)); }
         if (kind === 'app') { const real = list.find((x) => x.title === name); rows.push(h('button', { class: 'sm-item', onclick: () => (real ? show(real.id, 'menu') : S.coach(`« ${name} » ne sert pas pour cette mission.`)) }, h('span', { class: 'sm-ico', html: real ? real.icon : '' }), name)); continue; }
-        if (kind === 'settings') { rows.push(h('button', { class: 'sm-item', onclick: () => (byId('wifi') ? show('wifi', 'menu') : byId('about') ? show('about', 'menu') : S.coach('Les « Paramètres » existent aussi, mais les techniciens utilisent surtout le Panneau de configuration (dans « Système Windows »).')) }, h('span', { class: 'sm-ico', html: SVG.gear }), name)); continue; }
+        if (kind === 'settings') { rows.push(h('button', { class: 'sm-item', onclick: () => (byId('settings') ? show('settings', 'menu') : byId('wifi') ? show('wifi', 'menu') : byId('about') ? show('about', 'menu') : S.coach('Les « Paramètres » existent aussi, mais les techniciens utilisent surtout le Panneau de configuration (dans « Système Windows »).')) }, h('span', { class: 'sm-ico', html: SVG.gear }), name)); continue; }
         const isOpen = opened.has(name);
         rows.push(h('button', { class: 'sm-item sm-folder', 'data-f': name, onclick: () => { if (isOpen) opened.delete(name); else { opened.add(name); focus = name; } draw(); } }, h('span', { class: 'sm-ico fold' }, '📁'), name, h('span', { class: 'sm-chev' }, isOpen ? '˄' : '˅')));
         if (isOpen) {
@@ -217,11 +218,22 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
       ['Applications et fonctionnalités'], ['Options d’alimentation'], ['Observateur d’événements', byId('eventvwr') ? () => show('eventvwr', 'winx') : null], ['Système', byId('sysdm') ? () => show('sysdm', 'winx') : null], ['Gestionnaire de périphériques'],
       ['Connexions réseau', no('Sur Windows 10 récent, ce menu ouvre l’application « Paramètres », pas la vraie fenêtre « Connexions réseau ». Les techniciens passent par ncpa.cpl ou le Panneau de configuration.')],
       ['Gestion du disque'], ['Gestion de l’ordinateur', byId('compmgmt') ? () => show('compmgmt', 'winx') : null], null, ['Windows PowerShell', byId('ps') ? () => show('ps', 'winx') : null], ['Windows PowerShell (admin)', byId('ps') ? () => show('ps', 'winx') : null], null,
-      ['Gestionnaire des tâches'], ['Paramètres'], ['Explorateur de fichiers', byId('explorer') ? () => show('explorer', 'winx') : null], ['Rechercher', () => openSearch()], ['Exécuter', () => openRun('winx')], null,
+      ['Gestionnaire des tâches', byId('taskmgr') ? () => show('taskmgr', 'winx') : null], ['Paramètres', byId('settings') ? () => show('settings', 'winx') : null], ['Explorateur de fichiers', byId('explorer') ? () => show('explorer', 'winx') : null], ['Rechercher', () => openSearch()], ['Exécuter', () => openRun('winx')], null,
       ['Arrêter ou se déconnecter ›', no('Pas question d’éteindre le PC de l’accueil en pleine journée 😉')], ['Bureau', () => { hideOverlay(); if (current) minimize(current); }],
     ];
     overlay.dataset.kind = 'winx';
     overlay.replaceChildren(h('div', { class: 'wx' }, items.map((it) => (it ? h('button', { onclick: it[1] || no(`« ${it[0]} » ne sert pas pour cette mission.`) }, it[0]) : h('hr')))));
+    overlay.hidden = false;
+  }
+
+  // ---------- Clic droit sur la barre des tâches ----------
+  function tbMenu() {
+    if (!overlay.hidden && overlay.dataset.kind === 'tbm') return hideOverlay();
+    S.emit('sh-tbmenu');
+    const no = (t) => () => { hideOverlay(); S.coach(t); };
+    overlay.dataset.kind = 'tbm';
+    overlay.replaceChildren(h('div', { class: 'wx tbm' }, [['Barres d’outils ›'], ['Rechercher ›'], null, ['Gestionnaire des tâches', byId('taskmgr') ? () => { hideOverlay(); show('taskmgr', 'menu'); } : null], null, ['Verrouiller la barre des tâches'], ['Paramètres de la barre des tâches']]
+      .map((it) => (it ? h('button', { onclick: it[1] || no(`« ${it[0]} » ne sert pas pour cette mission.`) }, it[0]) : h('hr')))));
     overlay.hidden = false;
   }
 
@@ -261,6 +273,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
       h('span', { class: 'k-lbl' }, '⌨️ Clavier'),
       k('⊞ Windows', () => { winHeld = !winHeld; clearTimeout(heldTimer); if (winHeld) heldTimer = setTimeout(() => { winHeld = false; drawKeys(); }, 4000); drawKeys(); }, winHeld ? 'held' : ''),
       k('R', () => letter('r')), k('E', () => letter('e')), k('X', () => letter('x')),
+      ...(byId('taskmgr') ? [k('Ctrl + Maj + Échap', () => { winHeld = false; hideOverlay(); show('taskmgr', 'key'); }, 'wide')] : []),
       h('span', { class: 'k-tip' }, winHeld ? 'maintenue… touche une lettre' : ''));
   }
   function letter(l) {

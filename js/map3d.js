@@ -56,6 +56,7 @@ const PAL = {
   windows: { sand: '#e3d6a8', cliff: '#9c8a6c', grass: '#78b468', tree: ['#2f7d3b', '#3f9a4d'] },
   imprimantes: { sand: '#ead29a', cliff: '#b08055', grass: '#8ab85a', tree: ['#4a8a34', '#5ea140'] },
   telephonie: { sand: '#e6d6a4', cliff: '#a3876a', grass: '#6aa95e', tree: ['#2a7344', '#368a50'] },
+  support: { sand: '#e9d7a0', cliff: '#9f8a70', grass: '#74ad60', tree: ['#2d7643', '#3a8d4f'] },
   mist: { sand: '#d5dde1', cliff: '#bcc6cb', grass: '#c3cfcd', tree: ['#adbbb8', '#b8c5c2'] },
 };
 
@@ -163,6 +164,17 @@ const LAND = {
     for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.3; m.box({ x: px + Math.cos(a) * 0.16, y: y + 1.2, z: pz + Math.sin(a) * 0.16, w: 0.06, d: 0.13, h: 0.32, ry: a, color: '#f4f4f2' }); }
     m.prism({ x: px + 0.05, y: y + 0.85, z: pz + 0.22, r0: 0.03, r1: 0.18, h: 0.08, n: 8, color: '#f4f4f2' });
   },
+  support(m, I, rand, y) {
+    const { x, z } = I;
+    const px = x - 0.2, pz = z - 0.1;
+    let yy = y;
+    for (const [a, b, c] of [[0.3, 0.26, '#f4f4f2'], [0.26, 0.22, '#c8463a'], [0.22, 0.19, '#f4f4f2'], [0.19, 0.16, '#c8463a']]) { m.prism({ x: px, y: yy, z: pz, r0: a, r1: b, h: 0.42, n: 10, color: c }); yy += 0.42; }
+    m.prism({ x: px, y: yy, z: pz, r0: 0.24, r1: 0.24, h: 0.05, n: 10, color: '#3d4a55' });
+    m.prism({ x: px, y: yy + 0.05, z: pz, r0: 0.13, r1: 0.13, h: 0.2, n: 8, color: '#ffd54a' });
+    m.prism({ x: px, y: yy + 0.25, z: pz, r0: 0.17, r1: 0, h: 0.2, n: 8, color: '#c8463a' });
+    m.box({ x: x + 0.55, y, z: z + 0.3, w: 0.6, d: 0.5, h: 0.36, color: '#ece6d8' });
+    m.gable({ x: x + 0.55, y: y + 0.36, z: z + 0.3, w: 0.68, d: 0.58, h: 0.26, color: '#3f6f9a' });
+  },
 };
 
 function buildWorld(islands, mist) {
@@ -250,7 +262,7 @@ void main() {
 export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   // Téléphone tenu debout : les îles se rangent plus serrées en largeur et plus étalées en profondeur.
   const PORTRAIT = innerWidth < innerHeight;
-  const lay = (o) => (PORTRAIT ? { ...o, x: o.x * 0.56, z: o.z * 1.3 } : o);
+  const lay = (o) => (PORTRAIT ? (o.p ? { ...o, x: o.p[0], z: o.p[1] } : { ...o, x: o.x * 0.56, z: o.z * 1.3 }) : o);
   islands = islands.map(lay); mist = mist.map((M) => (PORTRAIT && M.p ? { ...M, x: M.p[0], z: M.p[1] } : M));
   const byId = Object.fromEntries(islands.map((I) => [I.id, I]));
   const labels = [];

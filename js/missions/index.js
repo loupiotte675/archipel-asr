@@ -44,5 +44,14 @@ import { WINDOWS_Z5 } from './windows-z5-groupes.js';
 import { WINDOWS_Z6 } from './windows-z6-gpo.js';
 import { WINDOWS_Z7 } from './windows-z7-profils.js';
 import { WINDOWS_Z8 } from './windows-z8-partages.js';
+import { SUPPORT_Z0 } from './support-z0-bases.js';
+import { SUPPORT_Z1 } from './support-z1-tickets.js';
+import { SUPPORT_Z2 } from './support-z2-questions.js';
+import { SUPPORT_Z3 } from './support-z3-priorites.js';
+import { SUPPORT_Z4 } from './support-z4-distance.js';
+import { SUPPORT_Z5 } from './support-z5-poste.js';
+import { SUPPORT_Z6 } from './support-z6-escalade.js';
+import { SUPPORT_Z7 } from './support-z7-documenter.js';
+import { SUPPORT_Z8 } from './support-z8-cloturer.js';
 
-export const MISSIONS = [...RESEAU_Z0, ...RESEAU_Z1, ...RESEAU_Z2, ...RESEAU_Z3, ...RESEAU_Z4, ...RESEAU_Z5, ...RESEAU_Z6, ...RESEAU_Z7, ...RESEAU_Z8, ...WINDOWS_Z0, ...WINDOWS_Z1, ...WINDOWS_Z2, ...WINDOWS_Z3, ...WINDOWS_Z4, ...WINDOWS_Z5, ...WINDOWS_Z6, ...WINDOWS_Z7, ...WINDOWS_Z8, ...TEL_Z0, ...TEL_Z1, ...TEL_Z2, ...TEL_Z3, ...TEL_Z4, ...TEL_Z5, ...TEL_Z6, ...TEL_Z7, ...TEL_Z8, reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage, imprimantesIp, imprimantesServeur, imprimantesGpo, imprimantesPanne, telephonieAppel, telephonieWazo, telephonieYealink, telephonieGroupe];
+export const MISSIONS = [...RESEAU_Z0, ...RESEAU_Z1, ...RESEAU_Z2, ...RESEAU_Z3, ...RESEAU_Z4, ...RESEAU_Z5, ...RESEAU_Z6, ...RESEAU_Z7, ...RESEAU_Z8, ...WINDOWS_Z0, ...WINDOWS_Z1, ...WINDOWS_Z2, ...WINDOWS_Z3, ...WINDOWS_Z4, ...WINDOWS_Z5, ...WINDOWS_Z6, ...WINDOWS_Z7, ...WINDOWS_Z8, ...TEL_Z0, ...TEL_Z1, ...TEL_Z2, ...TEL_Z3, ...TEL_Z4, ...TEL_Z5, ...TEL_Z6, ...TEL_Z7, ...TEL_Z8, ...SUPPORT_Z0, ...SUPPORT_Z1, ...SUPPORT_Z2, ...SUPPORT_Z3, ...SUPPORT_Z4, ...SUPPORT_Z5, ...SUPPORT_Z6, ...SUPPORT_Z7, ...SUPPORT_Z8, reseauIpFixe, reseauPanne, reseauIpconfig, reseauDns, reseauVlan, windowsNouveau, windowsVerrouille, windowsOuGroupes, windowsGpoLecteur, windowsPartage, imprimantesIp, imprimantesServeur, imprimantesGpo, imprimantesPanne, telephonieAppel, telephonieWazo, telephonieYealink, telephonieGroupe];

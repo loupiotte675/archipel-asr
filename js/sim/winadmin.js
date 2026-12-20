@@ -565,7 +565,7 @@ export function eventViewerApp({ S, logs, host }) {
       btn('Filtrer le journal actuel…', filterDlg), filter ? btn('Effacer le filtre', () => { filter = null; sel = null; draw(); S.emit('ev-filter', { log, ids: null }); }) : null),
       h('div', { class: 'ad-row head ev5' }, h('span', {}, 'Niveau'), h('span', {}, 'Date et heure'), h('span', {}, 'Source'), h('span', {}, 'ID'), h('span', {}, 'Catégorie')),
       rows.map((x) => h('div', { class: 'ad-row ev5' + (sel === x ? ' sel' : ''), onclick: () => { sel = x; draw(); S.emit('ev-select', { log, ev: x }); } },
-        h('span', { class: 'ad-name' }, h('span', { html: x.level === 'ko' ? I.ko : x.level === 'ok' ? I.ok : I.info }), h('span', {}, x.level === 'ko' ? 'Échec de l’audit' : x.level === 'ok' ? 'Succès de l’audit' : 'Information')),
+        h('span', { class: 'ad-name' }, h('span', { html: ['ko', 'err', 'warn'].includes(x.level) ? I.ko : x.level === 'ok' ? I.ok : I.info }), h('span', {}, { ko: 'Échec de l’audit', ok: 'Succès de l’audit', err: 'Erreur', warn: 'Avertissement' }[x.level] || 'Information')),
         h('span', {}, x.date), h('span', {}, x.source || 'Microsoft Windows security auditing.'), h('span', {}, String(x.id)), h('span', {}, x.cat || ''))));
     put(detail, sel ? [h('b', {}, `Événement ${sel.id}, ${sel.source || 'Microsoft Windows security auditing.'}`), h('pre', { class: 'ev-text' }, sel.text)] : h('p', { class: 'small' }, 'Touche un événement pour lire son détail.'));
   }

@@ -25,6 +25,12 @@ export const ISLANDS = [
     blurb: "Trouver une imprimante sur le réseau, l'installer pour tout un service, et la dépanner.",
     zones: ["La page web de l'imprimante", "Le serveur d'impression", 'Déployer une imprimante par GPO', 'Dépannage : file bloquée, spouleur, pilote'],
   },
+  {
+    id: 'support', label: 'Support', nick: "l'île du phare", order: 12, x: -9.8, z: 2.6, p: [-4.7, 3.2], r: 1.7, labelY: 2.9,
+    blurb: 'Aider les utilisateurs : bien prendre un ticket, poser les bonnes questions, dépanner à distance avec NinjaOne, escalader, documenter et clôturer.',
+    zero: true,
+    zones: ['Les bases', 'Bien prendre un ticket', 'Poser les bonnes questions', 'Prioriser et s’organiser', 'Aider à distance avec NinjaOne', 'Dépanner sur le poste Windows', 'Escalader', 'Documenter', 'Clôturer et expliquer'],
+  },
 ];
 
 // Îles dans le brouillard : pas encore construites (dans l’ordre de la formation, de la plus proche à la plus lointaine).
@@ -36,7 +42,6 @@ export const MIST = [
   { name: "PowerShell", x: 8.8, z: -8.4, p: [4.6, -10] },
   { name: "Sécurité", x: 9.8, z: -3, p: [4.7, -2.4] },
   { name: "Microsoft 365", x: 9.8, z: 2.6, p: [4.7, 3.2] },
-  { name: "Support", x: -9.8, z: 2.6, p: [-4.7, 3.2] },
   { name: "Sauvegarde", x: 0, z: -6.4, p: [0, -10.4] },
   { name: "Supervision", x: 0, z: -11.4, p: [0, -16.4] },
 ];
@@ -188,4 +193,31 @@ export const WORDS = {
   heritagentfs: { t: 'Héritage NTFS', d: 'Les droits d’un dossier descendent dans ses sous-dossiers. On peut le couper (en copiant les droits) pour un sous-dossier spécial.' },
   proprietaire: { t: 'Propriétaire', d: 'Le compte ou groupe qui « possède » un dossier : il peut toujours changer ses droits. Idéalement : Administrateurs.' },
   abe: { t: 'Énumération basée sur l’accès (ABE)', d: 'Réglage d’un partage : chacun ne voit que les dossiers qu’il peut ouvrir. Du confort, pas une protection.' },
+  // ---------- Île Support ----------
+  ticket: { t: "Ticket", d: "La fiche d’une demande au support : qui, quoi, sur quel appareil, et tout ce qui a été fait. Comme le bon de réparation du garage." },
+  rmm: { t: "RMM (NinjaOne)", d: "Logiciel qui surveille et gère tous les PC à distance (Remote Monitoring and Management). NinjaOne en est un." },
+  agent: { t: "Agent (RMM)", d: "Le petit programme installé sur chaque PC qui raconte tout à NinjaOne (service NinjaRMMAgent)." },
+  incident: { t: "Incident", d: "Quelque chose marchait et ne marche plus. Type « Problème » dans NinjaOne." },
+  demande: { t: "Demande de service", d: "Rien n’est cassé : un besoin nouveau (compte, logiciel, matériel). On la prévoit." },
+  priorite: { t: "Priorité", d: "Impact × urgence : Basse, Moyenne, Haute, Critique. Le grade de la personne ne compte pas." },
+  impact: { t: "Impact", d: "Combien de personnes sont touchées : une personne, un service, toute l’entreprise." },
+  urgence: { t: "Urgence", d: "Est-ce que ça bloque le travail maintenant, ou est-ce que ça peut attendre ?" },
+  sla: { t: "SLA", d: "Les délais promis dans le contrat : délai de réponse et délai de résolution, selon la priorité." },
+  n1: { t: "N1, N2, N3", d: "Les niveaux du support : N1 répond et règle le simple, N2 les cas pointus, N3 l’éditeur ou le constructeur." },
+  noteprivee: { t: "Note privée", d: "Commentaire interne du ticket (fond jaune) : jamais envoyé au client. Le technique va ici." },
+  descpublique: { t: "Description publique", d: "Le texte du ticket que le client reçoit par e-mail : clair, sans jargon, sans IP." },
+  statut: { t: "Statut du ticket", d: "Nouveau, En cours, En attente retour client, En pause, Résolu, Fermé. On met « Résolu », jamais « Fermé » directement." },
+  reformuler: { t: "Reformuler", d: "Redire avec ses mots ce que la personne a expliqué, pour vérifier qu’on a bien compris." },
+  questionouverte: { t: "Question ouverte / fermée", d: "Ouverte : la personne raconte (« Que se passe-t-il ? »). Fermée : oui ou non (« Le voyant est vert ? »)." },
+  remote: { t: "Prise en main à distance", d: "Voir et piloter l’écran de l’utilisateur depuis son PC (NinjaOne Remote). Toujours avec son accord." },
+  spouleur: { t: "Spouleur d’impression", d: "Le service Windows qui envoie les impressions à l’imprimante (Spooler). S’il s’arrête, plus rien ne sort." },
+  wol: { t: "Wake on LAN", d: "Allumer un PC éteint à distance, par le réseau." },
+  taskmgr: { t: "Gestionnaire des tâches", d: "Montre les programmes qui tournent, le processeur et la mémoire. Ctrl + Maj + Échap, ou clic droit sur la barre des tâches." },
+  servicesmsc: { t: "Services (services.msc)", d: "La console des services Windows : démarrer, arrêter, type de démarrage (Automatique, Manuel, Désactivé)." },
+  eventvwr: { t: "Observateur d’événements", d: "Les journaux de Windows : chaque erreur avec son heure. Journal « Système » pour le matériel et les services." },
+  cleanmgr: { t: "Nettoyage de disque", d: "Supprime les fichiers temporaires et la corbeille pour libérer de la place (cleanmgr)." },
+  escalade: { t: "Escalader", d: "Passer le ticket au niveau au-dessus (N2, prestataire, éditeur) avec tout ce qu’on a déjà fait." },
+  incidentmajeur: { t: "Incident majeur", d: "Une panne qui touche beaucoup de monde : un ticket principal, on prévient le chef et les utilisateurs." },
+  procedure: { t: "Procédure / checklist", d: "Les étapes écrites pour refaire une tâche sans rien oublier, rangées dans la Documentation." },
+
 };
