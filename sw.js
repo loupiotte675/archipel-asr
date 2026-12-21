@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v16';
+const CACHE = 'archipel-v17';
 const FILES = [
   './',
   'index.html',
@@ -11,10 +11,20 @@ const FILES = [
   'js/engine.js',
   'js/map3d.js',
   'js/missions/common.js',
+  'js/missions/imprimantes-common.js',
   'js/missions/imprimantes-gpo.js',
   'js/missions/imprimantes-ip.js',
   'js/missions/imprimantes-panne.js',
   'js/missions/imprimantes-serveur.js',
+  'js/missions/imprimantes-z0-bases.js',
+  'js/missions/imprimantes-z1-reseau.js',
+  'js/missions/imprimantes-z2-pilotes.js',
+  'js/missions/imprimantes-z3-pc.js',
+  'js/missions/imprimantes-z4-serveur.js',
+  'js/missions/imprimantes-z5-gpo.js',
+  'js/missions/imprimantes-z6-copieurs.js',
+  'js/missions/imprimantes-z7-scan.js',
+  'js/missions/imprimantes-z8-depannage.js',
   'js/missions/index.js',
   'js/missions/reseau-dns.js',
   'js/missions/reseau-ipconfig.js',

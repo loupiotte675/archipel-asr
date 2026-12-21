@@ -16,7 +16,7 @@ const low = (s) => String(s || '').trim().toLowerCase().replace(/\\+$/, '');
 
 export default mission({
   id: 'imprimantes-z3-gpo',
-  island: 'imprimantes', zone: 2, minutes: 10,
+  island: 'imprimantes', zone: 5, n: 1, minutes: 10,
   title: 'L’imprimante pour tout le service',
   words: ['gpoimp', 'gpo', 'unc', 'gpupdate'],
 

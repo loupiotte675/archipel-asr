@@ -193,6 +193,7 @@ export function printServer({ S, model, desk: deskOpts = {} }) {
     cur = key; sel = null; drawTree(); drawList();
     S.emit('pm-select', { node: key });
     if (!spoolerOn() && ['printers', srvKey, 'drivers', 'ports'].includes(key)) S.emit('pm-spooler-down', { where: key });
+    if (again && key === 'root' && model.migrate) showMenu([{ label: 'Migrer des imprimantes…', run: () => migrateWizard(), bold: true }, { label: 'Ajouter/supprimer des serveurs…' }, '-', { label: 'Aide' }], tree.querySelector('.ad-node.sel .ad-lbl'));
     if (again && key === 'printers') showMenu([{ label: 'Ajouter une imprimante…', run: () => addWizard(), bold: true }, { label: 'Afficher les vues étendues' }, '-', { label: 'Actualiser', run: () => drawList() }, { label: 'Exporter la liste…' }, '-', { label: 'Aide' }], tree.querySelector('.ad-node.sel .ad-lbl'));
   }
   const down = () => h('div', { class: 'ad-empty pm-down' }, '⛔ Le service Spouleur d’impression n’est pas en cours d’exécution. Impossible d’afficher les imprimantes de ce serveur.');
@@ -207,7 +208,7 @@ export function printServer({ S, model, desk: deskOpts = {} }) {
     } else if (cur === 'drivers') {
       put(list, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Nom du pilote')), model.drivers.map((d) => h('div', { class: 'ad-row c1' }, h('span', {}, d))));
     } else if (cur === 'ports') {
-      put(list, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Nom du port')), ['LPT1:', 'COM1:', 'PORTPROMPT:', ...model.printers.map((p) => p.port)].map((d) => h('div', { class: 'ad-row c1' }, h('span', {}, d))));
+      put(list, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Nom du port')), [...new Set(['LPT1:', 'COM1:', 'PORTPROMPT:', ...(model.ports || []), ...model.printers.flatMap((p) => p.ports || [p.port])])].map((d) => h('div', { class: 'ad-row c1' }, h('span', {}, d))));
     } else {
       const n = K[cur];
       put(list, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Nom')), n.kids.map((k) => h('div', { class: 'ad-row c1', ondblclick: () => { expanded.add(cur); pickNode(k); } }, h('span', { class: 'ad-name' }, h('span', { html: K[k].icon }), K[k].label))),
@@ -220,21 +221,86 @@ export function printServer({ S, model, desk: deskOpts = {} }) {
       { label: 'Définir les valeurs par défaut…' }, { label: 'Gérer le partage…', run: () => shareDialog(p) }, { label: 'Imprimer une page de test', run: () => testPage(p) },
       { label: 'Activer la liste dans l’annuaire' }, { label: 'Déployer avec une stratégie de groupe…', run: () => S.coach('C’est une autre façon de déployer. Dans cette île, on déploie avec la console « Gestion de stratégie de groupe ».') }, '-',
       { label: 'Supprimer', run: async () => { if (await msgBox(desk, { title: 'Gestion de l’impression', icon: 'ask', text: `Voulez-vous vraiment supprimer l’imprimante ${p.name} ?`, buttons: ['Oui', 'Non'] }) === 'Oui') { model.printers = model.printers.filter((x) => x !== p); sel = null; drawList(); S.emit('pm-deleted', { printer: p }); } } },
-      { label: 'Renommer', run: () => renameDialog(p) }, '-', { label: 'Propriétés…', run: () => shareDialog(p) },
+      { label: 'Renommer', run: () => renameDialog(p) }, '-', { label: 'Propriétés…', run: () => shareDialog(p, 'Général') },
     ], anchor);
   }
   function testPage(p) {
     p.queue.push({ doc: 'Page de test', owner: 'Administrateur', pages: 1, test: true });
     drawList(); S.emit('pm-test', { printer: p }); process(p);
   }
-  function shareDialog(p) {
-    const share = h('input', { type: 'checkbox', checked: p.shared });
-    const nm = input(p.share || p.name);
+  // Propriétés d'une file : Général, Partage, Ports (pool), Avancé (priorité, horaires), Sécurité (droits).
+  function shareDialog(p, first = 'Partage') {
+    p.priority ||= 1; p.hours ||= { always: true, from: '20:00', to: '06:00' }; p.perms ||= [{ who: 'Tout le monde', print: true, docs: false, manage: false }, { who: 'CREATEUR PROPRIETAIRE', print: false, docs: true, manage: false }, { who: 'Administrateurs', print: true, docs: true, manage: true }];
+    p.ports ||= [p.port];
+    const d = { shared: p.shared, share: p.share || p.name, pool: !!p.pool, ports: [...p.ports], priority: p.priority, hours: { ...p.hours }, perms: p.perms.map((x) => ({ ...x })) };
+    let tab = first, who = d.perms[0]?.who;
+    const body = h('div', { class: 'pl-pane' });
+    const bar = h('div', { class: 'tabs wrap pl-tabs' });
+    const allPorts = () => [...new Set(['LPT1:', 'COM1:', ...(model.ports || []), ...model.printers.flatMap((x) => x.ports || [x.port])])];
+    const cb = (checked, on, label, o = {}) => h('label', { class: 'wcheck' }, h('input', { type: 'checkbox', checked, onchange: (e) => on(e.target.checked), ...o }), ' ' + label);
+    const T = {
+      'Général': () => [h('label', { class: 'ad-f' }, h('span', {}, 'Nom :'), h('b', {}, p.name)), h('div', { class: 'ad-summary' }, `Pilote : ${p.driver}`, h('br'), `Emplacement : ${p.location || ''}`)],
+      'Partage': () => { const nm = input(d.share, { oninput: (e) => { d.share = e.target.value; } }); return [h('p', { class: 'small' }, 'Si vous partagez cette imprimante, les utilisateurs du réseau peuvent l’installer depuis \\\\' + model.server + '.'), cb(d.shared, (x) => { d.shared = x; }, 'Partager cette imprimante'), h('label', { class: 'ad-f' }, h('span', {}, 'Nom du partage :'), nm)]; },
+      'Ports': () => [h('p', { class: 'small' }, 'Imprimer sur le(s) port(s) suivant(s). Les documents seront imprimés sur le premier port libre coché.'),
+        h('div', { class: 'ad-list pl-ports' }, allPorts().map((n) => h('label', { class: 'ad-row c1' }, h('span', {}, h('input', { type: d.pool ? 'checkbox' : 'radio', name: 'pm-port', checked: d.ports.includes(n), onchange: (e) => { if (d.pool) d.ports = e.target.checked ? [...d.ports, n] : d.ports.filter((x) => x !== n); else d.ports = [n]; } }), ' ', n)))),
+        cb(d.pool, (x) => { d.pool = x; if (!x) d.ports = d.ports.slice(0, 1); draw(); }, 'Activer le pool d’imprimantes')],
+      'Avancé': () => { const pr = input(String(d.priority), { inputmode: 'numeric', 'aria-label': 'Priorité', oninput: (e) => { d.priority = +e.target.value || 0; } });
+        const fr = input(d.hours.from, { 'aria-label': 'De', oninput: (e) => { d.hours.from = e.target.value.trim(); } }), to = input(d.hours.to, { 'aria-label': 'À', oninput: (e) => { d.hours.to = e.target.value.trim(); } });
+        const r = (always, label) => h('label', { class: 'wcheck' }, h('input', { type: 'radio', name: 'pm-hours', checked: d.hours.always === always, onchange: () => { d.hours.always = always; draw(); } }), ' ' + label);
+        return [r(true, 'Toujours disponible'), r(false, 'Disponible de'), d.hours.always ? null : h('div', { class: 'pl-cols' }, h('label', { class: 'ad-f' }, h('span', {}, 'De :'), fr), h('label', { class: 'ad-f' }, h('span', {}, 'À :'), to)),
+          h('label', { class: 'ad-f' }, h('span', {}, 'Priorité (1 à 99) :'), pr), h('p', { class: 'small' }, 'Pilote : ' + p.driver)]; },
+      'Sécurité': () => { const cur = d.perms.find((x) => x.who === who); const add = input('', { 'aria-label': 'Groupe ou utilisateur à ajouter', placeholder: 'ex. GG_Compta' });
+        return [h('div', { class: 'ad-list' }, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Noms de groupes ou d’utilisateurs')), d.perms.map((x) => h('div', { class: 'ad-row c1' + (x.who === who ? ' sel' : ''), onclick: () => { who = x.who; draw(); } }, h('span', {}, x.who)))),
+          h('div', { class: 'brow' }, add, btn('Ajouter…', () => { const n = add.value.trim(); if (!n) return S.coach('Tape d’abord le nom du groupe.'); if (!/^(GG_|DL_|Tout le monde|Administrateurs|Utilisateurs)/i.test(n)) return msgBox(desk, { title: 'Sélectionnez des utilisateurs ou des groupes', icon: 'err', text: `Objet introuvable : « ${n} ». Vérifiez le nom.` }); if (!d.perms.some((x) => x.who.toLowerCase() === n.toLowerCase())) d.perms.push({ who: n, print: true, docs: false, manage: false }); who = d.perms.find((x) => x.who.toLowerCase() === n.toLowerCase()).who; draw(); }),
+            btn('Supprimer', () => { if (!cur) return; d.perms = d.perms.filter((x) => x !== cur); who = d.perms[0]?.who; draw(); })),
+          cur ? h('div', { class: 'pl-box' }, h('b', {}, `Autorisations pour ${cur.who}`), cb(cur.print, (x) => { cur.print = x; }, 'Imprimer'), cb(cur.docs, (x) => { cur.docs = x; }, 'Gérer les documents'), cb(cur.manage, (x) => { cur.manage = x; }, 'Gérer cette imprimante')) : null]; },
+    };
+    function draw() { put(bar, Object.keys(T).map((t) => h('span', { class: t === tab ? 'on' : '', onclick: () => { tab = t; S.emit('pm-props-tab', { printer: p, tab: t }); draw(); } }, t))); put(body, T[tab]()); }
+    const save = () => {
+      if (!(d.priority >= 1 && d.priority <= 99)) { msgBox(desk, { title: 'Propriétés', icon: 'err', text: 'La priorité doit être un nombre de 1 à 99.' }); return false; }
+      if (!d.hours.always && ![d.hours.from, d.hours.to].every((x) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(x))) { msgBox(desk, { title: 'Propriétés', icon: 'err', text: 'Heures non valides (exemple : 20:00).' }); return false; }
+      if (!d.ports.length) { msgBox(desk, { title: 'Propriétés', icon: 'err', text: 'Cochez au moins un port.' }); return false; }
+      Object.assign(p, { shared: d.shared, share: d.share.trim(), pool: d.pool, ports: d.ports, port: d.ports[0], priority: d.priority, hours: d.hours, perms: d.perms });
+      drawList(); S.emit('pm-share-saved', { printer: p }); S.emit('pm-props-saved', { printer: p }); return true;
+    };
     const close = desk.openDialog(winFrame({ title: `Propriétés de ${p.name}`, dialog: true, onClose: () => close(),
-      body: h('div', { class: 'win-body dlg-body' }, h('div', { class: 'tabs' }, ['Général', 'Partage', 'Ports', 'Avancé', 'Sécurité'].map((t) => h('span', { class: t === 'Partage' ? 'on' : '' }, t))),
-        h('p', { class: 'small' }, 'Si vous partagez cette imprimante, seuls les utilisateurs de votre réseau qui ont un nom d’utilisateur et un mot de passe pour cet ordinateur peuvent imprimer dessus.'),
-        h('label', { class: 'wcheck' }, share, ' Partager cette imprimante'), h('label', { class: 'ad-f' }, h('span', {}, 'Nom du partage :'), nm),
-        h('div', { class: 'brow end' }, btn('OK', () => { p.shared = share.checked; p.share = nm.value.trim(); close(); drawList(); S.emit('pm-share-saved', { printer: p }); }, { primary: true }), btn('Annuler', () => close()))) }));
+      body: h('div', { class: 'win-body dlg-body pl-dlg' }, bar, body, h('div', { class: 'brow end' }, btn('OK', () => { if (save()) close(); }, { primary: true }), btn('Annuler', () => close()), btn('Appliquer', save))) }));
+    S.emit('pm-props-tab', { printer: p, tab });
+    draw();
+  }
+  // Migration d'impression (comme PrintBrm) : exporter les files, pilotes et ports vers un fichier, puis importer sur un autre serveur.
+  // model.migrate = { file: null } partagé entre les deux serveurs.
+  function migrateWizard() {
+    let mode = model.migrate.file && model.migrate.file.from !== model.server ? 'import' : 'export';
+    const body = h('div', { class: 'win-body dlg-body pl-wiz' });
+    const close = desk.openDialog(winFrame({ title: 'Migration d’imprimantes', dialog: true, onClose: () => close(), body }));
+    const fname = input(`C:\\Migration\\${model.server}.printerExport`, { 'aria-label': 'Fichier' });
+    function draw() {
+      S.emit('pm-migrate', { page: 0 });
+      const r = (k, t) => h('label', { class: 'wcheck' }, h('input', { type: 'radio', name: 'pm-mig', checked: mode === k, onchange: () => { mode = k; draw(); } }), ' ' + t);
+      put(body, h('h3', {}, 'Sélectionner une tâche de migration'), r('export', 'Exporter les files d’attente et les pilotes d’imprimante dans un fichier'), r('import', 'Importer les files d’attente et les pilotes d’imprimante depuis un fichier'),
+        mode === 'export' ? h('label', { class: 'ad-f' }, h('span', {}, 'Fichier d’export :'), fname) : h('p', { class: 'small' }, model.migrate.file ? `Fichier trouvé : ${model.migrate.file.name} (depuis ${model.migrate.file.from})` : 'Aucun fichier d’export trouvé. Exporte d’abord depuis l’ancien serveur.'),
+        h('div', { class: 'brow end' }, btn('Suivant >', async () => {
+          if (mode === 'export') {
+            if (!model.printers.length) return msgBox(desk, { title: 'Migration', icon: 'err', text: 'Ce serveur n’a aucune imprimante à exporter.' });
+            put(body, h('p', {}, '⏳ Export des files d’attente, des pilotes et des ports…')); await wait(1200);
+            model.migrate.file = { name: fname.value.trim() || 'export.printerExport', from: model.server, drivers: [...model.drivers], ports: [...(model.ports || [])], printers: model.printers.map((x) => JSON.parse(JSON.stringify({ ...x, queue: [] }))) };
+            S.emit('pm-export', { file: model.migrate.file, server: model.server });
+            put(body, h('h3', {}, 'Export terminé'), h('div', { class: 'ad-summary' }, `${model.migrate.file.printers.length} file(s) d’attente, ${model.migrate.file.drivers.length} pilote(s) exportés vers ${model.migrate.file.name}.`), h('div', { class: 'brow end' }, btn('Terminer', () => close(), { primary: true })));
+          } else {
+            const f = model.migrate.file;
+            if (!f || f.from === model.server) return msgBox(desk, { title: 'Migration', icon: 'err', text: 'Aucun fichier d’export d’un autre serveur. Exporte d’abord depuis l’ancien serveur.' });
+            put(body, h('p', {}, '⏳ Import des pilotes, des ports et des files d’attente…')); await wait(1400);
+            f.drivers.forEach((x) => { if (!model.drivers.includes(x)) model.drivers.push(x); });
+            model.ports = [...new Set([...(model.ports || []), ...f.ports])];
+            let n = 0; f.printers.forEach((x) => { if (!model.printers.some((y) => y.name.toLowerCase() === x.name.toLowerCase())) { model.printers.push(JSON.parse(JSON.stringify(x))); n++; } });
+            drawTree(); drawList();
+            S.emit('pm-import', { count: n, from: f.from, server: model.server });
+            put(body, h('h3', {}, 'Import terminé'), h('div', { class: 'ad-summary' }, `${n} file(s) d’attente importée(s) depuis ${f.from}, avec leurs pilotes, leurs ports et leurs autorisations.`), h('div', { class: 'brow end' }, btn('Terminer', () => close(), { primary: true })));
+          }
+        }, { primary: true }), btn('Annuler', () => close())));
+    }
+    draw();
   }
   function renameDialog(p) {
     const nm = input(p.name);

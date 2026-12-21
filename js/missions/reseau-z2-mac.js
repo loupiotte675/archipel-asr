@@ -69,7 +69,7 @@ export const baseVariant = () => {
   const o = office(), n = lanNet();
   return { ...o, ...n, mac: macFrom('F8BC12'), ip: n.free(100, 199), user: people(1)[0], wmac: macFrom(pick(['9CB6D0', '3C9C0F', 'A4C3F0'])) };
 };
-const ufBase = (v, clients) => {
+export const ufBase = (v, clients) => {
   const ports = {};
   for (let p = 1; p <= 24; p++) ports[p] = { network: 'Default', poe: true };
   clients.forEach((c) => { c.mac = macStyles(c.mac).unifi; });

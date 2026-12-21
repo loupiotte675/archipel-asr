@@ -43,6 +43,7 @@ export const DRIVERS = [
   { name: 'Microsoft PCL6 Class Driver', maker: 'Microsoft', lang: 'PCL', basic: true },
   { name: 'Generic / Text Only', maker: 'Microsoft', lang: 'TXT' },
   { name: 'Microsoft Print To PDF', maker: 'Microsoft', lang: 'PDF' },
+  { name: 'Kyocera FS-Series GX (ancien)', maker: 'Kyocera', lang: 'PCL', crash: 'KXGXMON.DLL', hide: true },
 ];
 export const driverOf = (name) => DRIVERS.find((d) => d.name === name);
 // Ce que sort l'imprimante avec ce pilote : ok, basic (marche, mais sans les options), text (texte brut), garbage (symboles).
@@ -105,7 +106,7 @@ export function sheet(kind, title = 'Page de test', color = false) {
 //    pl-cancel { printer, all }, pl-srvprops { tab }
 // ===================================================================================
 export function pcPrinters({ S, pc, world }) {
-  let desk = null, sel = null;
+  let desk = null, tsel = null;
   pc.drivers ||= [];
   pc.events ||= [];
   pc.spooler ||= 'on';
@@ -142,9 +143,9 @@ export function pcPrinters({ S, pc, world }) {
     timers.set(p, setTimeout(() => {
       timers.delete(p);
       if (!spOn() || !p.queue.length || p.paused || p.offline) return draw();
-      const d = target(p);
+      const t0 = target(p), d = t0 && !(p.port.type === 'tcp' && p.port.snmp && !t0.proto.snmp) ? t0 : null;
       if (!d || p.queue[0].stuck) { if (!p.queue[0].stuck) S.emit('pl-stuck', { printer: p, why: 'offline' }); return draw(); }
-      if (driverOf(p.driver)?.crash) { pc.spooler = 'off'; pc.events.unshift({ id: 7031, src: 'Service Control Manager', text: 'Le service Spouleur d’impression s’est arrêté de façon inattendue.' }, { id: 808, src: 'PrintService', text: `Le spouleur d’impression n’a pas pu charger un module : ${driverOf(p.driver).crash} (pilote ${p.driver}).` }); S.emit('pl-crash', { printer: p }); return draw(); }
+      if (driverOf(p.driver)?.crash) { p.queue.shift(); pc.spooler = 'off'; pc.events.unshift({ id: 7031, src: 'Service Control Manager', text: 'Le service Spouleur d’impression s’est arrêté de façon inattendue.' }, { id: 808, src: 'PrintService', text: `Le spouleur d’impression n’a pas pu charger un module : ${driverOf(p.driver).crash} (pilote ${p.driver}).` }); S.emit('pl-crash', { printer: p }); return draw(); }
       if (d.alert && !d.alert.fixed) { p.queue[0].stuck = true; S.emit('pl-stuck', { printer: p, why: 'alert', code: d.alert.code }); return draw(); }
       const doc = p.queue.shift();
       const kind = pageKind(d, p.driver);
@@ -188,7 +189,7 @@ export function pcPrinters({ S, pc, world }) {
   }
   async function removeP(p) {
     if (await msgBox(desk, { title: 'Supprimer le périphérique', icon: 'ask', text: `Voulez-vous vraiment supprimer ce périphérique ?\n${p.name}`, buttons: ['Oui', 'Non'] }) !== 'Oui') return;
-    pc.printers = pc.printers.filter((x) => x !== p); sel = null; draw(); S.emit('pl-removed', { printer: p });
+    pc.printers = pc.printers.filter((x) => x !== p); tsel = null; draw(); S.emit('pl-removed', { printer: p });
   }
 
   // ---------- Fenêtres à onglets ----------
@@ -262,7 +263,7 @@ export function pcPrinters({ S, pc, world }) {
     const makers = [...new Set(DRIVERS.map((d) => d.maker))];
     const drawL = () => put(list, h('div', { class: 'pl-cols' },
       h('div', { class: 'ad-list' }, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Fabricant')), makers.map((m) => h('div', { class: 'ad-row c1' + (m === maker ? ' sel' : ''), onclick: () => { maker = m; name = DRIVERS.find((d) => d.maker === m).name; drawL(); } }, h('span', {}, m)))),
-      h('div', { class: 'ad-list' }, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Imprimantes')), DRIVERS.filter((d) => d.maker === maker).map((d) => h('div', { class: 'ad-row c1' + (d.name === name ? ' sel' : ''), onclick: () => { name = d.name; drawL(); } }, h('span', {}, d.name))))));
+      h('div', { class: 'ad-list' }, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Imprimantes')), DRIVERS.filter((d) => d.maker === maker && !d.hide).map((d) => h('div', { class: 'ad-row c1' + (d.name === name ? ' sel' : ''), onclick: () => { name = d.name; drawL(); } }, h('span', {}, d.name))))));
     drawL();
     const close = desk.openDialog(winFrame({ title: 'Installer le pilote d’imprimante', dialog: true, onClose: () => close(),
       body: h('div', { class: 'win-body dlg-body' }, h('p', { class: 'small' }, 'Choisissez le fabricant et le modèle de votre imprimante.'), list,
@@ -379,7 +380,7 @@ export function pcPrinters({ S, pc, world }) {
         const makers = [...new Set(DRIVERS.map((d) => d.maker))];
         const drawL = () => put(list, h('div', { class: 'pl-cols' },
           h('div', { class: 'ad-list' }, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Fabricant')), makers.map((m) => h('div', { class: 'ad-row c1' + (m === maker ? ' sel' : ''), onclick: () => { maker = m; name = DRIVERS.find((d) => d.maker === m).name; drawL(); } }, h('span', {}, m)))),
-          h('div', { class: 'ad-list' }, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Imprimantes')), DRIVERS.filter((d) => d.maker === maker).map((d) => h('div', { class: 'ad-row c1' + (d.name === name ? ' sel' : ''), onclick: () => { name = d.name; drawL(); } }, h('span', {}, d.name))))));
+          h('div', { class: 'ad-list' }, h('div', { class: 'ad-row head c1' }, h('span', {}, 'Imprimantes')), DRIVERS.filter((d) => d.maker === maker && !d.hide).map((d) => h('div', { class: 'ad-row c1' + (d.name === name ? ' sel' : ''), onclick: () => { name = d.name; drawL(); } }, h('span', {}, d.name))))));
         drawL();
         put(wbody, h('h3', {}, 'Installer le pilote d’imprimante'), h('p', { class: 'small' }, 'Choisissez votre imprimante dans la liste.'), list, nav(() => { st.driver = name; page = 4; draw2(); }));
       } else if (page === 4) {
@@ -400,7 +401,7 @@ export function pcPrinters({ S, pc, world }) {
       ['forms', 'Formulaires', () => h('p', { class: 'small' }, 'Les formats de papier (A4, A5, Lettre…). Rien à changer ici.')],
       ['ports', 'Ports', () => h('div', { class: 'ad-list' }, [...new Set(pc.printers.map((p) => p.port.name))].map((n) => h('div', { class: 'ad-row c1' }, h('span', {}, n))))],
       ['drv', 'Pilotes', () => [h('div', { class: 'ad-list pl-drv' }, h('div', { class: 'ad-row head pl-d3' }, h('span', {}, 'Nom'), h('span', {}, 'Processeur'), h('span', {}, 'Type')),
-        pc.drivers.map((d) => h('div', { class: 'ad-row pl-d3' + (dsel === d ? ' sel' : ''), onclick: () => { dsel = d; T.redraw(); } }, h('span', {}, d), h('span', {}, 'x64'), h('span', {}, 'Type 3 - Mode utilisateur')))),
+        pc.drivers.map((d) => h('div', { class: 'ad-row pl-d3' + (dsel === d ? ' sel' : ''), onclick: () => { dsel = d; T.redraw(); } }, h('span', {}, d), h('span', {}, (pc.driverEnv?.[d] || ['x64']).join(', ')), h('span', {}, 'Type 3 - Mode utilisateur')))),
         h('div', { class: 'brow' }, btn('Ajouter…', () => driverPicker(() => T.redraw())), btn('Supprimer…', () => removeDriver(dsel, () => { dsel = null; T.redraw(); })), btn('Propriétés…', () => S.coach('Les propriétés du pilote : version, fichiers. Rien à changer ici.')))]],
       ['adv', 'Avancé', () => h('p', { class: 'small' }, 'Dossier du spouleur : C:\\Windows\\System32\\spool\\PRINTERS')],
     ], 'drv', (k) => S.emit('pl-srvprops', { tab: k }));
@@ -439,14 +440,14 @@ export function pcPrinters({ S, pc, world }) {
       !spOn() ? h('div', { class: 'ad-empty pm-down' }, '⛔ Le service Spouleur d’impression ne s’exécute pas : Windows ne peut pas afficher les imprimantes.') : [
         h('div', { class: 'ex-sec' }, `Imprimantes (${pc.printers.length + 1})`),
         h('div', { class: 'dp-grid' },
-          pc.printers.map((p) => tile(p.name, (p.server ? `sur ${p.server} · ` : '') + status(p), (e) => { const again = sel === p; sel = p; draw(); if (again) menu(p, body.querySelector('.dp-tile.sel')); else S.coach(`${p.name} : ${status(p)}${p.default ? ' · imprimante par défaut (coche verte)' : ''}. Touche encore pour son menu.`); }, (p.default ? 'def' : '') + (sel === p ? ' sel' : '') + (/Hors|Erreur/.test(status(p)) ? ' off' : ''), BIG + (p.default ? '<span class="dp-def">✔</span>' : ''))),
+          pc.printers.map((p) => tile(p.name, (p.server ? `sur ${p.server} · ` : '') + status(p), (e) => { const again = tsel === p; tsel = p; draw(); if (again) menu(p, body.querySelector('.dp-tile.sel')); else S.coach(`${p.name} : ${status(p)}${p.default ? ' · imprimante par défaut (coche verte)' : ''}. Touche encore pour son menu.`); }, (p.default ? 'def' : '') + (tsel === p ? ' sel' : '') + (/Hors|Erreur/.test(status(p)) ? ' off' : ''), BIG + (p.default ? '<span class="dp-def">✔</span>' : ''))),
           tile('Microsoft Print to PDF', null, () => S.coach('Celle-ci est « virtuelle » : elle fabrique un fichier PDF.')))],
       out, ctx);
   }
   const BIG = '<svg width="44" height="44" viewBox="0 0 44 44"><rect x="11" y="3" width="22" height="12" fill="#fff" stroke="#7d8790"/><rect x="3" y="14" width="38" height="18" rx="3" fill="#5b6770"/><rect x="11" y="27" width="22" height="13" fill="#fff" stroke="#7d8790"/><path d="M15 32h14M15 35h10" stroke="#9aa5ae"/><circle cx="35" cy="19" r="1.8" fill="#3ddc72"/></svg>';
   const el = winFrame({ title: 'Périphériques et imprimantes', icon: PI.printer, body });
   draw();
-  const app = { id: 'printers', title: 'Périphériques et imprimantes', short: 'Périph. et imprimantes', icon: PI.printer, el, search: ['imprimante', 'imprimantes', 'périphériques', 'peripheriques'], onOpen: () => { sel = null; draw(); S.emit('dp-open', { printers: pc.printers }); } };
+  const app = { id: 'printers', title: 'Périphériques et imprimantes', short: 'Périph. et imprimantes', icon: PI.printer, el, search: ['imprimante', 'imprimantes', 'périphériques', 'peripheriques'], onOpen: () => { tsel = null; draw(); S.emit('dp-open', { printers: pc.printers }); } };
   return { app, attach: (d) => { desk = d; }, refresh: draw, printDoc, process, serverProps, status, target, openQueue, propsDialog, prefsDialog };
 }
 
@@ -474,7 +475,7 @@ export function printCmds({ S, pc, pl }) {
       p.queue.forEach((d, i) => io.print(`${pad(i + 2, 4)} ${pad(pc.host, 13)} ${pad(p.name, 24)} ${pad(d.doc, 26)} ${pad('10/12/2026 09:1' + i, 20)} ${d.stuck ? 'Error, Printing' : 'Normal'}\n`));
       io.print('\n'); return;
     }
-    if (/^get-printerdriver\b/.test(low)) { S.emit('ps-printer', { cmd: 'get-printerdriver' }); if (needSp()) return; io.print(`\n${pad('Name', 42)} PrinterEnvironment\n${pad('----', 42)} ------------------\n${pc.drivers.map((d) => `${pad(d, 42)} Windows x64\n`).join('')}\n`); return; }
+    if (/^get-printerdriver\b/.test(low)) { S.emit('ps-printer', { cmd: 'get-printerdriver' }); if (needSp()) return; io.print(`\n${pad('Name', 42)} PrinterEnvironment\n${pad('----', 42)} ------------------\n${pc.drivers.flatMap((d) => (pc.driverEnv?.[d] || ['x64']).map((e) => `${pad(d, 42)} Windows ${e}\n`)).join('')}\n`); return; }
     if (/^get-printerport\b/.test(low)) { S.emit('ps-printer', { cmd: 'get-printerport' }); if (needSp()) return; io.print(`\n${pad('Name', 20)} ${pad('Description', 26)} PrinterHostAddress\n${pad('----', 20)} ${pad('-----------', 26)} ------------------\n${[...new Map(pc.printers.map((p) => [p.port.name, p.port])).values()].map((x) => `${pad(x.name, 20)} ${pad(x.type === 'tcp' ? 'Port TCP/IP standard' : x.type === 'wsd' ? 'Port WSD' : 'Port local', 26)} ${x.host || ''}\n`).join('')}\n`); return; }
     if (/^get-service\s+(-name\s+)?spooler\b/.test(low)) { S.emit('ps-printer', { cmd: 'get-service' }); io.print(`\nStatus   Name               DisplayName\n------   ----               -----------\n${sp() ? 'Running' : 'Stopped'}  Spooler            Spouleur d’impression\n\n`); return; }
     if (/^(restart-service|start-service)\s+(-name\s+)?spooler\b/.test(low) || /^net\s+start\s+spooler\b/.test(low)) {
@@ -585,7 +586,7 @@ export function copierPanel({ S, dev, world }) {
   }
   draw();
   const el = h('div', { class: 'kp' }, h('div', { class: 'kp-body' }, lcd, h('div', { class: 'kp-hard' }, h('button', { type: 'button', onclick: () => { screen = 'home'; msg = null; S.emit('kp-home'); draw(); } }, '⌂ Accueil'), h('button', { type: 'button', onclick: () => { login = null; code = ''; draw(); } }, '🔑 Déconnexion'))),
-    h('div', { class: 'pp-sticker' }, h('b', {}, '🏷️ Étiquette du copieur'), h('div', {}, `S/N : ${dev.serial}`), h('div', {}, `Page web : identifiants d’usine ${dev.admin.user} / ${dev.admin.pass}`)),
+    h('div', { class: 'pp-sticker' }, h('b', {}, `🏷️ Étiquette ${dev.mfp ? 'du copieur' : 'de l’imprimante'}`), h('div', {}, `S/N : ${dev.serial}`), dev.mac ? h('div', {}, `MAC : ${dev.mac}`) : null, h('div', {}, `Page web : identifiants d’usine ${dev.admin.user} / ${dev.admin.pass}`)),
     h('p', { class: 'pp-tip' }, 'C’est l’écran tactile du copieur : touche ses boutons.'));
   return { el, refresh: draw, logout: () => { login = null; draw(); } };
 }
@@ -628,7 +629,7 @@ export function kyoEws({ S, dev, world, sections = ['home', 'net', 'proto'], val
         if (err) { m.textContent = 'Les réglages n’ont pas été appliqués.'; return; }
         const old = dev.ip; Object.assign(dev, mode === 'manual' ? cfg : { mode });
         put(el, h('div', { class: 'ews-wait' }, '⏳ Redémarrage de la carte réseau…')); await wait(1100);
-        if (dev.ip !== old) { lost = true; S.emit('kx-lost', { old, ip: dev.ip }); }
+        if (dev.ip !== old) { if (world?.hosts) { delete world.hosts[old]; addDevicesToWorld(world, [dev]); } lost = true; S.emit('kx-lost', { old, ip: dev.ip }); }
         draw();
       })];
   }
@@ -672,7 +673,7 @@ export function kyoEws({ S, dev, world, sections = ['home', 'net', 'proto'], val
     const box = h('div');
     const drawB = () => put(box,
       h('div', { class: 'ad-list' }, h('div', { class: 'ad-row head kx-b3' }, h('span', {}, 'Nom'), h('span', {}, 'E-mail'), h('span', {}, 'Dossier (SMB)')),
-        dev.book.map((c) => h('div', { class: 'ad-row kx-b3' + (edit === c ? ' sel' : ''), onclick: () => { edit = c; test = null; drawB(); } }, h('span', {}, c.name), h('span', {}, c.mail || ''), h('span', {}, c.smb ? `\\\\${c.smb.host}\\${c.smb.path}` : '')))),
+        dev.book.map((c) => h('div', { class: 'ad-row kx-b3' + ((edit?._orig || edit) === c ? ' sel' : ''), onclick: () => { edit = c; test = null; drawB(); } }, h('span', {}, c.name), h('span', {}, c.mail || ''), h('span', {}, c.smb ? `\\\\${c.smb.host}\\${c.smb.path}` : '')))),
       h('div', { class: 'brow' }, h('button', { class: 'ews-btn', type: 'button', onclick: () => { edit = { name: '', mail: '', isNew: true }; test = null; drawB(); } }, '＋ Ajouter un contact')),
       edit ? (() => {
         const s = edit.smb || { host: '', path: '', port: '445', user: '', pass: '' };
@@ -681,9 +682,9 @@ export function kyoEws({ S, dev, world, sections = ['home', 'net', 'proto'], val
         return h('div', { class: 'pl-box' }, h('b', {}, edit.isNew ? 'Nouveau contact' : `Contact ${edit.name}`), h('label', { class: 'ad-f' }, h('span', {}, 'Nom :'), f.name), h('label', { class: 'ad-f' }, h('span', {}, 'Adresse e-mail :'), f.mail),
           h('b', {}, 'Dossier (SMB)'), [['Nom d’hôte', f.host], ['Chemin d’accès (partage)', f.path], ['Port', f.port], ['Nom d’utilisateur de connexion', f.user], ['Mot de passe de connexion', f.pass]].map(([t, x]) => h('label', { class: 'ad-f' }, h('span', {}, t + ' :'), x)),
           test ? h('p', { class: 'kp-msg ' + (test.ok ? 'ok' : 'bad') }, test.ok ? '✔ Test de connexion : OK' : `✖ Erreur ${test.code} : ${test.text}`) : null,
-          h('div', { class: 'brow' }, h('button', { class: 'ews-btn sec', type: 'button', onclick: () => { const c = collect(); if (!c.smb) return S.coach('Remplis d’abord le dossier (SMB).'); test = sendScan(dev, c, world); S.emit('kx-test', { kind: 'smb', ...test }); drawB(); } }, 'Test'),
-            h('button', { class: 'ews-btn', type: 'button', onclick: () => { const c = collect(); if (!c.name) return S.coach('Donne un nom au contact.'); if (edit.isNew) dev.book.push(c); else { Object.assign(edit, c); delete edit.isNew; } edit = null; test = null; S.emit('kx-book', { book: dev.book }); drawB(); } }, 'Enregistrer'),
-            !edit.isNew ? h('button', { class: 'ews-btn sec', type: 'button', onclick: () => { dev.book = dev.book.filter((x) => x !== edit); edit = null; S.emit('kx-book', { book: dev.book }); drawB(); } }, 'Supprimer') : null));
+          h('div', { class: 'brow' }, h('button', { class: 'ews-btn sec', type: 'button', onclick: () => { const c = collect(); if (!c.smb) return S.coach('Remplis d’abord le dossier (SMB).'); test = sendScan(dev, c, world); edit = { ...c, isNew: edit.isNew, _orig: edit._orig || edit }; S.emit('kx-test', { kind: 'smb', ...test }); drawB(); } }, 'Test'),
+            h('button', { class: 'ews-btn', type: 'button', onclick: () => { const c = collect(); if (!c.name) return S.coach('Donne un nom au contact.'); if (edit.isNew) dev.book.push(c); else Object.assign(edit._orig || edit, c); edit = null; test = null; S.emit('kx-book', { book: dev.book }); drawB(); } }, 'Enregistrer'),
+            !edit.isNew ? h('button', { class: 'ews-btn sec', type: 'button', onclick: () => { dev.book = dev.book.filter((x) => x !== (edit._orig || edit)); edit = null; S.emit('kx-book', { book: dev.book }); drawB(); } }, 'Supprimer') : null));
       })() : null);
     drawB();
     return [h('h3', {}, 'Carnet d’adresses'), box];
@@ -713,7 +714,7 @@ export function kyoEws({ S, dev, world, sections = ['home', 'net', 'proto'], val
   const PAGES = { home: pHome, net: pNet, proto: pProto, acct: pAcct, book: pBook, mail: pMail, dev: pDev, log: pLog };
   function draw() {
     if (lost) return put(el, h('div', { class: 'edge-err' }, h('div', { class: 'edge-err-ico' }, '😕'), h('h3', {}, 'Hmmm… impossible d’atteindre cette page'), h('p', {}, 'Le périphérique a changé d’adresse : ouvre la nouvelle.')));
-    const head = h('div', { class: 'ews-head' }, h('span', { class: 'ews-logo' }, dev.brand), h('span', {}, h('b', {}, `Command Center · ${dev.model}`), h('br'), h('small', {}, `${dev.host} · ${dev.ip}`)));
+    const head = h('div', { class: 'ews-head' }, h('span', { class: 'ews-logo' }, dev.brand), h('span', {}, h('b', {}, `${dev.brand === 'HP' ? 'Serveur Web intégré (EWS)' : 'Command Center'} · ${dev.model}`), h('br'), h('small', {}, `${dev.host} · ${dev.ip}`)));
     const nav = h('div', { class: 'ews-nav kx-nav' }, sections.map((k) => h('button', { class: k === page ? 'on' : '', type: 'button', onclick: () => { page = k; flash = ''; S.emit('kx-page', { page: k }); draw(); } }, NAV[k])),
       h('span', { class: 'grow' }), logged ? h('button', { type: 'button', onclick: () => { logged = false; draw(); } }, 'Déconnexion') : h('span', { class: 'ews-anon' }, '🔒 Non connecté'));
     const needLogin = page !== 'home' && !logged;

@@ -127,7 +127,7 @@ export function gpmc({ S, dir, gpos, open = [], desk: deskOpts = null, apps: mor
   function settingsReport(g) {
     const items = [];
     for (const d of g.user.drives || []) items.push(`Lecteur ${d.letter} : ${d.action} → ${d.path}${d.label ? ` (« ${d.label} »)` : ''}`);
-    for (const p of g.user.printers || []) items.push(`Imprimante partagée : ${p.action} → ${p.path}${p.default ? ' (par défaut)' : ''}`);
+    for (const p of g.user.printers || []) items.push(`Imprimante partagée : ${p.action} → ${p.path}${p.default ? ' (par défaut)' : ''}${p.target ? ` [ciblage : ${p.target}]` : ''}`);
     const red = (g.user.redirect || []).map((r) => `${r.folder} → ${r.path}`);
     return [h('p', { class: 'gp-sub' }, 'Configuration utilisateur (activée)'),
       red.length ? [h('p', { class: 'small' }, 'Stratégies › Paramètres Windows › Redirection de dossiers'), h('ul', { class: 'gp-ul' }, red.map((t) => h('li', {}, t)))] : null,
@@ -385,27 +385,43 @@ export function gpmc({ S, dir, gpos, open = [], desk: deskOpts = null, apps: mor
       }));
     }
 
-    // Propriétés d'une imprimante partagée (préférence)
+    // Propriétés d'une imprimante partagée (préférence) : onglet Général + onglet Commun (ciblage au niveau de l'élément).
     function printerDialog(p) {
       S.emit('gpe-new-printer', { gpo: g, edit: !!p });
       const actions = ['Créer', 'Remplacer', 'Mettre à jour', 'Supprimer'];
-      const action = h('select', { class: 'win-in' }, actions.map((a) => h('option', { selected: a === (p?.action || 'Mettre à jour') }, a)));
-      const path = input(p?.path || ''), def = h('input', { type: 'checkbox', checked: !!p?.default });
+      const action = h('select', { class: 'win-in', 'aria-label': 'Action' }, actions.map((a) => h('option', { selected: a === (p?.action || 'Mettre à jour') }, a)));
+      const path = input(p?.path || '', { 'aria-label': 'Chemin d’accès partagé' }), def = h('input', { type: 'checkbox', checked: !!p?.default });
+      const tgOn = h('input', { type: 'checkbox', checked: !!p?.target, onchange: () => { tg.disabled = !tgOn.checked; } });
+      const tg = input(p?.target || '', { 'aria-label': 'Membre du groupe de sécurité', placeholder: 'ex. GG_Etage2', disabled: !p?.target });
+      let tab = 'Général';
       async function ok() {
         const v = path.value.trim();
         if (!v) return msgBox(desk, { title: 'Nouvelles propriétés de Imprimante partagée', icon: 'err', text: 'Vous devez spécifier un chemin d’accès partagé.' });
-        const val = { action: action.value, path: v, default: def.checked };
+        let target = null;
+        if (tgOn.checked) {
+          const t = tg.value.trim().toLowerCase();
+          const hit = dir.nodes.find((n) => n.kind === 'group' && n.name.toLowerCase() === t);
+          if (!hit) return msgBox(desk, { title: 'Éditeur de ciblage', icon: 'err', text: t ? `Le groupe « ${tg.value.trim()} » est introuvable dans l’annuaire.` : 'Tapez le nom du groupe de sécurité.' });
+          target = hit.name;
+        }
+        const val = { action: action.value, path: v, default: def.checked, target };
         if (p) Object.assign(p, val); else g.user.printers.push(val);
         close(); edraw();
         S.emit('gp-printer-saved', { gpo: g, printer: p || val });
       }
+      const gen = h('div', {}, h('div', { class: 'ad-wizhead' }, h('span', { html: I.printer.replace('width="16" height="16"', 'width="28" height="28"') }), h('label', { class: 'ad-f grow' }, h('span', {}, 'Action :'), action)), h('hr'),
+        h('label', { class: 'ad-f' }, h('span', {}, 'Chemin d’accès partagé :'), h('div', { class: 'ad-inline' }, path, btn('…', () => S.coach('Tape directement le chemin, par exemple \\\\SRV-PRINT\\NomImprimante.')))),
+        h('label', { class: 'wcheck' }, def, ' Définir cette imprimante comme imprimante par défaut'),
+        h('label', { class: 'wcheck off' }, h('input', { type: 'checkbox', disabled: true }), ' Définir comme imprimante par défaut uniquement si aucune imprimante locale n’est présente'));
+      const com = h('div', {}, h('p', {}, 'Options communes à tous les éléments'), h('label', { class: 'wcheck' }, tgOn, ' Ciblage au niveau de l’élément'),
+        h('label', { class: 'ad-f' }, h('span', {}, 'Le membre du groupe de sécurité :'), tg), h('p', { class: 'small' }, 'L’élément ne s’applique qu’aux utilisateurs de ce groupe.'));
+      const tabs = h('div', { class: 'tabs' });
+      const pane = h('div');
+      const drawT = () => { tabs.replaceChildren(...['Général', 'Commun'].map((t) => h('span', { class: t === tab ? 'on' : '', onclick: () => { tab = t; S.emit('gpe-printer-tab', { tab: t }); drawT(); } }, t))); pane.replaceChildren(tab === 'Général' ? gen : com); };
+      drawT();
       const close = desk.openDialog(winFrame({
         title: p ? 'Propriétés de l’imprimante' : 'Nouvelles propriétés de Imprimante partagée', dialog: true, onClose: () => close(),
-        body: h('div', { class: 'win-body dlg-body' }, h('div', { class: 'tabs' }, h('span', { class: 'on' }, 'Général'), h('span', {}, 'Commun')),
-          h('div', { class: 'ad-wizhead' }, h('span', { html: I.printer.replace('width="16" height="16"', 'width="28" height="28"') }), h('label', { class: 'ad-f grow' }, h('span', {}, 'Action :'), action)), h('hr'),
-          h('label', { class: 'ad-f' }, h('span', {}, 'Chemin d’accès partagé :'), h('div', { class: 'ad-inline' }, path, btn('…', () => S.coach('Tape directement le chemin, par exemple \\\\SRV-PRINT\\NomImprimante.')))),
-          h('label', { class: 'wcheck' }, def, ' Définir cette imprimante comme imprimante par défaut'),
-          h('label', { class: 'wcheck off' }, h('input', { type: 'checkbox', disabled: true }), ' Définir comme imprimante par défaut uniquement si aucune imprimante locale n’est présente'),
+        body: h('div', { class: 'win-body dlg-body' }, tabs, pane,
           h('div', { class: 'brow end' }, btn('OK', ok, { primary: true }), btn('Annuler', () => close()), btn('Appliquer', null, { disabled: true }))),
       }));
     }

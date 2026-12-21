@@ -1287,3 +1287,79 @@ textarea.nj-in { width: 100%; resize: vertical; }
 .stg-bar { height: 10px; background: #e5eef6; border-radius: 5px; overflow: hidden; } .stg-bar i { display: block; height: 100%; background: #0078d4; } .stg-bar i.low { background: #c42b1c; }
 .stg-ck { display: block; margin: 4px 0; } .cm-list { border: 1px solid #ccc; background: #fff; padding: 6px; margin: 4px 0 8px; display: grid; gap: 4px; }
 @media (max-width: 700px) { .stg { grid-template-columns: 1fr; } .stg-nav { flex-direction: row; overflow-x: auto; } .tm-row { grid-template-columns: 1fr 70px 56px 64px; } }
+
+/* ---------- Île Imprimantes agrandie (printlab.js) ---------- */
+.pl-bar { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px 6px; background: #f5f7fa; border-bottom: 1px solid #e1e5ea; }
+.pl-bar button { border: 0; background: transparent; padding: 5px 8px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #1a3d6b; }
+.pl-bar button:hover { background: #e5f3ff; }
+.dp .dp-tile.off .dp-ico { opacity: .45; }
+.pl-out { padding: 0 8px 8px; display: grid; gap: 6px; }
+.pl-out:empty { display: none; }
+.pl-out-msg { font-size: 12.5px; color: #34495e; }
+.pl-out-msg.bad { color: #b8483c; font-weight: 600; }
+.pl-sheet { max-width: 260px; background: #fff; border: 1px solid #c9d0d6; box-shadow: 0 2px 6px rgba(0,0,0,.12); padding: 10px 12px; font: 12px "Segoe UI", system-ui, sans-serif; display: grid; gap: 3px; }
+.pl-sheet b { font-size: 13px; }
+.pl-sheet.garbage { font-family: Consolas, monospace; color: #6b4b2a; word-break: break-all; }
+.pl-sheet.text { font-family: Consolas, monospace; }
+.pl-sheet.basic { border-color: #e0c060; }
+.pl-dlg { min-width: 0; }
+.pl-tabs { margin-bottom: 6px; }
+.pl-pane { display: grid; gap: 6px; }
+.pl-ports .pl-port, .pl-port { grid-template-columns: minmax(90px, 1fr) minmax(110px, 1.2fr) minmax(80px, 1fr); }
+.pl-ports { max-height: 150px; overflow: auto; }
+.pl-port.sel { background: #e5f3ff; }
+.pl-cols { display: grid; grid-template-columns: minmax(90px, .7fr) minmax(150px, 1.3fr); gap: 6px; }
+.pl-cols .ad-list { max-height: 170px; overflow: auto; border: 1px solid #d6dbe0; }
+.ad-row.c1 { grid-template-columns: 1fr; cursor: pointer; }
+.ad-row.c1.sel, .ad-row.sel { background: #cce8ff; }
+.pl-d3 { grid-template-columns: minmax(150px, 2fr) 60px minmax(110px, 1fr); }
+.pl-box { border: 1px solid #d6dbe0; border-radius: 6px; padding: 6px 8px; margin: 6px 0; display: grid; gap: 2px; background: #fafbfc; }
+.pl-wiz h3 { font-size: 14px; margin: 4px 0 8px; color: #1a3d6b; }
+.pl-wiz a { color: #0067c0; text-decoration: underline; cursor: pointer; }
+.warnline { background: #fff7e0; border-left: 3px solid #e0b030; padding: 4px 8px; }
+.q5 { grid-template-columns: minmax(120px, 1.6fr) minmax(80px, 1fr) minmax(70px, .8fr) 44px; }
+
+/* Le copieur : écran tactile */
+.kp { display: grid; gap: 8px; max-width: 420px; }
+.kp-body { background: #2a3036; border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+.kp-screen { background: #f4f6f8; border-radius: 6px; min-height: 230px; padding: 8px; display: grid; align-content: start; gap: 8px; font: 13px system-ui, sans-serif; }
+.kp-top { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; color: #4b5a66; border-bottom: 1px solid #dde3e8; padding-bottom: 4px; }
+.kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.kp-tile { display: grid; justify-items: center; gap: 4px; padding: 12px 4px; border: 1px solid #cfd7de; border-radius: 8px; background: #fff; font: inherit; }
+.kp-tile span { font-size: 24px; }
+.kp-tile:active { background: #e5f3ff; }
+.kp-back { justify-self: start; border: 0; background: transparent; color: #0067c0; font: inherit; padding: 2px 0; }
+.kp-go { min-height: 38px; border: 0; border-radius: 8px; background: #2f8a4c; color: #fff; font: 700 14px system-ui, sans-serif; padding: 6px 14px; }
+.kp-go:disabled { background: #9aa8b2; }
+.kp-hard { display: flex; gap: 8px; justify-content: flex-end; }
+.kp-hard button { border: 0; border-radius: 6px; background: #48525b; color: #fff; padding: 6px 10px; font: 12px system-ui, sans-serif; }
+.kp-alert { display: grid; gap: 6px; }
+.kp-alert > b { color: #b8483c; font-size: 15px; }
+.kp-alert p { margin: 0; }
+.kp-steps { display: grid; gap: 4px; }
+.kp-steps > div { color: #7b8a96; }
+.kp-steps > div.now { color: #1f2d3a; font-weight: 700; }
+.kp-steps > div.done { color: #2f8a4c; }
+.kp-login { display: grid; gap: 6px; justify-items: center; }
+.kp-code { font: 20px Consolas, monospace; letter-spacing: 4px; min-height: 26px; }
+.kp-pad { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; }
+.kp-pad button { min-height: 40px; border: 1px solid #cfd7de; border-radius: 6px; background: #fff; font: 600 15px system-ui, sans-serif; }
+.kp-copy, .kp-send, .kp-status { display: grid; gap: 6px; }
+.kp-list { display: grid; gap: 4px; }
+.kp-list button { text-align: left; border: 1px solid #cfd7de; border-radius: 6px; background: #fff; padding: 6px 8px; font: inherit; }
+.kp-list button.on { background: #cce8ff; border-color: #6aa8e0; }
+.kp-msg { margin: 0; padding: 4px 8px; border-radius: 4px; }
+.kp-msg.ok { background: #e2f5e7; color: #20663a; }
+.kp-msg.bad { background: #fde2df; color: #9d2c1f; }
+.kp-toner { display: grid; grid-template-columns: minmax(70px, auto) 1fr 44px; gap: 6px; align-items: center; font-size: 12.5px; }
+.kp-toner i { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #2d7dd2 var(--v), #dde3e8 var(--v)); }
+
+/* La page web Kyocera / HP */
+.kx-nav { gap: 0; }
+.kx-nav button { font-size: 12.5px; padding: 7px 8px; }
+.kx-list { display: grid; gap: 4px; margin-bottom: 8px; }
+.kx-sw { display: flex; gap: 6px; align-items: center; }
+.kx-a4 { grid-template-columns: minmax(70px, .8fr) minmax(90px, 1.2fr) minmax(80px, 1fr) minmax(90px, 1fr); cursor: pointer; }
+.kx-b3 { grid-template-columns: minmax(80px, 1fr) minmax(110px, 1.3fr) minmax(110px, 1.3fr); cursor: pointer; }
+.kx-l4 { grid-template-columns: 46px minmax(80px, 1fr) 70px minmax(120px, 2fr); }
+.kx .ad-list { overflow-x: auto; }

@@ -16,7 +16,7 @@ const svcRoute = (v) => (v.route === 'clic' ? 'Gestionnaire de serveur › Outil
 
 export default mission({
   id: 'imprimantes-z4-panne',
-  island: 'imprimantes', zone: 3, minutes: 9,
+  island: 'imprimantes', zone: 8, n: 1, minutes: 9,
   title: 'Rien ne sort !',
   words: ['fileattente', 'spouleur', 'servicesmsc', 'serveurimp'],
 

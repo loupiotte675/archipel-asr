@@ -54,7 +54,7 @@ export const printerOf = (v) => ({ brand: v.p.brand, model: v.p.model, serial: v
 
 export default mission({
   id: 'imprimantes-z2-serveur',
-  island: 'imprimantes', zone: 1, minutes: 10,
+  island: 'imprimantes', zone: 4, n: 1, minutes: 10,
   title: 'L’imprimante sur le serveur',
   words: ['serveurimp', 'printmgmt', 'pilote', 'partage'],
 

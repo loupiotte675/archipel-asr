@@ -22,7 +22,7 @@ const ewsOk = (via, route) => (route === 'clic' ? via === 'bar' : via === 'run')
 
 export default mission({
   id: 'imprimantes-z1-ip',
-  island: 'imprimantes', zone: 0, minutes: 10,
+  island: 'imprimantes', zone: 1, n: 3, minutes: 10,
   title: 'Une adresse fixe pour l’imprimante',
   words: ['ews', 'ipfixe', 'plageimp', 'ping'],
 
