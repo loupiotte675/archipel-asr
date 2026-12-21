@@ -10,7 +10,7 @@ const input = (value = '', o = {}) => h('input', { class: 'win-in', value, autoc
 const sel = (opts, val) => h('select', { class: 'win-in' }, opts.map(([v, t]) => h('option', { value: v, selected: String(v) === String(val) }, t)));
 const num = (t) => String(t || '').replace(/[\s.\-]/g, '');
 const fullName = (u) => `${u.first} ${u.last}`;
-const PROVIDERS = [['generic', 'Opérateur SIP générique'], ['ovh', 'OVHcloud (France)'], ['orange', 'Orange Business (France)']];
+const PROVIDERS = [['generic', 'Opérateur SIP générique'], ['telenuage', 'TéléNuage (France)'], ['ligneverte', 'LigneVerte Pro (France)']];
 const STRATS = ['Sonner tous', 'Chasse (dans l’ordre)', 'Au hasard'];
 
 export function makeTcx(o) {
@@ -154,7 +154,7 @@ export function threecx({ S, tcx, validate = {} }) {
     if (t && ttab === 'sda') return [head(t.name, () => go('voice')), tabs, sdaTab(t)];
     if (t && ttab === 'opt') return [head(t.name, () => go('voice')), tabs, h('div', { class: 'tx-kv' }, h('span', {}, 'Nombre d’appels simultanés par trunk'), h('b', {}, '8'), h('span', {}, 'Permettre les appels entrants'), h('b', {}, '☑'), h('span', {}, 'Autoriser les appels sortants'), h('b', {}, '☑'))];
     const f = { provider: sel(PROVIDERS, t?.provider || 'generic'), name: input(t?.name || '', { 'aria-label': 'Nom du trunk' }), host: input(t?.host || '', { 'aria-label': 'Serveur' }), user: input(t?.user || '', { 'aria-label': 'ID d’authentification' }), secret: input(t?.secret || '', { type: 'password', 'aria-label': 'Mot de passe' }), dids: input((t?.dids || []).join(', '), { placeholder: '01 23 45 67 89, …', 'aria-label': 'Numéros SDA' }) };
-    f.provider.addEventListener('change', () => { if (f.provider.value === 'ovh') f.host.value = 'sip.ovh.fr'; if (f.provider.value === 'orange') f.host.value = 'sip.orange-business.com'; });
+    f.provider.addEventListener('change', () => { if (f.provider.value === 'telenuage') f.host.value = 'sip.telenuage.fr'; if (f.provider.value === 'ligneverte') f.host.value = 'sip.ligneverte-pro.fr'; });
     const save = async () => {
       const val = { provider: f.provider.value, name: f.name.value.trim(), host: f.host.value.trim(), user: f.user.value.trim(), secret: f.secret.value, dids: f.dids.value.split(',').map((x) => x.trim()).filter(Boolean) };
       if (!val.name || !val.host) { msg.textContent = 'Le nom et le serveur sont obligatoires.'; return; }

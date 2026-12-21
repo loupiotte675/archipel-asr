@@ -10,7 +10,7 @@ import { de } from './common.js';
 import { h, pick, shuffle, rint } from '../ui.js';
 
 const TCX = 'entreprise.3cx.fr';
-const OVH = 'sip.ovh.fr';
+const OP_HOST = 'sip.telenuage.fr';
 const PATH_3CX = { goal: 'Ouvrir la console 3CX', clic: ['⊞ Démarrer', 'Microsoft Edge', 'favori ★ 3CX'], raccourci: ['⊞ Windows + R', `taper https://${TCX}`, 'OK'] };
 const tcxObj = siteObj('3cx', '3CX', `https://${TCX}`);
 const tcxCoach = (e, v, st, S, hello) => siteCoach(e, v, st, S, '3cx', '3CX', hello);
@@ -21,9 +21,9 @@ const tsch = (v, st, l2 = '') => callSchema({ phones: [{ name: 'Postes', l1: '3C
 const COMPARE = [['🏢', 'Wazo et 3CX', 'Deux marques de standard : les mêmes idées, des boutons rangés autrement.'], ['👤', 'Utilisateur = poste', 'Dans 3CX, chaque personne a un « poste » (son numéro interne).'], ['📥', 'Numéro SDA « assigné à »', 'Comme l’« appel entrant » de Wazo : le numéro est « assigné à » un poste ou un groupe.'], ['📤', 'Règle sortante', 'Quels numéros peuvent sortir, et par quel trunk.']];
 
 function newTcx(v, o = {}) {
-  const op = { host: OVH, user: `0033184${rint(100000, 999999)}`, secret: Math.random().toString(36).slice(2, 12) };
+  const op = { host: OP_HOST, user: `0033184${rint(100000, 999999)}`, secret: Math.random().toString(36).slice(2, 12) };
   const tcx = makeTcx({ host: TCX, op, exts: (o.exts || v.users).map((u) => toExt(u)), phones: (o.exts || v.users).map((u) => ({ mac: u.line.device, model: 'Yealink T54W' })),
-    trunk: o.noTrunk ? null : { name: 'OVH', provider: 'ovh', host: OVH, user: op.user, secret: op.secret, dids: [...v.dids] }, ...o.extra });
+    trunk: o.noTrunk ? null : { name: 'TéléNuage', provider: 'telenuage', host: OP_HOST, user: op.user, secret: op.secret, dids: [...v.dids] }, ...o.extra });
   return tcx;
 }
 // PC (3CX, et Wazo si wazo) + onglets en plus (étiquette, mail, portable).
@@ -118,33 +118,33 @@ const trunk = mission({
   title: 'Brancher l’opérateur',
   words: ['threecx', 'trunk', 'sda'],
   variant: () => telVariant(),
-  ticket: (v) => ({ from: 'Sam Durand (ton chef d’équipe)', service: 'Support informatique', host: '3CX', category: 'Téléphonie › Trunk', subject: 'Le trunk OVH du nouveau 3CX', message: 'Le nouveau 3CX n’a pas encore de ligne vers l’extérieur. OVH nous a envoyé un e-mail avec les identifiants (je te l’ai transféré). Crée le trunk, avec nos trois numéros.', short: 'Créer le trunk OVH avec les identifiants du mail, vérifier « Enregistré ».', solved: 'Le trunk est enregistré.' }),
-  intro: () => '🧭 Le trunk relie 3CX à l’opérateur. 3CX a des « modèles » d’opérateurs (OVH, Orange…) qui remplissent la partie technique : il reste l’identifiant, le mot de passe et les numéros.',
+  ticket: (v) => ({ from: 'Sam Durand (ton chef d’équipe)', service: 'Support informatique', host: '3CX', category: 'Téléphonie › Trunk', subject: 'Le trunk TéléNuage du nouveau 3CX', message: 'Le nouveau 3CX n’a pas encore de ligne vers l’extérieur. TéléNuage nous a envoyé un e-mail avec les identifiants (je te l’ai transféré). Crée le trunk, avec nos trois numéros.', short: 'Créer le trunk TéléNuage avec les identifiants du mail, vérifier « Enregistré ».', solved: 'Le trunk est enregistré.' }),
+  intro: () => '🧭 Le trunk relie 3CX à l’opérateur. 3CX a des « modèles » d’opérateurs (TéléNuage, LigneVerte…) qui remplissent la partie technique : il reste l’identifiant, le mot de passe et les numéros.',
   schema: (v, st) => tsch(v, { ...st, trunkOk: !!st.ok }),
   kid: () => 'Brancher la box chez soi : le fournisseur donne un identifiant et un mot de passe, sans eux, pas d’Internet.',
-  compare: () => [['📧', 'Le mail de l’opérateur', 'Identifiant, mot de passe, numéros.'], ['🧩', 'Le modèle', 'OVHcloud : il remplit le serveur tout seul.'], ['✅', 'Enregistré', 'Le trunk marche. « 403 » = mauvais identifiants.']],
-  paths: () => [PATH_3CX, { goal: 'Créer le trunk', clic: ['Voix & Chat', '＋ Ajouter un trunk SIP', 'modèle OVHcloud', 'identifiants du mail', '💾 Sauvegarder'], raccourci: ['même chemin'] }],
+  compare: () => [['📧', 'Le mail de l’opérateur', 'Identifiant, mot de passe, numéros.'], ['🧩', 'Le modèle', 'TéléNuage : il remplit le serveur tout seul.'], ['✅', 'Enregistré', 'Le trunk marche. « 403 » = mauvais identifiants.']],
+  paths: () => [PATH_3CX, { goal: 'Créer le trunk', clic: ['Voix & Chat', '＋ Ajouter un trunk SIP', 'modèle TéléNuage', 'identifiants du mail', '💾 Sauvegarder'], raccourci: ['même chemin'] }],
   notes: () => ['Copie les identifiants SANS espace en trop.', 'Les numéros : séparés par des virgules.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
   sim(v, S) {
     const tcx = newTcx(v, { noTrunk: true });
-    const m = card('📧 De : OVHcloud · Votre ligne SIP', [['Serveur', OVH], ['Identifiant', tcx.op.user], ['Mot de passe', tcx.op.secret], ['Numéros', v.dids.join(', ')]]);
-    return tSim(v, S, tcx, { extra: [{ id: 'mail', label: '📧 Le mail d’OVH', el: m }] });
+    const m = card('📧 De : TéléNuage · Votre ligne SIP', [['Serveur', OP_HOST], ['Identifiant', tcx.op.user], ['Mot de passe', tcx.op.secret], ['Numéros', v.dids.join(', ')]]);
+    return tSim(v, S, tcx, { extra: [{ id: 'mail', label: '📧 Le mail de TéléNuage', el: m }] });
   },
   react(e, v, st, S) {
-    if (tcxCoach(e, v, st, S, 'Menu « Voix & Chat » › ＋ Ajouter un trunk SIP. Le mail d’OVH est dans l’onglet 📧.')) return;
+    if (tcxCoach(e, v, st, S, 'Menu « Voix & Chat » › ＋ Ajouter un trunk SIP. Le mail de TéléNuage est dans l’onglet 📧.')) return;
     if (e.type === 'tcx-trunk-saved') {
-      if (!e.ok) S.coach(e.state === 'dns' ? `Serveur introuvable : le serveur d’OVH est ${OVH} (le modèle OVHcloud le remplit).` : '403 Interdit : l’identifiant ou le mot de passe ne correspond pas au mail.');
+      if (!e.ok) S.coach(e.state === 'dns' ? `Serveur introuvable : le serveur de TéléNuage est ${OP_HOST} (le modèle TéléNuage le remplit).` : '403 Interdit : l’identifiant ou le mot de passe ne correspond pas au mail.');
       else if (v.dids.every((d) => e.trunk.dids.map((x) => x.replace(/\s/g, '')).includes(d.replace(/\s/g, '')))) { st.ok = true; S.coach('Enregistré ✓ avec les trois numéros.'); }
       else S.coach('Enregistré ✓ Mais il manque des numéros (il y en a trois dans le mail).');
     }
   },
   objectives: [tcxObj,
-    { type: 'cmd', text: 'Crée le trunk OVH (identifiants et numéros du mail).', solution: (v) => `Voix & Chat › ＋ Ajouter un trunk SIP › OVHcloud › OVH › identifiant et mot de passe du mail › ${v.dids.join(', ')} › 💾 Sauvegarder`, hints: ['Onglet 📧 pour le mail.', 'Le modèle « OVHcloud » remplit le serveur.'], done: (e, v, st) => e.type === 'tcx-trunk-saved' && !!st.ok }],
+    { type: 'cmd', text: 'Crée le trunk TéléNuage (identifiants et numéros du mail).', solution: (v) => `Voix & Chat › ＋ Ajouter un trunk SIP › TéléNuage › TéléNuage › identifiant et mot de passe du mail › ${v.dids.join(', ')} › 💾 Sauvegarder`, hints: ['Onglet 📧 pour le mail.', 'Le modèle « TéléNuage » remplit le serveur.'], done: (e, v, st) => e.type === 'tcx-trunk-saved' && !!st.ok }],
   quizzes: [{ after: 2, q: () => 'Le trunk affiche « 403 Interdit ». Tu vérifies…', options: () => [{ t: 'L’identifiant et le mot de passe', ok: true, f: 'Oui : 403 = l’opérateur refuse les identifiants.' }, { t: 'Le câble du serveur', f: 'Non : l’opérateur a répondu, donc le réseau marche.' }] }],
   lesson: () => ['Voix & Chat › trunk SIP › modèle d’opérateur.', 'Identifiants du mail.', '« Enregistré » = ça marche ; 403 = identifiants.'],
-  flemme: () => 'Voix & Chat › OVHcloud › identifiants.',
+  flemme: () => 'Voix & Chat › TéléNuage › identifiants.',
 });
 
 // ========== 4. Les règles entrantes et sortantes ==========
@@ -157,8 +157,8 @@ const regles = mission({
   intro: () => '🧭 Sans règles, 3CX ne sait rien faire des appels. Le numéro SDA « Assigné à » : « ce numéro appelé va là » (onglet Numéros SDA du trunk). Règle SORTANTE : « les numéros qui commencent par… sortent par ce trunk ».',
   schema: (v, st) => tsch(v, st),
   kid: () => 'Une gare : un panneau pour les trains qui arrivent (sur quel quai), un panneau pour ceux qui partent (par quelle voie).',
-  compare: () => [['📥', 'Numéro SDA « assigné à »', 'Numéro appelé → poste ou groupe.'], ['📤', 'Règle sortante', 'Commence par 0 → sort par le trunk OVH.'], ['🚨', 'Les urgences', '15, 17, 18, 112 commencent par 1 : une règle à part.']],
-  paths: () => [PATH_3CX, { goal: 'Assigner le numéro', clic: ['Voix & Chat', 'le trunk OVH', 'Numéros SDA', 'le numéro', 'Nom + Assigné à', '💾 Sauvegarder'], raccourci: ['même chemin'] }, { goal: 'Règle sortante', clic: ['Règles sortantes', '＋ Ajouter', 'commençant avec 0', 'Route 1 : trunk OVH', '💾 Sauvegarder'], raccourci: ['même chemin'] }],
+  compare: () => [['📥', 'Numéro SDA « assigné à »', 'Numéro appelé → poste ou groupe.'], ['📤', 'Règle sortante', 'Commence par 0 → sort par le trunk TéléNuage.'], ['🚨', 'Les urgences', '15, 17, 18, 112 commencent par 1 : une règle à part.']],
+  paths: () => [PATH_3CX, { goal: 'Assigner le numéro', clic: ['Voix & Chat', 'le trunk TéléNuage', 'Numéros SDA', 'le numéro', 'Nom + Assigné à', '💾 Sauvegarder'], raccourci: ['même chemin'] }, { goal: 'Règle sortante', clic: ['Règles sortantes', '＋ Ajouter', 'commençant avec 0', 'Route 1 : trunk TéléNuage', '💾 Sauvegarder'], raccourci: ['même chemin'] }],
   notes: () => ['Teste l’entrée avec ton portable, comme un client.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -174,8 +174,8 @@ const regles = mission({
     if (e.type === 'mob-call' && st.inOk && e.res?.rule && /Accueil/.test(e.res.steps.map((s) => s[1]).join(' '))) { st.ok = true; S.coach('Ça sonne à l’accueil ✓'); }
   },
   objectives: [tcxObj,
-    { type: 'cmd', text: 'Assigne le numéro principal (onglet Numéros SDA du trunk).', solution: (v) => `Voix & Chat › OVH › Numéros SDA › ${v.dids[0]} › Nom : Standard › Assigné à : Groupe d’appel Accueil (600) › 💾 Sauvegarder`, hints: ['Voix & Chat › le trunk › onglet Numéros SDA.'], done: (e, v, st) => e.type === 'tcx-in-saved' && !!st.inOk },
-    { type: 'cmd', text: 'Crée la règle sortante (numéros en 0).', solution: 'Règles sortantes › ＋ Ajouter › France › commençant avec 0 › Route 1 : OVH › 💾 Sauvegarder', hints: ['Les numéros français commencent par 0.'], done: (e, v, st) => e.type === 'tcx-out-saved' && !!st.outOk },
+    { type: 'cmd', text: 'Assigne le numéro principal (onglet Numéros SDA du trunk).', solution: (v) => `Voix & Chat › TéléNuage › Numéros SDA › ${v.dids[0]} › Nom : Standard › Assigné à : Groupe d’appel Accueil (600) › 💾 Sauvegarder`, hints: ['Voix & Chat › le trunk › onglet Numéros SDA.'], done: (e, v, st) => e.type === 'tcx-in-saved' && !!st.inOk },
+    { type: 'cmd', text: 'Crée la règle sortante (numéros en 0).', solution: 'Règles sortantes › ＋ Ajouter › France › commençant avec 0 › Route 1 : TéléNuage › 💾 Sauvegarder', hints: ['Les numéros français commencent par 0.'], done: (e, v, st) => e.type === 'tcx-out-saved' && !!st.outOk },
     { text: 'Teste : appelle le numéro principal depuis ton portable.', solution: (v) => `📱 ${v.dids[0]}`, hints: ['Onglet 📱.'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok }],
   quizzes: [{ after: 4, q: () => 'Avec seulement la règle « commence par 0 », peut-on appeler le 15 (SAMU) ?', options: () => [{ t: 'Non : il faut une règle pour les urgences (commence par 1)', ok: true, f: 'Oui : à ne jamais oublier !' }, { t: 'Oui', f: 'Non : 15 ne commence pas par 0.' }] }],
   lesson: () => ['Entrante : numéro → destination.', 'Sortante : préfixe → trunk.', 'Penser aux urgences.'],
@@ -252,7 +252,7 @@ const boss = mission({
   },
   objectives: [
     { type: 'cmd', text: 'Recopie les 2 postes de la Direction, avec leurs téléphones.', solution: (v) => v.dir.map((u) => `${u.ext} ${fname(u)} (${mail(u)}) › Téléphone IP : ${u.line.device}`).join(' ; '), hints: ['Wazo › Utilisateurs : les numéros. Wazo › Périphériques : les MAC.', '3CX › Utilisateurs › ＋, puis onglet Téléphones.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked'].includes(e.type) && v.dir.every((u) => st.tcx.ext(u.ext)?.mac === u.line.device) },
-    { type: 'cmd', text: 'Crée le groupe Direction (même numéro que dans Wazo) et le numéro SDA.', solution: (v) => `Traitement des appels › ＋ Ajouter un groupe d’appel › Direction › 640 › ☑ ${v.dir.map((u) => u.ext).join(', ')} ; Voix & Chat › OVH › Numéros SDA › ${v.dids[2]} › Assigné à : Groupe d’appel Direction`, hints: ['Traitement des appels, puis l’onglet Numéros SDA du trunk.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked', 'tcx-group-saved', 'tcx-in-saved'].includes(e.type) && !!st.fixed },
+    { type: 'cmd', text: 'Crée le groupe Direction (même numéro que dans Wazo) et le numéro SDA.', solution: (v) => `Traitement des appels › ＋ Ajouter un groupe d’appel › Direction › 640 › ☑ ${v.dir.map((u) => u.ext).join(', ')} ; Voix & Chat › TéléNuage › Numéros SDA › ${v.dids[2]} › Assigné à : Groupe d’appel Direction`, hints: ['Traitement des appels, puis l’onglet Numéros SDA du trunk.'], done: (e, v, st) => ['tcx-user-created', 'tcx-phone-linked', 'tcx-group-saved', 'tcx-in-saved'].includes(e.type) && !!st.fixed },
     { text: 'Teste : appelle le numéro direct depuis ton portable.', solution: (v) => `📱 ${v.dids[2]}`, hints: ['Onglet 📱.'], done: (e, v, st) => e.type === 'mob-call' && !!st.ok }],
   quizzes: [{ after: 3, q: () => 'Pourquoi migrer service par service, et pas tout d’un coup ?', options: () => [{ t: 'Si ça se passe mal, seul un service est touché', ok: true, f: 'Oui : on teste en petit, puis on continue.' }, { t: 'Parce que 3CX l’impose', f: 'Non : c’est une question de prudence.' }] }],
   lesson: () => ['Lire dans l’ancien, recopier dans le nouveau.', 'Postes, téléphones (MAC), groupes, règles.', 'Tester, puis continuer service par service.'],
