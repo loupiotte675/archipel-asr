@@ -2,6 +2,7 @@
 // Interface en anglais comme la vraie, avec un bouton « Traduire » qui affiche le français sous chaque libellé.
 import { h } from '../ui.js';
 import { validIp } from './win.js';
+import { secPages } from './unifisec.js';
 
 const svg = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICON = {
@@ -52,6 +53,7 @@ export function unifi({ S, model, start = 'devices' }) {
 
   const btn = (label, onclick, cls = '') => h('button', { class: 'uf-btn ' + cls, type: 'button', onclick }, label);
   const field = (label, ctrl, help) => h('label', { class: 'uf-field' }, h('span', { class: 'uf-lbl' }, label), ctrl, help ? h('small', { class: 'uf-help' }, help) : null);
+  const SEC = secPages({ S, model, L, btn, field, render: () => render() });
 
   const PAGES = {
     dashboard: () => h('div', { class: 'uf-cards' },
@@ -90,8 +92,8 @@ export function unifi({ S, model, start = 'devices' }) {
       const sub = [['wifi', 'WiFi'], ['networks', 'Networks', 'Réseaux'], ['internet', 'Internet'], ['vpn', 'VPN'], ['cybersecure', 'CyberSecure', 'sécurité : IPS, filtrage'], ['policy', 'Policy Table', 'règles : pare-feu, redirections, DNS, QoS'], ['routing', 'Routing', 'Routage'], ['control', 'Control Plane', 'console : sauvegardes, mises à jour']];
       const cur = settingsPage === 'new-network' || settingsPage.startsWith('edit:') || settingsPage === 'leases' ? 'networks' : settingsPage;
       return h('div', { class: 'uf-settings' },
-        h('div', { class: 'uf-sub' }, sub.map(([id, en, f]) => h('button', { class: cur === id ? 'on' : '', onclick: () => { settingsPage = id; routingEdit = null; policyEdit = null; wifiEdit = null; render(); S.emit('uf-settings', { page: id }); } }, L(en, f)))),
-        h('div', { class: 'uf-subpage' }, settingsPage === 'networks' || settingsPage === 'leases' ? networksPage() : settingsPage === 'new-network' ? newNetworkForm() : settingsPage.startsWith('edit:') ? networkEdit(netOf(settingsPage.slice(5))) : settingsPage === 'policy' && model.forwards ? policyPage() : settingsPage === 'routing' && model.routes ? routingPage() : settingsPage === 'internet' && model.wanIp ? internetPage() : settingsPage === 'wifi' && model.wifis ? wifiPage() : h('p', { class: 'uf-empty' }, 'Cette rubrique n’est pas utile pour cette mission.')));
+        h('div', { class: 'uf-sub' }, sub.map(([id, en, f]) => h('button', { class: cur === id ? 'on' : '', onclick: () => { settingsPage = id; routingEdit = null; policyEdit = null; wifiEdit = null; SEC.reset(); render(); S.emit('uf-settings', { page: id }); } }, L(en, f)))),
+        h('div', { class: 'uf-subpage' }, settingsPage === 'networks' || settingsPage === 'leases' ? networksPage() : settingsPage === 'new-network' ? newNetworkForm() : settingsPage.startsWith('edit:') ? networkEdit(netOf(settingsPage.slice(5))) : settingsPage === 'policy' && (model.forwards || model.fw) ? policyPage() : settingsPage === 'vpn' && model.vpn ? SEC.vpnPage() : settingsPage === 'cybersecure' && model.cyber ? SEC.cyberPage() : settingsPage === 'routing' && model.routes ? routingPage() : settingsPage === 'internet' && model.wanIp ? internetPage() : settingsPage === 'wifi' && model.wifis ? wifiPage() : h('p', { class: 'uf-empty' }, 'Cette rubrique n’est pas utile pour cette mission.')));
     },
   };
 
@@ -168,14 +170,15 @@ export function unifi({ S, model, start = 'devices' }) {
   let policyEdit = null; // null | 'type' | 'fwd:new' | 'fwd:<i>'
   function policyPage() {
     const fw = model.forwards || [];
+    if (SEC.fwOpen() != null) return SEC.fwView();
     if (policyEdit?.startsWith('fwd:')) return fwdForm(policyEdit === 'fwd:new' ? null : fw[+policyEdit.slice(4)]);
     if (policyEdit === 'type') return h('div', { class: 'uf-form' },
       h('div', { class: 'uf-bar' }, h('b', {}, L('Create New Policy', 'nouvelle règle : quel type ?'))),
-      h('div', { class: 'uf-types' }, [['Firewall', 'pare-feu', false], ['Port Forwarding', 'redirection de port', true], ['DNS', 'nom local', false], ['QoS', 'priorité', false], ['Route', 'route par règle', false]].map(([t, f, ok]) => h('button', { class: 'uf-btn' + (ok ? '' : ' dim'), type: 'button', onclick: () => { if (!ok) { S.coach?.('Ce type de règle n’est pas utile pour cette mission.'); return; } policyEdit = 'fwd:new'; render(); S.emit('uf-fwd-new'); } }, L(t, f)))),
+      h('div', { class: 'uf-types' }, [['Firewall', 'pare-feu', !!model.fw], ['Port Forwarding', 'redirection de port', !!model.forwards], ['DNS', 'nom local', false], ['QoS', 'priorité', false], ['Route', 'route par règle', false]].map(([t, f, ok]) => h('button', { class: 'uf-btn' + (ok ? '' : ' dim'), type: 'button', onclick: () => { if (!ok) { S.coach?.('Ce type de règle n’est pas utile pour cette mission.'); return; } policyEdit = null; if (t === 'Firewall') return SEC.fwStart(); policyEdit = 'fwd:new'; render(); S.emit('uf-fwd-new'); } }, L(t, f)))),
       h('div', { class: 'uf-actions' }, btn(L('Cancel', 'annuler'), () => { policyEdit = null; render(); })));
-    const rows = fw.flatMap((f, i) => [
+    const rows = [...SEC.fwRows(), ...fw.flatMap((f, i) => [
       h('button', { class: 'uf-row c4', type: 'button', onclick: () => { policyEdit = 'fwd:' + i; render(); S.emit('uf-fwd-open', { name: f.name }); } }, h('b', {}, f.name), h('span', {}, 'Port Forwarding'), h('span', { class: 'mono' }, `WAN :${f.wanPort} → ${f.ip}:${f.port}`), h('span', { class: 'ok' }, '● On')),
-      h('div', { class: 'uf-row c4 ro' }, h('span', {}, `Allow Port Forward (${f.name})`), h('span', {}, 'Firewall'), h('span', { class: 'mono' }, `External → ${f.ip}:${f.port}`), h('span', { class: 'uf-help' }, '🔒 auto'))]);
+      h('div', { class: 'uf-row c4 ro' }, h('span', {}, `Allow Port Forward (${f.name})`), h('span', {}, 'Firewall'), h('span', { class: 'mono' }, `External → ${f.ip}:${f.port}`), h('span', { class: 'uf-help' }, '🔒 auto'))])];
     return h('div', {},
       h('div', { class: 'uf-bar' }, h('b', {}, L('Policy Table', 'toutes les règles')), btn(L('Create New Policy', 'nouvelle règle'), () => { policyEdit = 'type'; render(); }, 'primary')),
       h('div', { class: 'uf-list' }, h('div', { class: 'uf-row head c4' }, h('span', {}, L('Name', 'nom')), h('span', {}, L('Type', 'type')), h('span', {}, L('Details', 'détail')), h('span', {}, 'Status')),
@@ -228,7 +231,7 @@ export function unifi({ S, model, start = 'devices' }) {
       field(L('Protocol', 'protocole'), proto),
       h('label', { class: 'uf-field uf-check' }, syslog, ' ', L('Syslog Logging', 'noter chaque connexion dans le journal')),
       err,
-      h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), save, 'primary'), btn(L('Cancel', 'annuler'), () => { policyEdit = null; render(); })));
+      h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), save, 'primary'), btn(L('Cancel', 'annuler'), () => { policyEdit = null; render(); }), f ? btn(L('Delete', 'supprimer'), () => { model.forwards.splice(model.forwards.indexOf(f), 1); policyEdit = null; render(); S.emit('uf-fwd-del', { name: f.name, wanPort: f.wanPort, port: f.port, ip: f.ip }); }, 'danger') : null));
   }
   function routeForm() {
     const name = h('input', { class: 'uf-in' });

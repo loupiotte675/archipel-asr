@@ -676,13 +676,28 @@ Les deux chemins (pour se connecter) : **clic** = PuTTY (icône du bureau › Ho
 - **Zone 7 — Ressources et scripts** : df -h · du -sh et les vieux .gz · top et kill · un script bash (tar, $(date +%F)) · cron · 👑 le disque plein de la nuit.
 - **Zone 8 — Dépannage** : le compte verrouillé · le 403 Forbidden (droits de la page) · le chemin faux dans cron · l'attaque par force brute (grep -c, fail2ban) · le redémarrage après un nouveau noyau · 👑 le portail en panne (deux pannes à la suite).
 
+## 10. Sécurité — l'île des remparts (✅ construite et testée, v26)
+9 zones · 54 missions (dont 9 boss) · environ 12 à 14 heures. 👑 = boss de la zone.
+Outils (tout inventé : Entreprise, entreprise.local, 192.168.10.x, 203.0.113.x, entreprise.sentinelone.example) : le PC du technicien avec **Sécurité Windows** et le **pare-feu avancé** (wf.msc), **WireGuard**, le **Courrier**, la passerelle **UniFi** (Policy Table, VPN, CyberSecure) et la console **SentinelOne** (alertes, postes, politiques, exclusions, blocklist, journal).
+Les deux chemins : **clic** = ⊞ Démarrer › Sécurité Windows / Edge › favori ★ · **raccourci** = ⊞ + R › windowsdefender: / wf.msc / outlook / l'adresse de la console.
+
+- **Zone 0 — Les bases** : la triade CIA · l'état de la protection · lancer une analyse · la quarantaine · la défense en couches · 👑 le PC qui se méfie de tout.
+- **Zone 1 — Le pare-feu Windows** : les profils réseau · autoriser le ping (ICMP) · ouvrir un port · la portée (une seule IP) · l'appli de prise en main · 👑 le serveur qu'on ne joint plus.
+- **Zone 2 — Le pare-feu UniFi** : lire les règles (l'ordre compte) · isoler les invités · l'exception (imprimante) · le bureau à distance exposé · l'IPS (CyberSecure) · 👑 l'attaque RDP.
+- **Zone 3 — Le VPN** : le tunnel · créer le serveur WireGuard · ajouter un client (.conf) · brancher le PC · le départ (révoquer) · 👑 le télétravail du lundi.
+- **Zone 4 — SentinelOne : la console** : l'EDR · trouver un poste · Defender passif · l'agent hors ligne · la politique (héritage compte › site › groupe) · 👑 le poste mal rangé.
+- **Zone 5 — Traiter une menace** : lire l'alerte (Storyline, moteur) · arrêté à la porte (Quarantine, verdict, Resolved) · isoler puis réparer · la blocklist (scope Account) · le rollback d'un rançongiciel · 👑 le lundi matin.
+- **Zone 6 — Faux positifs et exclusions** : le faux coupable (Unquarantine, False positive) · l'exclusion par hash · par éditeur (Certificate) · le logiciel lent (Interoperability) · les exclusions trop larges · 👑 la veille de la paie.
+- **Zone 7 — L'hameçonnage** : l'adresse réelle · le lien qui ment · les en-têtes (SPF, Reply-To, arnaque au président) · la pièce jointe .pdf.exe · « il a cliqué ! » · 👑 le tri du matin.
+- **Zone 8 — Réagir à un incident** : le plan (identifier, contenir, éradiquer, restaurer, leçons) · combien de postes touchés · couper le serveur du pirate (C2) sur UniFi · le cahier de bord (Activity) · rouvrir proprement · 👑 le vendredi 17 h (rançongiciel sur deux postes).
+
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
 6. ✅ **Windows Server** (construite v24) — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
 7. ✅ **Virtualisation** (Hyper-V, construite v22) — Z0 bases (hôte, VM, hyperviseur) · créer une VM · commutateurs virtuels · disques et points de contrôle · ressources et performances · export, import, réplication.
 8. ✅ **Linux** (construite v25) — Z0 bases · se déplacer (ls, cd, pwd) · fichiers et droits (chmod, chown) · utilisateurs · paquets (apt) · services (systemctl) · journaux (journalctl) · réseau sous Linux · SSH et petits scripts.
 9. ✅ **PowerShell** (construite v23) — Z0 bases · premiers pas (Get-Help, Get-Command) · le pipeline et les filtres · variables et boucles · Active Directory · fichiers et CSV · à distance · scripts dans NinjaOne.
-10. **Sécurité** (UniFi, SentinelOne) — Z0 bases (menaces, CIA) · pare-feu Windows · pare-feu UniFi · VPN · SentinelOne (menace détectée, isoler un poste) · MFA et mots de passe · hameçonnage · mises à jour et failles · réagir à un incident.
+10. ✅ **Sécurité** (UniFi, SentinelOne, construite v26) — Z0 bases (menaces, CIA) · pare-feu Windows · pare-feu UniFi · VPN · SentinelOne (menace détectée, isoler un poste) · MFA et mots de passe · hameçonnage · mises à jour et failles · réagir à un incident.
 11. **Microsoft 365** — Z0 bases (tenant, licences, Entra) · utilisateurs et licences · mots de passe et MFA · Exchange (boîte partagée, alias, redirection) · Teams · SharePoint et OneDrive · groupes et accès conditionnel · Intune (bases) · sécurité de la messagerie.
 12. **Support utilisateur** — Z0 bases (ticket, priorité, SLA) · bien prendre un ticket · poser les bonnes questions · prioriser · aide à distance (NinjaOne) · escalader · documenter · clôturer et expliquer.
 13. **Sauvegarde** — Z0 bases (règle 3-2-1) · complète, incrémentale, différentielle · sauvegarder un serveur · restaurer un fichier · sauvegarde Microsoft 365 · tester une restauration · plan de reprise · se protéger des rançongiciels.
@@ -759,3 +774,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-22 : île PowerShell (l’île des commandes) construite : 9 zones, 54 missions, un boss par zone, testées sur les deux chemins (console + PowerShell ISE, petit moteur PowerShell `js/sim/psengine.js`). Mise en ligne (cache archipel-v23). Suite : Windows Server, Linux, Sécurité, Sauvegarde, Supervision.
 - 2026-12-22 : île Windows Server (l’île des serveurs) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (consoles du Gestionnaire de serveur + PowerShell avec les cmdlets serveur de `js/sim/winsrv.js`). Mise en ligne (cache archipel-v24).
 - 2026-12-22 : île Linux (l’île des pingouins) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (PuTTY ou ssh depuis l’invite de commandes, puis un vrai terminal Debian simulé : fichiers, droits, comptes, apt, systemctl, réseau, scripts, cron). Cache archipel-v25.
+- 2026-12-22 : île Sécurité (l’île des remparts) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (Sécurité Windows, pare-feu avancé, UniFi Policy Table / VPN / CyberSecure, WireGuard, Courrier, console SentinelOne). Cache archipel-v26.

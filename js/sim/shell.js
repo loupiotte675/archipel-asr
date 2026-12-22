@@ -150,6 +150,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
         : [['Accessoires Windows', 'folder'], ['Calculatrice', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Outlook', 'app'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Windows PowerShell', 'folder'], ['Word', 'app']])
         .filter(([n, k]) => k !== 'folder' || folders[n] || n === 'Accessoires Windows');
       for (const f of Object.keys(folders)) if (!top.some(([n]) => n === f)) top.push([f, 'folder']);
+      for (const a of list) if (a.top && !top.some(([n]) => n === a.title)) top.push([a.title, 'app']);
       top.sort((p, q) => p[0].localeCompare(q[0], 'fr'));
       for (const [name, kind] of top) {
         const L = name[0];

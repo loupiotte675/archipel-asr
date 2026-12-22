@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v25';
+const CACHE = 'archipel-v26';
 const FILES = [
   './',
   'index.html',
@@ -80,6 +80,16 @@ const FILES = [
   'js/missions/reseau-z6-routage.js',
   'js/missions/reseau-z7-vlan-poe.js',
   'js/missions/reseau-z8-wifi.js',
+  'js/missions/sec-common.js',
+  'js/missions/sec-z0-bases.js',
+  'js/missions/sec-z1-parefeu.js',
+  'js/missions/sec-z2-unifi.js',
+  'js/missions/sec-z3-vpn.js',
+  'js/missions/sec-z4-console.js',
+  'js/missions/sec-z5-menace.js',
+  'js/missions/sec-z6-exclusions.js',
+  'js/missions/sec-z7-phishing.js',
+  'js/missions/sec-z8-incident.js',
   'js/missions/support-common.js',
   'js/missions/support-z0-bases.js',
   'js/missions/support-z1-tickets.js',
@@ -166,13 +176,16 @@ const FILES = [
   'js/sim/printlab.js',
   'js/sim/psengine.js',
   'js/sim/roles.js',
+  'js/sim/s1.js',
   'js/sim/shell.js',
   'js/sim/threecx.js',
   'js/sim/unifi.js',
+  'js/sim/unifisec.js',
   'js/sim/wifi.js',
   'js/sim/win.js',
   'js/sim/winadmin.js',
   'js/sim/winpc.js',
+  'js/sim/winsec.js',
   'js/sim/winsetup.js',
   'js/sim/winsrv.js',
   'js/sim/wintools.js',
