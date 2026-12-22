@@ -34,14 +34,14 @@ export function createCmd({ user, onCommand, ps = false }) {
     if (busy) return;
     const raw = input.value;
     input.value = '';
-    io.print(prompt + raw + '\n');
+    io.print(prompt + (io.secret ? '' : raw) + '\n');
     if (raw.trim()) { hist.push(raw); hi = hist.length; }
     busy = true; cleared = false;
     form.classList.add('busy'); input.readOnly = true;
     try { await onCommand(raw.trim(), io); } finally {
       busy = false;
       form.classList.remove('busy'); input.readOnly = false;
-      if (raw.trim() && !cleared) io.print('\n');
+      if (raw.trim() && !cleared && !io.noBlank) io.print('\n');
       scroll();
     }
   }
@@ -51,7 +51,7 @@ export function createCmd({ user, onCommand, ps = false }) {
   });
 
   return {
-    el,
+    el, io, body,
     focus: () => input.focus({ preventScroll: true }),
     setInput(text) { input.value = text; input.focus({ preventScroll: true }); },
   };

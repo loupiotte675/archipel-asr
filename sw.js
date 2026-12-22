@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v24';
+const CACHE = 'archipel-v25';
 const FILES = [
   './',
   'index.html',
@@ -26,6 +26,16 @@ const FILES = [
   'js/missions/imprimantes-z7-scan.js',
   'js/missions/imprimantes-z8-depannage.js',
   'js/missions/index.js',
+  'js/missions/lx-common.js',
+  'js/missions/lx-z0-bases.js',
+  'js/missions/lx-z1-fichiers.js',
+  'js/missions/lx-z2-droits.js',
+  'js/missions/lx-z3-utilisateurs.js',
+  'js/missions/lx-z4-paquets.js',
+  'js/missions/lx-z5-services.js',
+  'js/missions/lx-z6-reseau.js',
+  'js/missions/lx-z7-ressources.js',
+  'js/missions/lx-z8-depannage.js',
   'js/missions/m365-common.js',
   'js/missions/m365-z0-bases.js',
   'js/missions/m365-z1-comptes.js',
@@ -142,6 +152,8 @@ const FILES = [
   'js/sim/gpmc.js',
   'js/sim/hardware.js',
   'js/sim/hyperv.js',
+  'js/sim/linux.js',
+  'js/sim/lxdesk.js',
   'js/sim/m365.js',
   'js/sim/m365mail.js',
   'js/sim/m365sec.js',

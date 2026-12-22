@@ -661,11 +661,26 @@ Les deux chemins : **clic** = Gestionnaire de serveur › Outils › la console 
 - **Zone 7 — Mises à jour** : rechercher (Patch Tuesday) · installer et redémarrer · Get-HotFix · heures d'activité · le redémarrage oublié · 👑 la maintenance du mardi soir.
 - **Zone 8 — Dépannage** : l'étendue pleine (169.254) · le doublon DNS « une fois sur deux » · NTDS arrêté · le quota plein · l'horloge qui bloque Kerberos · 👑 le lundi noir.
 
+## 8. Linux — l'île des pingouins (✅ construite et testée, v25)
+9 zones · 54 missions (dont 9 boss) · environ 12 à 14 heures. 👑 = boss de la zone.
+Outils (tout inventé : srv-lnx01, srv-lnx02, srv-dc01, entreprise.local, 192.168.10.x, 203.0.113.x, deb.debian.example) : le PC du technicien avec **PuTTY** et l'**invite de commandes** (ssh), et deux serveurs **Debian** simulés (fichiers et droits, comptes et groupes, sudo, apt, systemd / journalctl, réseau, nano, scripts bash, cron, clés SSH).
+Les deux chemins (pour se connecter) : **clic** = PuTTY (icône du bureau › Host Name › Open › login as) · **raccourci** = ⊞ + R › cmd › ssh admin@srv-lnx01. Ensuite, les commandes Linux sont les mêmes.
+
+- **Zone 0 — Les bases** : se connecter (SSH, empreinte, mot de passe invisible) · pwd, cd, ls · cat /etc/os-release · uptime et uname -r · sudo · 👑 le serveur dont personne ne se souvient.
+- **Zone 1 — Fichiers et dossiers** : mkdir -p et touch · cp et mv (copie .bak) · rm et le joker * (pas de corbeille) · find et grep · nano (Ctrl+O, Ctrl+X) · 👑 le grand rangement.
+- **Zone 2 — Les droits** : lire rwx (u g o) · chmod en chiffres (r4 w2 x1) · chown -R · rendre un script exécutable · le dossier d'équipe (chgrp, 770) · 👑 le coffre de la direction.
+- **Zone 3 — Utilisateurs et groupes** : adduser et passwd · usermod -aG (le piège du -a) · donner sudo · verrouiller au départ (passwd -l) · userdel -r · 👑 les arrivées et les départs.
+- **Zone 4 — Les paquets (apt)** : apt update · apt install · apt search / show · update puis upgrade · dpkg -l | grep et apt remove · 👑 préparer le serveur web.
+- **Zone 5 — Les services** : systemctl status (active, enabled) · restart · enable --now · systemctl --failed et journalctl -u · le « ; » oublié de nginx (nginx -t) · 👑 le site intranet est tombé.
+- **Zone 6 — Le réseau** : ip a · ip route et ping -c · /etc/resolv.conf · ss -tlnp · les clés SSH (ssh-keygen, ssh-copy-id) · 👑 le serveur isolé (passerelle dans /etc/network/interfaces + DNS).
+- **Zone 7 — Ressources et scripts** : df -h · du -sh et les vieux .gz · top et kill · un script bash (tar, $(date +%F)) · cron · 👑 le disque plein de la nuit.
+- **Zone 8 — Dépannage** : le compte verrouillé · le 403 Forbidden (droits de la page) · le chemin faux dans cron · l'attaque par force brute (grep -c, fail2ban) · le redémarrage après un nouveau noyau · 👑 le portail en panne (deux pannes à la suite).
+
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
 6. ✅ **Windows Server** (construite v24) — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
 7. ✅ **Virtualisation** (Hyper-V, construite v22) — Z0 bases (hôte, VM, hyperviseur) · créer une VM · commutateurs virtuels · disques et points de contrôle · ressources et performances · export, import, réplication.
-8. **Linux** — Z0 bases · se déplacer (ls, cd, pwd) · fichiers et droits (chmod, chown) · utilisateurs · paquets (apt) · services (systemctl) · journaux (journalctl) · réseau sous Linux · SSH et petits scripts.
+8. ✅ **Linux** (construite v25) — Z0 bases · se déplacer (ls, cd, pwd) · fichiers et droits (chmod, chown) · utilisateurs · paquets (apt) · services (systemctl) · journaux (journalctl) · réseau sous Linux · SSH et petits scripts.
 9. ✅ **PowerShell** (construite v23) — Z0 bases · premiers pas (Get-Help, Get-Command) · le pipeline et les filtres · variables et boucles · Active Directory · fichiers et CSV · à distance · scripts dans NinjaOne.
 10. **Sécurité** (UniFi, SentinelOne) — Z0 bases (menaces, CIA) · pare-feu Windows · pare-feu UniFi · VPN · SentinelOne (menace détectée, isoler un poste) · MFA et mots de passe · hameçonnage · mises à jour et failles · réagir à un incident.
 11. **Microsoft 365** — Z0 bases (tenant, licences, Entra) · utilisateurs et licences · mots de passe et MFA · Exchange (boîte partagée, alias, redirection) · Teams · SharePoint et OneDrive · groupes et accès conditionnel · Intune (bases) · sécurité de la messagerie.
@@ -743,3 +758,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-22 : île Virtualisation entièrement construite : 9 zones, 54 missions, 9 boss (bases, installer Hyper-V, créer une VM, commutateurs virtuels et VLAN, disques, points de contrôle, mémoire et processeurs, export/import/réplication, dépannage). Nouveaux simulateurs inventés : assistant Ajout de rôles et de fonctionnalités (+ Get/Install-WindowsFeature), Gestionnaire Hyper-V complet et module PowerShell Hyper-V. Chemin clic = Gestionnaire Hyper-V ; chemin raccourci = PowerShell. Testé sur les deux chemins et sur téléphone. Mise en ligne (cache archipel-v22).
 - 2026-12-22 : île PowerShell (l’île des commandes) construite : 9 zones, 54 missions, un boss par zone, testées sur les deux chemins (console + PowerShell ISE, petit moteur PowerShell `js/sim/psengine.js`). Mise en ligne (cache archipel-v23). Suite : Windows Server, Linux, Sécurité, Sauvegarde, Supervision.
 - 2026-12-22 : île Windows Server (l’île des serveurs) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (consoles du Gestionnaire de serveur + PowerShell avec les cmdlets serveur de `js/sim/winsrv.js`). Mise en ligne (cache archipel-v24).
+- 2026-12-22 : île Linux (l’île des pingouins) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (PuTTY ou ssh depuis l’invite de commandes, puis un vrai terminal Debian simulé : fichiers, droits, comptes, apt, systemctl, réseau, scripts, cron). Cache archipel-v25.
