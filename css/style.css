@@ -1502,3 +1502,15 @@ textarea.nj-in { width: 100%; resize: vertical; }
   .hv-tr > :nth-child(4), .hv-tr > :nth-child(5) { display: none; }
   .rl-side { flex-direction: row; flex-wrap: wrap; }
 }
+
+/* ---------- PowerShell ISE (île PowerShell) ---------- */
+.ise { display: flex; flex-direction: column; background: #f3f3f3; color: #1b1b1b; }
+.ise-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; background: #e8e8ec; border-bottom: 1px solid #ccc; }
+.ise-bar .btn { font-size: 13px; padding: 4px 10px; }
+.ise-run { background: #2b5797; color: #fff; }
+.ise-fileline { display: flex; align-items: center; gap: 6px; padding: 4px 8px; font-size: 13px; flex-wrap: wrap; }
+.ise-file { flex: 1; min-width: 180px; font: 13px Consolas, monospace; padding: 3px 6px; }
+.ise-info { color: #555; font-size: 12px; }
+.ise-code { min-height: 170px; margin: 0 8px; font: 14px/1.4 Consolas, monospace; padding: 6px; border: 1px solid #bbb; background: #fff; color: #1b1b1b; resize: vertical; white-space: pre; tab-size: 4; }
+.ise-out { margin: 6px 8px 8px; min-height: 120px; max-height: 260px; overflow: auto; background: #012456; color: #eeedf0; font: 13px/1.35 Consolas, monospace; padding: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .ise-code { min-height: 140px; font-size: 13px; } }

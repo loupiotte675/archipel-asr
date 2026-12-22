@@ -50,19 +50,34 @@ export const ISLANDS = [
     blurb: 'Faire tourner plusieurs serveurs dans un seul avec Hyper-V : créer des machines virtuelles, leurs réseaux, leurs disques, les points de contrôle, la mémoire, l’export et la réplication, et réparer celles qui ne démarrent pas.',
     zones: ['Les bases', 'Installer Hyper-V', 'Créer une machine virtuelle', 'Les commutateurs virtuels', 'Les disques virtuels', 'Les points de contrôle', 'Mémoire et processeurs', 'Export, import et réplication', 'Dépannage'],
   },
+  {
+    id: 'ps', label: 'PowerShell', nick: "l'île des commandes", order: 8, x: 8.8, z: -8.4, p: [4.6, -10], r: 1.7,
+    zero: true,
+    blurb: 'Parler à Windows en tapant : les cmdlets Verbe-Nom, l’aide, le pipeline (filtrer, trier, compter), les variables et les boucles, les fichiers et les CSV, Active Directory, les services et les journaux, le travail à distance et les scripts .ps1 (ISE, NinjaOne).',
+    zones: ['Les bases', 'Se débrouiller avec l’aide', 'Le pipeline', 'Variables et boucles', 'Fichiers et CSV', 'Active Directory', 'Services, processus, journaux', 'À distance', 'Les scripts'],
+  },
 ];
 
 // Îles dans le brouillard : pas encore construites (dans l’ordre de la formation, de la plus proche à la plus lointaine).
 export const MIST = [
   { name: "Windows Server", x: -8.8, z: -8.4, p: [-4.6, -10] },
   { name: "Linux", x: 4.6, z: -10.8, p: [3.2, -13.6] },
-  { name: "PowerShell", x: 8.8, z: -8.4, p: [4.6, -10] },
   { name: "Sécurité", x: 9.8, z: -3, p: [4.7, -2.4] },
   { name: "Sauvegarde", x: 0, z: -6.4, p: [0, -10.4] },
   { name: "Supervision", x: 0, z: -11.4, p: [0, -16.4] },
 ];
 
 export const WORDS = {
+  powershell: { t: 'PowerShell', d: 'La console (et le langage) de Microsoft pour donner des ordres à Windows en les tapant. Idéal pour refaire la même chose sur beaucoup de comptes ou de serveurs.' },
+  cmdlet: { t: 'Cmdlet', d: 'Une commande PowerShell, toujours en Verbe-Nom : Get-Service (lire les services), Set-ADUser (modifier un compte), New-Item (créer).' },
+  pipeline: { t: 'Pipeline ( | )', d: 'Le tuyau | qui envoie les objets d’une commande à la suivante : Get-Service | Where-Object … | Sort-Object …' },
+  objetps: { t: 'Objet (PowerShell)', d: 'Ce que renvoie une cmdlet : une « fiche » avec des propriétés (Name, Status…). Get-Member montre ce qu’elle contient.' },
+  aliasps: { t: 'Alias (PowerShell)', d: 'Un surnom de cmdlet : dir = Get-ChildItem, cd = Set-Location, cls = Clear-Host. Get-Alias les liste.' },
+  variable: { t: 'Variable', d: 'Une boîte avec une étiquette qui commence par $ : $s = Get-Service Spooler, puis $s.Status.' },
+  boucle: { t: 'Boucle (foreach)', d: 'Refaire la même chose pour chaque élément d’une liste : foreach ($s in $serveurs) { … }.' },
+  csv: { t: 'CSV', d: 'Un tableau en texte : une ligne par enregistrement, des colonnes séparées par , ou ; (Excel en français). Import-Csv / Export-Csv.' },
+  winrm: { t: 'WinRM', d: 'Le service qui permet le PowerShell à distance (Invoke-Command, Enter-PSSession), sur le port 5985. Enable-PSRemoting l’active.' },
+  ps1: { t: 'Script .ps1', d: 'Un fichier texte de commandes PowerShell lancé d’un coup. Bloqué ou non selon la stratégie d’exécution (RemoteSigned conseillé sur un serveur).' },
   hyperviseur: { t: 'Hyperviseur', d: 'Le logiciel qui partage un serveur physique entre plusieurs machines virtuelles (Hyper-V, VMware ESXi). Type 1 : directement sur le matériel (serveurs). Type 2 : un logiciel dans Windows (VirtualBox).' },
   vm: { t: 'Machine virtuelle (VM)', d: 'Un ordinateur « en logiciel » qui tourne dans un serveur physique (l’hôte). Elle a sa mémoire, ses processeurs, ses disques (fichiers .vhdx) et sa carte réseau, mais tout est prêté par l’hôte.' },
   hote: { t: 'Hôte (virtualisation)', d: 'Le vrai serveur physique qui fait tourner les machines virtuelles. Ses processeurs, sa mémoire et ses disques sont partagés entre les VM.' },

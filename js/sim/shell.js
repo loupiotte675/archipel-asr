@@ -146,13 +146,13 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
     function draw() {
       const rows = [];
       const letters = {};
-      const top = (server ? [['Accessoires Windows', 'folder'], ['Gestionnaire de serveur', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Windows PowerShell', 'app']]
+      const top = (server ? [['Accessoires Windows', 'folder'], ['Gestionnaire de serveur', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Windows PowerShell', 'app'], ['Windows PowerShell ISE', 'app']]
         : [['Accessoires Windows', 'folder'], ['Calculatrice', 'app'], ['Microsoft Edge', 'app'], ['Outils d’administration Windows', 'folder'], ['Outlook', 'app'], ['Paramètres', 'settings'], ['Système Windows', 'folder'], ['Windows PowerShell', 'folder'], ['Word', 'app']])
         .filter(([n, k]) => k !== 'folder' || folders[n] || n === 'Accessoires Windows');
       for (const [name, kind] of top) {
         const L = name[0];
         if (!letters[L]) { letters[L] = 1; rows.push(h('div', { class: 'sm-letter' }, L)); }
-        if (kind === 'app') { const real = list.find((x) => x.title === name); rows.push(h('button', { class: 'sm-item', onclick: () => (real ? show(real.id, 'menu') : S.coach(`« ${name} » ne sert pas pour cette mission.`)) }, h('span', { class: 'sm-ico', html: real ? real.icon : '' }), name)); continue; }
+        if (kind === 'app') { const real = list.find((x) => x.title === name); if (!real && name === 'Windows PowerShell ISE') continue; rows.push(h('button', { class: 'sm-item', onclick: () => (real ? show(real.id, 'menu') : S.coach(`« ${name} » ne sert pas pour cette mission.`)) }, h('span', { class: 'sm-ico', html: real ? real.icon : '' }), name)); continue; }
         if (kind === 'settings') { rows.push(h('button', { class: 'sm-item', onclick: () => (byId('settings') ? show('settings', 'menu') : byId('wifi') ? show('wifi', 'menu') : byId('about') ? show('about', 'menu') : S.coach('Les « Paramètres » existent aussi, mais les techniciens utilisent surtout le Panneau de configuration (dans « Système Windows »).')) }, h('span', { class: 'sm-ico', html: SVG.gear }), name)); continue; }
         const isOpen = opened.has(name);
         rows.push(h('button', { class: 'sm-item sm-folder', 'data-f': name, onclick: () => { if (isOpen) opened.delete(name); else { opened.add(name); focus = name; } draw(); } }, h('span', { class: 'sm-ico fold' }, '📁'), name, h('span', { class: 'sm-chev' }, isOpen ? '˄' : '˅')));
