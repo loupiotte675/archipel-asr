@@ -38,6 +38,12 @@ export const ISLANDS = [
     blurb: 'Préparer un PC neuf, le joindre à Entra, le gérer avec NinjaOne (logiciels, mises à jour, scripts), le chiffrer avec BitLocker et le remplacer proprement.',
     zones: ['Les bases', 'Préparer un PC neuf', 'Joindre à Microsoft Entra', 'Mettre le PC dans NinjaOne', 'Déployer un logiciel', 'Les mises à jour Windows', 'Les scripts NinjaOne', 'BitLocker et l’inventaire', 'Changer le PC d’un utilisateur'],
   },
+  {
+    id: 'm365', label: 'Microsoft 365', nick: "l'île des nuages", order: 11, x: 9.8, z: 2.6, p: [4.7, 3.2], r: 1.7,
+    zero: true,
+    blurb: 'Gérer les comptes, les licences, la MFA, les boîtes aux lettres Exchange, Outlook, Teams, SharePoint, la sécurité de la messagerie et le départ d’un salarié.',
+    zones: ['Les bases', 'Utilisateurs et licences', 'Mots de passe et MFA', 'Exchange : boîtes et groupes', 'Outlook côté utilisateur', 'Le mail n’arrive pas', 'Teams, SharePoint et OneDrive', 'Sécurité de la messagerie', 'Le départ d’un salarié'],
+  },
 ];
 
 // Îles dans le brouillard : pas encore construites (dans l’ordre de la formation, de la plus proche à la plus lointaine).
@@ -47,12 +53,34 @@ export const MIST = [
   { name: "Linux", x: 4.6, z: -10.8, p: [3.2, -13.6] },
   { name: "PowerShell", x: 8.8, z: -8.4, p: [4.6, -10] },
   { name: "Sécurité", x: 9.8, z: -3, p: [4.7, -2.4] },
-  { name: "Microsoft 365", x: 9.8, z: 2.6, p: [4.7, 3.2] },
   { name: "Sauvegarde", x: 0, z: -6.4, p: [0, -10.4] },
   { name: "Supervision", x: 0, z: -11.4, p: [0, -16.4] },
 ];
 
 export const WORDS = {
+  hameconnage: { t: 'Hameçonnage (phishing)', d: 'Un faux mail qui imite un service connu (banque, Microsoft…) pour voler un mot de passe. Signes : adresse bizarre, urgence, lien qui demande de se connecter. On le signale, puis « Supprimer partout ».' },
+  defender: { t: 'Microsoft Defender', d: 'Le portail de sécurité de Microsoft 365 (security.microsoft.com) : quarantaine, faux mails signalés, stratégies anti-spam, DKIM, score de sécurité.' },
+  accesconditionnel: { t: 'Accès conditionnel', d: 'Des règles d’Entra « SI … ALORS … » : SI quelqu’un se connecte (qui, d’où, avec quoi) ALORS exiger la MFA ou bloquer. On teste en « Rapport seul » et on exclut le compte de secours.' },
+  intune: { t: 'Intune', d: 'Le service Microsoft qui gère les PC et téléphones de l’entreprise. Réinitialiser = tout effacer (appareil de l’entreprise). Mettre hors service = retirer seulement les données de l’entreprise (appareil perso).' },
+  teams: { t: 'Microsoft Teams', d: 'Le service pour discuter, se réunir en vidéo et travailler en équipe. Une équipe Teams = un groupe Microsoft 365 + un site SharePoint pour ses fichiers.' },
+  sharepoint: { t: 'SharePoint', d: 'Les sites de fichiers partagés de l’entreprise (entreprise.sharepoint.com/sites/…). Droits par groupes : Propriétaires, Membres, Visiteurs. Garde les versions et a une corbeille.' },
+  invite: { t: 'Invité (Teams, SharePoint)', d: 'Une personne extérieure à l’entreprise (partenaire, client) ajoutée à une équipe avec son adresse. Il faut que l’accès invité soit autorisé.' },
+  ndr: { t: 'NDR (rapport de non-remise)', d: 'Le message qui revient quand un mail est refusé, avec un code : 5.1.1 adresse inconnue, 5.2.2 boîte pleine, 5.7.1 refusé. 5.x.x = définitif, 4.x.x = temporaire.' },
+  spf: { t: 'SPF', d: 'Un enregistrement DNS (TXT « v=spf1 … ») qui liste les serveurs autorisés à envoyer des mails pour le domaine. Un seul par domaine : on y ajoute des « include: ».' },
+  dkim: { t: 'DKIM', d: 'Une signature ajoutée à chaque mail envoyé, qui prouve qu’il vient bien du domaine et n’a pas été modifié. Avec Microsoft 365 : 2 CNAME dans le DNS, puis on active la signature.' },
+  dmarc: { t: 'DMARC', d: 'Un enregistrement DNS (TXT « _dmarc ») qui dit quoi faire d’un mail qui échoue SPF et DKIM : rien (p=none), indésirable (quarantine) ou refus (reject).' },
+  quarantaine: { t: 'Quarantaine (messagerie)', d: 'L’endroit où Microsoft Defender garde les mails jugés dangereux ou indésirables avant qu’ils n’arrivent. On vérifie, puis on libère (vrai mail) ou on supprime (programme malveillant).' },
+  exchange: { t: 'Exchange Online', d: 'Le service de Microsoft 365 qui gère les boîtes aux lettres, les agendas, les salles et les listes de distribution. On le gère dans le centre d’administration Exchange ou en PowerShell (Connect-ExchangeOnline).' },
+  boitepartagee: { t: 'Boîte aux lettres partagée', d: 'Une adresse (contact@, accueil@) lue par plusieurs personnes. Pas de licence ni de mot de passe : on donne des droits (Accès total, Envoyer en tant que, Envoyer de la part de).' },
+  tenant: { t: 'Tenant', d: 'L’espace d’une entreprise chez Microsoft 365 (entreprise.onmicrosoft.com) : ses comptes, ses licences et tous ses services. Comme un immeuble avec un seul gardien pour les badges.' },
+  licence: { t: 'Licence Microsoft 365', d: 'L’abonnement d’un utilisateur : Business Basic (web), Standard (+ Office sur le PC), Premium (+ sécurité et gestion des PC). Sans emplacement d’utilisation, impossible d’en attribuer une.' },
+  roleadmin: { t: 'Rôle d’administrateur', d: 'Ce qu’un compte a le droit de gérer. On donne le plus petit rôle utile (support technique, utilisateurs…) ; l’administrateur général se garde pour 2 à 4 comptes.' },
+  upn: { t: 'Nom d’utilisateur principal (UPN)', d: 'L’identifiant de connexion, qui ressemble à une adresse e-mail : prenom.nom@entreprise.fr.' },
+  alias: { t: 'Alias de messagerie', d: 'Une adresse e-mail en plus qui arrive dans la même boîte (ex. compta@ ou l’ancienne adresse après un changement de nom).' },
+  groupelicence: { t: 'Licence par groupe', d: 'Une licence attachée à un groupe : chaque membre la reçoit, et la perd s’il quitte le groupe.' },
+  mfa: { t: 'MFA (authentification multifacteur)', d: 'Prouver qui on est avec deux choses : le mot de passe ET le téléphone (Microsoft Authenticator). Comme la carte bancaire et son code.' },
+  sessions: { t: 'Révoquer les sessions', d: 'Déconnecter un compte de partout (Outlook, Teams, téléphone). Bloquer la connexion peut prendre jusqu’à 24 h : on révoque les sessions pour couper tout de suite.' },
+  journalconnexion: { t: 'Journaux de connexion', d: 'Dans Entra, la liste des connexions de chaque compte : quand, d’où, avec quoi, réussie ou non, et le code d’erreur (50126 mauvais mot de passe, 50057 compte bloqué…).' },
   ipconfig: { t: 'ipconfig', d: 'Commande Windows qui affiche la configuration réseau du PC : adresse IP, masque, passerelle.' },
   ip: { t: 'Adresse IP', d: "L'adresse d'un appareil sur le réseau, comme une adresse postale. Exemple : 192.168.1.42." },
   dhcp: { t: 'DHCP', d: 'Le service qui distribue automatiquement les adresses IP. Souvent dans la box, ou sur un serveur en entreprise.' },

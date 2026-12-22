@@ -524,6 +524,94 @@ Les deux chemins : **clic** = Démarrer › Paramètres / Panneau de configurati
 - Les commandes `winget`, `msiexec /qn`, `dsregcmd /status`, `manage-bde -status`.
 - NinjaOne : installateur d'agent par organisation, déploiement de logiciels, approbation des correctifs, planification de scripts, champs personnalisés remplis par script.
 
+
+## 11. Microsoft 365 — l'île des nuages (✅ construite et testée, v20)
+9 zones · 54 missions (dont 9 boss) · environ 11 à 13 heures. 👑 = boss de la zone.
+Ce qui est **déjà appris ailleurs** et ne sera pas refait : joindre un PC à Entra, BitLocker et ses clés (Poste Z2 et Z7), OneDrive au changement de PC (Poste Z8), scan vers e-mail sur le copieur (Imprimantes Z7). Ici, on apprend à **gérer les comptes, la messagerie et les espaces de travail** d'une entreprise dans Microsoft 365.
+Outils (tout inventé : Entreprise, entreprise.fr, entreprise.onmicrosoft.com) : le **centre d'administration Microsoft 365** (Utilisateurs, Équipes et groupes, Facturation › Licences, Paramètres › Domaines), le **centre d'administration Exchange** (Boîtes aux lettres, Groupes, Ressources, Flux de messagerie › Suivi des messages, Règles), le **portail Entra** déjà fait (on ajoute : méthodes d'authentification, journaux de connexion, accès conditionnel), le **portail Defender** (quarantaine, stratégie anti-spam sortante), **Teams**, **SharePoint**, **Outlook classique** sur le PC (règles, signature, absence, boîtes partagées, agenda), une page **DNS** de registraire inventé, et **PowerShell** (`Connect-ExchangeOnline`, `Get-Mailbox`, `Add-MailboxPermission`, `Set-Mailbox`, `Get-MessageTraceV2`, `Connect-MgGraph`, `Revoke-MgUserSignInSession`).
+Les deux chemins : **clic** = Edge › favori ★ Admin Microsoft 365 › les menus · **raccourci** = ⊞ + R › l'adresse directe du bon centre (`admin.exchange.microsoft.com`…) ou PowerShell avec la commande.
+
+### Zone 0 — Les bases
+1. **Le tenant** — *Comparaison : un immeuble de bureaux : une seule adresse, des appartements (les services), un seul gardien pour les badges (Entra).* Tenant, entreprise.onmicrosoft.com, les centres d'administration.
+2. **Les licences** — *Comparaison : l'abonnement à la salle de sport : Basic (l'accès), Standard (+ les cours), Premium (+ le coach et la sécurité).* Ranger 8 besoins dans la bonne offre.
+3. **Qui fait quoi** — Exchange, Teams, SharePoint, OneDrive, Entra, Intune, Defender : relier chaque besoin à son service.
+4. **Les rôles d'admin** — *Comparaison : les clés de l'immeuble : le passe-partout (Global Admin) se garde au coffre ; chacun a la clé de sa porte.* Choisir le plus petit rôle pour 6 tâches.
+5. **Le centre d'administration** — trouver un utilisateur, ses licences, la santé du service.
+6. 👑 **Premier jour dans le nuage** — 6 demandes : dire où aller (Microsoft 365, Exchange, Entra, Teams, SharePoint, Defender).
+
+### Zone 1 — Utilisateurs et licences
+1. **Créer un compte** — prénom, nom, adresse (UPN), emplacement France, mot de passe à changer. *Comparaison : la fiche d'inscription au club.*
+2. **Donner une licence** — sans emplacement, pas de licence ; compter les licences restantes.
+3. **La licence par groupe** — ajouter au groupe « Licence Premium » ; *comparaison : la carte de cantine donnée à toute la classe.*
+4. **Plus de licence !** — l'erreur de licence : trouver un compte d'ancien salarié qui en garde une, la libérer.
+5. **Changer de nom** — mariage : nouveau nom, nouvelle adresse, l'ancienne gardée en **alias**.
+6. 👑 **Trois arrivées lundi** — 3 comptes complets (licence par groupe, groupes, service), une licence manquante à trouver.
+
+### Zone 2 — Mots de passe et MFA
+1. **Réinitialiser un mot de passe** — par le portail (clic) ou PowerShell ; changement à la première connexion.
+2. **Couper l'accès tout de suite** — bloquer ne suffit pas (jusqu'à 24 h) : réinitialiser **et** déconnecter toutes les sessions. *Comparaison : changer la serrure ET reprendre les clés.*
+3. **La MFA** — *Comparaison : la carte bancaire + le code.* Ce qui compte comme 2e facteur ; enregistrer Authenticator.
+4. **Le téléphone perdu** — vérifier l'identité, puis « Exiger un nouvel enregistrement MFA ».
+5. **Les journaux de connexion** — lire une connexion refusée : quand, d'où, pourquoi (mot de passe, MFA, pays).
+6. 👑 **Personne ne peut se connecter** — un mélange : compte bloqué par erreur, MFA à réenregistrer, mot de passe expiré, lu dans les journaux.
+
+### Zone 3 — Exchange : boîtes et groupes
+1. **Les types de boîtes** — utilisateur, partagée, salle, équipement ; *comparaison : la boîte aux lettres perso, celle de l'accueil, le planning de la salle.*
+2. **La boîte partagée** — créer contact@, ajouter des membres (Accès total, Envoyer en tant que).
+3. **Les trois droits** — Accès total, Envoyer en tant que, Envoyer de la part de : 6 situations à trier.
+4. **Les alias** — une adresse en plus (compta@) sur une boîte existante.
+5. **Les salles de réunion** — créer une salle, réservation automatique, capacité.
+6. 👑 **L'accueil change** — boîte partagée accueil@ pour 3 personnes, une ancienne liste de distribution à remplacer, une salle à créer.
+
+### Zone 4 — Outlook côté utilisateur (nouveau simulateur : Outlook classique sur le PC)
+1. **La boîte partagée n'apparaît pas** — attendre ou l'ajouter à la main ; mappage automatique.
+2. **Les règles** — ranger les mails d'un fournisseur dans un dossier.
+3. **La signature** — créer la signature de l'entreprise (modèle de la Documentation).
+4. **L'absence** — réponse automatique avec dates, message interne et externe.
+5. **L'agenda partagé** — donner à l'assistant le droit de gérer l'agenda (délégué).
+6. 👑 **La nouvelle assistante de direction** — accès à la boîte et à l'agenda de la directrice, signature, règle, en quelques minutes.
+
+### Zone 5 — Le mail n'arrive pas
+1. **Suivre un message** — Flux de messagerie › Suivi des messages : Remis, Échec, En quarantaine.
+2. **Lire un NDR** — les codes 5.1.1 (adresse fausse), 5.7.1 (refusé), 5.2.2 (boîte pleine) : trouver la cause.
+3. **La quarantaine** — un vrai mail client bloqué : le libérer (portail Defender).
+4. **Les enregistrements DNS** — MX, SPF, DKIM, DMARC : *comparaison : l'adresse de la boîte aux lettres, la liste des facteurs autorisés, le tampon officiel, le règlement.*
+5. **Le SPF qui casse** — un nouvel outil d'envoi oublié dans le SPF : corriger l'enregistrement.
+6. 👑 **Les mails du nouveau logiciel partent en spam** — suivi, NDR, SPF, DKIM à activer.
+
+### Zone 6 — Teams, SharePoint et OneDrive
+1. **Créer une équipe** — propriétaires et membres ; équipe = groupe M365 + site SharePoint.
+2. **Un invité** — ajouter un partenaire externe à une équipe.
+3. **Les droits d'un site** — SharePoint : lecture, modification, contrôle total.
+4. **Partager un fichier** — lien « personnes de l'entreprise » ou « personnes précises » ; *comparaison : la clé prêtée à une personne, pas cachée sous le paillasson.*
+5. **Le fichier écrasé** — restaurer une version précédente, ou la corbeille du site.
+6. 👑 **Le projet Horizon** — équipe, invité en lecture seule, dossier confidentiel, un fichier à restaurer.
+
+### Zone 7 — Sécurité de la messagerie
+1. **Le mail d'hameçonnage** — repérer les indices, le signaler, le supprimer partout.
+2. **Le transfert externe bloqué** — NDR 5.7.520 : pourquoi c'est bloqué, créer l'exception pour une seule boîte.
+3. **La règle cachée** — trouver une règle qui transfère tout vers une adresse inconnue.
+4. **L'accès conditionnel** — *comparaison : le videur à l'entrée, qui vérifie qui, d'où, avec quoi.* Lire et activer une règle simple (MFA pour tous, bloquer les anciennes méthodes).
+5. **Le score de sécurité** — choisir les 3 actions les plus utiles.
+6. 👑 **Compte piraté !** — la procédure complète : mot de passe, sessions, MFA, règle de transfert, journaux, prévenir.
+
+### Zone 8 — Le départ d'un salarié
+1. **Le jour du départ** — bloquer, mot de passe, sessions : dans l'ordre.
+2. **Garder la boîte** — convertir en boîte partagée, donner l'accès au manager. *Ne jamais supprimer le compte qui porte la boîte convertie.*
+3. **Son OneDrive** — donner l'accès au manager avant la suppression.
+4. **Son téléphone** — Intune : effacer (téléphone de l'entreprise) ou retirer (téléphone perso).
+5. **Retirer la licence, supprimer** — et les 30 jours pour restaurer ; restaurer un compte supprimé par erreur.
+6. 👑 **Le départ du commercial** — toute la procédure, sans perdre un seul mail client.
+
+### Ce qu'il faut ajouter aux simulateurs
+- Le centre d'administration Microsoft 365 : Utilisateurs actifs (fiche à onglets Compte, Licences et applications, Courrier, OneDrive), Utilisateurs supprimés, Équipes et groupes, Licences (et erreurs), Rôles, Santé du service.
+- Le centre d'administration Exchange : Boîtes aux lettres (délégation, alias, transfert, convertir), Groupes, Ressources, Suivi des messages, Règles.
+- Entra (déjà fait) : méthodes d'authentification, journaux de connexion, accès conditionnel.
+- Defender : quarantaine, stratégie anti-spam sortante, signaler un mail.
+- Teams (équipes, membres, invités), SharePoint (sites, droits, partage, versions, corbeille).
+- Outlook classique : boîtes partagées, règles, signature, réponses automatiques, délégation d'agenda.
+- Une page DNS de registraire inventé (MX, TXT/SPF, CNAME DKIM, DMARC).
+- PowerShell Exchange Online et Microsoft Graph (les commandes de la liste plus haut).
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
 6. **Windows Server** — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
@@ -602,3 +690,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-21 : île Imprimantes entièrement construite : 9 zones (bases, imprimante sur le réseau, pilotes, installer sur un PC, serveur d'impression, déploiement par GPO avec ciblage, copieurs multifonctions, scanner SMB/SMTP, dépannage), 53 missions, 9 boss. Nouveaux simulateurs : page web Kyocera/HP (Command Center), écran tactile du copieur, propriétés complètes de l'imprimante partagée (partage, ports, pool, horaires, priorité, sécurité), migration de serveur, onglet Commun des préférences GPO. Mise en ligne (cache archipel-v17).
 - 2026-12-21 : mission 3CX : les vrais opérateurs (et leurs domaines) remplacés par des opérateurs inventés (TéléNuage, LigneVerte Pro). Mise en ligne (cache archipel-v18).
 - 2026-12-22 : île Poste de travail entièrement construite : 9 zones (bases, préparer un PC neuf, Entra, agent NinjaOne, déployer un logiciel, mises à jour, scripts, BitLocker et inventaire, changer le PC d'un utilisateur), 54 missions, 9 boss, testées sur les deux chemins. Nouveaux simulateurs : Paramètres Windows 11 (renommer, Windows Update et historique, comptes, accès professionnel, applications), Gestionnaire de périphériques et pilotes, premier démarrage (OOBE), BitLocker (Panneau de configuration, manage-bde, écran de récupération), Explorateur avec assistant MSI, Microsoft Store, winget, msiexec, dsregcmd, portail Entra (appareils, clés BitLocker). NinjaOne : sélection multiple et actions groupées (scripts, installer / désinstaller une application), ajouter un appareil (installateur de l'agent), déplacer un appareil, policies (automatisations planifiées, correctifs par catégorie et par KB, fenêtre de maintenance), colonne garantie. Tout inventé, aucune donnée réelle. Mise en ligne (cache archipel-v19).
+- 2026-12-22 : île Microsoft 365 entièrement construite : 9 zones, 54 missions, 9 boss (bases du tenant, comptes et licences, mots de passe et MFA, Exchange, Outlook, le mail qui n'arrive pas avec SPF/DKIM, Teams/SharePoint/OneDrive, sécurité, départ d'un salarié). Nouveaux simulateurs inventés : centre Exchange, Outlook, Defender, zone DNS « DomaineFacile », centre Teams, SharePoint, mini Intune, PowerShell Exchange/Teams/Graph. Chemin clic = portails ; chemin raccourci = adresse directe ou PowerShell. Testé sur les deux chemins + téléphone. Mise en ligne (cache archipel-v20).

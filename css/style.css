@@ -1414,3 +1414,40 @@ textarea.nj-in { width: 100%; resize: vertical; }
 .ws-row > * { min-width: 0; overflow-wrap: anywhere; }
 .fx-bar { display: flex; gap: 8px; align-items: center; padding: 4px 8px; border-bottom: 1px solid #e3e3e3; } .fx { display: flex; flex-direction: column; gap: 6px; } .fx .ws-list { margin: 0 8px; } .fx-wiz { margin: 0 8px 8px; }
 .st { display: flex; flex-direction: column; gap: 8px; padding: 8px; } .st-bar { display: flex; gap: 6px; } .st-bar .win-in { flex: 1; }
+/* Microsoft 365 : centre d'administration, Entra, Exchange, Defender, Teams, SharePoint */
+.en-tr.c2 { grid-template-columns: 1fr 1.6fr; } .en-tr.c3 { grid-template-columns: 1.2fr 1.5fr 1fr; } .en-tr.c4 { grid-template-columns: 1.2fr 1.3fr 1fr .9fr; } .en-tr.c5 { grid-template-columns: .9fr 1.2fr 1fr 1fr .7fr; }
+.ms-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; } .ms-card { background: #fff; border: 1px solid #e1dfdd; border-radius: 4px; padding: 10px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.ms-f { display: flex; flex-direction: column; gap: 3px; } .ms-f > span { color: #323130; font-weight: 600; font-size: 12.5px; }
+.ms-steps { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #605e5c; } .ms-steps .on { color: #0078d4; font-weight: 600; }
+.ms-tabs { display: flex; gap: 2px; border-bottom: 1px solid #e1dfdd; overflow-x: auto; } .ms-tabs button { border: 0; background: none; padding: 6px 10px; font: inherit; white-space: nowrap; } .ms-tabs button.on { border-bottom: 2px solid #0078d4; font-weight: 600; }
+.ms-dlg { border-color: #0078d4; background: #f3f9fd; }
+.ms-mono { font-family: Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .en-tr.c2, .en-tr.c3, .en-tr.c4, .en-tr.c5 { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Outlook classique (île Microsoft 365) ---------- */
+.ol { display: flex; flex-direction: column; height: 100%; min-height: 0; background: #fff; color: #1f2937; font-size: 13px; outline: none; }
+.ol-ribbon { display: flex; gap: 4px; flex-wrap: wrap; padding: 6px; background: #f3f6fb; border-bottom: 1px solid #d6dbe3; }
+.ol-btn { border: 1px solid #c9d2de; background: #fff; color: #1f2937; border-radius: 4px; padding: 5px 9px; font: inherit; cursor: pointer; }
+.ol-btn:hover { background: #e8f0fa; }
+.ol-btn.file, .ol-btn.primary { background: #0a64ad; border-color: #0a64ad; color: #fff; }
+.ol-main { display: grid; grid-template-columns: 210px 1fr; flex: 1; min-height: 0; }
+.ol-pane { border-right: 1px solid #e1e5eb; overflow: auto; padding: 6px; }
+.ol-box > b { display: block; margin: 6px 0 2px; font-size: 12px; color: #0a64ad; word-break: break-all; }
+.ol-f { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 6px 4px 14px; font: inherit; color: inherit; cursor: pointer; border-radius: 3px; }
+.ol-f.on { background: #cfe3f7; }
+.ol-list { overflow: auto; padding: 8px 10px; }
+.ol-list h3 { margin: 0 0 6px; }
+.ol-msg { display: grid; grid-template-columns: 170px 1fr; gap: 8px; padding: 6px 2px; border-bottom: 1px solid #eef0f3; }
+.ol-status { font-size: 11px; padding: 3px 8px; background: #0a64ad; color: #fff; }
+.ol-back { display: grid; grid-template-columns: 210px 1fr; height: 100%; min-height: 0; }
+.ol-bnav { background: #0a64ad; display: flex; flex-direction: column; padding: 8px; gap: 4px; }
+.ol-bnav .ol-btn { background: transparent; color: #fff; border: 0; text-align: left; }
+.ol-bnav .ol-btn.on { background: rgba(255, 255, 255, .22); }
+.ol-bmain { overflow: auto; padding: 12px 14px; }
+.ol-bmain textarea { width: 100%; box-sizing: border-box; font: inherit; }
+@media (max-width: 640px) {
+  .ol-main, .ol-back { grid-template-columns: 1fr; }
+  .ol-pane { max-height: 140px; border-right: 0; border-bottom: 1px solid #e1e5eb; }
+  .ol-bnav { flex-direction: row; flex-wrap: wrap; }
+  .ol-msg { grid-template-columns: 1fr; gap: 0; }
+}
