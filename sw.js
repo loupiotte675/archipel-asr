@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v18';
+const CACHE = 'archipel-v19';
 const FILES = [
   './',
   'index.html',
@@ -26,6 +26,16 @@ const FILES = [
   'js/missions/imprimantes-z7-scan.js',
   'js/missions/imprimantes-z8-depannage.js',
   'js/missions/index.js',
+  'js/missions/poste-common.js',
+  'js/missions/poste-z0-bases.js',
+  'js/missions/poste-z1-preparer.js',
+  'js/missions/poste-z2-entra.js',
+  'js/missions/poste-z3-ninja.js',
+  'js/missions/poste-z4-logiciels.js',
+  'js/missions/poste-z5-maj.js',
+  'js/missions/poste-z6-scripts.js',
+  'js/missions/poste-z7-bitlocker.js',
+  'js/missions/poste-z8-changer.js',
   'js/missions/reseau-dns.js',
   'js/missions/reseau-ipconfig.js',
   'js/missions/reseau-ip-fixe.js',
@@ -84,6 +94,7 @@ const FILES = [
   'js/sim/browser.js',
   'js/sim/call.js',
   'js/sim/cmd.js',
+  'js/sim/entra.js',
   'js/sim/exercises.js',
   'js/sim/fileserver.js',
   'js/sim/gpmc.js',
@@ -101,6 +112,7 @@ const FILES = [
   'js/sim/win.js',
   'js/sim/winadmin.js',
   'js/sim/winpc.js',
+  'js/sim/winsetup.js',
   'js/sim/wintools.js',
   'js/store.js',
   'js/ui.js',

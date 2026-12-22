@@ -29,6 +29,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 1. Agrandir les 4 îles déjà ouvertes, une par une : **Réseau → Windows & GPO → Téléphonie → Imprimantes**. Les missions déjà faites sont gardées et rangées dans les nouvelles zones (voir « déjà faite » ci-dessous).
    - *2026-12-10 : l'utilisateur a demandé de faire **Téléphonie en priorité** (Wazo, trunks, Yealink, 3CX) juste après Windows, sans toucher aux autres îles. Ensuite on reprend l'ordre prévu : Imprimantes, puis les nouvelles îles.*
 2. Puis les nouvelles îles, dans l'ordre : Poste de travail → Windows Server → Virtualisation → Linux → PowerShell → Sécurité → Microsoft 365 → Support → Sauvegarde → Supervision.
+   - *2026-12-21 : l'utilisateur choisit l'ordre « 1 7 3 5 et ensuite comme tu veux » : **Poste de travail → Microsoft 365 → Virtualisation → PowerShell**, puis l'ordre est libre (Support est déjà fait).*
 3. Sur la carte, les îles pas encore construites sont **dans le brouillard** (`MIST` dans `js/data.js`) ; elles apparaissent quand elles sont construites.
 
 ## À ajouter au moteur (avant la première île agrandie)
@@ -436,6 +437,93 @@ Données toujours inventées (Entreprise, entreprise.local, Sophie Martin…). L
 - Nouveau : **l'appel de l'utilisateur** (on choisit ses questions, la personne répond, on note).
 - Windows : **Gestionnaire des tâches**, **Services**, **Paramètres › Stockage / Nettoyage de disque**, **Informations système** (l'Observateur d'événements existe déjà).
 
+## 5. Poste de travail — l'île de l'établi ✅ construite (v19)
+9 zones · 54 missions (dont 9 boss) · environ 11 à 13 heures. 👑 = boss de la zone.
+*Ordre choisi par l'utilisateur le 2026-12-21 : Poste de travail → Microsoft 365 → Virtualisation → PowerShell, puis libre.*
+Ce qui est **déjà appris ailleurs** et ne sera pas refait : joindre le domaine (Windows Z2), prise en main et dépannage avec NinjaOne (Support Z4 et Z5). Ici, on apprend à **préparer, équiper, mettre à jour et remplacer** les PC.
+Outils : le PC neuf (premier démarrage de Windows), Paramètres, Gestionnaire de périphériques, Windows Update, BitLocker, l'invite de commandes / PowerShell (`winget`, `manage-bde`, `dsregcmd`), la console **NinjaOne** (Appareils, Organisations, Logiciels, Correctifs, Scripts, Champs personnalisés).
+Les deux chemins : **clic** = Démarrer › Paramètres / Panneau de configuration / Edge › favori ★ NinjaOne · **raccourci** = ⊞ + R puis `devmgmt.msc`, `ms-settings:windowsupdate`, `control /name Microsoft.BitLockerDriveEncryption`, `cmd`, `powershell`.
+
+### Zone 0 — Les bases
+1. **La vie d'un PC** — *Comparaison : une voiture de société : on la prépare, on l'entretient, on la rend.* Ranger 8 étapes dans l'ordre (commande, préparation, livraison, entretien, remplacement, effacement).
+2. **Le master et les pilotes** — *Comparaison : le moule à gâteau, puis les décorations propres à chaque gâteau.* Image de base contre pilotes du modèle.
+3. **L'agent RMM** — *Comparaison : le carnet de santé qui se remplit tout seul.* Ce que NinjaOne voit d'un PC (matériel, logiciels, correctifs, alertes).
+4. **Domaine, Entra ou les deux ?** — *Comparaison : le badge de l'école, celui de la mairie, ou les deux sur la même carte.* Reconnaître 6 situations.
+5. **Lire la fiche d'un PC** — dans NinjaOne : modèle, numéro de série, garantie, utilisateur, dernière connexion.
+6. 👑 **Premier jour à l'établi** — 6 demandes : dire pour chacune s'il faut préparer, mettre à jour, déployer, chiffrer ou remplacer.
+
+### Zone 1 — Préparer un PC neuf (nouveau simulateur : le premier démarrage de Windows)
+1. **Le premier démarrage** — région, clavier, réseau ; *sans* compte personnel Microsoft.
+2. **Le bon nom** — selon la règle de l'entreprise (lire la règle dans la Documentation NinjaOne).
+3. **Les pilotes qui manquent** — Gestionnaire de périphériques : le point d'exclamation jaune, installer le bon pilote.
+4. **Les mises à jour d'abord** — Windows Update jusqu'à « Vous êtes à jour », redémarrer.
+5. **Le compte administrateur local** — ne pas laisser l'utilisateur administrateur.
+6. 👑 **Le PC de la nouvelle comptable** — mauvais nom, pilote réseau manquant, utilisateur administrateur : tout remettre propre.
+
+### Zone 2 — Joindre à Microsoft Entra (nouveau simulateur : Paramètres › Comptes › Accès Professionnel ou scolaire)
+1. **Joindre à Entra** — avec le compte prénom.nom@entreprise.fr, *comparaison* avec la jonction au domaine déjà apprise.
+2. **Vérifier la jonction** — `dsregcmd /status` : lire AzureAdJoined, DomainJoined.
+3. **Hybride** — le PC joint aux deux : quand et pourquoi.
+4. **« Votre organisation a désactivé cet appareil »** — le compte de l'appareil désactivé : où regarder.
+5. **Retirer un PC** — le déconnecter proprement avant de le donner à quelqu'un d'autre.
+6. 👑 **Trois PC, trois états** — lire `dsregcmd` sur trois PC et réparer celui qui n'est joint à rien.
+
+### Zone 3 — Mettre le PC dans NinjaOne
+1. **Installer l'agent** — télécharger l'installateur de la bonne organisation et du bon emplacement.
+2. **Le PC apparaît** — le retrouver, vérifier l'organisation, l'emplacement, le rôle.
+3. **La bonne policy** — *Comparaison : le règlement intérieur appliqué selon la classe.* Changer la policy d'un PC rangé au mauvais endroit.
+4. **Les champs personnalisés** — date d'achat, utilisateur principal, numéro d'inventaire.
+5. **Les alertes du nouveau PC** — lire et régler ce qui remonte (disque, antivirus, redémarrage en attente).
+6. 👑 **Le PC rangé chez le mauvais client** — mauvaise organisation, mauvaise policy, champs vides.
+
+### Zone 4 — Déployer un logiciel
+1. **Installer à la main, une fois** — *comparaison* : faire un gâteau soi-même ou commander à la boulangerie.
+2. **winget** — `winget search`, `winget install`, `winget list` (raccourci) ; le Microsoft Store (clic).
+3. **Installation silencieuse** — un MSI avec `/qn` : *comparaison* avec le livreur qui ne sonne pas.
+4. **Déployer avec NinjaOne** — Logiciels › installer sur un PC, puis sur tout un service.
+5. **Désinstaller proprement** — le vieux logiciel qu'on n'a plus le droit d'utiliser.
+6. 👑 **Le service Commercial change de logiciel** — installer le nouveau sur 5 PC, retirer l'ancien, vérifier.
+
+### Zone 5 — Les mises à jour Windows
+1. **Windows Update sur le PC** — vérifier, installer, historique, redémarrage.
+2. **Les correctifs dans NinjaOne** — Correctifs : analyser, lire l'état (en attente, installé, échec).
+3. **Approuver ou refuser** — *Comparaison : goûter le plat avant de le servir à toute la cantine.* Un groupe test d'abord.
+4. **Le correctif en échec** — lire le code d'erreur, relancer après redémarrage.
+5. **Redémarrer sans gêner** — fenêtre de maintenance, prévenir l'utilisateur.
+6. 👑 **Le parc pas à jour** — 3 PC en retard, un correctif qui casse l'impression : bloquer celui-là, installer les autres.
+
+### Zone 6 — Scripts et automatisation dans NinjaOne
+1. **La bibliothèque de scripts** — lire un script avant de le lancer.
+2. **Lancer un script sur un PC** — lire la sortie.
+3. **Sur tout un groupe** — un script de nettoyage sur tous les PC d'un service.
+4. **Le planifier** — chaque lundi à 8 h, dans une policy.
+5. **Un script qui remplit un champ** — l'inventaire qui se remplit tout seul.
+6. 👑 **Le lundi automatique** — nettoyage planifié, champ « dernier nettoyage » rempli, et un PC où le script échoue.
+
+### Zone 7 — BitLocker et inventaire (nouveaux simulateurs : BitLocker et l'écran de récupération)
+1. **Pourquoi chiffrer** — *Comparaison : le journal intime avec un cadenas : le voleur a le cahier, pas ce qui est écrit.*
+2. **Activer BitLocker** — Panneau de configuration (clic) ou `manage-bde -on C:` (raccourci).
+3. **Où est la clé ?** — dans NinjaOne, dans Entra ou dans l'annuaire, *jamais* sur un post-it.
+4. **L'écran bleu BitLocker** — l'utilisateur appelle : vérifier qui il est, lire l'ID de la clé, donner la clé.
+5. **L'inventaire** — numéro de série, garantie, date d'achat : trouver les PC à remplacer.
+6. 👑 **Le portable perdu** — chiffré ? dernière connexion ? bloquer, prévenir, mettre à jour l'inventaire.
+
+### Zone 8 — Changer le PC d'un utilisateur
+1. **Préparer le remplacement** — la liste : données, logiciels, imprimantes, favoris, signature de messagerie.
+2. **Les données** — OneDrive synchronisé ? dossiers en dehors à copier.
+3. **Le nouveau PC prêt** — mêmes logiciels (NinjaOne), mêmes imprimantes.
+4. **Le jour J** — l'utilisateur se connecte, on vérifie ensemble.
+5. **L'ancien PC** — effacer proprement, le retirer de NinjaOne, d'Entra et de l'inventaire.
+6. 👑 **Le PC de la directrice** — un remplacement complet sans rien perdre.
+
+### Ce qu'il faut ajouter aux simulateurs
+- Le premier démarrage de Windows (OOBE) : région, clavier, réseau, compte.
+- Le Gestionnaire de périphériques (pilotes manquants, mise à jour du pilote).
+- Paramètres › Windows Update (vérifier, historique, redémarrer) et Paramètres › Comptes › Accès Professionnel ou scolaire.
+- BitLocker (Panneau de configuration et `manage-bde`), et l'écran de récupération BitLocker.
+- Les commandes `winget`, `msiexec /qn`, `dsregcmd /status`, `manage-bde -status`.
+- NinjaOne : installateur d'agent par organisation, déploiement de logiciels, approbation des correctifs, planification de scripts, champs personnalisés remplis par script.
+
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
 6. **Windows Server** — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
@@ -513,3 +601,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-20 : île Support entièrement construite : 9 zones, 55 missions, 9 boss (bases du ticket, bien prendre un ticket, poser les bonnes questions, prioriser, aider à distance avec NinjaOne, dépanner sur Windows, escalader, documenter, clôturer et expliquer). Nouveaux simulateurs : l'appel téléphonique (call.js), Gestionnaire des tâches, Services, Stockage et Nettoyage de disque (wintools.js). NinjaOne : Documentation (recherche, checklists), champs personnalisés modifiables, statut « En attente prestataire », M'attribuer, tableau « Sans changement depuis 3 jours ». Correction : le mot « null » ne s'affiche plus dans le clavier à l'écran. Tout inventé, aucune donnée réelle. Version 16.
 - 2026-12-21 : île Imprimantes entièrement construite : 9 zones (bases, imprimante sur le réseau, pilotes, installer sur un PC, serveur d'impression, déploiement par GPO avec ciblage, copieurs multifonctions, scanner SMB/SMTP, dépannage), 53 missions, 9 boss. Nouveaux simulateurs : page web Kyocera/HP (Command Center), écran tactile du copieur, propriétés complètes de l'imprimante partagée (partage, ports, pool, horaires, priorité, sécurité), migration de serveur, onglet Commun des préférences GPO. Mise en ligne (cache archipel-v17).
 - 2026-12-21 : mission 3CX : les vrais opérateurs (et leurs domaines) remplacés par des opérateurs inventés (TéléNuage, LigneVerte Pro). Mise en ligne (cache archipel-v18).
+- 2026-12-22 : île Poste de travail entièrement construite : 9 zones (bases, préparer un PC neuf, Entra, agent NinjaOne, déployer un logiciel, mises à jour, scripts, BitLocker et inventaire, changer le PC d'un utilisateur), 54 missions, 9 boss, testées sur les deux chemins. Nouveaux simulateurs : Paramètres Windows 11 (renommer, Windows Update et historique, comptes, accès professionnel, applications), Gestionnaire de périphériques et pilotes, premier démarrage (OOBE), BitLocker (Panneau de configuration, manage-bde, écran de récupération), Explorateur avec assistant MSI, Microsoft Store, winget, msiexec, dsregcmd, portail Entra (appareils, clés BitLocker). NinjaOne : sélection multiple et actions groupées (scripts, installer / désinstaller une application), ajouter un appareil (installateur de l'agent), déplacer un appareil, policies (automatisations planifiées, correctifs par catégorie et par KB, fenêtre de maintenance), colonne garantie. Tout inventé, aucune donnée réelle. Mise en ligne (cache archipel-v19).

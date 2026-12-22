@@ -44,6 +44,7 @@ const PAGES = {
   sys: { title: 'Système et sécurité', crumbs: ['Système et sécurité'], sections: [
     { title: 'Sécurité et maintenance', links: ['Vérifier l’état de votre ordinateur et résoudre les problèmes'] },
     { title: ['Pare-feu Windows Defender', 'firewall'], links: ['Vérifier l’état du pare-feu'] },
+    { title: ['Chiffrement de lecteur BitLocker', 'bitlocker'], links: [['Gérer BitLocker', 'bitlocker']] },
     { title: ['Système', 'sysdm'], links: ['Afficher la quantité de mémoire RAM et la vitesse du processeur', ['Afficher le nom de cet ordinateur', 'sysdm'], ['Paramètres système avancés', 'sysdm']] },
     { title: ['Outils d’administration', 'admin'], links: ['Libérer de l’espace disque', ['Afficher les journaux d’événements', 'eventvwr']] },
   ] },
@@ -215,7 +216,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
     S.emit('sh-winx', { via });
     const no = (t) => () => { hideOverlay(); S.coach(t); };
     const items = [
-      ['Applications et fonctionnalités'], ['Options d’alimentation'], ['Observateur d’événements', byId('eventvwr') ? () => show('eventvwr', 'winx') : null], ['Système', byId('sysdm') ? () => show('sysdm', 'winx') : null], ['Gestionnaire de périphériques'],
+      ['Applications et fonctionnalités'], ['Options d’alimentation'], ['Observateur d’événements', byId('eventvwr') ? () => show('eventvwr', 'winx') : null], ['Système', byId('sysdm') ? () => show('sysdm', 'winx') : null], ['Gestionnaire de périphériques', byId('devmgmt') ? () => show('devmgmt', 'winx') : null],
       ['Connexions réseau', no('Sur Windows 10 récent, ce menu ouvre l’application « Paramètres », pas la vraie fenêtre « Connexions réseau ». Les techniciens passent par ncpa.cpl ou le Panneau de configuration.')],
       ['Gestion du disque'], ['Gestion de l’ordinateur', byId('compmgmt') ? () => show('compmgmt', 'winx') : null], null, ['Windows PowerShell', byId('ps') ? () => show('ps', 'winx') : null], ['Windows PowerShell (admin)', byId('ps') ? () => show('ps', 'winx') : null], null,
       ['Gestionnaire des tâches', byId('taskmgr') ? () => show('taskmgr', 'winx') : null], ['Paramètres', byId('settings') ? () => show('settings', 'winx') : null], ['Explorateur de fichiers', byId('explorer') ? () => show('explorer', 'winx') : null], ['Rechercher', () => openSearch()], ['Exécuter', () => openRun('winx')], null,

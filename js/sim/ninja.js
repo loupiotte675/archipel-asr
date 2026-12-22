@@ -27,7 +27,7 @@ export const STATUSES = ['Nouveau', 'En cours', 'En attente retour client', 'En 
 export const TYPES = [['PROBLEM', 'Problème (incident)'], ['SERVICE_REQUEST', 'Demande de service']];
 
 export function ninjaOne({ S, model, start = 'dashboard' }) {
-  let page = start, selDev = null, dTab = 'overview', tool = null, selOrg = null, oTab = 'devices', selTicket = null, ticketNew = false, board = 'all', admin = 'policies', selPolicy = null, filter = { org: '', role: '', status: '' }, query = '', toast = '';
+  let page = start, selDev = null, dTab = 'overview', tool = null, selOrg = null, oTab = 'devices', selTicket = null, ticketNew = false, board = 'all', admin = 'policies', selPolicy = null, filter = { org: '', role: '', status: '', group: '' }, query = '', toast = '', checked = new Set(), bulk = null, addDev = false, polTab = 0;
   const root = h('div', { class: 'nj' });
   const devOf = (id) => model.devices.find((d) => d.id === id);
   const orgOf = (id) => model.orgs.find((o) => o.id === id);
@@ -83,15 +83,25 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
       if (selDev) return devicePage(devOf(selDev));
       const sel = (key, opts) => h('select', { class: 'nj-in', onchange: (e) => { filter[key] = e.target.value; render(); } }, opts.map(([v, t]) => h('option', { value: v, selected: filter[key] === v }, t)));
       const list = hitsOf(query).filter((d) => (!filter.org || d.org === filter.org) && (!filter.role || d.role === filter.role) && (!filter.status || health(d)[1] === filter.status));
+      const gsel = model.groups?.length ? sel('group', [['', 'Groupe : tous'], ...model.groups.map((g) => [g.name, g.name])]) : null;
+      const list2 = list.filter((d) => !filter.group || model.groups.find((g) => g.name === filter.group)?.ids.includes(d.id));
+      const picked = list2.filter((d) => checked.has(d.id));
+      const wcol = !!model.warrantyCol;
+      const all = h('input', { type: 'checkbox', 'aria-label': 'Tout sélectionner', checked: list2.length > 0 && picked.length === list2.length, onclick: (e) => { e.stopPropagation(); if (e.target.checked) list2.forEach((d) => checked.add(d.id)); else list2.forEach((d) => checked.delete(d.id)); render(); S.emit('nj-check', { all: true, on: e.target.checked, n: checked.size }); } });
       return h('div', {},
-        h('h2', { class: 'nj-h' }, 'Appareils', h('small', {}, ` ${list.length} / ${model.devices.length}`)),
+        h('div', { class: 'nj-bar' }, h('h2', { class: 'nj-h' }, 'Appareils', h('small', {}, ` ${list2.length} / ${model.devices.length}`)), btn('＋ Ajouter un appareil', () => { addDev = true; page = 'add'; render(); S.emit('nj-add-open', {}); }, 'primary')),
         query ? h('p', { class: 'nj-help' }, `Recherche : « ${query} » `, h('button', { class: 'nj-link', type: 'button', onclick: () => { query = ''; render(); } }, 'effacer')) : null,
         h('div', { class: 'nj-filters' },
           sel('org', [['', 'Organisation : toutes'], ...model.orgs.map((o) => [o.id, o.name])]),
           sel('role', [['', 'Rôle : tous'], ...[...new Set(model.devices.map((d) => d.role))].map((r) => [r, r])]),
-          sel('status', [['', 'Statut : tous'], ['ok', 'Sain'], ['warn', 'Attention requise'], ['off', 'Hors ligne']])),
-        table(['Nom', 'Intégrité', 'Organisation', 'Rôle', 'Dernier utilisateur'], list.map((d) => { const [t, c] = health(d); return h('button', { class: 'nj-tr c5', type: 'button', onclick: () => openDev(d.id) }, h('b', {}, d.name), h('span', { class: c }, `● ${t}`), h('span', {}, orgOf(d.org)?.name || ''), h('span', {}, d.role), h('span', {}, d.user || '—')); }), 'c5'));
+          sel('status', [['', 'Statut : tous'], ['ok', 'Sain'], ['warn', 'Attention requise'], ['off', 'Hors ligne']]), gsel),
+        picked.length ? bulkBar(picked) : null,
+        h('div', { class: 'nj-table c6' }, h('div', { class: 'nj-tr head' }, h('span', {}, all), ['Nom', 'Intégrité', 'Organisation', 'Rôle', wcol ? 'Fin de garantie' : 'Dernier utilisateur'].map((c) => h('span', {}, c))),
+          list2.length ? list2.map((d) => { const [t, c] = health(d); return h('div', { class: 'nj-tr', role: 'button', onclick: (e) => { if (e.target.type === 'checkbox') return; openDev(d.id); } },
+            h('span', {}, h('input', { type: 'checkbox', 'aria-label': `Sélectionner ${d.name}`, checked: checked.has(d.id), onclick: (e) => { e.stopPropagation(); if (e.target.checked) checked.add(d.id); else checked.delete(d.id); render(); S.emit('nj-check', { id: d.id, on: e.target.checked, n: checked.size }); } })),
+            h('b', {}, d.name), h('span', { class: c }, `● ${t}`), h('span', {}, orgOf(d.org)?.name || ''), h('span', {}, d.role), h('span', { class: wcol && d.warranty && d.warrantyPast ? 'bad' : '' }, wcol ? d.warranty || '—' : d.user || '—')); }) : h('p', { class: 'nj-empty' }, 'Aucun élément.')));
     },
+    add: () => addDevicePage(),
 
     // ---------- Organisations : un client, ses emplacements, ses appareils, ses policies ----------
     orgs: () => {
@@ -231,7 +241,7 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
         d.pendingReboot ? h('p', { class: 'warn' }, '⟳ Redémarrage en attente') : null,
         h('h3', { class: 'nj-h3' }, 'Dernières activités'), h('ul', { class: 'nj-ul' }, (d.activities || []).slice(0, 3).map((a) => h('li', {}, h('small', {}, a.t), ' ', a.text))))),
     details: (d) => h('dl', { class: 'nj-dl' }, ...kv([['Fabricant', d.maker || 'Dell Inc.'], ['Modèle', d.model || 'OptiPlex 7010'], ['BIOS', d.bios || '1.18.0'], ['Numéro de série', d.serial || '—'], ['Carte réseau', `Ethernet · ${d.ip}`], ['Domaine', d.domain || 'entreprise.local']])),
-    software: (d) => { const q = h('input', { class: 'nj-in', placeholder: 'Rechercher un logiciel' }); const body = h('div'); const draw = () => body.replaceChildren(table(['Éditeur', 'Logiciel', 'Version'], (d.software || []).filter((s) => !q.value || (s.name + s.publisher).toLowerCase().includes(q.value.toLowerCase())).map((s) => h('div', { class: 'nj-tr' }, h('span', {}, s.publisher), h('b', {}, s.name), h('span', { class: 'mono' }, s.ver))))); q.oninput = draw; draw(); return h('div', {}, q, body); },
+    software: (d) => { const q = h('input', { class: 'nj-in', placeholder: 'Rechercher un logiciel' }); const body = h('div'); const draw = () => body.replaceChildren(table(['Éditeur', 'Logiciel', 'Version', ...(model.appCatalog ? [''] : [])], (d.software || []).filter((s) => !q.value || (s.name + s.publisher).toLowerCase().includes(q.value.toLowerCase())).map((s) => h('div', { class: 'nj-tr' }, h('span', {}, s.publisher), h('b', {}, s.name), h('span', { class: 'mono' }, s.ver), model.appCatalog ? btn('Désinstaller', () => appUninstall([d], s.name)) : h('span'))), model.appCatalog ? 'c4' : '')); q.oninput = draw; draw(); return h('div', {}, model.appCatalog ? h('div', { class: 'nj-row' }, btn('＋ Installer une application', () => { bulk = { action: 'app', ids: [d.id] }; render(); S.emit('nj-app-open', { id: d.id }); })) : null, bulk?.action === 'app' && bulk.ids.length === 1 && bulk.ids[0] === d.id ? appPicker([d]) : null, q, body); },
     patching: (d) => h('div', {},
       h('div', { class: 'nj-row' }, btn('Analyser', () => { log(d, 'Analyse des correctifs lancée'); say('Analyse terminée : la liste est à jour.'); S.emit('nj-patch-scan', { id: d.id }); }), d.pendingReboot ? h('span', { class: 'warn' }, '⟳ Redémarrage en attente : il bloque souvent les installations.') : null),
       table(['Correctif', 'Titre', 'État', ''], (d.patches || []).map((p) => h('div', { class: 'nj-tr' }, h('span', { class: 'mono' }, p.kb), h('span', {}, p.title), h('span', { class: p.status === 'failed' ? 'bad' : p.status === 'installed' ? 'ok' : 'warn' }, { failed: 'En échec', installed: 'Installé', pending: 'En attente' }[p.status], p.status === 'failed' && p.reason ? h('small', {}, ` (${p.reason})`) : null),
@@ -242,6 +252,7 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
     settings: (d) => {
       const pol = h('select', { class: 'nj-in' }, (model.policies || []).filter((p) => p.role === d.role).map((p) => h('option', { selected: p.name === d.policy }, p.name)));
       return h('div', { class: 'nj-form' },
+        moveBox(d),
         field('Rôle', h('span', {}, d.role), 'Le rôle (type d’appareil) choisit la policy par défaut de l’organisation.'),
         field('Stratégie (policy)', pol),
         field('Remplacements (overrides) sur cet appareil', (d.overrides || []).length ? h('ul', { class: 'nj-ul' }, d.overrides.map((o) => h('li', { class: 'warn' }, o))) : h('span', { class: 'nj-help' }, 'Aucun : l’appareil suit sa policy.'), 'Un appareil surchargé ne suit PLUS les changements de sa policy.'),
@@ -259,8 +270,109 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
   const kv = (pairs) => pairs.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v ?? '—')]);
   function installPatch(d, p) {
     if (!d.online) { say('Hors ligne : impossible.'); return; }
+    if (p.needFree && (d.disks?.[0]?.free ?? 99) < p.needFree) { p.status = 'failed'; p.reason = `Espace disque insuffisant (0x80070070) : il faut ${p.needFree} Go libres`; log(d, `${p.kb} : échec (espace disque insuffisant)`); say(`${p.kb} : échec. Il n’y a pas assez de place sur le disque C: (${d.disks[0].free} Go libres, il en faut ${p.needFree}).`); S.emit('nj-patch-install', { id: d.id, kb: p.kb, ok: false, reason: 'disk' }); return; }
     if (d.pendingReboot) { p.status = 'failed'; p.reason = 'Redémarrage en attente'; log(d, `${p.kb} : échec (redémarrage en attente)`); say(`${p.kb} : échec. Un redémarrage est en attente : redémarre d’abord (en prévenant la personne), puis relance.`); S.emit('nj-patch-install', { id: d.id, kb: p.kb, ok: false }); return; }
     p.status = 'installed'; p.reason = ''; log(d, `${p.kb} installé`); say(`${p.kb} installé ✓`); S.emit('nj-patch-install', { id: d.id, kb: p.kb, ok: true });
+  }
+
+  // ---------- Plusieurs appareils cochés : une action pour tous ----------
+  function bulkBar(picked) {
+    const ids = picked.map((d) => d.id);
+    const act = h('select', { class: 'nj-in', 'aria-label': 'Action groupée' }, h('option', { value: '' }, 'Actions ▾'), [['script', 'Exécuter une automatisation'], ['app', 'Installer une application'], ['unapp', 'Désinstaller une application'], ['patch', 'Analyser les correctifs'], ['reboot', 'Redémarrer']].map(([v, t]) => h('option', { value: v, selected: bulk?.action === v }, t)));
+    act.onchange = () => { bulk = act.value ? { action: act.value, ids } : null; render(); S.emit('nj-bulk-open', { action: act.value, n: ids.length }); };
+    const panel = !bulk || bulk.ids.join() !== ids.join() ? null
+      : bulk.action === 'script' ? table(['Automatisation', 'Catégorie', ''], (model.scripts || []).map((s) => h('div', { class: 'nj-tr' }, h('b', {}, s.name), h('span', {}, s.cat), btn('Exécuter', () => runBulk(picked, s), 'primary'))))
+        : bulk.action === 'app' ? appPicker(picked)
+          : bulk.action === 'unapp' ? table(['Logiciel installé', 'Sur', ''], [...new Set(picked.flatMap((d) => (d.software || []).map((s) => s.name)))].sort().map((n) => h('div', { class: 'nj-tr' }, h('b', {}, n), h('span', {}, `${picked.filter((d) => (d.software || []).some((s) => s.name === n)).length} appareil(s)`), btn('Désinstaller', () => { bulk = null; appUninstall(picked.filter((d) => (d.software || []).some((s) => s.name === n)), n); }, 'primary'))))
+          : bulk.action === 'patch' ? h('div', { class: 'nj-row' }, btn(`Analyser ${picked.length} appareil(s)`, () => { picked.forEach((d) => log(d, 'Analyse des correctifs lancée')); bulk = null; say(`Analyse lancée sur ${picked.length} appareil(s).`); S.emit('nj-bulk', { action: 'patch', ids }); }, 'primary'))
+            : h('div', { class: 'nj-dialog' }, h('b', {}, `Redémarrer ${picked.length} appareil(s) maintenant ?`), h('p', {}, 'Tous les utilisateurs perdent leur travail non enregistré. Hors heures de travail, ou fenêtre de maintenance.'), h('div', { class: 'nj-row' }, btn('Redémarrer', () => { picked.forEach((d) => { d.pendingReboot = false; log(d, 'Redémarrage'); }); bulk = null; say(`${picked.length} appareil(s) redémarré(s).`); S.emit('nj-bulk', { action: 'reboot', ids }); }, 'primary'), btn('Annuler', () => { bulk = null; render(); })));
+    return h('div', { class: 'nj-bulk' }, h('div', { class: 'nj-row' }, h('b', {}, `${picked.length} sélectionné(s)`), act, btn('Tout désélectionner', () => { checked.clear(); bulk = null; render(); })), panel);
+  }
+  function runBulk(list, s) {
+    const res = list.map((d) => { if (!d.online) { log(d, `Script « ${s.name} » : en attente (hors ligne)`); return { id: d.id, ok: false, off: true }; } const out = s.effect ? s.effect(d) : 'Terminé.'; const ok = !/^ÉCHEC/.test(out); log(d, `Script « ${s.name} » : ${ok ? 'succès' : 'échec'} — ${out}`); return { id: d.id, ok, out }; });
+    bulk = null; const n = res.filter((r) => r.ok).length; const off = res.filter((r) => r.off).length;
+    say(`Script « ${s.name} » : ${n} succès${off ? `, ${off} hors ligne (lancé à leur retour)` : ''}${res.length - n - off ? `, ${res.length - n - off} échec(s)` : ''}. Sorties dans Activités de chaque appareil.`);
+    S.emit('nj-bulk-script', { ids: list.map((d) => d.id), name: s.name, ok: n, off, res });
+  }
+  function appPicker(list) {
+    return table(['Application', 'Éditeur', 'Version', ''], (model.appCatalog || []).map((a) => h('div', { class: 'nj-tr' }, h('b', {}, a.name), h('span', {}, a.publisher), h('span', { class: 'mono' }, a.ver), btn('Installer', () => appInstall(list, a), 'primary'))));
+  }
+  function appInstall(list, a) {
+    let n = 0;
+    list.forEach((d) => { if (!d.online) return log(d, `${a.name} : en attente (hors ligne)`); d.software ||= []; if (!d.software.some((s) => s.name === a.name)) d.software.push({ name: a.name, ver: a.ver, publisher: a.publisher }); n++; log(d, `Application installée : ${a.name} ${a.ver}`); a.onInstall?.(d); });
+    bulk = null; say(`${a.name} : installé sur ${n} appareil(s) ✓${n < list.length ? ` (${list.length - n} hors ligne : à leur retour)` : ''}`);
+    S.emit('nj-app-install', { ids: list.map((d) => d.id), name: a.name, n });
+  }
+  function appUninstall(list, name) {
+    let n = 0; list.forEach((d) => { if (!d.online) return log(d, `Désinstallation de ${name} : en attente (hors ligne)`); d.software = (d.software || []).filter((s) => s.name !== name); n++; log(d, `Application désinstallée : ${name}`); });
+    say(`${name} désinstallé sur ${n} appareil(s) ✓${n < list.length ? ` (${list.length - n} hors ligne : à leur retour)` : ''}`); S.emit('nj-app-uninstall', { ids: list.map((d) => d.id), name, n });
+  }
+
+  // ---------- Ajouter un appareil : l'installateur de l'agent, propre à une organisation ET un emplacement ----------
+  function addDevicePage() {
+    const org = h('select', { class: 'nj-in', 'aria-label': 'Organisation' }, h('option', { value: '' }, '—'), model.orgs.map((o) => h('option', { value: o.id }, o.name)));
+    const loc = h('select', { class: 'nj-in', 'aria-label': 'Emplacement' });
+    const os = h('select', { class: 'nj-in', 'aria-label': 'Système' }, ['Windows (MSI 64 bits)', 'macOS (PKG)', 'Linux (DEB)'].map((x) => h('option', {}, x)));
+    const err = h('p', { class: 'nj-err' });
+    org.onchange = () => loc.replaceChildren(h('option', { value: '' }, '—'), ...(orgOf(org.value)?.locations || []).map((l) => h('option', {}, l)));
+    return h('div', { class: 'nj-form' }, h('button', { class: 'nj-link', type: 'button', onclick: () => { page = 'devices'; render(); } }, '‹ Appareils'), h('h2', { class: 'nj-h' }, 'Ajouter un appareil › Agent Windows'),
+      h('p', { class: 'nj-help' }, 'L’installateur porte l’organisation et l’emplacement : le PC arrivera directement au bon endroit, avec la policy de son rôle.'),
+      field('Organisation *', org), field('Emplacement *', loc), field('Type d’installateur', os),
+      err, h('div', { class: 'nj-row' }, btn('Générer l’installateur', () => {
+        if (!org.value || !loc.value) { err.textContent = 'Choisis l’organisation ET l’emplacement : un agent mal rangé atterrit chez le mauvais client.'; return; }
+        if (!/Windows/.test(os.value)) { err.textContent = 'Le PC est sous Windows : prends l’installateur MSI.'; return; }
+        const o = orgOf(org.value);
+        const slug = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\W+/g, '');
+        const file = `NinjaOneAgent-${slug(o.name)}-${slug(loc.value)}.msi`;
+        model.onInstaller?.(o.id, loc.value, file);
+        say(`Installateur prêt : ${file} (copié sur la clé USB du technicien, dossier D:\\Agents).`);
+        S.emit('nj-installer', { org: o.id, location: loc.value, file });
+      }, 'primary')));
+  }
+
+  // ---------- Déplacer un appareil (mauvaise organisation ou emplacement) ----------
+  function moveBox(d) {
+    if (!model.canMove) return null;
+    const org = h('select', { class: 'nj-in', 'aria-label': 'Organisation de l’appareil' }, model.orgs.map((o) => h('option', { value: o.id, selected: o.id === d.org }, o.name)));
+    const loc = h('select', { class: 'nj-in', 'aria-label': 'Emplacement de l’appareil' });
+    const fill = () => loc.replaceChildren(...(orgOf(org.value)?.locations || []).map((l) => h('option', { selected: l === d.location }, l)));
+    org.onchange = fill; fill();
+    return h('div', { class: 'nj-grid2' }, field('Organisation', org), field('Emplacement', h('div', { class: 'nj-row' }, loc, btn('Déplacer', () => {
+      d.org = org.value; d.location = loc.value; const o = orgOf(d.org); if (o?.policies?.[d.role]) d.policy = o.policies[d.role];
+      log(d, `Déplacé vers ${o.name} › ${d.location} (policy : ${d.policy})`); say(`Déplacé vers ${o.name} › ${d.location}. Policy appliquée : ${d.policy}.`);
+      S.emit('nj-move', { id: d.id, org: d.org, location: d.location, policy: d.policy });
+    }))));
+  }
+
+  // ---------- Les onglets d'une policy ----------
+  function polBody(p) {
+    if (polTab === 1) {
+      const sc = h('select', { class: 'nj-in', 'aria-label': 'Automatisation' }, (model.scripts || []).map((s) => h('option', {}, s.name)));
+      const day = h('select', { class: 'nj-in', 'aria-label': 'Jour' }, ['Tous les jours', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'].map((x) => h('option', {}, x)));
+      const hour = h('select', { class: 'nj-in', 'aria-label': 'Heure' }, ['02:00', '06:00', '08:00', '12:00', '18:00', '22:00'].map((x) => h('option', {}, x)));
+      return h('div', {}, table(['Automatisation', 'Planification', ''], (p.scheduled || []).map((x, i) => h('div', { class: 'nj-tr' }, h('b', {}, x.script), h('span', {}, `${x.day} à ${x.hour}`), btn('Supprimer', () => { p.scheduled.splice(i, 1); say('Planification supprimée.'); S.emit('nj-sched-del', { policy: p.name, script: x.script }); })))),
+        h('div', { class: 'nj-form' }, h('h3', { class: 'nj-h3' }, '＋ Ajouter une automatisation planifiée'), field('Automatisation', sc), h('div', { class: 'nj-grid2' }, field('Jour', day), field('Heure', hour)),
+          h('div', { class: 'nj-row' }, btn('Ajouter', () => { (p.scheduled ||= []).push({ script: sc.value, day: day.value, hour: hour.value }); say(`Planifié : « ${sc.value} », ${day.value.toLowerCase()} à ${hour.value}, sur tous les appareils de « ${p.name} ».`); S.emit('nj-sched', { policy: p.name, script: sc.value, day: day.value, hour: hour.value }); }, 'primary'))));
+    }
+    if (polTab === 2) {
+      const cats = ['Mises à jour de sécurité critiques', 'Mises à jour cumulatives', 'Pilotes', 'Mises à jour de fonctionnalités'];
+      p.patchCat ||= {}; p.approvals ||= {};
+      const catSel = cats.map((c) => [c, h('select', { class: 'nj-in', 'aria-label': c }, ['Approuver', 'Refuser', 'Manuel'].map((x) => h('option', { selected: (p.patchCat[c] || 'Manuel') === x }, x)))]);
+      const reboot = h('select', { class: 'nj-in', 'aria-label': 'Redémarrage' }, ['Ne jamais redémarrer automatiquement', 'Redémarrer pendant la fenêtre de maintenance', 'Redémarrer tout de suite'].map((x) => h('option', { selected: (p.reboot || 'Ne jamais redémarrer automatiquement') === x }, x)));
+      const when = h('select', { class: 'nj-in', 'aria-label': 'Fenêtre de maintenance' }, ['—', 'Tous les jours 12:00', 'Mardi 22:00', 'Mercredi 02:00', 'Samedi 02:00'].map((x) => h('option', { selected: (p.window || '—') === x }, x)));
+      const kbSel = (model.patchCatalog || []).map((k) => [k, h('select', { class: 'nj-in', 'aria-label': k.kb }, ['Selon la catégorie', 'Approuver', 'Refuser'].map((x) => h('option', { selected: (p.approvals[k.kb] || 'Selon la catégorie') === x }, x)))]);
+      return h('div', { class: 'nj-form' }, h('p', { class: 'nj-help' }, 'Approuver = installé automatiquement. Refuser = jamais installé. Manuel = attend qu’un technicien décide.'),
+        h('h3', { class: 'nj-h3' }, 'Approbations par catégorie'), catSel.map(([c, s]) => field(c, s)),
+        kbSel.length ? [h('h3', { class: 'nj-h3' }, 'Correctifs précis (remplacent la catégorie)'), table(['Correctif', 'Titre', 'Décision'], kbSel.map(([k, s]) => h('div', { class: 'nj-tr' }, h('span', { class: 'mono' }, k.kb), h('span', {}, k.title), s)))] : null,
+        h('h3', { class: 'nj-h3' }, 'Planification'), field('Fenêtre de maintenance (installation)', when), field('Redémarrage', reboot),
+        h('div', { class: 'nj-row' }, btn('Enregistrer', () => {
+          catSel.forEach(([c, s]) => { p.patchCat[c] = s.value; }); kbSel.forEach(([k, s]) => { if (s.value === 'Selon la catégorie') delete p.approvals[k.kb]; else p.approvals[k.kb] = s.value; });
+          p.reboot = reboot.value; p.window = when.value; say('Policy enregistrée : les appareils reçoivent les nouveaux réglages.');
+          S.emit('nj-patch-policy', { policy: p.name, cat: { ...p.patchCat }, approvals: { ...p.approvals }, reboot: p.reboot, window: p.window }); model.onPatchPolicy?.(p);
+        }, 'primary')));
+    }
+    if (polTab === 0) return table(['Condition', 'Réinitialisation'], (p.conditions || []).map((c) => h('div', { class: 'nj-tr' }, h('span', {}, c), h('span', {}, 'Quand ce n’est plus vrai'))));
+    return h('p', { class: 'nj-empty' }, 'Rien à régler ici pour cette mission.');
   }
 
   // ---------- Organisation ----------
@@ -356,8 +468,8 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
         if (selPolicy) {
           const p = model.policies.find((x) => x.name === selPolicy);
           return h('div', {}, h('button', { class: 'nj-link', type: 'button', onclick: () => { selPolicy = null; render(); } }, '‹ Stratégies d’agent'), h('h3', { class: 'nj-h3' }, p.name), h('p', { class: 'nj-help' }, p.parent ? `Hérite de : ${p.parent}. Modifier la parente modifie les enfants qui n’ont pas surchargé ce réglage.` : 'Stratégie parente.'),
-            h('div', { class: 'nj-subtabs' }, ['Conditions', 'Automatisations planifiées', 'Correctifs du système', 'Correctifs logiciels', 'Antivirus', 'Général'].map((s, i) => h('button', { type: 'button', class: i ? '' : 'on' }, s))),
-            table(['Condition', 'Réinitialisation'], (p.conditions || []).map((c) => h('div', { class: 'nj-tr' }, h('span', {}, c), h('span', {}, 'Quand ce n’est plus vrai')))));
+            h('div', { class: 'nj-subtabs' }, ['Conditions', 'Automatisations planifiées', 'Correctifs du système', 'Correctifs logiciels', 'Antivirus', 'Général'].map((s, i) => h('button', { type: 'button', class: i === polTab ? 'on' : '', onclick: () => { polTab = i; render(); S.emit('nj-pol-tab', { policy: p.name, tab: s }); } }, s))),
+            polBody(p));
         }
         return table(['Nom', 'Rôle', 'Hérite de'], (model.policies || []).map((p) => h('button', { class: 'nj-tr', type: 'button', onclick: () => { selPolicy = p.name; render(); S.emit('nj-admin', { page: 'policy', name: p.name }); } }, h('b', {}, p.name), h('span', {}, p.role), h('span', {}, p.parent || '—'))));
       },
