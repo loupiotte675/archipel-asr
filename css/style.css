@@ -1451,3 +1451,54 @@ textarea.nj-in { width: 100%; resize: vertical; }
   .ol-bnav { flex-direction: row; flex-wrap: wrap; }
   .ol-msg { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* ---------- Hyper-V (île Virtualisation) ---------- */
+.hv { background: #fff; color: #111; font: 12.5px "Segoe UI", system-ui, sans-serif; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+.hv-crumb { padding: 4px 6px; background: #eef3f8; border: 1px solid #d5dde6; }
+.hv-msg { padding: 6px 8px; background: #fff8d6; border: 1px solid #e3cf74; white-space: pre-wrap; }
+.hv-main { display: flex; gap: 6px; align-items: flex-start; }
+.hv-center { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.hv-act { width: 210px; display: flex; flex-direction: column; gap: 3px; border: 1px solid #d5dde6; padding: 4px; background: #f7f9fb; }
+.hv-act .wbtn { text-align: left; white-space: normal; }
+.hv-box { border: 1px solid #d5dde6; }
+.hv-h { background: #e6edf4; padding: 3px 6px; font-weight: 600; }
+.hv-tr { display: grid; grid-template-columns: 1.4fr 1.1fr .9fr 1fr .8fr; gap: 4px; padding: 4px 6px; width: 100%; border: 0; border-top: 1px solid #edf0f3; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.hv-tr.head { font-weight: 600; background: #f5f7f9; cursor: default; }
+.hv-tr.sel { background: #cce8ff; }
+.hv-tr .bad, .hv .bad { color: #b00020; font-weight: 600; }
+.hv-cp { display: flex; gap: 6px; align-items: center; padding: 3px 6px; border-top: 1px solid #edf0f3; flex-wrap: wrap; }
+.hv-cp span { flex: 1; min-width: 160px; }
+.hv-dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; padding: 4px 8px; margin: 0; }
+.hv-dl dt { color: #555; } .hv-dl dd { margin: 0; overflow-wrap: anywhere; }
+.hv-dlg { border: 2px solid #2b6cb0; background: #fdfdfd; padding: 0 0 6px; display: flex; flex-direction: column; gap: 5px; }
+.hv-dlg > :not(.hv-dlg-t) { margin: 0 8px; }
+.hv-dlg-t { background: #2b6cb0; color: #fff; padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.hv-x { background: none; border: 0; color: #fff; font-size: 14px; cursor: pointer; }
+.hv-f { display: flex; flex-direction: column; gap: 2px; }
+.hv-f span { color: #333; }
+.hv-bar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.hv-steps { display: flex; flex-wrap: wrap; gap: 3px; }
+.hv-steps span { font-size: 11px; padding: 2px 5px; background: #eef3f8; border-radius: 3px; color: #555; }
+.hv-steps span.on { background: #2b6cb0; color: #fff; }
+.hv-set { display: flex; gap: 6px; }
+.hv-set-nav { display: flex; flex-direction: column; gap: 2px; width: 170px; }
+.hv-set-nav button { text-align: left; border: 1px solid #d5dde6; background: #f7f9fb; padding: 3px 5px; font: inherit; cursor: pointer; }
+.hv-set-nav button.on { background: #cce8ff; border-color: #7ab8e6; }
+.hv-set-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.hv-screen { background: #111; color: #e8e8e8; padding: 10px; min-height: 120px; white-space: pre-wrap; font: 12px Consolas, monospace; margin: 0 8px; }
+.hv-screen.ok { background: #0b3d6e; } .hv-screen.err { color: #ffb4b4; } .hv-screen.setup { background: #23395d; }
+.rl { background: #fff; color: #111; font: 12.5px "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; }
+.rl-wrap { display: flex; min-height: 220px; }
+.rl-side { width: 170px; background: #f2f4f7; padding: 8px; display: flex; flex-direction: column; gap: 4px; color: #666; }
+.rl-side .on { color: #000; font-weight: 600; border-left: 3px solid #2b6cb0; padding-left: 4px; }
+.rl-main { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; }
+.rl-main h3 { margin: 0 0 4px; font-size: 15px; font-weight: 400; }
+.rl-bar { display: flex; justify-content: flex-end; gap: 6px; padding: 6px; border-top: 1px solid #ddd; }
+@media (max-width: 640px) {
+  .hv-main, .hv-set, .rl-wrap { flex-direction: column; }
+  .hv-act, .hv-set-nav, .rl-side { width: auto; }
+  .hv-set-nav { flex-direction: row; flex-wrap: wrap; }
+  .hv-tr { grid-template-columns: 1.3fr 1fr .8fr; }
+  .hv-tr > :nth-child(4), .hv-tr > :nth-child(5) { display: none; }
+  .rl-side { flex-direction: row; flex-wrap: wrap; }
+}

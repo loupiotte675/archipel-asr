@@ -44,12 +44,17 @@ export const ISLANDS = [
     blurb: 'Gérer les comptes, les licences, la MFA, les boîtes aux lettres Exchange, Outlook, Teams, SharePoint, la sécurité de la messagerie et le départ d’un salarié.',
     zones: ['Les bases', 'Utilisateurs et licences', 'Mots de passe et MFA', 'Exchange : boîtes et groupes', 'Outlook côté utilisateur', 'Le mail n’arrive pas', 'Teams, SharePoint et OneDrive', 'Sécurité de la messagerie', 'Le départ d’un salarié'],
   },
+  {
+    id: 'virt', label: 'Virtualisation', nick: "l'île des machines", order: 7, x: -4.6, z: -10.8, p: [-3.2, -13.6], r: 1.7,
+    zero: true,
+    blurb: 'Faire tourner plusieurs serveurs dans un seul avec Hyper-V : créer des machines virtuelles, leurs réseaux, leurs disques, les points de contrôle, la mémoire, l’export et la réplication, et réparer celles qui ne démarrent pas.',
+    zones: ['Les bases', 'Installer Hyper-V', 'Créer une machine virtuelle', 'Les commutateurs virtuels', 'Les disques virtuels', 'Les points de contrôle', 'Mémoire et processeurs', 'Export, import et réplication', 'Dépannage'],
+  },
 ];
 
 // Îles dans le brouillard : pas encore construites (dans l’ordre de la formation, de la plus proche à la plus lointaine).
 export const MIST = [
   { name: "Windows Server", x: -8.8, z: -8.4, p: [-4.6, -10] },
-  { name: "Virtualisation", x: -4.6, z: -10.8, p: [-3.2, -13.6] },
   { name: "Linux", x: 4.6, z: -10.8, p: [3.2, -13.6] },
   { name: "PowerShell", x: 8.8, z: -8.4, p: [4.6, -10] },
   { name: "Sécurité", x: 9.8, z: -3, p: [4.7, -2.4] },
@@ -58,6 +63,16 @@ export const MIST = [
 ];
 
 export const WORDS = {
+  hyperviseur: { t: 'Hyperviseur', d: 'Le logiciel qui partage un serveur physique entre plusieurs machines virtuelles (Hyper-V, VMware ESXi). Type 1 : directement sur le matériel (serveurs). Type 2 : un logiciel dans Windows (VirtualBox).' },
+  vm: { t: 'Machine virtuelle (VM)', d: 'Un ordinateur « en logiciel » qui tourne dans un serveur physique (l’hôte). Elle a sa mémoire, ses processeurs, ses disques (fichiers .vhdx) et sa carte réseau, mais tout est prêté par l’hôte.' },
+  hote: { t: 'Hôte (virtualisation)', d: 'Le vrai serveur physique qui fait tourner les machines virtuelles. Ses processeurs, sa mémoire et ses disques sont partagés entre les VM.' },
+  vhdx: { t: 'VHDX (disque virtuel)', d: 'Le fichier qui sert de disque dur à une VM. Dynamique : il grandit au fur et à mesure. Fixe : toute la taille est réservée tout de suite (plus rapide, prend plus de place).' },
+  commutateur: { t: 'Commutateur virtuel', d: 'Le switch « en logiciel » d’Hyper-V. Externe : relié à la carte réseau du serveur (les VM vont sur le réseau). Interne : VM + hôte. Privé : VM entre elles seulement.' },
+  pointcontrole: { t: 'Point de contrôle (snapshot)', d: 'Une photo de la VM à un instant. On peut y revenir (« Appliquer ») si une mise à jour casse tout. Ce n’est PAS une sauvegarde : il est sur le même disque et ralentit la VM s’il reste longtemps.' },
+  memdyn: { t: 'Mémoire dynamique', d: 'La VM reçoit la mémoire dont elle a besoin, entre un minimum et un maximum, au lieu d’une quantité fixe. Ça permet de faire tourner plus de VM sur le même hôte.' },
+  replication: { t: 'Réplication Hyper-V (réplica)', d: 'Une copie de la VM envoyée sur un autre serveur Hyper-V et mise à jour toutes les 5 minutes. Si le premier serveur tombe, on « bascule » sur la copie.' },
+  generation: { t: 'Génération d’une VM', d: 'Génération 1 : ancien modèle (BIOS), pour les vieux systèmes. Génération 2 : modèle moderne (UEFI, démarrage sécurisé, disques SCSI) : le choix normal.' },
+  secureboot: { t: 'Démarrage sécurisé (Secure Boot)', d: 'Vérifie que le système qui démarre est signé par une autorité de confiance. Pour Linux dans Hyper-V : choisir le modèle « Autorité de certification UEFI Microsoft ».' },
   hameconnage: { t: 'Hameçonnage (phishing)', d: 'Un faux mail qui imite un service connu (banque, Microsoft…) pour voler un mot de passe. Signes : adresse bizarre, urgence, lien qui demande de se connecter. On le signale, puis « Supprimer partout ».' },
   defender: { t: 'Microsoft Defender', d: 'Le portail de sécurité de Microsoft 365 (security.microsoft.com) : quarantaine, faux mails signalés, stratégies anti-spam, DKIM, score de sécurité.' },
   accesconditionnel: { t: 'Accès conditionnel', d: 'Des règles d’Entra « SI … ALORS … » : SI quelqu’un se connecte (qui, d’où, avec quoi) ALORS exiger la MFA ou bloquer. On teste en « Rapport seul » et on exclut le compte de secours.' },
