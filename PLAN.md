@@ -25,6 +25,10 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - **Mise en ligne à la fin de chaque île**, puis prévenir l'utilisateur pour qu'il teste sur Android.
 - Avant de coder une île, **montrer son plan détaillé à l'utilisateur et attendre sa validation**.
 
+## Caches partagés (règle technique)
+
+Toutes mes applis sont sur la même adresse (`loupiotte675.github.io`) et partagent leurs caches. `sw.js` ne supprime que les anciens caches de cette appli, ceux dont le nom commence par `archipel-`. Ne jamais toucher aux autres, sinon les autres applis ne marchent plus hors ligne.
+
 ## Ordre de construction
 1. Agrandir les 4 îles déjà ouvertes, une par une : **Réseau → Windows & GPO → Téléphonie → Imprimantes**. Les missions déjà faites sont gardées et rangées dans les nouvelles zones (voir « déjà faite » ci-dessous).
    - *2026-12-10 : l'utilisateur a demandé de faire **Téléphonie en priorité** (Wazo, trunks, Yealink, 3CX) juste après Windows, sans toucher aux autres îles. Ensuite on reprend l'ordre prévu : Imprimantes, puis les nouvelles îles.*

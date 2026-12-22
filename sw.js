@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v20';
+const CACHE = 'archipel-v21';
 const FILES = [
   './',
   'index.html',
@@ -141,9 +141,11 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
+// Les caches sont partagés avec les autres applis de loupiotte675.github.io :
+// ne supprimer que les anciens caches de cette appli, ceux en « archipel- ».
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('archipel-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
