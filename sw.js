@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v23';
+const CACHE = 'archipel-v24';
 const FILES = [
   './',
   'index.html',
@@ -119,6 +119,16 @@ const FILES = [
   'js/missions/windows-z6-gpo.js',
   'js/missions/windows-z7-profils.js',
   'js/missions/windows-z8-partages.js',
+  'js/missions/ws-common.js',
+  'js/missions/ws-z0-bases.js',
+  'js/missions/ws-z1-roles.js',
+  'js/missions/ws-z2-dhcp.js',
+  'js/missions/ws-z3-dns.js',
+  'js/missions/ws-z4-adds.js',
+  'js/missions/ws-z5-fichiers.js',
+  'js/missions/ws-z6-journaux.js',
+  'js/missions/ws-z7-maj.js',
+  'js/missions/ws-z8-depannage.js',
   'js/schema.js',
   'js/sim/aduc.js',
   'js/sim/browser.js',
@@ -152,6 +162,7 @@ const FILES = [
   'js/sim/winadmin.js',
   'js/sim/winpc.js',
   'js/sim/winsetup.js',
+  'js/sim/winsrv.js',
   'js/sim/wintools.js',
   'js/store.js',
   'js/ui.js',

@@ -341,7 +341,7 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
 
   // ---------- Gestionnaire de serveur (sur un serveur, il s'ouvre tout seul à la connexion) ----------
   if (server) {
-    const TOOLS = ['Centre d’administration Active Directory', 'DNS', 'Domaines et approbations Active Directory', 'Gestion de l’impression', 'Gestion de l’ordinateur', 'Gestion de stratégie de groupe', 'Gestionnaire Hyper-V', 'Modification ADSI', 'Observateur d’événements', 'Services', 'Sites et services Active Directory', 'Utilisateurs et ordinateurs Active Directory', 'Windows PowerShell'];
+    const TOOLS = ['Centre d’administration Active Directory', 'DHCP', 'DNS', 'Domaines et approbations Active Directory', 'Gestion de l’impression', 'Gestion du système de fichiers distribués DFS', 'Gestion de l’ordinateur', 'Gestion de stratégie de groupe', 'Gestionnaire de ressources du serveur de fichiers', 'Gestionnaire Hyper-V', 'Modification ADSI', 'Observateur d’événements', 'Services', 'Sites et services Active Directory', 'Utilisateurs et ordinateurs Active Directory', 'Windows PowerShell'];
     const drop = h('div', { class: 'smgr-drop', hidden: true });
     const toggleTools = () => {
       drop.hidden = !drop.hidden;
@@ -354,8 +354,9 @@ export function shell({ S, apps, run = {}, links = {}, server = false, start = n
         h('span', { class: 'smgr-crumb' }, '◂ ▸  Gestionnaire de serveur › ', h('b', {}, 'Tableau de bord')),
         h('span', { class: 'smgr-menu' }, ['Gérer', 'Outils', 'Afficher', 'Aide'].map((t) => h('button', { class: t === 'Outils' ? 'tools' : '', onclick: (e) => { e.stopPropagation(); if (t === 'Outils') toggleTools(); else if (t === 'Gérer' && list.find((x) => x.id === 'roles')) { S.emit('smgr-manage'); show('roles', 'menu'); } else S.coach(`Le menu « ${t} » ne sert pas ici. Les consoles d’administration sont dans « Outils ».`); } }, t)))),
       drop,
+      list.find((x) => x.id === 'promo') ? h('button', { class: 'smgr-flag', onclick: () => show('promo', 'menu') }, '🚩 Configuration post-déploiement : Promouvoir ce serveur en contrôleur de domaine') : null,
       h('div', { class: 'smgr-main' },
-        h('div', { class: 'smgr-nav' }, ['Tableau de bord', 'Serveur local', 'Tous les serveurs', 'AD DS', 'DNS', 'Services de fichiers et de stockage ▸'].map((t, i) => h('div', { class: i ? '' : 'on', onclick: i === 5 ? () => { if (list.find((x) => x.id === 'fsm')) show('fsm', 'menu'); else S.coach('« Services de fichiers et de stockage » ne sert pas pour cette mission.'); } : null }, t))),
+        h('div', { class: 'smgr-nav' }, ['Tableau de bord', 'Serveur local', 'Tous les serveurs', 'AD DS', 'DNS', 'Services de fichiers et de stockage ▸'].map((t, i) => h('div', { class: i ? '' : 'on', onclick: i === 1 ? () => { if (list.find((x) => x.id === 'local')) show('local', 'menu'); else S.coach('« Serveur local » ne sert pas pour cette mission.'); } : i === 5 ? () => { if (list.find((x) => x.id === 'fsm')) show('fsm', 'menu'); else S.coach('« Services de fichiers et de stockage » ne sert pas pour cette mission.'); } : null }, t))),
         h('div', { class: 'smgr-dash' },
           h('div', { class: 'smgr-welcome' }, 'BIENVENUE DANS GESTIONNAIRE DE SERVEUR'),
           h('div', { class: 'smgr-steps' }, ['Configurer ce serveur local', 'Ajouter des rôles et des fonctionnalités', 'Ajouter d’autres serveurs à gérer', 'Créer un groupe de serveurs', 'Connecter ce serveur aux services cloud'].map((t, i) => h('div', { onclick: i === 1 ? () => { if (list.find((x) => x.id === 'roles')) show('roles', 'menu'); } : null }, h('b', {}, String(i + 1)), t))))));

@@ -8,6 +8,7 @@ export const ROLES = [
   ['ad-ds', 'Services AD DS', 'AD-Domain-Services'], ['dhcp', 'Serveur DHCP', 'DHCP'], ['dns', 'Serveur DNS', 'DNS'],
   ['fs', 'Services de fichiers et de stockage', 'FS-FileServer'], ['hyperv', 'Hyper-V', 'Hyper-V'], ['print', 'Services d’impression et de numérisation de document', 'Print-Services'],
   ['wsus', 'Services WSUS (Windows Server Update Services)', 'UpdateServices'], ['iis', 'Serveur Web (IIS)', 'Web-Server'],
+  ['fsrm', 'Gestionnaire de ressources du serveur de fichiers', 'FS-Resource-Manager'], ['dfs', 'Espaces de noms DFS', 'FS-DFS-Namespace'], ['wsb', 'Fonctionnalité : Sauvegarde Windows Server', 'Windows-Server-Backup'],
 ];
 const ICON = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1" fill="#5b6770"/><path d="M5 8h6M8 5v6" stroke="#fff" stroke-width="2"/></svg>';
 
