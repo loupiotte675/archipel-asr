@@ -44,12 +44,12 @@ export default mission({
       flow: st.done ? 'external' : null,
     });
   },
-  kid: () => 'Un appel, c’est comme une lettre : elle part du téléphone, passe par le switch, arrive au serveur Wazo (le standard), qui la donne soit à un collègue, soit à l’opérateur pour l’extérieur. Si ça bloque, on cherche à quelle étape.',
+  kid: () => 'Un appel passe par plusieurs équipements : le téléphone, le switch, le serveur Wazo, puis l’opérateur si on appelle dehors. On teste étape par étape. Si les collègues s’appellent entre eux mais que personne ne peut appeler dehors, la panne est du côté de la ligne opérateur.',
   compare: () => [
-    ['🏤', 'Le serveur Wazo (l’IPBX)', 'Le standard téléphonique de l’entreprise : il sait qui a quel numéro et fait passer chaque appel au bon endroit.'],
-    ['☎️', 'Le poste (le téléphone de bureau)', 'Une boîte aux lettres reliée au standard. Elle doit d’abord s’« enregistrer » : dire au standard « je suis là, c’est moi le 2xx ».'],
-    ['☁️', 'La ligne opérateur (le trunk)', 'Le pont entre le standard et le reste du monde. S’il est coupé, on s’appelle entre collègues, mais plus vers l’extérieur.'],
-    ['🔍', 'Suivre le chemin', 'Comme une fuite d’eau : on regarde chaque tuyau, du robinet jusqu’au compteur, pour trouver où ça coule.'],
+    ['🗄️', 'Le serveur Wazo (l’IPBX)', 'IPBX = le central téléphonique de l’entreprise, sous forme de logiciel. Il connaît tous les numéros et dirige les appels.'],
+    ['☎️', 'Le poste (le téléphone de bureau)', 'Il doit s’enregistrer auprès de Wazo pour recevoir des appels. Sinon il affiche « Pas de service ».'],
+    ['☁️', 'La ligne opérateur (le trunk)', 'Relie Wazo au réseau téléphonique public. Coupée : appels internes OK, extérieurs KO.'],
+    ['🔍', 'Suivre le chemin', 'Câble, écran du téléphone, appel interne, appel externe, état du trunk : dans cet ordre.'],
   ],
   paths: () => [
     { goal: 'Voir l’état du téléphone', clic: ['touche « Menu » (sous l’écran)', 'État', 'OK'], raccourci: 'pas de raccourci : on lit son écran' },

@@ -36,12 +36,12 @@ export default mission({
     wazo: { l1: WAZO, l2: st.reg ? `${v.u.ext} enregistré ✓` : `${v.u.ext} absent`, state: 'ok' },
     trunk: 'ok', ext: { name: 'Extérieur', l1: '', state: 'neutral' }, flow: st.called ? 'internal' : null,
   }),
-  kid: () => 'Le téléphone a perdu sa clé. Il faut lui redonner : l’adresse du standard (le serveur), son nom d’utilisateur et son mot de passe. On les tape dans sa page web, comme pour une box.',
+  kid: () => 'Pour s’enregistrer, un téléphone a besoin de trois informations : l’adresse du serveur, un identifiant et un mot de passe. D’habitude, il les reçoit tout seul. Ici, on les tape à la main dans sa page web. Une lettre fausse, et il affiche « Pas de service ».',
   compare: () => [
-    ['🔑', 'Les identifiants SIP', 'Le badge d’entrée du téléphone : un identifiant et un mot de passe. Wazo les a créés ; on les recopie dans le téléphone.'],
-    ['🏢', 'Le serveur SIP', 'L’adresse du bâtiment où se trouve le standard : ici, le serveur Wazo.'],
-    ['✅', 'L’enregistrement', 'Le téléphone badge à l’entrée : si le badge est bon, le standard note « le 2xx est là ». Sinon, « Pas de service ».'],
-    ['🌐', 'La page web du téléphone', 'Son tableau de bord : on tape son adresse IP dans le navigateur, comme pour l’imprimante.'],
+    ['🔑', 'Les identifiants SIP', 'Créés par Wazo : fiche de l’utilisateur › Lignes. À recopier exactement.'],
+    ['🗄️', 'Le serveur SIP', 'L’adresse du serveur Wazo.'],
+    ['✅', 'L’enregistrement', 'Le téléphone se présente au serveur. Accepté : il peut appeler et recevoir.'],
+    ['🌐', 'La page web du téléphone', 'On tape son adresse IP dans le navigateur. L’IP est dans Menu › État.'],
   ],
   paths: () => [
     { goal: 'Lire l’adresse IP du téléphone', clic: ['touche « Menu »', 'État', 'OK'], raccourci: 'pas de raccourci : on lit son écran' },

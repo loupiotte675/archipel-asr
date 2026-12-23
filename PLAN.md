@@ -49,7 +49,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - [x] Windows & GPO
 - [x] Support
 - [x] Imprimantes
-- [ ] Téléphonie
+- [x] Téléphonie
 - [ ] Microsoft 365
 - [ ] Postes
 - [ ] PowerShell

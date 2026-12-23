@@ -36,12 +36,12 @@ export default mission({
     wazo: { l1: st.groupOk ? `groupe ${st.groupOk.ext} ✓` : 'pas de groupe', l2: st.incallOk ? 'n° principal → groupe ✓' : 'n° principal → ?', state: st.incallOk ? 'ok' : 'bad' },
     trunk: 'ok', ext: { name: 'Un client', l1: 'n° principal', state: st.tested ? 'ok' : 'neutral' }, flow: st.incallOk ? 'incoming' : null,
   }),
-  kid: () => 'Le client appelle UN numéro. Wazo regarde où l’envoyer (l’appel entrant), fait sonner tous les postes de l’accueil (le groupe), et si personne ne décroche, le répondeur prend le message (la messagerie).',
+  kid: () => 'Un client compose un seul numéro public. Wazo l’envoie vers un groupe, qui fait sonner tous les postes de l’accueil. Si personne ne répond, la messagerie enregistre un message. S’il manque la dernière étape, le client entend sonner dans le vide.',
   compare: () => [
-    ['📲', 'Le numéro public (SDA)', 'L’adresse de la boutique écrite sur la vitrine : c’est celle que les clients connaissent.'],
-    ['🚦', 'L’appel entrant', 'Le panneau à l’entrée qui dit « Clients : par ici, vers l’accueil ».'],
-    ['🔔', 'Le groupe d’appel', 'La sonnette qui sonne dans tout l’accueil en même temps : le premier libre répond.'],
-    ['📼', 'La messagerie', 'Le cahier à l’entrée : si personne n’est là, le client laisse un mot.'],
+    ['📲', 'Le numéro public (SDA)', 'SDA = sélection directe à l’arrivée : un numéro à 10 chiffres joignable de l’extérieur.'],
+    ['➡️', 'L’appel entrant', 'La règle de Wazo qui dit où envoyer ce numéro.'],
+    ['🔔', 'Le groupe d’appel', 'Un numéro interne qui fait sonner plusieurs postes.'],
+    ['📼', 'La messagerie', 'Le répondeur, quand personne ne décroche.'],
   ],
   paths: () => [PATH_WAZO],
   notes: () => [
@@ -163,7 +163,7 @@ export default mission({
       after: 4,
       q: () => 'Un client appelle le numéro principal. Dans quel ordre Wazo travaille-t-il ?',
       options: () => [
-        { t: 'Appel entrant → groupe (tous sonnent) → messagerie si personne ne décroche', ok: true, f: 'Exactement : le panneau d’entrée, la sonnette de l’accueil, puis le cahier pour laisser un mot.' },
+        { t: 'Appel entrant → groupe (tous sonnent) → messagerie si personne ne décroche', ok: true, f: 'Exactement : l’appel entrant, le groupe de l’accueil, puis la messagerie.' },
         { t: 'Messagerie → groupe → appel entrant', f: 'Non : on n’envoie pas le client sur le répondeur avant d’avoir fait sonner les postes !' },
         { t: 'Il sonne au hasard dans l’entreprise', f: 'Non : c’est l’appel entrant qui décide où va le numéro.' },
       ],
