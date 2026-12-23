@@ -56,7 +56,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - [x] Sécurité
 - [x] Supervision
 - [x] Linux
-- [ ] Sauvegarde
+- [x] Sauvegarde
 - [ ] Virtualisation
 - [ ] Windows Server
 

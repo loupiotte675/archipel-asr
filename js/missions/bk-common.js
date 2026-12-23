@@ -76,9 +76,10 @@ export function m365Of(ppl) {
 export function shareFs(o = {}) {
   const files = [
     { path: 'Compta\\Factures 2026.xlsx', mod: '22/12/2026 10:12', size: '2,1 Mo' }, { path: 'Compta\\Bilan 2025.pdf', mod: '15/12/2026 09:40', size: '4,8 Mo' }, { path: 'Compta\\Notes de frais\\Décembre.xlsx', mod: '21/12/2026 16:05', size: '64 Ko' },
-    { path: 'RH\\Planning congés.xlsx', mod: '22/12/2026 09:02', size: '120 Ko' }, { path: 'RH\\Modèles\\Contrat type.docx', mod: '02/12/2026 11:30', size: '75 Ko' },
+    { path: 'RH\\Planning congés.xlsx', mod: '22/12/2026 09:02', size: '120 Ko' }, { path: 'RH\\Modèles\\Contrat type.docx', mod: '02/12/2026 11:30', size: '75 Ko' }, { path: 'RH\\Modèles\\Avenant type.docx', mod: '02/12/2026 11:42', size: '68 Ko' },
     { path: 'Commercial\\Tarifs 2027.xlsx', mod: '22/12/2026 11:48', size: '210 Ko' }, { path: 'Commercial\\Devis\\Devis 1042.pdf', mod: '20/12/2026 14:22', size: '160 Ko' }, { path: 'Commercial\\Devis\\Devis 1043.pdf', mod: '21/12/2026 10:10', born: '21/12/2026 10:10', size: '158 Ko' },
-    { path: 'Direction\\Plan stratégique.docx', mod: '19/12/2026 18:20', size: '890 Ko' },
+    { path: 'Direction\\Plan stratégique.docx', mod: '19/12/2026 18:20', size: '890 Ko' }, { path: 'Direction\\Organigramme.pdf', mod: '10/12/2026 15:05', size: '240 Ko' },
+    // Deux fichiers par dossier : quand une mission en efface un, le dossier reste visible.
   ];
   const key = (s) => { const [d, m, y, hh, mm] = s.match(/\d+/g).map(Number); return ((y * 100 + m) * 100 + d) * 10000 + hh * 100 + mm; };
   const before = (date) => { const [d, m, y] = date.match(/\d+/g).map(Number); return `${String(d - 1).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y} 17:45`; };
