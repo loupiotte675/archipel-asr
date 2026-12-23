@@ -58,7 +58,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - [x] Linux
 - [x] Sauvegarde
 - [x] Virtualisation
-- [ ] Windows Server
+- [x] Windows Server
 
 ## Accueil, révisions et sauvegarde (2026-12-23, v29)
 - **Continuer** : gros bouton à l'accueil. D'abord la mission quittée au milieu, sinon la suite de la dernière île jouée, sinon l'ordre conseillé.

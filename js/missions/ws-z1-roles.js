@@ -14,14 +14,17 @@ const dhcp = wmission({
   ticket: (v) => tk(v, CAT, 'Installer le DHCP', 'On retire le DHCP de la box : c’est SRV-DC01 qui va distribuer les adresses. Installe le rôle Serveur DHCP, AVEC ses outils de gestion.', 'Installer un rôle.', 'Le rôle DHCP est installé.'),
   intro: () => '🧭 Pour ajouter un rôle : Gestionnaire de serveur › Gérer › Ajouter des rôles et des fonctionnalités › Suivant jusqu’à « Rôles de serveurs », cocher, puis Installer. Garde « Inclure les outils de gestion » coché : sinon la console n’apparaît pas dans Outils. En PowerShell : Install-WindowsFeature DHCP -IncludeManagementTools.',
   schema: () => flow([['🧰', 'Gérer', 'Ajouter des rôles'], ['☑️', 'Serveur DHCP', '+ outils'], ['✅', 'Installer', '']], -1),
-  kid: () => 'Installer une appli sur la tablette, avec son icône pour l’ouvrir.',
-  compare: () => [['📦', 'Le rôle', 'L’appli.'], ['🧰', 'Outils de gestion', 'L’icône pour l’ouvrir.']],
+  kid: () => 'Le DHCP est le service qui donne automatiquement une adresse IP aux appareils. Sur Windows Server, c’est un rôle à ajouter, avec ses outils de gestion. Une fois installé, il ne distribue encore rien : il faut l’autoriser, puis créer une plage d’adresses.',
+  compare: () => [
+    ['📦', 'Le rôle', 'Serveur DHCP.'],
+    ['🧰', 'Outils de gestion', 'La console DHCP et ses commandes PowerShell.'],
+  ],
   paths: () => paths('roles', ['Suivant › … › Rôles de serveurs', '☑ Serveur DHCP', 'Installer'], ['Install-WindowsFeature DHCP -IncludeManagementTools']),
   notes: () => ['Après l’installation, le Gestionnaire de serveur demande souvent une « configuration post-déploiement » (créer les groupes de sécurité DHCP).'],
   sim(v, S) { const { E, W } = wsWorld(v); return wsSim(S, E, W, ['dhcp']); },
   objectives: [openTool('roles'), roleAdd('Installe le rôle Serveur DHCP avec les outils.', ['Rôles de serveurs › ☑ Serveur DHCP › outils cochés › Installer.', 'Install-WindowsFeature DHCP -IncludeManagementTools'], 'dhcp', (e) => e.tools, 'Les outils de gestion doivent être inclus.')],
   lesson: () => ['Gérer › Ajouter des rôles.', 'Toujours les outils de gestion.', 'Install-WindowsFeature … -IncludeManagementTools.'],
-  flemme: () => 'L’appli et son icône.',
+  flemme: () => 'Install-WindowsFeature DHCP -IncludeManagementTools',
 });
 
 // ========== 2. Une fonctionnalité ==========
@@ -32,14 +35,16 @@ const feature = wmission({
   ticket: (v) => tk(v, CAT, 'Préparer la sauvegarde', 'On va sauvegarder SRV-DC01 avec l’outil de Windows. Ajoute la fonctionnalité « Sauvegarde Windows Server ».', 'Installer une fonctionnalité.', 'La fonctionnalité est installée.'),
   intro: () => '🧭 Même assistant que pour les rôles : une fonctionnalité aide le serveur lui-même. Ici : Sauvegarde Windows Server. En PowerShell, son nom est Windows-Server-Backup : Install-WindowsFeature Windows-Server-Backup. Get-WindowsFeature *Backup* retrouve le nom exact.',
   schema: () => flow([['🧰', 'Assistant', 'rôles et fonctionnalités'], ['💾', 'Sauvegarde Windows Server', ''], ['✅', 'Installer', '']], -1),
-  kid: () => 'Le cuisinier s’achète un nouveau couteau : ça ne nourrit personne, mais ça l’aide à travailler.',
-  compare: () => [['🔪', 'Fonctionnalité', 'Le couteau du cuisinier.']],
+  kid: () => 'Une fonctionnalité s’installe comme un rôle, avec le même assistant, à l’étape suivante. Exemple : Sauvegarde Windows Server. Si on la cherche dans la liste des rôles, on ne la trouve pas. La plupart ne demandent pas de redémarrage.',
+  compare: () => [
+    ['🔧', 'Fonctionnalité', 'Assistant › page « Fonctionnalités », après celle des rôles.'],
+  ],
   paths: () => paths('roles', ['Suivant › … ', '☑ Sauvegarde Windows Server', 'Installer'], ['Get-WindowsFeature *Backup*', 'Install-WindowsFeature Windows-Server-Backup']),
   notes: () => ['Le nom PowerShell (Windows-Server-Backup) n’est pas le nom affiché : Get-WindowsFeature montre les deux.'],
   sim(v, S) { const { E, W } = wsWorld(v); return wsSim(S, E, W, []); },
   objectives: [openTool('roles'), roleAdd('Installe la Sauvegarde Windows Server.', ['☑ Sauvegarde Windows Server › Installer.', 'Install-WindowsFeature Windows-Server-Backup'], 'wsb', () => true, 'Get-WindowsFeature *Backup* donne le nom.')],
   lesson: () => ['Fonctionnalité = même assistant.', 'Get-WindowsFeature donne le vrai nom.'],
-  flemme: () => 'Le couteau.',
+  flemme: () => 'Install-WindowsFeature nom',
 });
 
 // ========== 3. L'inventaire ==========
@@ -52,14 +57,17 @@ const list = wmission({
   ticket: (v) => tk(v, CAT, 'Ce que fait SRV-DC01', 'Pour la documentation : combien de rôles sont installés sur SRV-DC01 parmi AD DS, DHCP, DNS, Serveur de fichiers, Impression, IIS et WSUS ? Et le serveur Web IIS est-il installé ?', 'Lister les rôles installés.', 'La documentation est à jour.'),
   intro: () => '🧭 L’assistant (Gérer › Ajouter des rôles) affiche « (Installé) » à côté des rôles présents. Plus rapide : Get-WindowsFeature | Where-Object Installed — seulement ce qui est installé.',
   schema: () => flow([['📋', 'Get-WindowsFeature', 'tout'], ['🥅', 'Where-Object Installed', 'filtre'], ['🧮', 'Compter', '']], -1),
-  kid: () => 'Faire l’inventaire de sa trousse avant la rentrée.',
-  compare: () => [['📋', 'Get-WindowsFeature', 'Vider la trousse sur la table.'], ['🥅', 'Where-Object Installed', 'Ne garder que ce qui y est.']],
+  kid: () => 'Avant de modifier un serveur, on regarde ce qui y est déjà installé. Get-WindowsFeature liste tous les rôles et fonctionnalités, installés ou non. Un filtre ne garde que ceux qui sont présents. On découvre parfois un rôle oublié, qui n’est plus surveillé par personne.',
+  compare: () => [
+    ['📋', 'Get-WindowsFeature', '[X] = installé, [ ] = disponible.'],
+    ['🔎', 'Where-Object Installed', 'Ne garde que ce qui est installé.'],
+  ],
   paths: () => paths('roles', ['Suivant › … › Rôles de serveurs', 'Compter les « (Installé) »'], ['Get-WindowsFeature | Where-Object Installed']),
   notes: () => ['Un serveur qui fait tout est fragile : s’il tombe, tout tombe. On répartit les rôles.'],
   sim(v, S) { const { E, W } = wsWorld(v, { roles: v.roles }); W.dhcp.installed = v.roles.includes('dhcp'); const n = v.roles.filter((r) => ALL.includes(r)).length; return wsSim(S, E, W, [], [{ id: 'q', kind: 'ask', title: '📋 L’inventaire', questions: [{ q: 'Nombre de rôles installés (parmi les 7) :', a: [String(n)], ph: 'nombre', why: String(n) }, { q: 'IIS installé ? (oui / non)', a: [v.roles.includes('iis') ? 'oui' : 'non'], ph: 'oui ou non', why: v.roles.includes('iis') ? 'oui' : 'non' }] }]); },
   objectives: [openTool('roles'), look('Affiche les rôles installés.', ['Suivant › Suivant › Suivant › Rôles de serveurs.', 'Get-WindowsFeature | Where-Object Installed'], 'smgr-manage', 'get-windowsfeature'), exObj('q', 'Réponds.', (v) => `${v.roles.filter((r) => ALL.includes(r)).length} · IIS ${v.roles.includes('iis') ? 'oui' : 'non'}`)],
   lesson: () => ['« (Installé) » dans l’assistant.', 'Get-WindowsFeature | Where-Object Installed.'],
-  flemme: () => 'La trousse.',
+  flemme: () => 'Get-WindowsFeature + Where-Object Installed.',
 });
 
 // ========== 4. Les outils oubliés ==========
@@ -70,14 +78,17 @@ const tools = wmission({
   ticket: (v) => tk(v, CAT, 'Pas de console DNS', 'Un collègue a installé le rôle DNS sur SRV-DC01, mais SANS les outils de gestion : la console n’est pas utilisable. Réinstalle le rôle DNS avec ses outils.', 'Ajouter les outils de gestion.', 'La console DNS est là.'),
   intro: () => '🧭 Rôle installé sans outils = le service tourne, mais pas de console pour le gérer. On relance l’assistant (le rôle n’apparaît pas comme installé tant que les outils manquent), ou Install-WindowsFeature DNS -IncludeManagementTools : PowerShell ajoute ce qui manque.',
   schema: () => flow([['⚙️', 'Rôle DNS', 'tourne'], ['❌', 'Pas d’outils', 'pas de console'], ['🧰', '-IncludeManagementTools', 'console']], 1),
-  kid: () => 'Une télé sans télécommande : elle marche, mais impossible de changer de chaîne.',
-  compare: () => [['📺', 'Le rôle', 'La télé.'], ['🎮', 'Les outils', 'La télécommande.']],
+  kid: () => 'Un rôle peut marcher sans sa console. C’est le cas si on l’a installé en PowerShell sans l’option -IncludeManagementTools. Le service tourne, mais il n’y a rien dans le menu Outils. On ajoute alors seulement les outils de gestion (RSAT).',
+  compare: () => [
+    ['📦', 'Le rôle', 'Le service : il tourne déjà.'],
+    ['🧰', 'Les outils', 'La console : à ajouter à part.'],
+  ],
   paths: () => paths('roles', ['Rôles de serveurs', '☑ Serveur DNS', 'outils cochés', 'Installer'], ['Install-WindowsFeature DNS -IncludeManagementTools']),
   notes: () => ['Les mêmes outils existent pour Windows 10/11 : les RSAT (Outils d’administration de serveur distant).'],
   sim(v, S) { const { E, W } = wsWorld(v); W.noTools = new Set(['dns']); return wsSim(S, E, W, []); },
   objectives: [openTool('roles'), roleAdd('Réinstalle le rôle DNS avec les outils.', ['☑ Serveur DNS › Inclure les outils › Installer.', 'Install-WindowsFeature DNS -IncludeManagementTools'], 'dns', (e) => e.tools, 'Cette fois, avec les outils de gestion.')],
   lesson: () => ['Sans outils = pas de console.', '-IncludeManagementTools.'],
-  flemme: () => 'La télécommande.',
+  flemme: () => 'Console absente : ajouter les outils RSAT.',
 });
 
 // ========== 5. Avec redémarrage ==========
@@ -88,14 +99,16 @@ const print = wmission({
   ticket: (v) => tk(v, CAT, 'Serveur d’impression', 'Ce soir (personne au bureau), installe le rôle « Services d’impression » sur le serveur, avec redémarrage automatique si besoin : je ne veux pas revenir pour redémarrer.', 'Installer avec redémarrage automatique.', 'Le rôle est installé.'),
   intro: () => '🧭 Certains rôles demandent un redémarrage. Dans l’assistant, la case « Redémarrer automatiquement le serveur de destination, si nécessaire » le fait toute seule. En PowerShell : Install-WindowsFeature Print-Services -IncludeManagementTools -Restart. À faire en dehors des heures de travail !',
   schema: () => flow([['🌙', 'Le soir', 'personne'], ['📦', 'Installer', '+ redémarrage auto'], ['🔄', 'Redémarre seul', '']], -1),
-  kid: () => 'Lancer le lave-vaisselle le soir avec le programme qui s’arrête tout seul.',
-  compare: () => [['🔄', '-Restart', 'L’arrêt automatique.']],
+  kid: () => 'Certaines installations demandent un redémarrage. Sur un serveur utilisé, on les fait le soir. L’option -Restart redémarre tout seul si c’est nécessaire. On prévient avant, et on vérifie le lendemain matin que tout est revenu.',
+  compare: () => [
+    ['🔄', '-Restart', 'Redémarre automatiquement, seulement si l’installation le demande.'],
+  ],
   paths: () => paths('roles', ['☑ Services d’impression', '☑ Redémarrer automatiquement', 'Installer'], ['Install-WindowsFeature Print-Services -IncludeManagementTools -Restart']),
   notes: () => ['Un redémarrage de contrôleur de domaine en journée coupe les connexions : toujours prévenir, ou attendre le soir.'],
   sim(v, S) { const { E, W } = wsWorld(v, { host: 'SRV-IMP02', roles: ['fs'], w: { ip: '192.168.10.19' } }); return wsSim(S, E, W, []); },
   objectives: [openTool('roles'), roleAdd('Installe les Services d’impression avec redémarrage automatique.', ['☑ Services d’impression › ☑ Redémarrer automatiquement › Installer.', 'Install-WindowsFeature Print-Services -IncludeManagementTools -Restart'], 'print', (e) => e.restart, 'Une case (ou un paramètre) demande le redémarrage automatique.')],
   lesson: () => ['Certains rôles redémarrent.', 'Case « Redémarrer automatiquement » / -Restart.', 'Le soir.'],
-  flemme: () => 'Le lave-vaisselle du soir.',
+  flemme: () => 'Install-WindowsFeature … -Restart, le soir.',
 });
 
 // ========== 6. 👑 Le serveur d'agence ==========
@@ -106,14 +119,18 @@ const boss = wmission({
   ticket: (v) => tk(v, CAT, 'Agence de Grenoble', 'Le serveur SRV-GRE01 part demain à l’agence. Il doit avoir : le rôle DHCP et le rôle DNS (avec les outils de gestion), et la fonctionnalité Sauvegarde Windows Server.', 'Trois installations.', 'Le serveur peut partir.'),
   intro: () => '👑 Trois installations : DHCP et DNS (rôles, avec outils), Sauvegarde Windows Server (fonctionnalité). À la souris, l’assistant une fois par élément. En PowerShell, une seule ligne suffit : Install-WindowsFeature DHCP, DNS, Windows-Server-Backup -IncludeManagementTools.',
   schema: () => flow([['📦', 'DHCP', 'rôle'], ['📦', 'DNS', 'rôle'], ['💾', 'Sauvegarde', 'fonctionnalité']], -1),
-  kid: () => 'Préparer le cartable du nouveau : trousse, cahier, et la calculatrice.',
-  compare: () => [['🎒', 'Le serveur', 'Le cartable.'], ['📦', 'Rôles', 'Les cahiers pour les autres.'], ['🧮', 'Fonctionnalité', 'La calculatrice.']],
+  kid: () => 'Préparer un serveur d’agence, c’est lire la liste demandée, séparer rôles et fonctionnalités, tout installer avec les outils, puis vérifier. Un élément oublié se remarque quand l’agence ouvre. On vérifie donc avec Get-WindowsFeature avant de partir.',
+  compare: () => [
+    ['🖥️', 'Le serveur', 'Celui de l’agence, encore vide.'],
+    ['📦', 'Rôles', 'Les services rendus aux PC de l’agence.'],
+    ['🔧', 'Fonctionnalité', 'L’outil utile au serveur lui-même.'],
+  ],
   paths: () => paths('roles', ['☑ Serveur DHCP', '☑ Serveur DNS', '☑ Sauvegarde Windows Server', 'Installer'], ['Install-WindowsFeature DHCP, DNS, Windows-Server-Backup -IncludeManagementTools']),
   notes: () => ['Pour plusieurs noms en PowerShell : sépare-les par des virgules.'],
   sim(v, S) { const { E, W } = wsWorld(v, { host: 'SRV-GRE01', roles: ['fs'], w: { ip: '192.168.30.10' } }); return wsSim(S, E, W, [], [{ id: 'sort', kind: 'sort', title: '🎒 Rôle ou fonctionnalité ?', cats: [{ id: 'r', label: '📦 Rôle' }, { id: 'f', label: '🧮 Fonctionnalité' }], items: [{ t: 'Serveur DHCP', cat: 'r', why: 'Pour les PC de l’agence.' }, { t: 'Serveur DNS', cat: 'r', why: 'Pour les PC de l’agence.' }, { t: 'Sauvegarde Windows Server', cat: 'f', why: 'Pour le serveur lui-même.' }] }]); },
   objectives: [exObj('sort', 'Range les trois.', 'DHCP et DNS = rôles.'), openTool('roles'), roleAdd('Installe le DHCP (avec outils).', ['☑ Serveur DHCP › Installer.', 'Install-WindowsFeature DHCP … -IncludeManagementTools'], 'dhcp', (e) => e.tools), roleAdd('Installe le DNS (avec outils).', ['☑ Serveur DNS › Installer.', 'Install-WindowsFeature DNS … -IncludeManagementTools'], 'dns', (e) => e.tools), roleAdd('Installe la Sauvegarde Windows Server.', ['☑ Sauvegarde Windows Server › Installer.', 'Install-WindowsFeature Windows-Server-Backup'], 'wsb')],
   lesson: () => ['Plusieurs noms : virgules.', 'Toujours les outils.'],
-  flemme: () => 'Le cartable.',
+  flemme: () => 'Installer, puis vérifier la liste.',
 });
 
 export const WS_Z1 = [dhcp, feature, list, tools, print, boss];
