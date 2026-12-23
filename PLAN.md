@@ -53,7 +53,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - [x] Microsoft 365
 - [x] Postes
 - [x] PowerShell
-- [ ] Sécurité
+- [x] Sécurité
 - [ ] Supervision
 - [ ] Linux
 - [ ] Sauvegarde
