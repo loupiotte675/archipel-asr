@@ -34,8 +34,11 @@ const cinq = mission({
   ticket: (v) => ({ from: `${v.u.full} (au téléphone)`, service: v.u.service, host: v.u.host, category: 'Appel entrant', subject: '« Mon ordinateur fait n’importe quoi »', message: '« Bonjour… mon ordinateur fait n’importe quoi, je n’arrive plus à travailler. »', short: 'Poser les 5 questions de base, puis vérifier la piste dans NinjaOne.', solved: 'Tu as trouvé la piste en posant les bonnes questions.' }),
   intro: () => '🧭 « Il fait n’importe quoi » ne dit rien. Avant de toucher à quoi que ce soit, 5 questions : QUOI exactement ? DEPUIS QUAND ? QUI d’autre ? Qu’est-ce qui a CHANGÉ ? Quel MESSAGE ?',
   schema: (v, st) => flow([['❓', 'Quoi ?', ''], ['🕐', 'Depuis quand ?', ''], ['👥', 'Qui d’autre ?', ''], ['🔄', 'Qu’est-ce qui a changé ?', ''], ['💬', 'Quel message ?', '']], (st.asked?.size || 0) - 1),
-  kid: () => 'Chez le médecin, tu ne dis pas juste « j’ai mal ». Il demande : où ? depuis quand ? quelqu’un d’autre est malade chez toi ? tu as mangé quelque chose de nouveau ? Ensuite seulement, il donne le médicament.',
-  compare: () => [['🩺', 'Les 5 questions', 'Le médecin avant l’ordonnance : où, depuis quand, qui d’autre, quoi de nouveau, quels symptômes.'], ['🔄', '« Qu’est-ce qui a changé ? »', 'La question magique : la panne vient souvent d’un changement récent.']],
+  kid: () => 'Avant de toucher au PC, on pose cinq questions : quoi, depuis quand, qui d’autre, qu’est-ce qui a changé, quel message. Les réponses éliminent la plupart des causes. Réparer sans questions, c’est souvent réparer autre chose.',
+  compare: () => [
+    ['❓', 'Les 5 questions', 'Quoi · depuis quand · qui d’autre · qu’est-ce qui a changé · quel message.'],
+    ['🔄', '« Qu’est-ce qui a changé ? »', 'La plus utile : une panne suit souvent un changement récent (mot de passe, mise à jour, déménagement).'],
+  ],
   paths: () => [PATH_CALL, PATH_NJ, PATH_DEV],
   notes: () => ['Les 5 questions : quoi, depuis quand, qui d’autre, qu’est-ce qui a changé, quel message exact.', 'Jamais de question qui accuse (« Vous avez fait une bêtise ? »).'],
   memo: () => 'Quoi ? · Depuis quand ? · Qui d’autre ? · Qu’est-ce qui a changé ? · Quel message ?',
@@ -80,8 +83,12 @@ const ouvertes = mission({
   ticket: (v) => ({ from: `${v.u.full} (au téléphone)`, service: v.u.service, host: v.u.host, category: 'Appel entrant', subject: '« Internet ne marche pas »', message: '« Allô ? Internet ne marche pas chez moi ! »', short: 'Questions ouvertes pour comprendre, fermées pour vérifier, puis reformuler.', solved: 'Tu as compris le vrai problème et tu l’as reformulé.' }),
   intro: () => '🧭 Question OUVERTE : la personne raconte (« Que se passe-t-il ? »). Question FERMÉE : oui ou non (« C’est seulement ce site ? »). D’abord ouvrir, ensuite fermer pour vérifier. Puis REFORMULER.',
   schema: (v, st) => flow([['🔓', 'Ouvertes', 'elle raconte'], ['🔒', 'Fermées', 'on vérifie'], ['🔁', 'Reformuler', '« Si je comprends bien… »']], (st.nOpen >= 2 ? 0 : -1) + (st.nClosed >= 2 ? 1 : 0) + (st.ref ? 1 : 0)),
-  kid: () => 'Une porte ouverte : la personne entre et raconte tout. Une porte fermée : elle répond juste oui ou non. Pour faire connaissance, on ouvre ; pour vérifier un détail, on ferme.',
-  compare: () => [['🔓', 'Question ouverte', '« Racontez-moi » : on récolte beaucoup d’infos.'], ['🔒', 'Question fermée', '« Oui ou non ? » : on vérifie un détail précis.'], ['🔁', 'Reformuler', '« Si je comprends bien… » : on vérifie qu’on a compris.']],
+  kid: () => 'Une question ouverte laisse la personne raconter. Une question fermée se répond par oui ou non et vérifie un détail. On commence par l’ouverte, on précise avec des fermées, puis on reformule. La reformulation évite de partir sur une fausse piste.',
+  compare: () => [
+    ['💬', 'Question ouverte', '« Racontez-moi ce qui se passe » : on récolte beaucoup d’infos.'],
+    ['☑️', 'Question fermée', '« Est-ce que le voyant est allumé ? » : on vérifie un point précis.'],
+    ['🔁', 'Reformuler', '« Si je comprends bien… » : on vérifie qu’on a compris.'],
+  ],
   paths: () => [PATH_CALL, PATH_NJ, PATH_DEV],
   notes: () => ['Ouvertes au début, fermées pour vérifier.', 'La reformulation rassure la personne : elle voit qu’on l’a écoutée.'],
   start: () => 'Décrocher →',
@@ -126,8 +133,11 @@ const message = mission({
   ticket: (v) => ({ from: `${v.u.full} (au téléphone)`, service: v.u.service, host: v.u.host, category: 'Appel entrant', subject: '« Un message bizarre »', message: '« Outlook m’affiche un message bizarre avec plein de chiffres, je ne sais pas quoi faire. »', short: 'Faire lire le message mot pour mot, puis le mettre dans le ticket.', solved: 'Le message exact est dans le ticket.' }),
   intro: () => '🧭 « Un message bizarre » ne sert à rien. Le message EXACT, mot pour mot, avec son code, permet de chercher la solution. On le fait lire, et on le recopie dans le ticket.',
   schema: (v, st) => flow([['💬', '« un message bizarre »', 'inutile'], ['🔍', 'Mot pour mot', v.code], ['🎫', 'Dans le ticket', st.ok ? 'noté' : '…']], st.ok ? 2 : st.read ? 1 : 0),
-  kid: () => 'Un voyant s’allume sur le tableau de bord de la voiture. Dire « un voyant orange » n’aide pas le garagiste. Le symbole exact, si : il sait tout de suite ce que c’est.',
-  compare: () => [['💡', 'Le message exact', 'Le symbole précis du voyant : le garagiste reconnaît la panne.'], ['🔢', 'Le code (0x…)', 'Le numéro de la pièce : on le tape dans un moteur de recherche.']],
+  kid: () => 'Un message d’erreur exact, avec son code, mène souvent droit à la solution. « Ça affiche une erreur » ne permet de rien chercher. On demande donc de lire le texte mot pour mot ou d’envoyer une capture d’écran, et on le recopie dans le ticket.',
+  compare: () => [
+    ['💬', 'Le message exact', 'Le texte affiché, recopié mot pour mot.'],
+    ['🔢', 'Le code (0x…)', 'Le numéro de l’erreur. On le cherche dans la documentation de l’éditeur.'],
+  ],
   paths: () => [PATH_NJ, PATH_TK],
   notes: () => ['« Pouvez-vous me lire le message, mot pour mot ? » ou « Pouvez-vous faire une capture d’écran ? »', 'Le code d’erreur va dans la description du ticket.'],
   start: () => 'Décrocher →',
@@ -166,8 +176,11 @@ const portee = mission({
   ticket: (v) => ({ from: `${v.u.full} (au téléphone)`, service: v.u.service, host: v.u.host, category: 'Appel entrant', subject: '« Mon lecteur S: a disparu »', message: '« Bonjour, je n’ai plus accès au lecteur S:, le dossier partagé du service. »', short: 'Savoir si c’est un seul PC ou tout le monde, puis regarder au bon endroit.', solved: 'Tu as cherché au bon endroit : le serveur.' }),
   intro: () => '🧭 La portée dit OÙ chercher. Une seule personne : son PC ou son compte. Tout un service ou tout le monde : le réseau ou le serveur.',
   schema: (v, st) => flow([['👤', 'Une personne', '→ son PC'], ['👥', 'Tout le service', '→ le serveur'], ['🗄️', 'SRV-FICHIERS', st.srv ? 'hors ligne !' : '?']], st.srv ? 2 : st.scope ? 1 : 0, st.srv ? 2 : -1),
-  kid: () => 'Si une seule maison de la rue n’a plus de lumière, c’est son compteur. Si toute la rue est dans le noir, c’est le poteau électrique.',
-  compare: () => [['🏠', 'Une seule personne', 'Une seule maison dans le noir : son PC, son compte.'], ['🏘️', 'Tout le monde', 'Toute la rue dans le noir : le serveur ou le réseau.']],
+  kid: () => 'Une des premières questions : « est-ce que vos collègues ont le même problème ? ». Si une seule personne est touchée, on cherche sur son PC ou son compte. Si tout le monde l’est, on cherche du côté du serveur ou du réseau, et la priorité monte.',
+  compare: () => [
+    ['👤', 'Une seule personne', 'Son PC, son câble ou son compte.'],
+    ['👥', 'Tout le monde', 'Le serveur, le réseau ou Internet.'],
+  ],
   paths: () => [PATH_NJ, PATH_DEV],
   notes: () => ['« Vos collègues ont-ils le même problème ? » : la question qui dit où chercher.', 'Si tout le monde est touché, l’impact est plus grand : la priorité monte.'],
   start: () => 'Décrocher →',
@@ -180,7 +193,7 @@ const portee = mission({
       { id: 'other', q: 'Internet et les e-mails marchent-ils ?', a: 'Oui, ça, ça marche.', note: 'Internet + e-mails OK', kind: 'closed' },
       { id: 'reboot', q: 'Redémarrez votre PC, je reste en ligne.', a: '(2 minutes plus tard) Toujours rien.', kind: 'closed', note: 'Redémarrage : rien' }] },
       (m) => { const s = m.devices.find((d) => d.id === 's1'); s.online = false; s.lastSeen = 'il y a 12 min'; });
-    const ex = exercises(S, [{ id: 'q', kind: 'choose', title: '🏘️ Où chercher ?', questions: [{ q: 'Tout le service a perdu S:. Où chercher en premier ?', options: [{ t: 'Le serveur de fichiers (SRV-FICHIERS)', ok: true, f: 'Oui : toute la rue dans le noir, c’est le poteau.' }, { t: 'Le PC de la personne', f: 'Non : tout le service est touché, pas un seul PC.' }, { t: 'Son mot de passe', f: 'Non : tout le monde a le même souci.' }] }] }]);
+    const ex = exercises(S, [{ id: 'q', kind: 'choose', title: '🏘️ Où chercher ?', questions: [{ q: 'Tout le service a perdu S:. Où chercher en premier ?', options: [{ t: 'Le serveur de fichiers (SRV-FICHIERS)', ok: true, f: 'Oui : si tout le monde est touché, la cause est commune, côté serveur ou réseau.' }, { t: 'Le PC de la personne', f: 'Non : tout le service est touché, pas un seul PC.' }, { t: 'Son mot de passe', f: 'Non : tout le monde a le même souci.' }] }] }]);
     return h('div', {}, x.el, ex.el);
   },
   react(e, v, st, S) {
@@ -207,8 +220,12 @@ const reproduire = mission({
   ticket: (v) => ({ from: `${v.u.full} (au téléphone)`, service: v.u.service, host: v.u.host, category: 'Appel entrant', subject: '« Un truc bizarre quand j’enregistre »', message: '« Quand j’enregistre mon document en PDF, il se passe un truc bizarre… je ne sais pas comment l’expliquer. »', short: 'Demander l’accord, puis voir l’écran avec NinjaOne Remote.', solved: 'Tu as vu le problème, avec l’accord de la personne.' }),
   intro: () => '🧭 Quand la personne n’arrive pas à expliquer, on regarde son écran. Mais d’abord, on demande son ACCORD : c’est son écran, il y a peut-être des choses privées.',
   schema: (v, st) => flow([['🙋', 'Accord', st.ok1 ? 'oui ✓' : '?'], ['🔎', 'Trouver le PC', ''], ['🖥️', 'Remote', 'on voit l’écran']], (st.ok1 ? 0 : -1) + (st.dev ? 1 : 0) + (st.rem ? 1 : 0)),
-  kid: () => 'Avant d’entrer dans la chambre de quelqu’un, on frappe et on attend « entrez ». Prendre la main sur un PC, c’est entrer dans son bureau.',
-  compare: () => [['🚪', 'Demander l’accord', 'Frapper à la porte et attendre « entrez ».'], ['🖥️', 'Remote', 'Entrer et regarder ensemble.'], ['🛠️', 'Outils', 'Travailler sans déranger : services, terminal… sans voir l’écran.']],
+  kid: () => 'Voir la panne à l’écran vaut mieux qu’une longue description. Avec Remote, on voit l’écran de la personne : il faut toujours son accord avant, car des données privées peuvent être ouvertes. Avec Outils, on travaille sur le PC sans voir l’écran.',
+  compare: () => [
+    ['🙋', 'Demander l’accord', 'On le demande à chaque fois, et on le note dans le ticket.'],
+    ['🖥️', 'Remote', 'On voit l’écran et on peut prendre la souris.'],
+    ['🛠️', 'Outils', 'Services, terminal, fichiers : sans voir l’écran ni gêner la personne.'],
+  ],
   paths: () => [PATH_NJ, PATH_DEV, { goal: 'Voir l’écran', clic: ['fiche du PC', 'bouton « 🖥 Remote »'], raccourci: ['fiche du PC', 'bouton « 🖥 Remote »'] }],
   notes: () => ['Toujours : « Vous êtes d’accord que je me connecte à votre écran ? »', 'Demande de fermer ce qui est privé (e-mails perso, banque) avant.'],
   start: () => 'Décrocher →',
@@ -245,7 +262,11 @@ const boss = mission({
   ticket: (v) => ({ from: `${v.u.full} (au téléphone, très énervé(e))`, service: v.u.service, host: v.u.host, category: 'Appel entrant', subject: '« PLUS RIEN NE MARCHE ! »', message: '« Plus RIEN ne marche ! J’ai une réunion dans 20 minutes, faites quelque chose ! »', short: 'Calmer, questionner, trouver la vraie panne, créer le ticket.', solved: 'Tu as trouvé la vraie panne derrière « plus rien ne marche ».' }),
   intro: () => '🧭 « Plus rien ne marche », c’est presque toujours UNE chose qui ne marche pas. Reste calme, pose les 5 questions, vérifie avec des questions fermées, et reformule.',
   schema: (v, st) => flow([['😡', '« Plus rien ! »', ''], ['❓', 'Questions', `${st.asked?.size || 0}`], ['🎯', 'La vraie panne', st.diag ? 'trouvée' : '?'], ['🎫', 'Ticket', st.ok ? '✓' : '']], st.ok ? 3 : st.diag ? 2 : st.asked?.size ? 1 : 0),
-  compare: () => [['🧯', 'Rester calme', 'La personne est stressée, pas contre toi.'], ['🎯', 'La vraie panne', 'Derrière « plus rien », souvent une seule chose.']],
+  kid: () => '« Plus rien ne marche » veut presque toujours dire qu’une seule chose est en panne. On garde son calme et on fait préciser, question après question. Souvent, un détail donne la réponse, comme un mot de passe changé la veille.',
+  compare: () => [
+    ['🙂', 'Rester calme', 'La personne est stressée, pas en colère contre toi.'],
+    ['🎯', 'La vraie panne', 'Derrière « plus rien », souvent une seule chose.'],
+  ],
   paths: () => [PATH_CALL, PATH_NJ, PATH_TK],
   notes: () => ['Quoi · depuis quand · qui d’autre · qu’est-ce qui a changé · quel message.', 'Un changement de mot de passe le matin = Outlook et Teams gardent souvent l’ancien.'],
   memo: () => 'Quoi ? · Depuis quand ? · Qui d’autre ? · Qu’est-ce qui a changé ? · Quel message ?',

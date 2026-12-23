@@ -46,13 +46,13 @@ export default mission({
     printer: { name: `${v.p.brand} ${v.p.model}`, l1: st.fixed ? st.newIp : st.seenIp ? `${v.pip} (DHCP)` : '? (lis son écran)', l2: st.fixed ? 'adresse fixe ✓' : 'adresse qui change', state: st.fixed ? 'ok' : 'bad', lcd: st.fixed ? 'Prêt' : 'Prêt' },
     cables: { pc: st.fixed ? 'ok' : 'bad' }, flow: !!st.fixed,
   }),
-  kid: () => 'Une imprimante, tout le monde doit la retrouver. Si elle change d’adresse, les PC frappent à la mauvaise porte.',
+  kid: () => 'Les PC envoient leurs documents à l’adresse IP de l’imprimante, c’est-à-dire son adresse sur le réseau. Si cette adresse change, plus rien ne s’imprime et l’imprimante paraît hors ligne. On lui donne donc une adresse fixe, dans une plage réservée aux imprimantes.',
   compare: () => [
-    ['📮', 'Le DHCP', 'Le facteur qui donne une adresse à chaque appareil qui arrive… parfois une autre après une coupure. Pour un PC, pas grave. Pour une imprimante que tout le monde cherche, si !'],
-    ['🏠', 'L’adresse IP fixe', 'Une maison qui ne déménage plus : les PC la retrouvent toujours au même endroit.'],
-    ['🔢', 'La plage .20 à .29', 'Une petite rue réservée aux imprimantes. Le facteur (le DHCP) n’y distribue jamais d’adresse.'],
-    ['🔔', 'ping avant de choisir', 'Sonner à la porte avant de s’installer : si quelqu’un répond, la maison est déjà prise.'],
-    ['🌐', 'La page web de l’imprimante', 'Son tableau de bord : tu tapes son adresse dans le navigateur, comme un site.'],
+    ['📮', 'Le DHCP', 'Le service qui donne une adresse automatiquement. Elle peut changer après une coupure : gênant pour une imprimante.'],
+    ['📌', 'L’adresse IP fixe', 'Réglée dans la page web de l’imprimante, en mode « Manuelle ». Elle ne change plus.'],
+    ['🔢', 'La plage .20 à .29', 'Les adresses réservées aux imprimantes. Le DHCP n’y touche pas.'],
+    ['📣', 'ping avant de choisir', 'Si l’adresse répond, elle est déjà prise. Sans réponse, elle est probablement libre : un appareil éteint ne répond pas non plus.'],
+    ['🌐', 'La page web de l’imprimante', 'On tape son adresse IP dans le navigateur pour la régler depuis son PC.'],
   ],
   paths: () => [
     { goal: 'Lire l’adresse de l’imprimante', clic: ['son panneau', '☰ Menu', 'Infos réseau', 'OK'], raccourci: 'pas de raccourci : on lit son écran' },
@@ -228,7 +228,7 @@ function fiche(v) {
 }
 // Ce qui ne va pas dans la configuration choisie (sans donner la réponse).
 function problem(c, v) {
-  if (!c.ip.startsWith(v.net + '.')) return `L’adresse ${c.ip} n’est pas dans la même « rue » que les PC (${v.net}.x) : plus personne ne pourrait la joindre. Rien n’a été changé.`;
+  if (!c.ip.startsWith(v.net + '.')) return `L’adresse ${c.ip} n’est pas dans le même réseau que les PC (${v.net}.x) : plus personne ne pourrait la joindre. Rien n’a été changé.`;
   if (!inRange(c.ip, v)) return `${c.ip} n’est pas dans la plage des imprimantes (.20 à .29). Rien n’a été changé.`;
   if (v.taken.includes(last(c.ip))) return `${c.ip} est déjà prise par une autre imprimante (elle répond au ping). Choisis une adresse libre. Rien n’a été changé.`;
   if (c.mask !== v.mask) return 'Le masque n’est pas le même que celui des PC. Regarde ipconfig /all. Rien n’a été changé.';

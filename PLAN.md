@@ -47,7 +47,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 ### Réécriture des explications : îles à cocher
 - [x] Réseau
 - [x] Windows & GPO
-- [ ] Support
+- [x] Support
 - [ ] Imprimantes
 - [ ] Téléphonie
 - [ ] Microsoft 365

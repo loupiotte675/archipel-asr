@@ -73,13 +73,13 @@ export default mission({
     printer: { name: `${v.p.brand} ${v.p.model}`, l1: st.seenIp ? v.pip : '? (lis son écran)', l2: 'adresse fixe', state: 'ok', lcd: 'Prêt' },
     cables: { pc: st.good ? 'ok' : 'off', srv: st.good ? 'ok' : 'off' }, flow: !!st.tested,
   }),
-  kid: () => 'Au lieu d’installer l’imprimante sur chaque PC, on l’installe UNE fois sur un serveur. Les PC envoient leurs documents au serveur, qui les passe à l’imprimante.',
+  kid: () => 'On installe l’imprimante une seule fois, sur un serveur d’impression. Les PC lui envoient leurs documents, et il les transmet à l’imprimante. Un changement de pilote ou de réglage se fait alors à un seul endroit.',
   compare: () => [
-    ['🏤', 'Le serveur d’impression', 'Le bureau de poste du quartier : tout le monde y dépose ses lettres, et c’est lui qui les apporte au bon endroit.'],
-    ['🗣️', 'Le pilote', 'Le traducteur : il transforme ton document dans la langue exacte que parle CE modèle d’imprimante. Mauvais traducteur = charabia sur la feuille.'],
-    ['🏷️', 'Le nom de l’imprimante', 'Le nom sur la boîte aux lettres : avec une règle commune (IMP-service-étage), tout le monde sait de quelle imprimante on parle.'],
-    ['🤝', 'Partager l’imprimante', 'Ouvrir la porte du bureau de poste au public : sans partage, personne d’autre que le serveur ne peut l’utiliser.'],
-    ['📄', 'La page de test', 'Sonner une fois pour vérifier que la sonnette marche avant de dire « c’est réparé ».'],
+    ['🗄️', 'Le serveur d’impression', 'Un serveur Windows qui gère toutes les imprimantes. Panne : s’il s’arrête, plus personne n’imprime par lui.'],
+    ['💿', 'Le pilote', 'Le logiciel qui convertit le document dans le langage de CE modèle. Mauvais pilote = symboles bizarres sur la feuille.'],
+    ['🏷️', 'Le nom de l’imprimante', 'Une règle commune, IMP-service-étage : tout le monde sait de laquelle on parle.'],
+    ['🤝', 'Partager l’imprimante', 'Sans partage, les PC ne la voient pas sur le serveur.'],
+    ['📄', 'La page de test', 'Prouve que toute la chaîne marche, avant de prévenir le service.'],
   ],
   paths: () => [
     { goal: 'Lire le modèle et l’adresse de l’imprimante', clic: ['son panneau', '☰ Menu', 'Infos réseau / Infos imprimante', 'OK'], raccourci: 'pas de raccourci : on lit son écran' },
@@ -180,7 +180,7 @@ export default mission({
       q: () => 'Pourquoi choisir le pilote du modèle EXACT ?',
       options: () => [
         { t: 'Parce que chaque modèle parle sa propre « langue » : un mauvais pilote donne du charabia ou des options manquantes', ok: true, f: 'Oui ! Le pilote traduit le document pour CE modèle : recto-verso, bacs, couleurs…' },
-        { t: 'Parce que le pilote donne l’adresse IP à l’imprimante', f: 'Non : l’adresse, c’est le réseau. Le pilote, c’est le « traducteur ».' },
+        { t: 'Parce que le pilote donne l’adresse IP à l’imprimante', f: 'Non : l’adresse, c’est le réseau. Le pilote convertit le document pour ce modèle d’imprimante.' },
         { t: 'Ça ne change rien, tous les pilotes marchent', f: 'Malheureusement non : avec le mauvais pilote, on imprime des pages de symboles bizarres.' },
       ],
     },
