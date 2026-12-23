@@ -706,6 +706,21 @@ Les deux chemins : **clic** = Edge › favori ★ NinjaOne / icône Explorateur 
 - **Zone 7 — Tester et préparer la reprise** : le test de restauration mensuel · tester l'image dans une VM · l'ordre de reprise (PRA) · le temps de restauration (cloud vs NAS) · le serveur mort (image sur lui-même) · 👑 l'incendie.
 - **Zone 8 — Face au rançongiciel** : la copie immuable · le NAS chiffré aussi · la dernière copie saine · restaurer le partage d'avant l'attaque · le PC chiffré · 👑 le lundi noir.
 
+## 14. Supervision — l'île de la tour de contrôle (✅ construite et testée, v28)
+9 zones · 54 missions (dont 9 boss) · environ 10 à 12 heures. 👑 = boss de la zone. Dernière île : le brouillard est entièrement levé.
+Outils (tout inventé) : **NinjaOne** avec son module **Supervision** (alertes, conditions, équipements réseau SNMP, disponibilité, rapports, notifications et astreinte, onglet Graphiques des appareils) et **UniFi Network** (Alarm Manager, System Log, SNMP, Syslog, latence Internet).
+Les deux chemins : **clic** = Edge › favori ★ · **raccourci** = ⊞ + R › https://rmm.entreprise.local / https://192.168.10.1.
+
+- **Zone 0 — Les bases** : savoir avant la panne · mesure, seuil, alerte · la disponibilité (99 %) · agent, ping ou SNMP · deux consoles · 👑 le premier matin.
+- **Zone 1 — Traiter une alerte** : prendre en charge · un service arrêté · le disque · de l'alerte au ticket · l'alerte qui revient · 👑 lundi, 8 heures.
+- **Zone 2 — Conditions et seuils** : disque · la durée (pics) · réparation automatique · serveur hors ligne · la gravité · 👑 tout est à régler.
+- **Zone 3 — Trop d'alertes** : la fatigue d'alerte · mode maintenance · sourdine · seuil en Go · PC éteints le soir · 👑 faire taire le bruit.
+- **Zone 4 — Le SNMP** : comprendre · imprimante v2c · lire les capteurs · onduleur v3 · activer côté UniFi · 👑 tout en v3.
+- **Zone 5 — Les alarmes UniFi** : Internet coupé · une borne · webhook Teams · latence · la borne tombée · 👑 le réseau sous alarme.
+- **Zone 6 — Les journaux** : lire une ligne · filtrer · chercher · syslog · la frise · 👑 qui a coupé quoi ?
+- **Zone 7 — Tableau de bord et rapports** : le tour du matin · la tendance · le contrat · programmer un rapport · expliquer sans jargon · 👑 la réunion de fin d'année.
+- **Zone 8 — L'astreinte** : le planning · les canaux de nuit · l'escalade · 3 h 12 · le compte rendu · 👑 la nuit du réveillon.
+
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
 6. ✅ **Windows Server** (construite v24) — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
@@ -716,7 +731,7 @@ Les deux chemins : **clic** = Edge › favori ★ NinjaOne / icône Explorateur 
 11. **Microsoft 365** — Z0 bases (tenant, licences, Entra) · utilisateurs et licences · mots de passe et MFA · Exchange (boîte partagée, alias, redirection) · Teams · SharePoint et OneDrive · groupes et accès conditionnel · Intune (bases) · sécurité de la messagerie.
 12. **Support utilisateur** — Z0 bases (ticket, priorité, SLA) · bien prendre un ticket · poser les bonnes questions · prioriser · aide à distance (NinjaOne) · escalader · documenter · clôturer et expliquer.
 13. ✅ **Sauvegarde** (NinjaOne, construite v27) — Z0 bases (règle 3-2-1) · complète, incrémentale, différentielle · sauvegarder un serveur · restaurer un fichier · sauvegarde Microsoft 365 · tester une restauration · plan de reprise · se protéger des rançongiciels.
-14. **Supervision** (NinjaOne, UniFi) — Z0 bases (alerte, seuil, disponibilité) · alertes NinjaOne · alertes UniFi · SNMP · journaux · seuils et faux positifs · tableau de bord · rapport et astreinte.
+14. ✅ **Supervision** (NinjaOne, UniFi, construite v28) — Z0 bases (alerte, seuil, disponibilité) · alertes NinjaOne · alertes UniFi · SNMP · journaux · seuils et faux positifs · tableau de bord · rapport et astreinte.
 
 ---
 
@@ -791,3 +806,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-22 : île Linux (l’île des pingouins) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (PuTTY ou ssh depuis l’invite de commandes, puis un vrai terminal Debian simulé : fichiers, droits, comptes, apt, systemctl, réseau, scripts, cron). Cache archipel-v25.
 - 2026-12-22 : île Sécurité (l’île des remparts) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (Sécurité Windows, pare-feu avancé, UniFi Policy Table / VPN / CyberSecure, WireGuard, Courrier, console SentinelOne). Cache archipel-v26.
 - 2026-12-22 : île Sauvegarde (l’île des coffres) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (NinjaOne : module Sauvegarde avec tableau de bord, plans, restauration de fichiers et d’images, Microsoft 365 ; Explorateur et Versions précédentes). Cache archipel-v27.
+- 2026-12-23 : île Supervision (l’île de la tour de contrôle) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (NinjaOne : module Supervision ; UniFi : alarmes, journal, SNMP, Syslog). Toutes les îles prévues sont construites. Cache archipel-v28.

@@ -1792,3 +1792,23 @@ button.s1-row:hover { background: #f6f2ff; }
   .fx-row > span:nth-child(3) { display: none; }
   .bk-opts { grid-template-columns: 1fr; }
 }
+
+/* ---------- Île Supervision ---------- */
+.mon-chart svg { width: 100%; max-width: 460px; height: auto; display: block; background: #fff; border: 1px solid #e3e7ee; border-radius: 8px; }
+.mon-graphs { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.mon-detail { display: grid; gap: 8px; }
+.mon-sev { justify-self: start; border-radius: 4px; padding: 1px 7px; font-size: 12px; font-weight: 600; background: #eef1f5; color: #3c4656; }
+.mon-sev.crit { background: #fbe0dd; color: #9c1c12; } .mon-sev.high { background: #ffe9cf; color: #8a4b00; } .mon-sev.mid { background: #fff6cf; color: #6b5700; }
+.nj-table.mon5 .nj-tr { grid-template-columns: 1.2fr 1.5fr 1fr .8fr 1fr; }
+.nj-table.mon3 .nj-tr { grid-template-columns: .7fr 1.2fr 1.2fr; }
+.mon-oc { display: grid; gap: 8px; } .mon-oc select { width: 100%; min-width: 0; }
+.bk-form [hidden], .uf-form [hidden] { display: none !important; }
+.uf-isp { grid-column: 1 / -1; }
+.uf-lk { border: 0; background: transparent; padding: 0; text-align: left; color: #006fff; font: inherit; cursor: pointer; }
+.uf-row.uf-lg { grid-template-columns: 92px 62px 1fr; align-items: start; overflow-wrap: anywhere; }
+.uf-more { display: block; margin-top: 4px; color: #4b5563; }
+.uf-row.uf-alm > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .nj-table.mon5 .nj-tr { grid-template-columns: 1fr 1fr; } .nj-table.mon5 .nj-tr.head { display: none; }
+  .uf-row.uf-lg { grid-template-columns: 84px 1fr; } .uf-row.uf-lg > :last-child { grid-column: 1 / -1; }
+}

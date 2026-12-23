@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v27';
+const CACHE = 'archipel-v28';
 const FILES = [
   './',
   'index.html',
@@ -100,6 +100,7 @@ const FILES = [
   'js/missions/sec-z6-exclusions.js',
   'js/missions/sec-z7-phishing.js',
   'js/missions/sec-z8-incident.js',
+  'js/missions/sup-common.js',
   'js/missions/support-common.js',
   'js/missions/support-z0-bases.js',
   'js/missions/support-z1-tickets.js',
@@ -110,6 +111,15 @@ const FILES = [
   'js/missions/support-z6-escalade.js',
   'js/missions/support-z7-documenter.js',
   'js/missions/support-z8-cloturer.js',
+  'js/missions/sup-z0-bases.js',
+  'js/missions/sup-z1-alertes.js',
+  'js/missions/sup-z2-conditions.js',
+  'js/missions/sup-z3-bruit.js',
+  'js/missions/sup-z4-snmp.js',
+  'js/missions/sup-z5-unifi.js',
+  'js/missions/sup-z6-journaux.js',
+  'js/missions/sup-z7-rapports.js',
+  'js/missions/sup-z8-astreinte.js',
   'js/missions/telephonie-appel.js',
   'js/missions/telephonie-common.js',
   'js/missions/telephonie-groupe.js',
@@ -178,6 +188,7 @@ const FILES = [
   'js/sim/m365.js',
   'js/sim/m365mail.js',
   'js/sim/m365sec.js',
+  'js/sim/monitor.js',
   'js/sim/netpc.js',
   'js/sim/ninja.js',
   'js/sim/oui.js',
@@ -191,6 +202,7 @@ const FILES = [
   'js/sim/shell.js',
   'js/sim/threecx.js',
   'js/sim/unifi.js',
+  'js/sim/unifimon.js',
   'js/sim/unifisec.js',
   'js/sim/wifi.js',
   'js/sim/win.js',
