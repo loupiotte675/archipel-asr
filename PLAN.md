@@ -48,7 +48,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - [x] Réseau
 - [x] Windows & GPO
 - [x] Support
-- [ ] Imprimantes
+- [x] Imprimantes
 - [ ] Téléphonie
 - [ ] Microsoft 365
 - [ ] Postes
