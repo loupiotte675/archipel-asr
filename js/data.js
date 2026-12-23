@@ -74,15 +74,42 @@ export const ISLANDS = [
     blurb: 'Protéger les postes et le réseau : Sécurité Windows et son pare-feu, le pare-feu et le VPN de la passerelle UniFi, l’EDR SentinelOne (alertes, isoler un poste, traiter une menace, exclusions), repérer l’hameçonnage, et réagir à un incident.',
     zones: ['Les bases', 'Le pare-feu Windows', 'Le pare-feu UniFi', 'Le VPN', 'SentinelOne : la console', 'Traiter une menace', 'Faux positifs et exclusions', 'L’hameçonnage', 'Réagir à un incident'],
   },
+  {
+    id: 'sauvegarde', label: 'Sauvegarde', nick: "l'île des coffres", order: 13, x: 0, z: -6.4, p: [0, -10.4], r: 1.7,
+    zero: true,
+    blurb: 'Ne jamais perdre une donnée : la règle 3-2-1, les sauvegardes NinjaOne (tableau de bord, plans, serveurs, restauration de fichiers et d’images), les versions précédentes du serveur de fichiers, Microsoft 365, tester et préparer la reprise, et se protéger des rançongiciels.',
+    zones: ['Les bases', 'Surveiller les sauvegardes', 'Créer un plan', 'Sauvegarder un serveur', 'Restaurer un fichier', 'Les versions précédentes', 'Microsoft 365', 'Tester et préparer la reprise', 'Face au rançongiciel'],
+  },
 ];
 
 // Îles dans le brouillard : pas encore construites (dans l’ordre de la formation, de la plus proche à la plus lointaine).
 export const MIST = [
-  { name: "Sauvegarde", x: 0, z: -6.4, p: [0, -10.4] },
   { name: "Supervision", x: 0, z: -11.4, p: [0, -16.4] },
 ];
 
 export const WORDS = {
+  sauvegarde: { t: 'Sauvegarde', d: 'Une copie des données rangée AILLEURS, qu’on peut remettre en place si l’original est perdu, effacé, abîmé ou chiffré par un virus.' },
+  regle321: { t: 'Règle 3-2-1', d: '3 copies des données, sur 2 supports différents, dont 1 hors du bureau (le cloud). Si le bureau brûle, il reste une copie.' },
+  synchro: { t: 'Synchronisation ≠ sauvegarde', d: 'OneDrive ou Dropbox recopient tout, tout de suite… y compris une suppression ou un fichier chiffré. Une sauvegarde garde aussi les versions d’avant.' },
+  complete: { t: 'Sauvegarde complète', d: 'On copie TOUT, à chaque fois. Simple à restaurer, mais longue et lourde.' },
+  incrementale: { t: 'Sauvegarde incrémentale', d: 'On copie seulement ce qui a changé depuis la DERNIÈRE sauvegarde (quelle qu’elle soit). Très rapide ; pour restaurer, il faut la complète + toute la chaîne.' },
+  differentielle: { t: 'Sauvegarde différentielle', d: 'On copie ce qui a changé depuis la dernière COMPLÈTE. Grossit chaque jour ; pour restaurer : la complète + la dernière différentielle.' },
+  rpo: { t: 'RPO', d: 'La quantité de travail qu’on accepte de perdre, en temps. Sauvegarde chaque nuit = jusqu’à 1 jour de travail perdu.' },
+  rto: { t: 'RTO', d: 'Le temps maximum pour que tout remarche après une panne. « Il faut que la compta retravaille dans 4 h. »' },
+  planbk: { t: 'Plan de sauvegarde', d: 'La recette d’une sauvegarde : quoi (dossiers ou image), où (cloud, NAS), quand (fréquence, heure), combien de temps on garde, et sur quels appareils.' },
+  retention: { t: 'Rétention', d: 'Combien de temps on garde les anciennes copies. 30 jours = on peut revenir jusqu’à un mois en arrière.' },
+  pointrestau: { t: 'Point de restauration', d: 'Une copie datée : « les fichiers tels qu’ils étaient le 21/12 à 12 h 30 ». On choisit la bonne date avant de restaurer.' },
+  nas: { t: 'NAS', d: 'Un boîtier de stockage branché sur le réseau du bureau (\\\\NAS01\\…). Rapide pour sauvegarder et restaurer, mais il est au bureau : il faut aussi une copie dans le cloud.' },
+  imagebk: { t: 'Sauvegarde image', d: 'La copie du disque entier : Windows, programmes, réglages et données. Permet de reconstruire une machine d’un coup (même sur un autre matériel ou une VM).' },
+  fenetre: { t: 'Fenêtre de sauvegarde', d: 'Le moment où la sauvegarde tourne sans gêner personne : la nuit pour un serveur, la pause de midi pour les PC (ils sont allumés).' },
+  restauration: { t: 'Restauration', d: 'Remettre des fichiers depuis une copie. À l’emplacement d’origine (en remplaçant ou en gardant les deux) ou dans un autre dossier pour comparer.' },
+  versionsprec: { t: 'Versions précédentes', d: 'Dans l’Explorateur : clic droit › Propriétés › Versions précédentes. L’utilisateur ou le technicien récupère un fichier du serveur tel qu’il était à 7 h ou à midi.' },
+  partagee: { t: 'Responsabilité partagée', d: 'Microsoft garantit que Microsoft 365 marche, mais pas tes données : une suppression ou un virus, c’est à toi de pouvoir revenir en arrière. D’où une sauvegarde M365.' },
+  corbeille365: { t: 'Corbeilles de Microsoft 365', d: 'Les éléments supprimés restent un temps limité (environ 30 jours pour les mails, 93 pour OneDrive/SharePoint) puis disparaissent. Au-delà, seule une sauvegarde les a.' },
+  testrestau: { t: 'Test de restauration', d: 'Restaurer pour de faux, régulièrement, pour vérifier que la copie marche vraiment. Une sauvegarde jamais testée n’est qu’un espoir.' },
+  pra: { t: 'PRA (plan de reprise)', d: 'Le plan écrit pour tout remettre en route après une catastrophe : quoi restaurer en premier, où, par qui, en combien de temps.' },
+  immuable: { t: 'Sauvegarde immuable', d: 'Une copie qu’on ne peut ni modifier ni effacer pendant un temps, même avec le mot de passe administrateur. Le rançongiciel ne peut pas la détruire.' },
+  horsligne: { t: 'Copie hors ligne', d: 'Une copie débranchée du réseau (ou dans un cloud séparé). Un virus qui chiffre le réseau ne peut pas l’atteindre.' },
   cia: { t: 'CIA (DIC)', d: 'Les trois trésors de la sécurité : Confidentialité (seules les bonnes personnes lisent), Intégrité (personne ne modifie en douce), Disponibilité (ça marche quand on en a besoin).' },
   menace: { t: 'Menace', d: 'Tout ce qui peut abîmer un des trois trésors : un virus, un pirate, un faux mail, une panne, une erreur humaine.' },
   antivirus: { t: 'Antivirus', d: 'Le logiciel qui surveille les fichiers du PC et bloque ceux qui sont dangereux. Sur Windows : Microsoft Defender, ou un autre (SentinelOne…) qui prend sa place.' },

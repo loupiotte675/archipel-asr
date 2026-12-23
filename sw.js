@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v26';
+const CACHE = 'archipel-v27';
 const FILES = [
   './',
   'index.html',
@@ -10,6 +10,16 @@ const FILES = [
   'js/data.js',
   'js/engine.js',
   'js/map3d.js',
+  'js/missions/bk-common.js',
+  'js/missions/bk-z0-bases.js',
+  'js/missions/bk-z1-surveiller.js',
+  'js/missions/bk-z2-plan.js',
+  'js/missions/bk-z3-serveur.js',
+  'js/missions/bk-z4-restaurer.js',
+  'js/missions/bk-z5-versions.js',
+  'js/missions/bk-z6-m365.js',
+  'js/missions/bk-z7-reprise.js',
+  'js/missions/bk-z8-rancon.js',
   'js/missions/common.js',
   'js/missions/imprimantes-common.js',
   'js/missions/imprimantes-gpo.js',
@@ -151,6 +161,7 @@ const FILES = [
   'js/missions/ws-z8-depannage.js',
   'js/schema.js',
   'js/sim/aduc.js',
+  'js/sim/backup.js',
   'js/sim/browser.js',
   'js/sim/call.js',
   'js/sim/cmd.js',

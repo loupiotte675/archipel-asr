@@ -26,7 +26,7 @@ export const PRIORITIES = ['Aucune', 'Basse', 'Moyenne', 'Haute', 'Critique'];
 export const STATUSES = ['Nouveau', 'En cours', 'En attente retour client', 'En attente prestataire', 'En pause', 'Résolu', 'Fermé'];
 export const TYPES = [['PROBLEM', 'Problème (incident)'], ['SERVICE_REQUEST', 'Demande de service']];
 
-export function ninjaOne({ S, model, start = 'dashboard' }) {
+export function ninjaOne({ S, model, start = 'dashboard', ext = null }) {
   let page = start, selDev = null, dTab = 'overview', tool = null, selOrg = null, oTab = 'devices', selTicket = null, ticketNew = false, board = 'all', admin = 'policies', selPolicy = null, filter = { org: '', role: '', status: '', group: '' }, query = '', toast = '', checked = new Set(), bulk = null, addDev = false, polTab = 0;
   const root = h('div', { class: 'nj' });
   const devOf = (id) => model.devices.find((d) => d.id === id);
@@ -39,18 +39,19 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
   const field = (label, ctrl, help) => h('label', { class: 'nj-field' }, h('span', { class: 'nj-lbl' }, label), ctrl, help ? h('small', { class: 'nj-help' }, help) : null);
   const table = (cols, rows, cls = '') => h('div', { class: 'nj-table ' + cls }, h('div', { class: 'nj-tr head' }, cols.map((c) => h('span', {}, c))), rows.length ? rows : h('p', { class: 'nj-empty' }, 'Aucun élément.'));
 
+  const API = { S, model, h, btn, field, table, card: (...a) => card(...a), say, log, now, render: () => render(), go: (p) => go(p), openDev: (id, via) => openDev(id, via), devOf, orgOf, health, setTab: (t) => { dTab = t; render(); } };
   function go(p) { page = p; selDev = null; tool = null; selOrg = null; selTicket = null; ticketNew = false; selDoc = null; docNew = false; toast = ''; render(); S.emit('nj-page', { page: p }); }
   function render() {
     root.replaceChildren(
       h('div', { class: 'nj-side' },
         h('div', { class: 'nj-logo', title: 'NinjaOne' }, 'N1'),
-        NAV.map(([id, ico, t]) => h('button', { class: page === id ? 'on' : '', type: 'button', title: t, onclick: () => go(id) }, h('span', { class: 'ico' }, ico), h('span', { class: 'lb' }, t))),
+        [...NAV, ...(ext?.nav || [])].map(([id, ico, t]) => h('button', { class: page === id ? 'on' : '', type: 'button', title: t, onclick: () => go(id) }, h('span', { class: 'ico' }, ico), h('span', { class: 'lb' }, t))),
         h('div', { class: 'nj-sp' }),
         h('button', { class: page === 'admin' ? 'on' : '', type: 'button', title: 'Administration', onclick: () => go('admin') }, h('span', { class: 'ico' }, '⚙'), h('span', { class: 'lb' }, 'Administration'))),
       h('div', { class: 'nj-main' },
         h('div', { class: 'nj-top' }, search(), h('button', { class: 'nj-plus', type: 'button', title: 'Ajouter : appareil, organisation, ticket', onclick: () => { page = 'tickets'; selTicket = null; ticketNew = true; render(); S.emit('nj-ticket-new', { via: 'plus' }); } }, '＋'), h('span', { class: 'nj-me' }, (model.me || 'Toi').split(' ').map((x) => x[0]).join(''))),
         toast ? h('div', { class: 'nj-toast' }, toast, h('button', { type: 'button', onclick: () => { toast = ''; render(); } }, '✕')) : null,
-        h('div', { class: 'nj-page' }, PAGES[page]())));
+        h('div', { class: 'nj-page' }, PAGES[page] ? PAGES[page]() : ext.pages[page](API))));
   }
 
   // ---------- Recherche en haut : PC, utilisateur, IP ----------
@@ -160,8 +161,8 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
       h('div', { class: 'nj-crumb' }, h('button', { class: 'nj-link', type: 'button', onclick: () => { selDev = null; tool = null; render(); } }, '‹ Appareils'), ` › ${orgOf(d.org)?.name || ''} › ${d.location}`),
       h('div', { class: 'nj-devhead' }, h('div', {}, h('h2', { class: 'nj-h' }, d.name), h('span', { class: hc }, `● ${d.online ? 'En ligne' : `Hors ligne depuis ${d.lastSeen || '?'}`}`), ' · ', h('span', { class: hc }, ht), d.maintenance ? h('span', { class: 'nj-tag' }, '🔧 Maintenance') : null), actions),
       tool ? toolPanel(d) : null,
-      h('div', { class: 'nj-tabs' }, DTABS.map(([id, t]) => h('button', { class: dTab === id ? 'on' : '', type: 'button', onclick: () => { dTab = id; render(); S.emit('nj-tab', { id: d.id, tab: id }); } }, t))),
-      DEVTAB[dTab](d));
+      h('div', { class: 'nj-tabs' }, [...DTABS, ...(ext?.dtabs || [])].map(([id, t]) => h('button', { class: dTab === id ? 'on' : '', type: 'button', onclick: () => { dTab = id; render(); S.emit('nj-tab', { id: d.id, tab: id }); } }, t))),
+      DEVTAB[dTab] ? DEVTAB[dTab](d) : ext.dtab[dTab](d, API));
   }
   function doAction(d, a) {
     if (!a) return;
@@ -483,7 +484,7 @@ export function ninjaOne({ S, model, start = 'dashboard' }) {
   }
 
   render();
-  return { el: root, model, rerender: render, open: openDev };
+  return { el: root, model, rerender: render, open: openDev, go, API };
 }
 
 // Un parc d'exemple, entièrement inventé (pour les missions et les tests).

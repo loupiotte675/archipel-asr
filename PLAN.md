@@ -691,6 +691,21 @@ Les deux chemins : **clic** = ⊞ Démarrer › Sécurité Windows / Edge › fa
 - **Zone 7 — L'hameçonnage** : l'adresse réelle · le lien qui ment · les en-têtes (SPF, Reply-To, arnaque au président) · la pièce jointe .pdf.exe · « il a cliqué ! » · 👑 le tri du matin.
 - **Zone 8 — Réagir à un incident** : le plan (identifier, contenir, éradiquer, restaurer, leçons) · combien de postes touchés · couper le serveur du pirate (C2) sur UniFi · le cahier de bord (Activity) · rouvrir proprement · 👑 le vendredi 17 h (rançongiciel sur deux postes).
 
+## 13. Sauvegarde — l'île des coffres (✅ construite et testée, v27)
+9 zones · 54 missions (dont 9 boss) · environ 12 à 14 heures. 👑 = boss de la zone.
+Outils (tout inventé : Entreprise, entreprise.local, entreprise.fr, SRV-FIC01, SRV-DC01, NAS01) : la console **NinjaOne** avec son module **Sauvegarde** (tableau de bord, plans, historique par appareil, restauration de fichiers, restauration d'image, Microsoft 365) et l'**Explorateur de fichiers** sur le partage \\SRV-FIC01\Commun avec les **Versions précédentes** (clichés instantanés).
+Les deux chemins : **clic** = Edge › favori ★ NinjaOne / icône Explorateur de fichiers · **raccourci** = ⊞ + R › https://rmm.entreprise.local / \\SRV-FIC01\Commun.
+
+- **Zone 0 — Les bases** : OneDrive et RAID ne sont pas des sauvegardes · la règle 3-2-1 · complète, incrémentale, différentielle · RPO et RTO · le tableau de bord du matin · 👑 l'audit.
+- **Zone 1 — Surveiller les sauvegardes** : le statut d'un PC · lire le message d'erreur · relancer à la main · le PC éteint (Wake on LAN) · l'avertissement (fichier ouvert ignoré) · 👑 le lundi des sauvegardes.
+- **Zone 2 — Créer un plan** : le plan de la direction · les exclusions · la fréquence (RPO 1 h) · la conservation · la destination hybride (NAS + cloud) · 👑 le nouveau service.
+- **Zone 3 — Sauvegarder un serveur** : l'image · le serveur oublié · la fenêtre de nuit · la place sur le NAS (calcul) · une copie avant l'intervention · 👑 le serveur de la compta.
+- **Zone 4 — Restaurer un fichier** : le fichier effacé · la version d'avant l'erreur (garder les deux) · comparer dans un autre dossier · le dossier entier · le PC volé (télécharger) · 👑 la matinée catastrophe.
+- **Zone 5 — Les versions précédentes** : les trouver · restaurer la version de 7 h · copier à côté · le fichier effacé (versions du dossier › Ouvrir) · quand les clichés ne suffisent plus (NinjaOne) · 👑 le partage en désordre.
+- **Zone 6 — Microsoft 365** : la responsabilité partagée · le mail supprimé · la version OneDrive · le fichier OneDrive effacé · le mail de l'ancien salarié (vers une autre boîte) · 👑 le départ et la panique.
+- **Zone 7 — Tester et préparer la reprise** : le test de restauration mensuel · tester l'image dans une VM · l'ordre de reprise (PRA) · le temps de restauration (cloud vs NAS) · le serveur mort (image sur lui-même) · 👑 l'incendie.
+- **Zone 8 — Face au rançongiciel** : la copie immuable · le NAS chiffré aussi · la dernière copie saine · restaurer le partage d'avant l'attaque · le PC chiffré · 👑 le lundi noir.
+
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
 6. ✅ **Windows Server** (construite v24) — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
@@ -700,7 +715,7 @@ Les deux chemins : **clic** = ⊞ Démarrer › Sécurité Windows / Edge › fa
 10. ✅ **Sécurité** (UniFi, SentinelOne, construite v26) — Z0 bases (menaces, CIA) · pare-feu Windows · pare-feu UniFi · VPN · SentinelOne (menace détectée, isoler un poste) · MFA et mots de passe · hameçonnage · mises à jour et failles · réagir à un incident.
 11. **Microsoft 365** — Z0 bases (tenant, licences, Entra) · utilisateurs et licences · mots de passe et MFA · Exchange (boîte partagée, alias, redirection) · Teams · SharePoint et OneDrive · groupes et accès conditionnel · Intune (bases) · sécurité de la messagerie.
 12. **Support utilisateur** — Z0 bases (ticket, priorité, SLA) · bien prendre un ticket · poser les bonnes questions · prioriser · aide à distance (NinjaOne) · escalader · documenter · clôturer et expliquer.
-13. **Sauvegarde** — Z0 bases (règle 3-2-1) · complète, incrémentale, différentielle · sauvegarder un serveur · restaurer un fichier · sauvegarde Microsoft 365 · tester une restauration · plan de reprise · se protéger des rançongiciels.
+13. ✅ **Sauvegarde** (NinjaOne, construite v27) — Z0 bases (règle 3-2-1) · complète, incrémentale, différentielle · sauvegarder un serveur · restaurer un fichier · sauvegarde Microsoft 365 · tester une restauration · plan de reprise · se protéger des rançongiciels.
 14. **Supervision** (NinjaOne, UniFi) — Z0 bases (alerte, seuil, disponibilité) · alertes NinjaOne · alertes UniFi · SNMP · journaux · seuils et faux positifs · tableau de bord · rapport et astreinte.
 
 ---
@@ -775,3 +790,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-22 : île Windows Server (l’île des serveurs) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (consoles du Gestionnaire de serveur + PowerShell avec les cmdlets serveur de `js/sim/winsrv.js`). Mise en ligne (cache archipel-v24).
 - 2026-12-22 : île Linux (l’île des pingouins) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (PuTTY ou ssh depuis l’invite de commandes, puis un vrai terminal Debian simulé : fichiers, droits, comptes, apt, systemctl, réseau, scripts, cron). Cache archipel-v25.
 - 2026-12-22 : île Sécurité (l’île des remparts) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (Sécurité Windows, pare-feu avancé, UniFi Policy Table / VPN / CyberSecure, WireGuard, Courrier, console SentinelOne). Cache archipel-v26.
+- 2026-12-22 : île Sauvegarde (l’île des coffres) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (NinjaOne : module Sauvegarde avec tableau de bord, plans, restauration de fichiers et d’images, Microsoft 365 ; Explorateur et Versions précédentes). Cache archipel-v27.
