@@ -42,13 +42,13 @@ export default mission({
       ],
     });
   },
-  kid: () => 'Imagine un immeuble avec des couloirs de couleur. Tout le monde entre par la même porte et prend le même escalier, mais chacun reste dans son couloir.',
+  kid: () => 'Un VLAN (Virtual LAN) coupe un switch en plusieurs réseaux séparés, comme si on avait plusieurs switchs dans un seul boîtier. Au bureau, on met les téléphones dans un VLAN et les PC dans un autre : plus clair, plus sûr, et la voix peut passer en priorité. Panne typique : un appareil branché sur un port du mauvais VLAN n’a pas la bonne adresse et ne trouve plus ses serveurs.',
   compare: (v) => [
-    ['🎨', 'Le VLAN', `Un couloir de couleur dans l’immeuble. Les PC sont dans le couloir vert (VLAN 1), les téléphones iront dans le couloir bleu (VLAN ${v.vlan}). Même bâtiment, mais ils ne se mélangent pas.`],
-    ['🔌', 'Le switch et ses ports', 'Le switch est la grande multiprise du réseau. Chaque prise (un port) a un numéro : 1, 2, 3…'],
-    ['🏷️', 'Le « Native VLAN » d’un port', 'La couleur de la prise : l’appareil branché dessus arrive dans ce couloir-là.'],
-    ['🚪', 'La passerelle du réseau Voix', 'La porte de ce couloir. Par habitude, c’est le numéro 1 de la rue : 192.168.x.1.'],
-    ['🎛️', 'La console UniFi', 'Le tableau de commande du bâtiment, dans le navigateur. Elle est installée sur la passerelle (la box UniFi).'],
+    ['🔢', 'Le VLAN', `Un réseau à part, avec son numéro. Les PC sont dans le VLAN 1, les téléphones iront dans le VLAN ${v.vlan}.`],
+    ['🔌', 'Le switch et ses ports', 'Le boîtier où arrivent les câbles. Chaque prise (un port) a un numéro : 1, 2, 3…'],
+    ['🏷️', 'Le « Native VLAN » d’un port', 'Le réseau donné à l’appareil branché sur ce port. Réglage dans Port Manager.'],
+    ['🚪', 'La passerelle du réseau Voix', 'L’adresse du routeur dans ce VLAN. Par habitude, on prend le n° 1 : 192.168.x.1.'],
+    ['🎛️', 'La console UniFi', 'Le site web qui sert à régler les switchs, les bornes et la passerelle.'],
   ],
   paths: () => [
     { goal: '1. Ouvrir la console UniFi', clic: ['⊞ Démarrer', 'Microsoft Edge', 'favori ★ UniFi Network'], raccourci: ['⊞ Windows + R', 'taper https:// suivi de l’adresse de la passerelle', 'OK'] },
@@ -58,7 +58,7 @@ export default mission({
   ],
   notes: () => [
     'Aujourd’hui, tout le monde est dans le même réseau, « Default » (VLAN 1).',
-    'On va créer un 2ᵉ réseau, « Voix », avec son propre numéro de VLAN et sa propre rue (ses adresses).',
+    'On va créer un 2ᵉ réseau, « Voix », avec son propre numéro de VLAN et ses propres adresses.',
     'Le prestataire n’a pas noté les ports des téléphones : tu les trouveras dans la console, dans la liste des appareils branchés.',
   ],
   start: () => 'Aller sur mon PC →',
@@ -118,7 +118,7 @@ export default mission({
       return;
     }
     if (e.type === 'uf-clients' && st.consoleOk && !st.foundPorts) { st.foundPorts = true; S.coach('Regarde la colonne « Uplink » des Yealink : ce sont les numéros de port des téléphones. Retiens-les !'); return; }
-    if (e.type === 'uf-new-network') S.coach('Le nom, puis la passerelle : le n° 1 de la rue du réseau Voix. Pour le numéro de VLAN, passe « Advanced » sur « Manual ».');
+    if (e.type === 'uf-new-network') S.coach('Le nom, puis la passerelle : le n° 1 du réseau Voix. Pour le numéro de VLAN, passe « Advanced » sur « Manual ».');
     if (e.type === 'uf-net-created') {
       st.netOk = netOk(e, v);
       if (st.netOk) S.coach('Le réseau « Voix » existe ✓ Maintenant, va dans « UniFi Devices » (2ᵉ icône à gauche) et ouvre le switch.');
@@ -152,7 +152,7 @@ export default mission({
     {
       text: 'Crée le réseau « Voix » avec le bon VLAN.',
       solution: (v) => `Settings (roue dentée) › Networks › New Virtual Network : nom « Voix », passerelle ${v.voiceGw} /24, Advanced › Manual › VLAN ID ${v.vlan} › Add Network.`,
-      hints: ['Les réglages sont dans « Settings » : la roue dentée, en bas du menu de gauche. Puis « Networks » › « New Virtual Network ».', (v) => `La passerelle = le n° 1 de la rue 192.168.${v.vlan}. Pour le numéro de VLAN, passe « Advanced » sur « Manual ».`],
+      hints: ['Les réglages sont dans « Settings » : la roue dentée, en bas du menu de gauche. Puis « Networks » › « New Virtual Network ».', (v) => `La passerelle = le n° 1 du réseau 192.168.${v.vlan}. Pour le numéro de VLAN, passe « Advanced » sur « Manual ».`],
       done: (e, v, st) => !!st.netOk,
     },
     {
@@ -179,7 +179,7 @@ export default mission({
       after: 2,
       q: () => 'Un VLAN, c’est quoi ?',
       options: () => [
-        { t: 'Un réseau séparé, qui passe par les mêmes câbles et le même switch', ok: true, f: 'Oui ! Comme un couloir de couleur dans le même immeuble. Les couleurs ne se mélangent pas, sauf si la passerelle les autorise.' },
+        { t: 'Un réseau séparé, qui passe par les mêmes câbles et le même switch', ok: true, f: 'Oui ! Les deux réseaux partagent le même switch, mais ils ne se parlent pas, sauf si la passerelle l’autorise.' },
         { t: 'Un câble spécial pour les téléphones', f: 'Non : les téléphones utilisent les mêmes câbles réseau. Le VLAN est un réglage, pas un câble.' },
         { t: 'Un deuxième switch qu’il faut acheter', f: 'Justement, pas besoin ! Le VLAN permet d’avoir plusieurs réseaux sur UN seul switch.' },
       ],
@@ -196,7 +196,7 @@ export default mission({
   ],
   lesson: (v) => [
     'La console UniFi s’ouvre dans le navigateur, à l’adresse de la passerelle (ou par un favori).',
-    `Client Devices › Uplink dit sur quel port est chaque appareil. Settings › Networks › New Virtual Network : un nom, la passerelle (n° 1 de la rue) et le VLAN (${v.vlan}) en « Manual ».`,
+    `Client Devices › Uplink dit sur quel port est chaque appareil. Settings › Networks › New Virtual Network : un nom, la passerelle (n° 1 du réseau) et le VLAN (${v.vlan}) en « Manual ».`,
     'UniFi Devices › le switch › Port Manager : chaque port a son « Native VLAN ». On vérifie dans Client Devices.',
   ],
   flemme: () => 'Edge › console UniFi → Client Devices (Uplink = ports) → Settings › Networks › New Virtual Network (VLAN en Manual) → Switch › Port Manager › Native VLAN.',
@@ -204,15 +204,15 @@ export default mission({
 
 function fiche(v) {
   return h('div', { class: 'fiche' }, h('b', {}, '📋 Consignes du prestataire'),
-    [['Nom du réseau', 'Voix'], ['VLAN ID', String(v.vlan)], ['La rue (le réseau)', `192.168.${v.vlan}.x /24`]].map(([k, x]) => h('div', {}, h('span', {}, k), h('code', {}, x))),
-    h('div', {}, h('span', {}, 'Passerelle'), h('span', { class: 'q' }, '? le n° 1 de cette rue')),
+    [['Nom du réseau', 'Voix'], ['VLAN ID', String(v.vlan)], ['Le réseau', `192.168.${v.vlan}.x /24`]].map(([k, x]) => h('div', {}, h('span', {}, k), h('code', {}, x))),
+    h('div', {}, h('span', {}, 'Passerelle'), h('span', { class: 'q' }, '? le n° 1 de ce réseau')),
     h('div', {}, h('span', {}, 'Ports des téléphones'), h('span', { class: 'q' }, '? à trouver dans UniFi')));
 }
 const netOk = (n, v) => isVoice(n.name) && n.vlan === v.vlan && n.gw === v.voiceGw && n.prefix === 24;
 function netProblem(n, v) {
   if (!isVoice(n.name)) return 'le nom doit être « Voix »';
   if (n.vlan !== v.vlan) return n.manual ? `VLAN ${n.vlan} au lieu de ${v.vlan}` : `en « Auto », UniFi a choisi le VLAN ${n.vlan} au lieu de ${v.vlan}`;
-  if (n.gw !== v.voiceGw) return `la passerelle doit être le n° 1 de la rue 192.168.${v.vlan}`;
+  if (n.gw !== v.voiceGw) return `la passerelle doit être le n° 1 du réseau 192.168.${v.vlan}`;
   return 'la taille doit être /24';
 }
 function portsOk(m, v) {

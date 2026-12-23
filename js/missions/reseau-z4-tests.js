@@ -28,11 +28,11 @@ const ipall = mission({
     short: 'Lire chaque ligne utile d’ipconfig /all.', solved: 'Tu sais lire ipconfig /all de A à Z.' }),
   intro: () => '🧭 ipconfig /all fait peur : plein de lignes ! En vrai, une dizaine seulement comptent. On les apprend une par une.',
   schema: (v) => lan({ gw: v.gw, routerSub: 'passerelle + DHCP', a: { name: v.host, l1: v.ip, l2: 'ipconfig /all', state: 'neutral' }, b: { kind: 'server', name: 'SRV-DC01', l1: v.dc, l2: 'DNS', state: 'neutral' } }),
-  kid: () => 'ipconfig /all, c’est le carnet de santé du réseau du PC : nom, numéro de carte, adresse, qui lui a donné son adresse, pour combien de temps, à qui il demande son chemin…',
+  kid: () => 'ipconfig /all affiche toute la configuration réseau du PC. C’est la première commande à demander quand quelqu’un dit « je n’ai plus Internet ». Elle montre d’où vient l’adresse, par où le PC sort, et quel serveur il interroge pour les noms.',
   compare: () => [
-    ['🪪', 'Adresse physique', 'La MAC de la carte.'],
-    ['🎟️', 'DHCP activé · Serveur DHCP · Bail', 'Oui = adresse automatique. Le serveur qui l’a donnée, et jusqu’à quand (le bail).'],
-    ['🚪📒', 'Passerelle · Serveurs DNS', 'La porte de sortie (la box) et l’annuaire (le DNS).'],
+    ['🔢', 'Adresse physique', 'L’adresse MAC de la carte réseau.'],
+    ['📮', 'DHCP activé · Serveur DHCP · Bail', '« Oui » = adresse automatique. On voit le serveur qui l’a donnée, et jusqu’à quand (le bail).'],
+    ['🚪', 'Passerelle · Serveurs DNS', 'La sortie vers Internet (la box), et le serveur qui traduit les noms en adresses.'],
   ],
   paths: (v) => [v.route === 'clic' ? CMDP : PSP, { goal: 'Lire', clic: ['ipconfig /all', 'remonter en haut', 'lire ligne par ligne'], raccourci: 'pareil (ipconfig marche aussi dans PowerShell)' }],
   notes: () => ['ipconfig /all marche dans l’invite de commandes ET dans PowerShell.', 'Bail obtenu / Bail expirant : la durée du « prêt » de l’adresse.'],
@@ -77,13 +77,13 @@ const ping = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: v.host, category: 'Formation › Réseau',
     subject: 'La méthode du ping', message: `Quand « Internet ne marche pas », un bon technicien teste du plus proche au plus loin : le PC lui-même, la box, Internet, puis un nom. Fais-le sur le PC ${de(v.user.first)}, et essaie les options -n et -t.`,
     short: 'Tester du plus proche au plus loin avec ping, et connaître -n et -t.', solved: 'Tu sais où regarder quand « Internet ne marche pas ».' }),
-  intro: () => '🧭 Le ping, c’est « coucou, tu m’entends ? ». On commence tout près, puis on s’éloigne : le premier qui ne répond pas montre où est la panne.',
+  intro: () => '🧭 Le ping envoie un message et attend la réponse. On commence tout près, puis on s’éloigne : le premier qui ne répond pas montre où est la panne.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.gw ? 'répond ✓' : 'la box', a: { name: v.host, l1: v.ip, l2: st.loop ? '127.0.0.1 ✓' : '', state: st.loop ? 'ok' : 'neutral' }, b: { kind: 'server', name: 'Internet', l1: '8.8.8.8', l2: st.net ? 'répond ✓' : '', state: st.net ? 'ok' : 'neutral' } }),
-  kid: () => 'Tu n’entends plus la radio ? D’abord tu vérifies qu’elle est allumée (toi-même), puis la prise du mur (la box), puis l’antenne de la ville (Internet). Le ping fait pareil, étape par étape.',
+  kid: () => 'La commande ping envoie un message à une adresse et attend la réponse. On teste du plus proche au plus loin : le PC, la box, Internet, puis un nom de site. Le premier test qui échoue indique où chercher. Attention : certains appareils ne répondent pas au ping, même quand ils marchent.',
   compare: () => [
-    ['🫵', '127.0.0.1', 'Le PC se parle à lui-même : la carte et Windows vont bien.'],
-    ['🚪', 'La passerelle (la box)', 'Le câble et le réseau du bureau marchent.'],
-    ['🌍', '8.8.8.8 puis google.fr', '8.8.8.8 répond = Internet marche. google.fr répond = le DNS (l’annuaire) marche aussi.'],
+    ['🖥️', '127.0.0.1', 'Le PC lui-même. S’il répond, les composants réseau de Windows marchent. Le câble n’est pas testé.'],
+    ['🚪', 'La passerelle (la box)', 'Si elle répond, le câble et le réseau du bureau marchent.'],
+    ['🌍', '8.8.8.8 puis google.fr', '8.8.8.8 répond = Internet marche. google.fr aussi = le DNS (les noms) marche.'],
   ],
   paths: () => [CMDP, { goal: 'Les options', clic: ['ping -n 2 … : seulement 2 essais', 'ping -t … : sans s’arrêter (Ctrl+C pour stopper)'], raccourci: 'pareil' }],
   notes: () => ['Ordre : 127.0.0.1 → la passerelle → 8.8.8.8 → google.fr.', 'Le premier qui ne répond pas = l’endroit de la panne.', '-n 2 : 2 pings · -t : en continu (Ctrl+C pour arrêter).'],
@@ -136,11 +136,11 @@ const tracert = mission({
     short: 'Trouver avec tracert jusqu’où ça passe, pour savoir qui appeler.', solved: 'La panne est chez l’opérateur, après son premier routeur : ticket ouvert chez lui.' }),
   intro: () => '🧭 tracert montre tous les routeurs traversés pour aller jusqu’à une adresse. Là où les réponses s’arrêtent, c’est là que ça bloque.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'la box ✓', a: { name: v.host, l1: v.ip, l2: '', state: 'neutral' }, b: { kind: 'server', name: 'Internet', l1: '8.8.8.8', l2: st.seen ? `coupé chez ${v.op}` : '?', state: 'bad' } }),
-  kid: () => 'Un colis n’arrive pas. Le suivi dit : « parti de l’entrepôt ✓, arrivé au centre de tri ✓, … plus rien ». Tu sais qu’il est bloqué après le centre de tri. tracert, c’est le suivi du colis.',
+  kid: () => 'tracert affiche un par un les routeurs traversés jusqu’à une adresse. On s’en sert quand Internet est coupé, pour savoir si la panne est chez nous ou chez l’opérateur. Si la box répond et que tout s’arrête après, la panne est chez l’opérateur.',
   compare: () => [
     ['1️⃣', 'Saut 1', 'Ta box (la passerelle).'],
     ['2️⃣…', 'Sauts suivants', 'Les routeurs de l’opérateur, puis d’Internet.'],
-    ['⭐', '« Délai d’attente dépassé » (* * *)', 'Ce routeur ne répond pas. Si tout s’arrête là, la panne est juste après le dernier qui a répondu.'],
+    ['⏱️', '« Délai d’attente dépassé » (* * *)', 'Ce routeur ne répond pas. Un seul au milieu n’est pas grave. Si plus rien ne répond après, la panne est à cet endroit.'],
   ],
   paths: () => [CMDP, { goal: 'Suivre le chemin', clic: ['tracert 8.8.8.8', 'lire les sauts', 'le dernier qui répond'], raccourci: 'pareil' }],
   notes: (v) => [`Les adresses de l’opérateur (${v.op}) commencent souvent par 80. ou 193. ici.`, 'tracert = ping saut par saut. Plus lent : patience !'],
@@ -150,7 +150,7 @@ const tracert = mission({
     const world = officeWorld(v, { internet: false, wanReach: 1 });
     const { net } = buildPC(v, S, { world, show: ['cmd'] });
     const ex = exercises(S, [
-      { id: 'hop', kind: 'ask', title: '📍 Le suivi du colis', questions: [
+      { id: 'hop', kind: 'ask', title: '📍 Le chemin suivi', questions: [
         { q: 'Combien de sauts répondent ?', a: (t) => num(t) === 2, sol: '2', ph: 'un nombre', why: 'Compte les lignes avec des temps (ms), avant les « * ».', ok: 'La box, puis un routeur de l’opérateur.' },
         { q: 'L’adresse du dernier saut qui répond :', a: ipIs(world.wan[0]), sol: world.wan[0], ph: '…', why: 'La dernière ligne avec des temps en ms, juste avant les « Délai d’attente dépassé ».', ok: 'Le premier routeur de l’opérateur.' }] },
       { id: 'who', kind: 'choose', title: '📞 Qui appeler ?', questions: [{ q: 'La box répond, le 1ᵉʳ routeur de l’opérateur aussi, puis plus rien. Qui appeler ?', options: shuffle([
@@ -191,13 +191,13 @@ const port = mission({
   ticket: (v) => ({ from: v.user.full, service: v.service, host: v.host, category: 'Applications › Connexion',
     subject: `${v.app.soft[0].toUpperCase() + v.app.soft.slice(1)} ne se connecte plus`, message: `Bonjour, ${v.app.soft} affiche « impossible de joindre le serveur SRV-APP01 ». Pourtant les dossiers partagés de ce serveur marchent. Merci de regarder !`,
     short: 'Vérifier si le serveur répond, puis si la bonne « porte » (le port) est ouverte.', solved: `Le serveur répond, mais le port ${v.app.port} est fermé : escaladé à l’admin du serveur avec la preuve.` }),
-  intro: () => '🧭 Un serveur, c’est un immeuble avec plein de portes numérotées (les ports). Le ping dit si l’immeuble existe ; Test-NetConnection dit si UNE porte précise est ouverte.',
+  intro: () => '🧭 Un serveur rend plusieurs services, chacun sur un numéro de port. Le ping dit si le serveur répond ; Test-NetConnection dit si UN port précis est ouvert.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'la box', a: { name: v.host, l1: v.ip, l2: '', state: 'neutral' }, b: { kind: 'server', name: 'SRV-APP01', l1: `${v.net}.${v.appN}`, l2: st.closed ? `port ${v.app.port} fermé` : `port ${v.app.port} ?`, state: st.closed ? 'bad' : 'neutral' } }),
-  kid: () => 'Ton copain habite un immeuble. Tu vois l’immeuble (le ping répond), mais sa porte, la n° 1433, est fermée à clé : tu ne peux pas entrer. Les autres portes (la 445 des dossiers partagés) sont ouvertes.',
+  kid: () => 'L’adresse IP désigne la machine, le port désigne le service qui tourne dessus. Un serveur peut répondre au ping alors que son application est arrêtée ou bloquée par le pare-feu. Pour le savoir, on teste le port précis de l’application.',
   compare: () => [
-    ['🏢', 'ping', 'L’immeuble existe et répond.'],
-    ['🚪', 'Un port', 'Une porte numérotée pour un service : 445 = dossiers partagés, 443 = sites web sécurisés, 3389 = bureau à distance, 1433 = SQL Server.'],
-    ['🔑', 'Test-NetConnection -Port', 'PowerShell frappe à UNE porte : TcpTestSucceeded True = ouverte.'],
+    ['📣', 'ping', 'Dit seulement que la machine répond.'],
+    ['🔢', 'Un port', 'Le numéro d’un service : 445 = dossiers partagés, 443 = sites web sécurisés, 3389 = Bureau à distance, 1433 = SQL Server.'],
+    ['⌨️', 'Test-NetConnection -Port', 'Commande PowerShell qui teste UN port. TcpTestSucceeded : True = ouvert, False = fermé ou bloqué.'],
   ],
   paths: () => [PSP, { goal: 'Tester une porte', clic: ['Test-NetConnection SRV-APP01 -Port 1433', 'lire TcpTestSucceeded'], raccourci: 'pareil (ou le raccourci tnc)' }],
   notes: () => ['Test-NetConnection (ou tnc) se tape dans PowerShell, pas dans l’invite de commandes.', 'Ports à connaître : 80 http · 443 https · 445 partages · 3389 bureau à distance · 53 DNS.'],
@@ -219,7 +219,7 @@ const port = mission({
     if (deskCoach(e, v, st, S, { ps: 'Windows PowerShell' })) return;
     if (e.type === 'app-open' && e.id === 'cmd') S.coach('Test-NetConnection ne marche que dans PowerShell. Ouvre plutôt Windows PowerShell.');
     if (e.type === 'app-open' && e.id === 'ps' && !st.ping) S.coach('D’abord : le serveur répond-il ? ping srv-app01');
-    if (e.type === 'ping' && e.ok && /srv-app01/.test(e.target)) { st.ping = true; S.coach(`L’immeuble répond ✓ Et la porte ${v.app.port} ? Test-NetConnection srv-app01 -Port ${v.app.port}`); }
+    if (e.type === 'ping' && e.ok && /srv-app01/.test(e.target)) { st.ping = true; S.coach(`Le serveur répond ✓ Et le port ${v.app.port} ? Test-NetConnection srv-app01 -Port ${v.app.port}`); }
     if (e.type === 'tnc' && e.port === v.app.port && !e.ok) { st.closed = true; S.coach(`TcpTestSucceeded : False → la porte ${v.app.port} est fermée. Compare avec une porte qui marche : -Port 445 (les dossiers partagés).`); }
     if (e.type === 'tnc' && e.port === 445 && e.ok) S.coach('445 : True ✓ Le serveur accepte d’autres portes. Fais ton verdict sous le PC.');
     if (e.type === 'tnc' && !e.port) S.coach(`Sans -Port, c’est juste un ping. Ajoute -Port ${v.app.port}.`);
@@ -234,9 +234,9 @@ const port = mission({
   ],
   quizzes: [{ after: 3, q: () => 'Dans le résultat, quelle ligne dit si la porte est ouverte ?', options: () => [
     { t: 'TcpTestSucceeded', ok: true, f: 'Oui : True = ouverte, False = fermée.' },
-    { t: 'PingSucceeded', f: 'Ça, c’est le ping (l’immeuble). La porte, c’est TcpTestSucceeded.' },
+    { t: 'PingSucceeded', f: 'Ça, c’est le ping (le serveur). Le port, c’est TcpTestSucceeded.' },
     { t: 'RemoteAddress', f: 'C’est juste l’adresse du serveur.' }] }],
-  lesson: (v) => ['ping = l’immeuble répond · Test-NetConnection serveur -Port n = la porte n est-elle ouverte ?', 'TcpTestSucceeded : True = ouverte · False = fermée (service arrêté ou pare-feu).', `Ici : SRV-APP01 répond, 445 ouvert, ${v.app.port} fermé → admin du serveur.`],
+  lesson: (v) => ['ping = le serveur répond · Test-NetConnection serveur -Port n = le port n est-il ouvert ?', 'TcpTestSucceeded : True = ouverte · False = fermée (service arrêté ou pare-feu).', `Ici : SRV-APP01 répond, 445 ouvert, ${v.app.port} fermé → admin du serveur.`],
   flemme: () => 'Test-NetConnection serveur -Port 443 (PowerShell) : TcpTestSucceeded True/False.',
 });
 

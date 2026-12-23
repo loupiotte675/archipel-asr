@@ -35,11 +35,11 @@ const pourquoi = mission({
     short: 'Lire les réseaux (VLAN) dans UniFi et comprendre pourquoi on sépare.', solved: 'Tu sais lire les VLAN d’un site et expliquer à quoi ils servent.' }),
   intro: () => '🧭 Un seul switch, mais plusieurs réseaux séparés dedans : ce sont les VLAN. On les regarde avant de les régler.',
   schema: (v) => lan({ gw: v.gw, routerSub: '3 réseaux', a: { name: 'PC', l1: 'Default (VLAN 1)', l2: '', state: 'neutral' }, b: { kind: 'server', name: 'Caméras', l1: `VLAN ${v.vCam}`, l2: 'à part', state: 'neutral' } }),
-  kid: () => 'Un immeuble avec des étages et des badges : le badge vert ouvre l’étage des bureaux, le bleu l’étage des téléphones. Même ascenseur (le switch), mais chacun reste à son étage. Et si quelqu’un crie à un étage, les autres étages n’entendent pas.',
+  kid: () => 'Un VLAN (Virtual LAN) coupe un switch en plusieurs réseaux séparés, comme plusieurs switchs dans un seul boîtier. Les appareils de deux VLAN différents ne se parlent que si la passerelle l’autorise. On l’utilise pour isoler les téléphones, les caméras ou les invités.',
   compare: () => [
-    ['🏢', 'Un VLAN', 'Un étage de l’immeuble : un réseau à part, avec son numéro (1, 20, 60…).'],
-    ['🔒', 'Sécurité', 'Une caméra piratée ne peut pas parler directement aux PC : elle est à un autre étage.'],
-    ['📣', 'Moins de bruit', 'Les « cris » (diffusions) restent dans leur étage. Et on peut donner la priorité à la voix.'],
+    ['🔢', 'Un VLAN', 'Un réseau à part, avec son numéro (1, 20, 60…) et sa plage d’adresses. On les voit dans Settings › Networks.'],
+    ['🔒', 'Sécurité', 'Une caméra piratée ne peut pas joindre directement les PC. Par défaut, UniFi laisse les VLAN se parler : il faut des règles.'],
+    ['📣', 'Moins de trafic inutile', 'Les messages envoyés à tous (diffusions) restent dans leur VLAN.'],
   ],
   paths: () => [UNIFI_P, { goal: 'Visiter', clic: ['Settings › Networks : la liste des VLAN', 'Client Devices : qui est où'], raccourci: 'pareil' }],
   notes: () => ['Settings › Networks : nom, numéro de VLAN, adresses.', 'Client Devices : la colonne « Network » dit dans quel réseau est chaque appareil.'],
@@ -72,14 +72,14 @@ const pourquoi = mission({
   objectives: [
     webObj('unifi', UNIFI_P, 'la console UniFi'),
     { text: 'Fais la visite : réseaux et appareils.', solution: (v) => `3 réseaux · Voix = VLAN ${v.vVoix} · CAM-ENTREE dans Caméras.`, hints: ['Settings (la roue ⚙) › Networks.', 'Client Devices (l’icône écran).'], done: (e) => e.type === 'ex-done' && e.id === 'tour' },
-    { text: 'Range les appareils et explique pourquoi.', solution: 'PC → Default · téléphones → Voix · caméras → Caméras. Raison : la sécurité.', hints: ['Chaque famille d’appareils a son étage.', 'Le VLAN protège les autres.'], done: (e) => e.type === 'ex-done' && e.id === 'why' },
+    { text: 'Range les appareils et explique pourquoi.', solution: 'PC → Default · téléphones → Voix · caméras → Caméras. Raison : la sécurité.', hints: ['Chaque famille d’appareils a son réseau.', 'Le VLAN protège les autres.'], done: (e) => e.type === 'ex-done' && e.id === 'why' },
   ],
   quizzes: [{ after: 2, q: () => 'Un PC du VLAN 1 peut-il parler à un téléphone du VLAN Voix ?', options: () => [
     { t: 'Seulement en passant par la passerelle, et si ses règles l’autorisent', ok: true, f: 'Oui : entre deux étages, on passe par l’accueil (la passerelle), qui contrôle.' },
     { t: 'Oui, directement, ils sont sur le même switch', f: 'Non : même switch, mais pas le même étage.' },
     { t: 'Jamais', f: 'Si la passerelle l’autorise, oui (en passant par elle).' }] }],
-  lesson: (v) => ['Un VLAN = un réseau à part dans le même switch (un étage avec son badge).', `Ici : Default (1) pour les PC, Voix (${v.vVoix}), Caméras (${v.vCam}).`, 'Pourquoi : sécurité d’abord, moins de bruit, priorité à la voix.'],
-  flemme: () => 'VLAN = étages séparés dans un même switch. Settings › Networks pour les voir.',
+  lesson: (v) => ['Un VLAN = un réseau à part dans le même switch.', `Ici : Default (1) pour les PC, Voix (${v.vVoix}), Caméras (${v.vCam}).`, 'Pourquoi : sécurité d’abord, moins de bruit, priorité à la voix.'],
+  flemme: () => 'VLAN = réseaux séparés dans un même switch. Settings › Networks pour les voir.',
 });
 
 // ========== 3. Port « access » ou « trunk » ==========
@@ -93,10 +93,10 @@ const trunk = mission({
     short: 'Le port de la borne Wi-Fi doit transporter deux réseaux : le remettre en « trunk ».', solved: 'Le port de la borne transporte à nouveau tous les VLAN : les invités ont Internet.' }),
   intro: () => '🧭 Un port « access » transporte UN réseau. Une borne Wi-Fi qui diffuse deux Wi-Fi (personnel + invités) a besoin d’un port qui en transporte plusieurs : un « trunk ».',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.fixed ? `port ${v.apPort} : trunk ✓` : `port ${v.apPort} ?`, a: { name: 'Wi-Fi Personnel', l1: 'Default', l2: 'marche', state: 'ok' }, b: { kind: 'server', name: 'Wi-Fi Invités', l1: `VLAN ${v.vGuest}`, l2: st.fixed ? 'marche ✓' : '169.254…', state: st.fixed ? 'ok' : 'bad' } }),
-  kid: () => 'Un couloir normal mène à UN étage (port access). Mais l’ascenseur de service (trunk) transporte des gens de TOUS les étages : chacun porte un badge de couleur (l’étiquette VLAN) pour savoir où il descend.',
+  kid: () => 'Un port « access » transporte un seul VLAN : c’est le cas pour un PC. Un port « trunk » en transporte plusieurs sur le même câble, en ajoutant à chaque message une étiquette avec le numéro du VLAN. Il en faut un entre deux switchs, ou pour une borne qui diffuse plusieurs Wi-Fi. Panne typique : le Wi-Fi invités se connecte, mais ne donne pas d’adresse.',
   compare: () => [
-    ['🚪', 'Port access', 'Un seul réseau, sans étiquette : un PC, une imprimante.'],
-    ['🛗', 'Port trunk', 'Le réseau principal + d’autres VLAN avec étiquette : borne Wi-Fi, autre switch, parfois un téléphone avec un PC derrière.'],
+    ['🔌', 'Port access', 'Un seul réseau, sans étiquette : un PC, une imprimante.'],
+    ['🔀', 'Port trunk', 'Un réseau sans étiquette + d’autres VLAN avec étiquette : borne Wi-Fi, autre switch, téléphone avec un PC derrière.'],
     ['🏷️', 'Dans UniFi', '« Native VLAN » = sans étiquette · « Tagged VLAN Management : Allow All » = les autres aussi.'],
   ],
   paths: () => [UNIFI_P, { goal: 'Régler le port', clic: ['UniFi Devices', 'Switch bureau', 'Port Manager', 'port de la borne', 'Tagged VLAN Management', 'Apply Changes'], raccourci: 'pareil' }],
@@ -149,10 +149,10 @@ const poe = mission({
     short: 'Le téléphone vit du câble (PoE) : rallumer le PoE de son port, et vérifier le budget.', solved: `PoE remis sur le port ${v.newP} : le téléphone s’allume.` }),
   intro: () => '🧭 Les téléphones IP et les bornes Wi-Fi n’ont souvent pas de prise électrique : le switch leur envoie le courant dans le câble. C’est le PoE.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'switch PoE', a: { name: 'Téléphone', l1: `port ${v.newP}`, l2: st.fixed ? 'allumé ✓' : 'éteint', state: st.fixed ? 'ok' : 'bad' }, b: { kind: 'server', name: 'Switch', l1: `budget ${v.budget} W`, l2: '', state: 'neutral' } }),
-  kid: () => 'Le câble réseau devient aussi une rallonge électrique. Mais le switch a une « réserve de courant » limitée (le budget PoE) : s’il y a trop d’appareils gourmands, les derniers branchés restent éteints.',
+  kid: () => 'Le PoE (Power over Ethernet) alimente un appareil par le câble réseau : téléphone, borne Wi-Fi, caméra. Le switch ne peut fournir qu’une puissance totale limitée, le budget PoE. Si le PoE est coupé sur le port ou si le budget est dépassé, l’appareil reste éteint alors que son câble est bon.',
   compare: () => [
-    ['⚡', 'PoE', 'Le courant arrive par le câble réseau. Pas besoin de prise.'],
-    ['🔋', 'Le budget PoE', 'Le total de watts que le switch peut donner (ex. 45 W).'],
+    ['⚡', 'PoE sur un port', 'Réglage dans Port Manager, port par port.'],
+    ['🔋', 'Le budget PoE', 'Le total de watts disponible pour tous les ports (ex. 45 W).'],
     ['🔌', 'Pas de PoE ?', 'Un petit injecteur PoE, ou l’adaptateur secteur du téléphone.'],
   ],
   paths: () => [UNIFI_P, { goal: 'Rallumer le PoE', clic: ['UniFi Devices', 'Switch bureau', 'Port Manager', 'le port', 'PoE : PoE+', 'Apply Changes'], raccourci: 'pareil' }],
@@ -203,9 +203,9 @@ const invites = mission({
   ticket: (v) => ({ from: 'La direction', service: 'Direction', host: v.host, category: 'Réseau › Invités',
     subject: 'Prise réseau pour les visiteurs', message: `Bonjour, les visiteurs branchent leur portable sur la prise de la salle de réunion (port ${v.roomP} du switch). Ils doivent avoir Internet, mais SURTOUT ne pas voir nos PC ni nos serveurs. Le prestataire propose : réseau « Invités », VLAN ${v.vG}, passerelle 192.168.${v.vG}.1/24, isolé.`,
     short: 'Créer le réseau « Invités » isolé, et y mettre la prise de la salle de réunion.', solved: 'La prise de la salle de réunion est dans un réseau invités isolé.' }),
-  intro: () => '🧭 Un invité a besoin d’Internet, pas de nos dossiers. On lui fait un étage à part, isolé : il a l’ascenseur vers la sortie, mais aucun badge pour les autres étages.',
+  intro: () => '🧭 Un invité a besoin d’Internet, pas de nos dossiers. On lui fait un réseau à part, isolé : il peut sortir sur Internet, mais pas joindre les autres réseaux.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.net ? `Invités (VLAN ${v.vG}) ✓` : 'Invités ?', a: { name: 'Portable visiteur', l1: `port ${v.roomP}`, l2: st.port ? 'Invités ✓' : 'Default !', state: st.port ? 'ok' : 'bad' }, b: { kind: 'server', name: 'Nos serveurs', l1: v.dc, l2: st.net ? 'protégés' : 'visibles !', state: st.net ? 'ok' : 'bad' } }),
-  kid: () => 'Un hôtel accueille un séminaire. Les participants ont la salle et le Wi-Fi, mais leur badge n’ouvre ni les bureaux ni la réserve. C’est un réseau invités isolé.',
+  kid: () => 'Un réseau invités donne Internet aux visiteurs sans leur ouvrir les dossiers de l’entreprise. On crée un réseau avec son propre VLAN, puis on l’isole. Sans l’isolation, un visiteur branché dans la salle de réunion peut joindre les serveurs et les imprimantes.',
   compare: () => [
     ['🏷️', 'Un nouveau réseau', 'Un nom, une passerelle (192.168.x.1), un numéro de VLAN (réglage « Manual »).'],
     ['🔒', 'Isolate Network', 'Le réseau a Internet, mais ne peut pas parler aux autres réseaux.'],
@@ -264,7 +264,7 @@ const boss = mission({
     short: 'Trouver dans UniFi les deux ports mal réglés, et les corriger.', solved: 'PoE rallumé pour le téléphone, PC remis dans le bon réseau.' }),
   intro: () => '👑 Le boss de la zone : deux ports mal réglés pour un seul utilisateur. À toi de les trouver.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'switch', a: { name: 'PC', l1: st.pc ? 'Default ✓' : 'Voix ?!', l2: '', state: st.pc ? 'ok' : 'bad' }, b: { kind: 'server', name: 'Téléphone', l1: st.tel ? 'allumé ✓' : 'éteint', l2: '', state: st.tel ? 'ok' : 'bad' } }),
-  kid: () => 'Deux erreurs sur le même bureau : la rallonge du téléphone est débranchée (PoE), et le badge du PC ouvre le mauvais étage (le réseau Voix).',
+  kid: () => 'Deux erreurs sur le même bureau, dues au passage du prestataire. Le téléphone ne reçoit plus de courant : le PoE (l’alimentation par le câble réseau) est coupé sur son port. Le PC est dans le mauvais VLAN, celui des téléphones : il a Internet, mais pas les serveurs.',
   compare: () => [
     ['🔎', 'Client Devices', 'Qui est branché où, et dans quel réseau.'],
     ['🎛️', 'Port Manager', 'Native VLAN et PoE, port par port.'],

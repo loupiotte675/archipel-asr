@@ -30,7 +30,7 @@ function checkSite(S, v, model, world) {
   const ip = h('input', { class: 'uf-in mono', value: '', placeholder: 'adresse publique', inputmode: 'decimal', 'aria-label': 'Adresse publique' });
   const port = h('input', { class: 'uf-in mono', placeholder: 'port', inputmode: 'numeric', 'aria-label': 'Port' });
   const res = h('p', { class: 'oui-res' });
-  const el = h('div', { class: 'oui-site' }, h('h3', {}, '🚪 Testeur de port'), h('p', {}, 'Ce site frappe à une porte de votre adresse publique, depuis Internet (comme un téléphone en 4G).'),
+  const el = h('div', { class: 'oui-site' }, h('h3', {}, '🚪 Testeur de port'), h('p', {}, 'Ce site teste un port de votre adresse publique, depuis Internet (comme un téléphone en 4G).'),
     h('form', { class: 'oui-form', onsubmit: (e) => {
       e.preventDefault();
       const i = ip.value.trim(), p = +port.value;
@@ -54,13 +54,13 @@ const portsM = mission({
   ticket: (v) => ({ from: v.user.full, service: v.service, host: v.host, category: 'Sécurité › Doute',
     subject: 'Quelqu’un est sur mon PC ?', message: 'Bonjour, ma souris a bougé toute seule ce matin… Est-ce que quelqu’un est connecté à mon PC à distance ? J’ai un peu peur.',
     short: 'Lire avec netstat qui « parle » au PC, et repérer une connexion en bureau à distance.', solved: 'Une connexion bureau à distance venant de l’extérieur a été repérée et signalée à la sécurité.' }),
-  intro: () => '🧭 Chaque service d’un PC écoute derrière une porte numérotée (un port). netstat montre les portes ouvertes et qui est en train de parler au PC.',
+  intro: () => '🧭 Chaque service d’un PC écoute sur un numéro de port. netstat montre les ports ouverts et qui est en train de parler au PC.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'la box', a: { name: v.host, l1: v.ip, l2: st.seen ? 'port 3389 occupé !' : '', state: st.seen ? 'bad' : 'neutral' }, b: { kind: 'server', name: 'Internet', l1: st.seen ? v.rdp : '?', l2: st.seen ? 'connecté en 3389' : '', state: st.seen ? 'bad' : 'neutral' } }),
-  kid: () => 'Le PC est un immeuble avec 65 535 portes. Derrière certaines, un service attend (LISTENING = la porte est ouverte, quelqu’un attend). Quand un visiteur est entré et discute, c’est ESTABLISHED.',
+  kid: () => 'Un port est un numéro, de 1 à 65535, qui désigne un service sur une machine. netstat montre les ports ouverts du PC et les connexions en cours. C’est utile pour vérifier si quelqu’un pilote un PC à distance, ou si un service est bien démarré.',
   compare: () => [
-    ['🚪', 'LISTENING', 'Une porte ouverte : un service attend des visiteurs.'],
-    ['🗣️', 'ESTABLISHED', 'Une conversation en cours : « adresse locale:porte » ↔ « adresse distante:porte ».'],
-    ['🖥️', '3389', 'La porte du bureau à distance. Une conversation dessus = quelqu’un pilote le PC.'],
+    ['👂', 'LISTENING', 'Un service attend des connexions sur ce port.'],
+    ['🔗', 'ESTABLISHED', 'Une connexion est en cours : « adresse locale:port » ↔ « adresse distante:port ».'],
+    ['🖥️', '3389', 'Le port du Bureau à distance. ESTABLISHED dessus = quelqu’un est connecté au PC.'],
   ],
   paths: (v) => [v.route === 'clic' ? CMDP : PSP, v.route === 'clic' ? { goal: 'Lister les connexions', clic: ['netstat -an', 'chercher :3389'], raccourci: '' } : { goal: 'Lister les connexions', raccourci: ['Get-NetTCPConnection', 'chercher 3389'], clic: '' }],
   notes: () => ['netstat -an (cmd) ou Get-NetTCPConnection (PowerShell).', 'Ports : 80 http · 443 https · 445 partages · 3389 bureau à distance · 53 DNS · 5060 SIP.'],
@@ -117,9 +117,9 @@ const routeM = mission({
     short: 'Lire route print : la route par défaut et une route vers un autre réseau.', solved: 'Tu sais lire une table de routage.' }),
   intro: () => '🧭 Le PC a une petite liste de chemins : « pour tel réseau, je donne le paquet à tel routeur ». C’est la table de routage.',
   schema: (v) => lan({ gw: v.gw, routerSub: 'route par défaut', a: { name: v.host, l1: v.ip, l2: 'route print', state: 'neutral' }, b: { kind: 'server', name: 'Routeur VPN', l1: `${v.net}.${v.vpnN}`, l2: 'vers 10.20.x.x', state: 'neutral' } }),
-  kid: () => 'Au centre de tri, il y a un panneau : « Lettres pour Lyon → camion bleu. Lettres pour l’usine → camion vert. Tout le reste → camion rouge (la box). » La table de routage, c’est ce panneau.',
+  kid: () => 'La table de routage est la liste des chemins que connaît le PC. Pour chaque message, Windows y cherche à quel routeur l’envoyer. La plupart des PC n’ont qu’un chemin vers l’extérieur, la route par défaut, qui mène à la box. Si elle manque, le réseau local marche mais pas Internet.',
   compare: () => [
-    ['🔴', '0.0.0.0 / 0.0.0.0', 'La route par défaut : « tout le reste ». Elle va à la passerelle.'],
+    ['🌍', '0.0.0.0 / 0.0.0.0', 'La route par défaut, utilisée quand aucune autre ne correspond. Elle va à la passerelle.'],
     ['🟢', 'Une route précise', 'Pour un réseau donné (ex. 10.20.0.0 / 255.255.0.0), un autre routeur.'],
     ['🔵', 'On-link', 'Le réseau du bureau : pas besoin de routeur, on parle directement.'],
   ],
@@ -167,11 +167,11 @@ const natM = mission({
     short: 'Trouver l’IP publique (site + UniFi) et comprendre le NAT.', solved: 'L’IP publique est confirmée deux fois : c’est elle qu’on donne au fournisseur.' }),
   intro: () => '🧭 Dans le bureau, chaque PC a une adresse privée. Sur Internet, tout le monde sort avec UNE seule adresse publique. La box fait la traduction : le NAT.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.wan ? `publique ${v.pub}` : 'NAT', a: { name: v.host, l1: v.ip, l2: 'privée', state: 'neutral' }, b: { kind: 'server', name: 'Internet', l1: st.pub ? v.pub : '?', l2: 'voit', state: 'neutral' } }),
-  kid: () => 'Dans l’entreprise, chaque bureau a un poste téléphonique interne. Quand tu appelles dehors, ton correspondant voit le numéro du STANDARD, pas ton poste. Et quand il rappelle, le standard sait à qui passer l’appel. La box fait pareil avec les adresses.',
+  kid: () => 'Le NAT (Network Address Translation) permet à tout le bureau de partager une seule adresse publique, comme un standard téléphonique dont l’extérieur ne voit qu’un numéro. Il tourne dans la box. Conséquence : l’adresse d’ipconfig n’est jamais celle que voit un site ou un fournisseur.',
   compare: () => [
-    ['☎️', 'Le standard', 'La box : elle remplace l’adresse privée par l’adresse publique.'],
-    ['📒', 'Son carnet', 'La table NAT : elle retient qui a demandé quoi, pour renvoyer la réponse au bon PC.'],
-    ['🏷️', 'L’IP publique', 'Celle qu’on donne à un fournisseur. Pas celle d’ipconfig !'],
+    ['🔁', 'La box', 'Elle remplace l’adresse privée du PC par l’adresse publique, dans les deux sens.'],
+    ['📋', 'La table NAT', 'Elle retient quel PC a demandé quoi, pour renvoyer la réponse au bon.'],
+    ['🌍', 'L’IP publique', 'Celle qu’on donne à un fournisseur. On la lit dans UniFi › Settings › Internet, pas dans ipconfig.'],
   ],
   paths: (v) => [CMDP, { goal: 'L’IP publique, par le site', clic: ['Edge', 'favori « ★ Mon IP »'], raccourci: ['⊞ Windows + R', `taper ${MONIP}`, 'OK'] }, UNIFI_P, { goal: 'L’IP publique, dans UniFi', clic: ['Settings', 'Internet', 'WAN IP Address'], raccourci: 'pareil' }],
   notes: () => ['IP privée : ipconfig · IP publique : site « Mon IP » ou UniFi › Settings › Internet.'],
@@ -223,11 +223,11 @@ const redir = mission({
     short: `Rediriger la porte ${v.wan} d’Internet vers l’enregistreur (port 443), puis tester depuis l’extérieur.`, solved: `Redirection ${v.wan} → enregistreur:443 créée et testée depuis Internet.` }),
   intro: () => '🧭 Par défaut, la box ne laisse RIEN entrer depuis Internet (c’est très bien). Pour un appareil précis, on peut ouvrir UNE porte : la redirection de port.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.fwd ? `${v.wan} → .${v.nvr}:443` : 'tout est fermé', a: { name: 'Enregistreur', l1: `${v.net}.${v.nvr}`, l2: 'port 443', state: st.ok ? 'ok' : 'neutral' }, b: { kind: 'server', name: 'Téléphone 4G', l1: `${v.pub}:${v.wan}`, l2: st.ok ? 'ouvert ✓' : '?', state: st.ok ? 'ok' : 'neutral' } }),
-  kid: () => 'Le standard de l’entreprise refuse tous les appels de l’extérieur. Sauf une règle : « appel pour le poste 8443 → transférer au poste de l’accueil ». La redirection de port, c’est cette règle.',
+  kid: () => 'Par défaut, la box refuse toute connexion qui arrive d’Internet. Une redirection de port crée une exception : ce qui arrive sur tel port est envoyé à tel appareil du bureau. Si l’adresse ou le port de destination est faux, la connexion n’aboutit pas.',
   compare: () => [
-    ['🌍', 'WAN Port', 'La porte côté Internet (celle qu’on tape de l’extérieur).'],
-    ['🏢', 'Forward IP + Forward Port', 'L’appareil du bureau qui reçoit, et SA porte.'],
-    ['⚠️', 'Prudence', 'Chaque porte ouverte est visible de tout Internet. Mieux : un VPN. Sinon, un port non standard et un bon mot de passe.'],
+    ['🌍', 'WAN Port', 'Le port côté Internet, celui qu’on tape depuis l’extérieur.'],
+    ['🏢', 'Forward IP + Forward Port', 'L’adresse de l’appareil du bureau, et le port de son service.'],
+    ['⚠️', 'Prudence', 'Un port ouvert est visible de tout Internet et testé en permanence. Mieux : un VPN (une connexion chiffrée vers le bureau).'],
   ],
   paths: () => [UNIFI_P, { goal: 'Créer la redirection', clic: ['Settings', 'Policy Table', 'Create New Policy', 'Port Forwarding'], raccourci: 'pareil' }, { goal: 'Tester depuis Internet', clic: ['Edge', 'favori « ★ Testeur de port »'], raccourci: ['⊞ Windows + R', `taper ${CHECK}`, 'OK'] }],
   notes: (v) => [`L’enregistreur : ${v.net}.${v.nvr} (fiche dans UniFi › Client Devices).`, 'Un test depuis le bureau ne prouve rien : il faut tester depuis Internet.'],
@@ -282,11 +282,11 @@ const sites = mission({
     short: `Ajouter sur la passerelle UniFi une route vers le réseau de ${v.city}, par le routeur VPN.`, solved: `Route statique ajoutée : le serveur de ${v.city} répond.` }),
   intro: () => '🧭 Notre box ne connaît que deux chemins : le bureau et Internet. Pour un 3ᵉ réseau (un autre site), il faut lui apprendre le chemin : une route statique.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.route ? `route ${v.city} ✓` : `${v.city} ?`, a: { name: v.host, l1: v.ip, l2: '', state: 'neutral' }, b: { kind: 'server', name: `SRV-${v.city.toUpperCase()}`, l1: `192.168.${v.rN}.10`, l2: st.ok ? 'répond ✓' : 'injoignable', state: st.ok ? 'ok' : 'bad' } }),
-  kid: () => 'Le facteur du bureau sait aller en ville, mais il ne connaît pas la route de l’autre site… On lui donne un mot : « pour l’autre site, donne le courrier au camion VPN garé dans la cour ». C’est la route statique.',
+  kid: () => 'La passerelle ne connaît que deux destinations : le bureau et Internet. Pour joindre le réseau d’un autre site, il faut lui indiquer quel routeur y mène : c’est une route statique. Sans elle, les messages partent vers Internet et se perdent.',
   compare: () => [
-    ['🗺️', 'Route statique', '« Pour aller au réseau X, donne les paquets au routeur Y. »'],
+    ['🗺️', 'Route statique', 'Une ligne ajoutée à la main : « pour le réseau X, envoie au routeur Y ».'],
     ['🎯', 'Destination Network', 'Le réseau de l’autre site, avec son masque (ex. /24).'],
-    ['🚚', 'Next Hop', 'Le routeur (dans NOTRE réseau) qui sait aller là-bas : le routeur VPN.'],
+    ['🔀', 'Next Hop', 'L’adresse du routeur qui sait aller là-bas. Il doit être dans NOTRE réseau : ici, le routeur VPN.'],
   ],
   paths: () => [CMDP, UNIFI_P, { goal: 'Ajouter la route', clic: ['Settings', 'Routing', 'Static Routes', 'Create Entry'], raccourci: 'pareil' }],
   notes: (v) => [`Site de ${v.city} : 192.168.${v.rN}.0/24 · serveur 192.168.${v.rN}.10 · routeur VPN chez nous : à lire dans UniFi (Client Devices).`, 'La route se met sur la passerelle (une fois), pas sur chaque PC.'],
@@ -325,7 +325,7 @@ const sites = mission({
     { type: 'cmd', text: 'Prouve que ça marche (ping, puis tracert).', solution: (v) => `ping 192.168.${v.rN}.10 · tracert 192.168.${v.rN}.10`, hints: ['Retourne dans l’invite de commandes.', 'Le tracert passe maintenant par le routeur VPN.'], done: (e, v, st) => e.type === 'tracert' && e.ok && !!st.ok },
   ],
   quizzes: [{ after: 4, q: () => 'Pourquoi mettre la route sur la passerelle plutôt que sur chaque PC ?', options: () => [
-    { t: 'Tous les PC envoient déjà « le reste » à la passerelle : une seule route sert à tout le monde', ok: true, f: 'Oui : une règle au centre de tri, plutôt qu’un mot à chaque facteur.' },
+    { t: 'Tous les PC envoient déjà « le reste » à la passerelle : une seule route sert à tout le monde', ok: true, f: 'Oui : une seule règle sur la passerelle, au lieu d’un réglage sur chaque PC.' },
     { t: 'Les PC ne savent pas faire de routes', f: 'Ils savent (route add), mais ce serait à refaire sur chaque PC.' },
     { t: 'C’est obligatoire pour le VPN', f: 'Ce n’est pas une obligation, c’est simplement plus propre et plus simple.' }] }],
   lesson: (v) => ['Un 3ᵉ réseau (autre site) : la passerelle doit connaître le chemin.', `UniFi › Settings › Routing › Static Routes : 192.168.${v.rN}.0/24 → Next Hop ${v.net}.250.`, 'tracert montre le chemin : box → routeur VPN → … → serveur.'],
@@ -343,10 +343,10 @@ const boss = mission({
     short: 'Trouver la vraie adresse et le vrai port du serveur web, corriger la redirection, tester depuis Internet.', solved: 'La redirection pointe vers le bon serveur et le bon port : les clients accèdent au portail.' }),
   intro: () => '👑 Le boss de la zone : une redirection mal recopiée. Deux erreurs à trouver. Moins d’aide : à toi.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.fixed ? `443 → .${v.web}:443 ✓` : '443 → ?', a: { name: 'SRV-WEB', l1: st.found ? `${v.net}.${v.web}` : '?', l2: 'portail https', state: 'neutral' }, b: { kind: 'server', name: 'Clients (Internet)', l1: v.pub, l2: st.ok ? 'ouvert ✓' : 'fermé', state: st.ok ? 'ok' : 'bad' } }),
-  kid: () => 'La règle du standard dit « appel pour le 443 → poste 41, ligne 80 ». Mais le commercial est au poste 4x, ligne 443… Il faut retrouver son vrai poste et sa vraie ligne.',
+  kid: () => 'La redirection de port existe, mais elle envoie vers une mauvaise adresse et un mauvais port. Depuis l’extérieur, le portail est donc injoignable alors que le serveur marche très bien en interne. Il faut trouver la vraie adresse et le vrai port, corriger la règle, puis tester depuis Internet.',
   compare: () => [
     ['🔎', 'La vraie adresse', 'ping srv-web (ou UniFi › Client Devices).'],
-    ['🚪', 'La vraie porte', 'Test-NetConnection srv-web -Port 443 / -Port 80.'],
+    ['🔢', 'Le vrai port', 'Test-NetConnection srv-web -Port 443, puis -Port 80 : True = ce port est ouvert.'],
     ['🌍', 'La preuve', 'Le testeur de port, depuis Internet.'],
   ],
   paths: () => [PSP, UNIFI_P],

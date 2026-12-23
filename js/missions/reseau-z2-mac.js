@@ -89,7 +89,7 @@ const carte = mission({
     short: 'Lire l’adresse MAC du PC et l’écrire au format UniFi.', solved: 'La MAC est lue sur le PC et écrite au bon format.' }),
   intro: () => '🧭 La MAC, on l’a vue en zone 0. Aujourd’hui : la lire de deux façons, et reconnaître la même MAC écrite autrement.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'la box', a: { name: v.host, l1: 'MAC ?', l2: st.done ? 'trouvée ✓' : '', state: st.done ? 'ok' : 'neutral' }, b: { kind: 'server', name: 'Pare-feu', l1: 'veut la MAC', l2: '', state: 'neutral' } }),
-  kid: () => 'Un numéro de téléphone peut s’écrire 06 12 34 56 78 ou 06.12.34.56.78 : c’est le même numéro. Une adresse MAC aussi s’écrit de plusieurs façons.',
+  kid: () => 'L’adresse MAC (Media Access Control) est le numéro de la carte réseau, donné par le fabricant. Windows et UniFi l’affichent avec une écriture différente, mais c’est le même numéro. On en a besoin pour autoriser un PC sur un pare-feu ou lui réserver une adresse.',
   compare: () => [
     ['🪟', 'Windows', '80-5E-C0-1A-2B-3C : majuscules et tirets.'],
     ['📶', 'UniFi', '80:5e:c0:1a:2b:3c : minuscules et deux-points.'],
@@ -150,11 +150,11 @@ const arpM = mission({
     short: 'Trouver la MAC de l’imprimante avec ARP, et vérifier si le PC du collègue est allumé.', solved: 'MAC de l’imprimante trouvée ; le PC du collègue est allumé (son pare-feu bloque le ping).' }),
   intro: () => '🧭 Dans un réseau, les appareils se parlent avec leur MAC. Pour trouver la MAC d’une IP, le PC crie « qui a cette adresse ? » : c’est ARP.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'la box', a: { name: v.host, l1: 'toi', l2: '', state: 'neutral' }, b: { kind: 'printer', name: 'Imprimante', l1: v.prt, l2: st.prtOk ? macStyles(v.prtMac).arp : 'MAC ?', state: st.prtOk ? 'ok' : 'neutral' } }),
-  kid: () => 'ARP, c’est comme crier un prénom dans la cour : « Qui est Léa ? » Léa lève la main, et maintenant tu sais à quoi elle ressemble. Ton PC crie une adresse IP ; l’appareil répond avec sa MAC.',
+  kid: () => 'Sur le réseau local, les messages sont livrés grâce aux adresses MAC, pas aux adresses IP. ARP (Address Resolution Protocol) fait le lien : le PC demande à tous « qui a cette IP ? », et l’appareil concerné répond avec sa MAC. C’est utile pour savoir quel appareil utilise vraiment une adresse.',
   compare: () => [
-    ['📣', 'La question ARP', '« Qui a l’adresse 192.168.1.30 ? » : envoyée à tout le monde.'],
-    ['🙋', 'La réponse', '« C’est moi, voici ma MAC. » Seul l’appareil qui a cette IP répond.'],
-    ['📒', 'La table ARP (arp -a)', 'Le carnet où le PC note les réponses : IP ↔ MAC. Un appareil apparaît dedans seulement après qu’on lui a parlé.'],
+    ['📣', 'La question ARP', '« Qui a l’adresse 192.168.1.30 ? » : envoyée à tous les appareils du réseau local.'],
+    ['💬', 'La réponse', 'Seul l’appareil qui a cette IP répond, en donnant sa MAC.'],
+    ['📋', 'La table ARP (arp -a)', 'La liste IP ↔ MAC gardée par le PC. Un appareil y apparaît seulement après un échange avec lui.'],
   ],
   paths: () => [CMDP, { goal: 'Lire la table ARP', clic: ['ping de l’appareil', 'arp -a'], raccourci: 'pareil' }],
   notes: () => ['arp -a : la table IP ↔ MAC des voisins à qui le PC a parlé récemment.', 'Si l’appareil n’y est pas : un ping d’abord (même si le ping échoue, ARP a souvent répondu).'],
@@ -219,11 +219,11 @@ const fab = mission({
     short: 'Identifier un appareil inconnu grâce au début de sa MAC, puis le nommer dans UniFi.', solved: 'L’appareil est identifié et nommé dans UniFi.' }),
   intro: () => '🧭 Un appareil sans nom ? Sa MAC le trahit : les 6 premiers caractères disent qui l’a fabriqué.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'passerelle UniFi', a: { name: v.host, l1: 'toi', l2: '', state: 'neutral' }, b: { kind: 'pc', name: st.named ? 'identifié ✓' : '❓ Inconnu', l1: v.mIp, l2: macStyles(v.mMac).unifi, state: st.named ? 'ok' : 'neutral' } }),
-  kid: () => 'Au dos d’un yaourt, un code dit quelle usine l’a fabriqué. Sur une MAC, les 6 premiers caractères disent quelle marque a fabriqué la carte réseau.',
+  kid: () => 'Les 6 premiers caractères d’une adresse MAC désignent le fabricant de la carte réseau. C’est pratique quand un appareil inconnu apparaît dans UniFi : la marque aide à deviner si c’est un téléphone, une imprimante ou une caméra. Attention, les téléphones mobiles utilisent souvent une MAC aléatoire, sans marque.',
   compare: () => [
-    ['🏭', 'Les 6 premiers (OUI)', 'Le code de la marque, donné par un organisme mondial (IEEE). Ex. 80:5E:C0 = Yealink.'],
-    ['🔢', 'Les 6 derniers', 'Le numéro de série de la carte chez cette marque.'],
-    ['🔎', 'L’annuaire', 'Un site web donne la marque à partir du début de la MAC.'],
+    ['🏭', 'Les 6 premiers (OUI)', 'Le code du fabricant, attribué par l’organisme IEEE. Exemple : 80:5E:C0 = Yealink.'],
+    ['🔢', 'Les 6 derniers', 'Le numéro de la carte chez ce fabricant.'],
+    ['🔎', 'La recherche de fabricant', 'Un site web donne la marque à partir du début de la MAC.'],
   ],
   paths: () => [UNIFI_P, LOOKUP_P],
   notes: () => ['UniFi › Client Devices : l’appareil sans nom est affiché par sa MAC.', `L’annuaire (${MACSITE}) : tape les 6 premiers caractères.`, 'UniFi › fiche du client › Alias = un nom clair.'],
@@ -250,7 +250,7 @@ const fab = mission({
     if (deskCoach(e, v, st, S, {})) return;
     if (e.type === 'sh-start' && v.route === 'clic') S.coach('Ouvre Microsoft Edge.');
     if (e.type === 'uf-clients' && !st.seen) { st.seen = true; S.coach('Une ligne n’a pas de nom : juste une MAC. Touche-la pour ouvrir sa fiche.'); }
-    if (e.type === 'uf-client-open' && sameMac(e.mac, v.mMac) && !st.opened2) { st.opened2 = true; S.coach(`Fabricant : « Unknown ». Note les 6 premiers caractères de sa MAC, puis ouvre l’annuaire des fabricants (${v.route === 'clic' ? 'favori « MAC Vendor Lookup »' : `⊞ + R › ${MACSITE}`}).`); }
+    if (e.type === 'uf-client-open' && sameMac(e.mac, v.mMac) && !st.opened2) { st.opened2 = true; S.coach(`Fabricant : « Unknown ». Note les 6 premiers caractères de sa MAC, puis ouvre la recherche de fabricant (${v.route === 'clic' ? 'favori « MAC Vendor Lookup »' : `⊞ + R › ${MACSITE}`}).`); }
     if (e.type === 'oui-lookup') {
       if (e.prefix === v.oui) { st.vendor = true; S.coach(`${e.vendor} ✓ Réponds sous le PC : qu’est-ce que c’est ?`); }
       else if (e.vendor) S.coach('Ça, c’est le fabricant d’un autre appareil. Prends la MAC de la ligne sans nom.');
@@ -271,7 +271,7 @@ const fab = mission({
     { t: 'Jamais', f: 'Si : le début est le code de la marque, partagé par beaucoup de ses cartes.' },
     { t: 'Seulement s’ils sont dans le même bureau', f: 'La MAC ne dépend pas du lieu : elle est gravée en usine.' }] }],
   lesson: (v) => ['Les 6 premiers caractères de la MAC = le fabricant (OUI).', `${v.oui.match(/../g).join(':')} = ${OUI[v.oui].vendor} → ${OUI[v.oui].kind}.`, 'Dans UniFi : un nom clair (Alias) pour chaque appareil, sinon personne ne s’y retrouve.'],
-  flemme: () => 'Appareil inconnu : début de MAC → annuaire des fabricants → on devine ce que c’est → Alias dans UniFi.',
+  flemme: () => 'Appareil inconnu : début de MAC → recherche de fabricant → on devine ce que c’est → Alias dans UniFi.',
 });
 
 // ========== 4. Conflit d'adresse IP ==========
@@ -286,13 +286,13 @@ const conflit = mission({
   ticket: (v) => ({ from: v.user.full, service: v.service, host: v.host, category: 'Réseau › Pas de connexion',
     subject: 'Conflit d’adresse IP ?!', message: `Bonjour, ce matin j’ai mis moi-même une adresse IP sur mon PC (je l’avais notée sur un post-it). Depuis, Windows dit « conflit d’adresse IP », je n’ai plus de réseau… et les collègues disent que l’imprimante ne marche plus non plus. Oups ?`,
     short: 'Retrouver l’adresse en double, remettre le PC en automatique, trouver qui avait l’adresse.', solved: 'Le PC est en automatique (DHCP), plus de conflit. L’imprimante a retrouvé son adresse.' }),
-  intro: () => '🧭 Deux appareils avec la même adresse, c’est comme deux maisons avec le même numéro : le facteur ne sait plus où aller. On trouve l’adresse en double, puis on rend au PC une adresse automatique.',
+  intro: () => '🧭 Deux appareils avec la même adresse se gênent : les réponses partent vers l’un ou vers l’autre. On trouve l’adresse en double, puis on rend au PC une adresse automatique.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'DHCP', a: { name: v.host, l1: st.fixed ? v.ip : `${v.dup} (Dupliqué)`, l2: st.fixed ? 'DHCP ✓' : 'adresse fixe', state: st.fixed ? 'ok' : 'bad' }, b: { kind: 'printer', name: v.prtName, l1: v.dup, l2: '', state: st.fixed ? 'ok' : 'bad' } }),
-  kid: () => 'Deux maisons avec le numéro 12 dans la même rue : le facteur ne sait plus où livrer. Le réseau, pareil : une adresse IP doit être unique.',
+  kid: () => 'Une adresse IP doit être unique sur le réseau. Si deux appareils ont la même, les réponses partent vers l’un ou l’autre et les deux deviennent instables. La cause habituelle : quelqu’un a tapé une adresse à la main sans vérifier qu’elle était libre.',
   compare: () => [
-    ['🏠🏠', 'Conflit d’adresse', 'Deux appareils ont la même IP. Windows le détecte (grâce à ARP) et n’utilise plus la sienne.'],
+    ['⚠️', 'Conflit d’adresse', 'Deux appareils ont la même IP. Windows le détecte grâce à ARP (la question « qui a cette adresse ? ») et abandonne la sienne.'],
     ['🏷️', '(Dupliqué)', 'Le mot que ipconfig /all écrit à côté de l’adresse en double.'],
-    ['🎟️', 'Le DHCP', 'Le guichet qui donne les adresses : il ne donne jamais deux fois la même. Les PC doivent rester en « automatique ».'],
+    ['📮', 'Le DHCP', 'Le service qui donne les adresses. Il ne prête pas deux fois la même : les PC doivent rester en « automatique ».'],
   ],
   paths: () => [CMDP, NETP, { goal: 'Remettre en automatique', clic: ['Ethernet › Propriétés', 'Protocole Internet version 4 › Propriétés', 'Obtenir une adresse IP automatiquement', 'OK', 'OK'], raccourci: 'pareil' }],
   notes: () => ['ipconfig /all : « Adresse IPv4 … (Dupliqué) » = conflit.', 'Un PC de bureau reste en DHCP. Les adresses fixes, c’est pour les serveurs et imprimantes, et elles sont notées dans le plan d’adressage.'],
@@ -377,10 +377,10 @@ const reserve = mission({
     short: 'Réserver une adresse fixe pour l’imprimante dans le DHCP (UniFi).', solved: 'L’imprimante a une réservation DHCP : elle garde toujours la même adresse.' }),
   intro: () => '🧭 Une imprimante doit toujours avoir la même adresse, sinon les PC la perdent. La bonne méthode : une réservation dans le DHCP, liée à sa MAC.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'DHCP (UniFi)', a: { name: v.host, l1: 'toi', l2: '', state: 'neutral' }, b: { kind: 'printer', name: 'Imprimante', l1: st.fixedIp || `${v.cur} (change)`, l2: st.fixedIp ? 'réservée ✓' : 'adresse qui bouge', state: st.fixedIp ? 'ok' : 'bad' } }),
-  kid: () => 'Au restaurant, tu peux t’asseoir à n’importe quelle table libre… sauf si tu as réservé : alors ta table t’attend toujours. Une réservation DHCP, c’est une table réservée au nom de l’imprimante (sa MAC).',
+  kid: () => 'Une réservation DHCP donne toujours la même adresse IP au même appareil, reconnu par son adresse MAC. L’appareil reste en automatique : rien à régler dessus. C’est la solution pour une imprimante, car les PC impriment vers une adresse précise. Si elle change, plus rien ne sort.',
   compare: () => [
-    ['🎟️', 'DHCP normal', 'Le guichet donne une adresse libre, qui peut changer d’une fois à l’autre.'],
-    ['📌', 'Réservation (Fixed IP)', 'Le guichet donne TOUJOURS la même adresse à cette MAC-là.'],
+    ['📮', 'DHCP normal', 'Donne une adresse libre, qui peut changer d’une fois à l’autre.'],
+    ['📌', 'Réservation (Fixed IP)', 'Dans la fiche de l’appareil, sur UniFi : donne TOUJOURS la même adresse à cette MAC.'],
     ['🗂️', 'Le plan d’adressage', 'La règle de l’entreprise : quelle plage pour quels appareils (ici, imprimantes de .20 à .39).'],
   ],
   paths: () => [UNIFI_P, { goal: 'Réserver', clic: ['Client Devices', 'la fiche de l’imprimante', 'Fixed IP Address', 'adresse', 'Apply Changes'], raccourci: 'pareil' }],
@@ -457,7 +457,7 @@ const boss = mission({
     short: 'Trouver qui a pris l’adresse de l’imprimante, lui en donner une autre, rendre la sienne à l’imprimante.', solved: 'L’intrus a une autre adresse, l’imprimante a retrouvé la sienne (réservée).' }),
   intro: () => '👑 Le boss de la zone : ARP, fabricant, UniFi, réservation. Moins d’aide : à toi de mener l’enquête.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'DHCP (UniFi)', a: { name: '❓ Qui répond ?', l1: v.prt, l2: st.who ? 'Raspberry Pi' : 'MAC ?', state: st.done ? 'ok' : 'bad' }, b: { kind: 'printer', name: 'Imprimante', l1: v.prt, l2: st.done ? 'réservée ✓' : 'conflit', state: st.done ? 'ok' : 'bad' } }),
-  kid: () => 'Quelqu’un s’est assis à ta place réservée pendant que tu étais absent. Tu reviens : conflit ! Il faut le reconnaître, lui donner une autre place, et noter que celle-ci est à toi.',
+  kid: () => 'Un appareil a pris l’adresse prévue pour l’imprimante. Il faut d’abord l’identifier avec sa MAC, puis lui donner une autre adresse. Ensuite, on réserve la bonne adresse à l’imprimante pour que ça ne recommence pas.',
   compare: () => [
     ['📒', 'arp -a', 'Qui répond vraiment à cette adresse (sa MAC).'],
     ['🏭', 'Le début de la MAC', 'Le fabricant : est-ce bien une imprimante ?'],

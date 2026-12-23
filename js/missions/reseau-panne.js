@@ -11,7 +11,7 @@ const isPublic = (ip) => ip && !/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])
 const CAUSES = {
   cable: { label: 'Le câble du PC (débranché)', fix: '🔌 Rebrancher le câble', done: 'Le câble était à moitié sorti du PC. Il est rebranché.' },
   box: { label: 'La box (éteinte ou plantée)', fix: '🔁 Redémarrer la box', done: 'La box était plantée. Après un redémarrage, elle répond.' },
-  fai: { label: 'Internet, chez le fournisseur d’accès', fix: '📞 Appeler le fournisseur d’accès', done: 'Le fournisseur confirme une panne dans le quartier. Retour prévu dans 2 heures. Tu préviens les collègues.' },
+  fai: { label: 'Internet, chez le fournisseur d’accès', fix: '📞 Appeler le fournisseur d’accès', done: 'Le fournisseur confirme une panne dans le secteur. Retour prévu dans 2 heures. Tu préviens les collègues.' },
 };
 
 export default mission({
@@ -43,14 +43,14 @@ export default mission({
       b: { name: `PC de ${v.colleague}`, l1: `${v.colIp}`, l2: r ? (cause === 'cable' ? 'Internet OK' : 'Internet ✗') : 'Internet : ?', state: r ? (cause === 'cable' ? 'ok' : 'bad') : 'neutral', flow: r && cause === 'cable' },
     });
   },
-  kid: () => 'Internet, c’est comme l’eau du robinet : elle vient de loin, par plein de tuyaux. Quand plus rien ne coule, on vérifie tuyau par tuyau, du plus proche au plus loin.',
+  kid: () => 'Pour aller sur Internet, un message traverse plusieurs équipements : la carte réseau, le switch, la box, puis les routeurs du fournisseur. On les teste dans cet ordre, du plus proche au plus loin. Le premier qui ne répond pas montre où est la panne.',
   compare: () => [
-    ['🔌', 'Le câble et la carte réseau', 'Le tuyau qui sort de la maison. Si ipconfig dit « Média déconnecté », le tuyau est débranché.'],
-    ['🚪', 'La box (la passerelle)', 'La porte du quartier. Si elle ne répond pas, la panne est chez nous.'],
-    ['📣', 'ping', 'Crier « Tu m’entends ? » à une machine, et attendre sa réponse.'],
-    ['🗼', '8.8.8.8', 'Un phare au loin, toujours allumé (un serveur de Google). S’il répond, internet marche.'],
-    ['🙋', 'tracert', 'Demander à chaque relais du chemin de lever la main. Le dernier qui lève la main montre où ça coince.'],
-    ['🏢', 'Le fournisseur d’accès (FAI)', 'La compagnie des eaux. Si la coupure est chez elle, on ne peut que l’appeler.'],
+    ['🔌', 'Le câble et la carte réseau', 'Visible avec ipconfig. « Média déconnecté » = câble débranché ou carte désactivée.'],
+    ['🚪', 'La box (la passerelle)', 'Son adresse est dans ipconfig. Si elle ne répond pas au ping, la panne est dans nos locaux.'],
+    ['📣', 'ping', 'Envoie un message à une adresse et attend la réponse.'],
+    ['🌍', '8.8.8.8', 'Un serveur DNS de Google qui répond toujours au ping. S’il répond, la connexion Internet marche.'],
+    ['🧭', 'tracert', 'Affiche un par un les routeurs traversés. Le dernier qui répond montre jusqu’où ça passe.'],
+    ['🏢', 'Le fournisseur d’accès (FAI)', 'L’opérateur qui fournit la connexion. Si la coupure est chez lui, on ouvre un ticket chez lui.'],
   ],
   paths: () => [PATHS.cmd],
   notes: () => [
@@ -92,7 +92,7 @@ export default mission({
   },
   react(e, v, st, S) {
     if (deskCoach(e, v, st, S, { cmd: 'l’invite de commandes' })) return;
-    if (e.type === 'app-open' && e.id === 'cmd' && !st.seen) S.coach('Premier tuyau à vérifier : la carte réseau du PC. Tape ipconfig puis Entrée.');
+    if (e.type === 'app-open' && e.id === 'cmd' && !st.seen) S.coach('Premier point à vérifier : la carte réseau du PC. Tape ipconfig puis Entrée.');
     if (e.type === 'ipconfig') {
       st.seen = true;
       if (v.cause === 'cable') { st.media = true; S.coach('« Média déconnecté » : la carte réseau ne sent aucun câble ! Inutile de faire ping : rien ne peut sortir du PC. Donne ton diagnostic (sous l’invite de commandes).'); }
@@ -115,7 +115,7 @@ export default mission({
   objectives: [
     openObj('cmd', 'l’invite de commandes', PATHS.cmd),
     {
-      text: 'Vérifie le 1er tuyau : la carte réseau du PC.', type: 'cmd', solution: 'ipconfig',
+      text: 'Vérifie le 1er point : la carte réseau du PC.', type: 'cmd', solution: 'ipconfig',
       hints: ['La commande qui montre l’état de la carte réseau, c’est la même que pour l’adresse IP.', 'Tape ipconfig puis Entrée.'],
       done: (e) => e.type === 'ipconfig',
     },
@@ -149,7 +149,7 @@ export default mission({
     after: 1,
     q: () => 'Dans ipconfig, la ligne « Passerelle par défaut », c’est l’adresse de quoi ?',
     options: () => [
-      { t: 'De la box : la porte du quartier', ok: true, f: 'Oui ! C’est par elle que tout passe pour sortir vers internet. C’est donc le 1er appareil à tester avec ping.' },
+      { t: 'De la box, la passerelle vers Internet', ok: true, f: 'Oui ! C’est par elle que tout passe pour sortir vers internet. C’est donc le 1er appareil à tester avec ping.' },
       { t: 'Du PC lui-même', f: 'Non : l’adresse du PC, c’est la ligne « Adresse IPv4 ».' },
       { t: 'D’un site internet', f: 'Non : la passerelle est chez nous, c’est la box du bureau.' },
     ],

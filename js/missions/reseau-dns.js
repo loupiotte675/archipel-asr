@@ -30,13 +30,12 @@ export default mission({
     b: { kind: 'server', name: 'SRV-DC01', l1: st.fixed ? v.dc : '?', l2: 'DNS : connaît « intranet »', state: 'neutral' },
     extra: '<text x="196" y="38" font-size="10.5" fill="#5b6b78">DNS de Google (8.8.8.8) :</text><text x="196" y="51" font-size="10.5" fill="#5b6b78">connaît internet,</text><text x="196" y="64" font-size="10.5" fill="#5b6b78">pas l’intranet</text>',
   }),
-  kid: () => 'Le DNS, c’est l’annuaire du réseau : on lui donne un nom, il répond avec l’adresse. Mais il existe plusieurs annuaires, et ils ne connaissent pas tous les mêmes noms.',
+  kid: () => 'Le DNS (Domain Name System) est comme un annuaire : tu lui donnes un nom, il répond avec une adresse IP. En entreprise, le PC doit interroger le serveur DNS interne, le seul qui connaît les noms internes comme intranet.entreprise.local. Panne typique : Internet marche, mais l’intranet est « introuvable », parce que le PC interroge un DNS public.',
   compare: () => [
-    ['📒', 'Le DNS', 'L’annuaire : tu donnes un nom (intranet.entreprise.local), il te donne l’adresse (le numéro de la maison).'],
-    ['🌍', 'Le DNS de Google (8.8.8.8)', 'L’annuaire du monde entier : il connaît tous les sites publics… mais pas les noms internes de ton entreprise.'],
-    ['🏢', 'Le DNS de l’entreprise (SRV-DC01)', 'L’annuaire de la maison : il connaît les noms internes ET il sait demander les autres à l’annuaire du monde.'],
-    ['📮', '« Obtenir le DNS automatiquement »', 'Laisser le facteur (le DHCP) donner la bonne adresse d’annuaire. C’est le réglage normal d’un PC de bureau.'],
-    ['🔎', 'nslookup', 'Ouvrir l’annuaire et chercher un nom toi-même, pour vérifier qu’il est bien trouvé.'],
+    ['📒', 'Le DNS de l’entreprise (SRV-DC01)', 'Il connaît les noms internes, et transmet les autres demandes à un DNS d’Internet. C’est lui qui doit être réglé sur les PC.'],
+    ['🌍', 'Un DNS public (8.8.8.8, Google)', 'Il connaît les sites publics, mais pas les noms internes de l’entreprise.'],
+    ['📮', '« Obtenir le DNS automatiquement »', 'Le DHCP (le service qui configure les PC) donne au PC la bonne adresse de DNS. C’est le réglage normal d’un PC de bureau.'],
+    ['🔎', 'nslookup', 'La commande qui interroge un serveur DNS. Elle affiche quel serveur a répondu et quelle adresse il donne.'],
   ],
   paths: () => [PATHS.cmd, PATHS.net, { goal: 'Changer le DNS de la carte', clic: ['clic droit sur « Ethernet »', 'Propriétés', 'Protocole Internet version 4 (TCP/IPv4)', 'Propriétés'], raccourci: 'pas de raccourci : on fait pareil, en cliquant' }],
   notes: () => [
@@ -65,7 +64,7 @@ export default mission({
       const k = e.cfg;
       if (k.mode !== 'dhcp') { st.fixed = false; S.coach('Attention : l’adresse IP doit rester en « automatique ». On ne change que le DNS.'); return; }
       st.fixed = k.dnsMode === 'auto' || k.dns[0] === v.dc;
-      S.coach(st.fixed ? 'Le DNS est corrigé ✓ Retourne dans l’invite de commandes et vérifie avec nslookup.' : 'Ce n’est toujours pas l’annuaire de l’entreprise. Qui connaît la bonne adresse ? Le facteur (DHCP) : choisis « Obtenir les adresses des serveurs DNS automatiquement ».');
+      S.coach(st.fixed ? 'Le DNS est corrigé ✓ Retourne dans l’invite de commandes et vérifie avec nslookup.' : 'Ce n’est toujours pas le DNS de l’entreprise. Qui donne la bonne adresse ? Le DHCP : choisis « Obtenir les adresses des serveurs DNS automatiquement ».');
     }
     if (e.type === 'nslookup' && e.ok && /intranet/.test(e.name)) S.coach(`Le DNS a trouvé l’intranet : ${e.ip} 🎉`);
   },

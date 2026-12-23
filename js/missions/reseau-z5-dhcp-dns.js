@@ -39,13 +39,13 @@ const dora = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: v.host, category: 'Formation › Réseau',
     subject: 'Comment un PC reçoit son adresse', message: `Sur le PC ${de(v.user.first)}, rends l’adresse (release) puis redemande-la (renew) : tu vas voir le DHCP travailler. Ensuite, va voir dans UniFi comment il est réglé : la plage d’adresses et la durée du bail.`,
     short: 'Voir le DHCP en action (release / renew), puis lire ses réglages dans UniFi.', solved: 'Tu sais comment le DHCP donne une adresse, et où il se règle.' }),
-  intro: () => '🧭 Le DHCP prête les adresses, comme l’accueil d’un hôtel donne les chambres. On le regarde faire, puis on va voir ses réglages.',
+  intro: () => '🧭 Le DHCP prête les adresses IP aux PC, pour une durée limitée. On le regarde faire, puis on va voir ses réglages.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'serveur DHCP', a: { name: v.host, l1: st.renew ? v.ip : '…', l2: st.renew ? 'adresse prêtée ✓' : '', state: st.renew ? 'ok' : 'neutral' }, b: { kind: 'server', name: 'UniFi', l1: 'plage', l2: `${v.net}.100 → .199`, state: 'neutral' } }),
-  kid: () => 'Tu arrives à l’hôtel : « Il y a une chambre ? » (Découverte). « Oui, la 112 » (Offre). « Je la prends » (Requête). « C’est noté, jusqu’à demain midi » (Accord). Le DHCP fait pareil avec les adresses : D-O-R-A.',
+  kid: () => 'Le DHCP donne une adresse IP au PC en 4 messages : Découverte (le PC cherche un serveur), Offre, Requête, Accord. On retient D-O-R-A. L’adresse est prêtée pour une durée limitée, le bail. Si le serveur DHCP ne répond pas, le PC finit en 169.254.',
   compare: () => [
-    ['🛎️', 'L’hôtel', 'Le serveur DHCP (ici : la passerelle UniFi).'],
-    ['🔑', 'La chambre', 'L’adresse IP prêtée au PC.'],
-    ['📅', 'La durée du séjour', 'Le bail : combien de temps le PC garde l’adresse avant de la redemander.'],
+    ['📮', 'Le serveur DHCP', 'Ici, la passerelle UniFi. Réglages : Settings › Networks.'],
+    ['🔢', 'La plage (DHCP Range)', 'Les adresses que le serveur a le droit de prêter.'],
+    ['⏳', 'Le bail (Lease Time)', 'La durée du prêt. Le PC le renouvelle tout seul avant la fin.'],
   ],
   paths: () => [CMDP, UNIFI_P, { goal: 'Voir les réglages', clic: ['Settings', 'Networks', 'Default', 'DHCP Range · Lease Time'], raccourci: 'pareil' }],
   notes: () => ['ipconfig /release : rendre l’adresse · ipconfig /renew : la redemander.', 'UniFi › Settings › Networks › Default : plage (DHCP Range) et bail (Lease Time, en secondes).'],
@@ -68,14 +68,14 @@ const dora = mission({
     if (webCoach(e, v, st, S, { unifi: `Console ouverte ✓ ${settingsHint}` })) return;
     if (deskCoach(e, v, st, S, { cmd: 'l’invite de commandes' })) return;
     if (e.type === 'app-open' && e.id === 'cmd' && !st.rel) S.coach('Rends l’adresse : ipconfig /release');
-    if (e.type === 'release') { st.rel = true; S.coach('Plus d’adresse IPv4 : le PC a rendu sa « chambre ». Redemande-la : ipconfig /renew'); }
+    if (e.type === 'release') { st.rel = true; S.coach('Plus d’adresse IPv4 : le PC a rendu son adresse. Redemande-la : ipconfig /renew'); }
     if (e.type === 'renew' && e.ok) { st.renew = true; S.coach(`Une adresse est revenue ✓ (Découverte, Offre, Requête, Accord en 1 seconde !) Range les 4 étapes sous le PC, puis va voir les réglages dans UniFi (${v.route === 'clic' ? 'Edge › favori' : `⊞ + R › https://${v.gw}`}).`); }
     if (e.type === 'uf-net-open') S.coach('Lis « DHCP Range » et « Lease Time », et réponds sous le PC. Pas besoin de modifier !');
   },
   objectives: [
     cmdOpen,
     { type: 'cmd', text: 'Rends l’adresse IP, puis redemande-la.', solution: 'ipconfig /release · ipconfig /renew', hints: ['ipconfig avec /release, puis avec /renew.', 'release = rendre · renew = renouveler.'], done: (e, v, st) => e.type === 'renew' && e.ok && !!st.rel },
-    { text: 'Range les 4 étapes du DHCP.', solution: 'Découverte · Offre · Requête · Accord (DORA).', hints: ['Pense à l’hôtel : qui parle en premier ?', 'D-O-R-A.'], done: (e) => e.type === 'ex-done' && e.id === 'dora' },
+    { text: 'Range les 4 étapes du DHCP.', solution: 'Découverte · Offre · Requête · Accord (DORA).', hints: ['Qui parle en premier : le PC ou le serveur ?', 'D-O-R-A.'], done: (e) => e.type === 'ex-done' && e.id === 'dora' },
     webObj('unifi', UNIFI_P, 'la console UniFi'),
     { text: 'Lis les réglages du DHCP dans UniFi.', solution: (v) => `${v.net}.100 → ${v.net}.199 · 100 adresses · 86400 s = 24 h.`, hints: [settingsHint, '86400 secondes ÷ 3600 = des heures.'], done: (e) => e.type === 'ex-done' && e.id === 'scope' },
   ],
@@ -96,12 +96,12 @@ const plein = mission({
   ticket: (v) => ({ from: v.intern.full, service: v.service, host: v.host, category: 'Réseau › Pas d’adresse',
     subject: 'Mon nouveau PC n’a pas de réseau', message: 'Bonjour, je suis le nouveau stagiaire. Mon PC est branché (pas de croix rouge), mais rien ne marche. Mes collègues, eux, n’ont aucun souci. Le câble a déjà été changé.',
     short: 'Comprendre pourquoi le DHCP ne donne plus d’adresse, et agrandir la plage.', solved: 'La plage DHCP est agrandie (dans le plan d’adressage) : le PC a reçu son adresse.' }),
-  intro: () => '🧭 Câble OK, collègues OK… mais pas d’adresse. Et si l’hôtel était complet ?',
+  intro: () => '🧭 Câble OK, collègues OK… mais pas d’adresse. Et si la plage DHCP était pleine ?',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.fixed ? 'DHCP : de la place ✓' : 'DHCP : complet ?', a: { name: v.host, l1: st.fixed ? 'adresse reçue ✓' : '169.254…', l2: '', state: st.fixed ? 'ok' : 'bad' }, b: { kind: 'server', name: 'UniFi', l1: `${v.net}.100 → .${st.fixed ? '199' : v.stop}`, l2: '', state: st.fixed ? 'ok' : 'bad' } }),
-  kid: () => 'L’hôtel n’a que 20 chambres, et elles sont toutes prises. Le nouveau client attend dans le hall… Solutions : ouvrir plus de chambres (agrandir la plage) ou faire partir plus vite ceux qui ne dorment plus là (raccourcir le bail).',
+  kid: () => 'Le serveur DHCP n’a qu’un nombre limité d’adresses à prêter. Quand la plage est pleine, les nouveaux arrivants n’obtiennent rien et se retrouvent en 169.254, alors que les collègues déjà connectés travaillent normalement. On agrandit la plage, ou on raccourcit le bail pour libérer les adresses plus vite.',
   compare: () => [
     ['🏨', 'Plage pleine', 'Toutes les adresses de la plage sont prêtées : le DHCP ne répond plus aux nouveaux.'],
-    ['🆘', '169.254.x.x', 'Le PC n’a rien reçu : il s’invente une adresse de secours (APIPA).'],
+    ['🆘', '169.254.x.x (APIPA)', 'L’adresse de secours que Windows se donne quand aucun DHCP n’a répondu.'],
     ['📐', 'Agrandir, mais dans le plan', 'Le plan d’adressage dit : PC de .100 à .199.'],
   ],
   paths: () => [CMDP, UNIFI_P, { goal: 'Agrandir la plage', clic: ['Settings', 'Networks', 'Default', 'DHCP Range', 'Apply Changes'], raccourci: 'pareil' }],
@@ -140,7 +140,7 @@ const plein = mission({
     { type: 'cmd', text: 'Sur le PC : redemande une adresse.', solution: 'ipconfig /renew', hints: ['Retourne dans l’invite de commandes.', 'ipconfig /renew'], done: (e, v, st) => e.type === 'renew' && e.ok && !!st.fixed },
   ],
   quizzes: [{ after: 4, q: () => 'Autre solution si on ne pouvait pas agrandir la plage ?', options: () => [
-    { t: 'Raccourcir le bail : les adresses des appareils partis reviennent plus vite', ok: true, f: 'Oui : avec un bail de 8 jours, un visiteur garde « sa chambre » 8 jours. Avec 8 heures, elle se libère le soir.' },
+    { t: 'Raccourcir le bail : les adresses des appareils partis reviennent plus vite', ok: true, f: 'Oui : avec un bail de 8 jours, un visiteur garde son adresse 8 jours. Avec 8 heures, elle se libère le soir.' },
     { t: 'Mettre des adresses fixes à la main sur les PC', f: 'Non : conflits assurés (zone 2).' },
     { t: 'Éteindre des PC de collègues', f: 'Ça ne libère rien tout de suite : le bail court toujours.' }] }],
   lesson: (v) => ['Câble OK + 169.254 + /renew qui échoue + collègues OK → la plage DHCP est sans doute pleine.', `UniFi › Settings › Networks › Default : DHCP Range ${v.net}.100 → .199 (dans le plan).`, 'Autre levier : un bail plus court.'],
@@ -159,7 +159,7 @@ const nsl = mission({
     short: 'Interroger notre DNS, puis un autre serveur DNS, puis lire un enregistrement MX.', solved: 'Tu sais choisir le serveur DNS interrogé et lire un MX.' }),
   intro: () => '🧭 nslookup (ou Resolve-DnsName dans PowerShell) pose une question au DNS. On peut choisir QUEL serveur on interroge, et QUEL type de réponse on veut.',
   schema: (v) => lan({ gw: v.gw, routerSub: 'la box', a: { name: v.host, l1: v.ip, l2: '', state: 'neutral' }, b: { kind: 'server', name: 'SRV-DC01', l1: v.dc, l2: 'DNS interne', state: 'neutral' } }),
-  kid: () => 'Il y a plusieurs annuaires : celui de l’entreprise connaît les noms internes (l’intranet) ; celui de Google connaît Internet, mais pas l’intérieur de chez nous. Et un annuaire ne donne pas que des adresses : il dit aussi où livrer le courrier (le MX).',
+  kid: () => 'nslookup interroge un serveur DNS et affiche sa réponse. On peut choisir quel serveur interroger, ce qui permet de comparer le DNS de l’entreprise et un DNS public. Le DNS ne donne pas que des adresses : il dit aussi quel serveur reçoit les mails d’un domaine (l’enregistrement MX).',
   compare: () => [
     ['📒', 'Notre DNS', 'Connaît les noms internes (…entreprise.local) et sait chercher sur Internet.'],
     ['🌍', 'Un DNS public (8.8.8.8)', 'Connaît Internet, PAS nos noms internes.'],
@@ -221,9 +221,9 @@ const cache = mission({
     short: 'Le PC se souvient de l’ancienne adresse : voir et vider le cache DNS.', solved: 'Le cache DNS est vidé : le PC va à la nouvelle adresse.' }),
   intro: () => '🧭 Pour aller plus vite, le PC garde en mémoire les noms déjà cherchés : c’est le cache DNS. Quand une adresse change, il peut se souvenir de l’ancienne.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'la box', a: { name: v.host, l1: st.fixed ? `intranet → ${v.neu}` : `intranet → ${v.old} ?`, l2: 'cache', state: st.fixed ? 'ok' : 'bad' }, b: { kind: 'server', name: 'Nouvel intranet', l1: v.neu, l2: '', state: 'ok' } }),
-  kid: () => 'Ton copain a déménagé. Toi, tu as encore son ancienne adresse dans ton carnet, et tu vas sonner chez des inconnus. Il faut effacer la vieille page du carnet : c’est vider le cache.',
+  kid: () => 'Le PC garde en mémoire les réponses DNS déjà reçues : c’est le cache. Il évite de redemander à chaque clic. Mais si un serveur vient de changer d’adresse, le PC continue d’utiliser l’ancienne jusqu’à l’expiration, et l’utilisateur a une erreur que ses collègues n’ont pas.',
   compare: () => [
-    ['🧠', 'Le cache DNS', 'La mémoire du PC : nom → adresse, déjà cherchés.'],
+    ['💾', 'Le cache DNS', 'La liste « nom → adresse » déjà cherchée, gardée en mémoire par Windows.'],
     ['👀', 'Le voir', 'ipconfig /displaydns (ou Get-DnsClientCache dans PowerShell).'],
     ['🧽', 'Le vider', 'ipconfig /flushdns (ou Clear-DnsClientCache). Redémarrer le PC le vide aussi.'],
   ],
@@ -278,7 +278,7 @@ const hostsM = mission({
     short: 'Un vieux réglage dans le fichier hosts envoie vers la mauvaise adresse : le trouver et le corriger.', solved: 'La vieille ligne du fichier hosts est retirée : l’intranet marche.' }),
   intro: () => '🧭 Avant de demander au DNS, Windows lit un petit fichier : hosts. Une vieille ligne oubliée dedans passe AVANT tout le reste… et le redémarrage n’y change rien.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'la box', a: { name: v.host, l1: st.fixed ? `intranet → ${v.neu}` : `intranet → ${v.old}`, l2: 'fichier hosts', state: st.fixed ? 'ok' : 'bad' }, b: { kind: 'server', name: 'Intranet', l1: v.neu, l2: '', state: 'ok' } }),
-  kid: () => 'Sur le frigo, un vieux post-it dit « Pizzeria = 01 23 45 67 89 ». Tu le crois avant l’annuaire… mais la pizzeria a changé de numéro ! Le fichier hosts, c’est ce post-it : il passe avant l’annuaire (le DNS).',
+  kid: () => 'Le fichier hosts est une petite liste « adresse nom » enregistrée sur le PC. Windows la lit AVANT d’interroger le DNS. Une vieille ligne oubliée envoie donc ce PC, et lui seul, vers une mauvaise adresse. Certains virus l’utilisent aussi pour détourner un site.',
   compare: () => [
     ['🗒️', 'Le fichier hosts', 'C:\\Windows\\System32\\drivers\\etc\\hosts. Une ligne = « adresse   nom ». Les lignes qui commencent par # sont ignorées.'],
     ['🥇', 'Il passe en premier', 'hosts → cache → serveur DNS. Vider le cache ou redémarrer n’y change rien.'],
@@ -340,7 +340,7 @@ const boss = mission({
     short: 'Retrouver ce que la maintenance a cassé dans UniFi, et tout remettre en marche.', solved: 'DHCP remis en route et DNS corrigé : tout le monde a Internet et l’intranet.' }),
   intro: () => '👑 Le boss de la zone : DHCP et DNS. Deux réglages cassés en même temps. Moins d’aide : à toi de jouer.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.dhcp ? 'DHCP ✓' : 'DHCP ?', a: { name: v.host, l1: st.renew ? v.ip : '169.254…', l2: '', state: st.done ? 'ok' : 'bad' }, b: { kind: 'server', name: 'SRV-DC01', l1: v.dc, l2: st.dns ? 'DNS ✓' : 'DNS ?', state: st.dns ? 'ok' : 'bad' } }),
-  kid: () => 'Lundi, l’hôtel n’a plus d’accueil (le DHCP est coupé) et le plan affiché dans le hall renvoie vers le mauvais annuaire (le DNS). Il faut réparer les deux.',
+  kid: () => 'Deux réglages de la passerelle sont faux en même temps. Le DHCP est coupé : les PC n’ont plus d’adresse. Le DNS donné aux PC est mauvais : même avec une adresse, l’intranet reste introuvable. Il faut corriger les deux, puis renouveler l’adresse des PC.',
   compare: () => [
     ['🛎️', 'DHCP Mode', '« DHCP Server » = la passerelle distribue les adresses. « None » = personne.'],
     ['📒', 'DNS Server', 'Le DNS donné aux PC. En entreprise : le contrôleur de domaine, sinon l’intranet ne marche pas.'],

@@ -31,11 +31,11 @@ const privee = mission({
     short: 'Trouver l’IP privée du PC et l’IP publique de l’entreprise, puis classer des adresses.', solved: 'Tu sais distinguer une IP privée d’une IP publique.' }),
   intro: () => '🧭 Dans le bureau, chaque PC a son adresse. Vu d’Internet, tout le bureau n’a qu’une seule adresse : celle de la box.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.pub ? v.pub : 'IP publique ?', a: { name: v.host, l1: st.priv ? v.ip : 'IP privée ?', l2: 'privée', state: st.priv ? 'ok' : 'neutral' }, b: { kind: 'server', name: 'Internet', l1: 'voit seulement', l2: st.pub ? v.pub : 'l’IP publique', state: st.pub ? 'ok' : 'neutral' } }),
-  kid: () => 'Dans un immeuble, chaque bureau a son numéro (bureau 12, bureau 14…). Mais pour le facteur dehors, il n’y a qu’une adresse : celle de l’immeuble. Le numéro de bureau = l’IP privée. L’adresse de l’immeuble = l’IP publique.',
+  kid: () => 'Une IP privée ne sert qu’à l’intérieur du bâtiment : la même peut exister chez des milliers d’entreprises. L’IP publique est celle de la box, visible sur Internet et partagée par tout le bureau. Quand un fournisseur demande « votre adresse IP », il veut presque toujours la publique, pas celle d’ipconfig.',
   compare: () => [
-    ['🏢', 'IP privée', 'Le numéro de bureau. Commence par 10., 172.16 à 172.31., ou 192.168. Invisible depuis Internet.'],
-    ['📮', 'IP publique', 'L’adresse de l’immeuble : celle de la box sur Internet, partagée par tout le bureau.'],
-    ['🚪', 'La box (routeur)', 'Le hall d’entrée : elle fait passer les PC du dedans vers le dehors (c’est le NAT, zone 6).'],
+    ['🏢', 'IP privée', 'Commence par 10., 172.16 à 172.31., ou 192.168. On ne peut pas la joindre depuis Internet.'],
+    ['🌍', 'IP publique', 'Celle de la box côté Internet. On la lit sur un site « Mon IP ».'],
+    ['🔁', 'Le NAT', 'Dans la box : il remplace l’adresse privée par l’adresse publique (détails en zone 6).'],
   ],
   paths: () => [CMDP, { goal: 'Voir l’IP publique', clic: ['⊞ Démarrer', 'Microsoft Edge', 'favori « ★ Mon IP »'], raccourci: ['⊞ Windows + R', `taper ${SITE}`, 'OK'] }],
   notes: () => ['IP privée : ipconfig (Adresse IPv4).', `IP publique : un site comme ${SITE} (il dit avec quelle adresse tu arrives sur Internet).`, 'Privées : 10.0.0.0 à 10.255.255.255 · 172.16.0.0 à 172.31.255.255 · 192.168.0.0 à 192.168.255.255.'],
@@ -48,7 +48,7 @@ const privee = mission({
     const ex = exercises(S, [
       { id: 'ips', kind: 'ask', title: '📝 Les deux adresses', questions: [
         { q: 'L’IP privée du PC (dans le bureau) :', a: ipIs(v.ip), sol: v.ip, ph: '…', why: (t) => (t.trim() === v.pub ? 'Ça, c’est l’IP publique (vue d’Internet). Ici on veut celle du PC : ipconfig.' : t.trim() === v.gw ? 'Ça, c’est la passerelle (la box). Cherche « Adresse IPv4 ».' : 'ipconfig › ligne « Adresse IPv4 ».'), ok: 'Le numéro de bureau.' },
-        { q: 'L’IP publique de l’entreprise (vue d’Internet) :', a: ipIs(v.pub), sol: v.pub, ph: '…', why: (t) => (t.trim() === v.ip ? 'Ça, c’est l’adresse privée du PC. L’IP publique, c’est le site « Mon IP » qui la donne.' : `Ouvre le site ${SITE} dans Edge : il l’affiche.`), ok: 'L’adresse de l’immeuble.' }] },
+        { q: 'L’IP publique de l’entreprise (vue d’Internet) :', a: ipIs(v.pub), sol: v.pub, ph: '…', why: (t) => (t.trim() === v.ip ? 'Ça, c’est l’adresse privée du PC. L’IP publique, c’est le site « Mon IP » qui la donne.' : `Ouvre le site ${SITE} dans Edge : il l’affiche.`), ok: 'L’adresse vue depuis Internet.' }] },
       { id: 'cls', kind: 'sort', title: '🗂️ Privée ou publique ?', intro: 'Les privées commencent par 10. — 172.16 à 172.31. — 192.168. Tout le reste est public.', cats: [{ id: 'pv', label: '🏢 Privée' }, { id: 'pb', label: '📮 Publique' }], items: shuffle([
         { t: `10.${rint(0, 255)}.${rint(0, 255)}.${rint(1, 254)}`, cat: 'pv', why: '10. au début : toujours privée.' },
         { t: `192.168.${rint(0, 255)}.${rint(1, 254)}`, cat: 'pv', why: '192.168. : privée.' },
@@ -75,8 +75,8 @@ const privee = mission({
     { text: 'Classe les adresses : privée ou publique ?', solution: 'Privées : 10.x, 172.16 à 172.31.x, 192.168.x. Le reste : publiques.', hints: ['Regarde seulement le début de l’adresse.', 'Attention aux pièges : 172.40 et 192.169 sont publiques.'], done: (e) => e.type === 'ex-done' && e.id === 'cls' },
   ],
   quizzes: [{ after: 3, q: () => 'Un collègue en télétravail chez lui a aussi une adresse 192.168.1.20. Problème ?', options: () => [
-    { t: 'Non : les IP privées se répètent dans chaque maison et chaque bureau', ok: true, f: 'Exactement : comme les numéros de bureau, ils existent dans chaque immeuble.' },
-    { t: 'Oui : deux appareils ne peuvent jamais avoir la même IP', f: 'Dans le MÊME réseau, oui. Mais chez lui, c’est un autre réseau (un autre immeuble).' },
+    { t: 'Non : les IP privées se répètent dans chaque maison et chaque bureau', ok: true, f: 'Exactement : ces adresses sont réservées à l’usage interne, tout le monde peut les réutiliser.' },
+    { t: 'Oui : deux appareils ne peuvent jamais avoir la même IP', f: 'Dans le MÊME réseau, oui. Mais chez lui, c’est un autre réseau.' },
     { t: 'Oui : il faut l’appeler pour changer', f: 'Non : chaque réseau privé est séparé. Seule l’IP publique doit être unique au monde.' }] }],
   lesson: (v) => [`IP privée (ipconfig) : ${v.ip}. IP publique (site Mon IP) : ${v.pub}.`, 'Privées : 10.x · 172.16 à 172.31.x · 192.168.x. Elles se répètent dans chaque bureau.', 'Tout le bureau sort sur Internet avec une seule IP publique : celle de la box.'],
   flemme: () => 'Privée = ipconfig (10., 172.16-31., 192.168.). Publique = site « Mon IP ».',
@@ -91,15 +91,15 @@ const masque = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: v.host, category: 'Formation › Réseau',
     subject: 'Le masque, à quoi ça sert ?', message: `Sur le PC ${de(v.user.first)}, regarde l’adresse IP et le masque. Avec ça, tu peux trouver toi-même l’adresse du réseau, la première et la dernière adresse, et l’adresse de diffusion. Je t’explique la méthode, tu calcules.`,
     short: 'Lire IP et masque, puis calculer réseau, première, dernière, diffusion.', solved: 'Tu sais lire un réseau en /24.' }),
-  intro: () => '🧭 Une adresse IP a deux parties : le réseau (le quartier) et la machine (la maison). Le masque dit où est la frontière.',
+  intro: () => '🧭 Une adresse IP a deux parties : le réseau et l’appareil. Le masque dit où est la frontière.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: `${pre3(v.ip)}.0 /24`, a: { name: v.host, l1: v.ip, l2: '255.255.255.0', state: st.ok ? 'ok' : 'neutral' }, b: { kind: 'server', name: 'Le réseau', l1: st.ok ? `${pre3(v.ip)}.1 → .254` : '? → ?', l2: st.ok ? `diffusion .255` : '', state: st.ok ? 'ok' : 'neutral' } }),
-  kid: () => 'Une adresse, c’est « ville, rue, numéro ». 192.168.1 = la rue (le réseau), .25 = le numéro de la maison. Le masque 255.255.255.0 dit : « les 3 premiers nombres, c’est la rue ; le dernier, c’est la maison ».',
+  kid: () => 'Une adresse IP a deux parties, comme une adresse postale : la rue (le réseau) et le numéro (l’appareil). Le masque dit où est la limite entre les deux. Avec 255.255.255.0, les 3 premiers nombres sont le réseau, le dernier est l’appareil. Un masque faux empêche de joindre une partie du réseau.',
   compare: () => [
-    ['🛣️', '255 dans le masque', 'Cette partie de l’adresse est la rue (le réseau) : elle est la même pour tous les voisins.'],
-    ['🏠', '0 dans le masque', 'Cette partie est le numéro de maison : chaque appareil a le sien.'],
-    ['💡', '/24', '255 = 8 lampes allumées (zone 0 !). 255.255.255.0 = 8+8+8 = 24 lampes : on écrit /24.'],
+    ['🔢', '255 dans le masque', 'Ce nombre de l’adresse fait partie du réseau : il est identique pour tous les appareils du réseau.'],
+    ['🖥️', '0 dans le masque', 'Ce nombre désigne l’appareil : il est différent pour chacun.'],
+    ['💡', '/24', '255 = 8 bits à 1. Donc 255.255.255.0 = 8+8+8 = 24 bits à 1 : on écrit /24.'],
   ],
-  paths: () => [CMDP, { goal: 'Calculer', clic: ['réseau = la rue + .0', 'première = .1', 'dernière = .254', 'diffusion = .255'], raccourci: 'pareil' }],
+  paths: () => [CMDP, { goal: 'Calculer', clic: ['réseau = la partie réseau + .0', 'première = .1', 'dernière = .254', 'diffusion = .255'], raccourci: 'pareil' }],
   notes: () => ['En /24 : réseau = x.x.x.0 · première = .1 · dernière = .254 · diffusion = .255 → 254 appareils.', 'L’adresse du réseau et celle de diffusion ne sont données à aucun appareil.'],
   start: () => 'Aller sur le PC →',
   where: (v) => `Sur le PC ${de(v.user.first)} · tu pars du bureau`,
@@ -108,12 +108,12 @@ const masque = mission({
     const r = pre3(v.ip);
     const ex = exercises(S, [
       { id: 'bits', kind: 'binary', title: '💡 255, c’est combien de lampes ?', intro: 'Comme en zone 0 : quel nombre écrivent ces lampes ?', values: [255, 0], mode: 'num' },
-      { id: 'calc', kind: 'ask', title: '🧮 Le réseau du PC', intro: `Prends l’IP et le masque lus avec ipconfig. Masque 255.255.255.0 : les 3 premiers nombres = la rue (le réseau).`, questions: [
+      { id: 'calc', kind: 'ask', title: '🧮 Le réseau du PC', intro: `Prends l’IP et le masque lus avec ipconfig. Masque 255.255.255.0 : les 3 premiers nombres = le réseau.`, questions: [
         { q: 'Le masque du PC, en notation / :', a: (t) => num(t) === 24, sol: '/24', ph: '/…', why: '255.255.255.0 = 8 + 8 + 8 lampes allumées.', ok: '/24 : 24 lampes allumées.' },
-        { q: 'L’adresse du réseau :', a: ipIs(`${r}.0`), sol: `${r}.0`, ph: '…', why: 'Garde les 3 premiers nombres de l’IP du PC, et mets 0 à la fin.', ok: 'Le nom de la rue.' },
+        { q: 'L’adresse du réseau :', a: ipIs(`${r}.0`), sol: `${r}.0`, ph: '…', why: 'Garde les 3 premiers nombres de l’IP du PC, et mets 0 à la fin.', ok: 'L’adresse qui désigne le réseau lui-même.' },
         { q: 'La première adresse utilisable :', a: ipIs(`${r}.1`), sol: `${r}.1`, ph: '…', why: 'Juste après l’adresse du réseau.', ok: 'Souvent, c’est la box (passerelle).' },
-        { q: 'La dernière adresse utilisable :', a: ipIs(`${r}.254`), sol: `${r}.254`, ph: '…', why: 'Juste avant l’adresse de diffusion (.255).', ok: 'La dernière maison de la rue.' },
-        { q: 'L’adresse de diffusion (broadcast) :', a: ipIs(`${r}.255`), sol: `${r}.255`, ph: '…', why: 'La toute dernière : le dernier nombre au maximum (255).', ok: 'Le haut-parleur de la rue : un message pour tout le monde.' },
+        { q: 'La dernière adresse utilisable :', a: ipIs(`${r}.254`), sol: `${r}.254`, ph: '…', why: 'Juste avant l’adresse de diffusion (.255).', ok: 'La dernière adresse utilisable.' },
+        { q: 'L’adresse de diffusion (broadcast) :', a: ipIs(`${r}.255`), sol: `${r}.255`, ph: '…', why: 'La toute dernière : le dernier nombre au maximum (255).', ok: 'La diffusion : un message envoyé à tous les appareils du réseau.' },
         { q: 'Combien d’appareils au maximum dans ce réseau ?', a: (t) => num(t) === 254, sol: '254', ph: 'un nombre', why: 'De .1 à .254. (On enlève .0 et .255 : 256 − 2.)', ok: '254 appareils.' }] },
     ]);
     return h('div', {}, net.el, ex.el);
@@ -128,7 +128,7 @@ const masque = mission({
     cmdOpen,
     { type: 'cmd', text: 'Lis l’adresse IP et le masque du PC.', solution: 'ipconfig', hints: ['La commande de la configuration IP.', 'ipconfig : « Adresse IPv4 » et « Masque de sous-réseau ».'], done: (e) => e.type === 'ipconfig' },
     { text: 'Lis les lampes : 255 et 0.', solution: '11111111 = 255 · 00000000 = 0.', hints: ['Additionne les lampes allumées : 128 + 64 + 32 + …', 'Toutes allumées = 255.'], done: (e) => e.type === 'ex-done' && e.id === 'bits' },
-    { text: 'Calcule le réseau du PC : réseau, première, dernière, diffusion, nombre d’appareils.', solution: (v) => `${pre3(v.ip)}.0 · .1 · .254 · .255 · 254 appareils.`, hints: ['Les 3 premiers nombres ne changent pas : c’est la rue.', 'Réseau .0, première .1, dernière .254, diffusion .255.'], done: (e) => e.type === 'ex-done' && e.id === 'calc' },
+    { text: 'Calcule le réseau du PC : réseau, première, dernière, diffusion, nombre d’appareils.', solution: (v) => `${pre3(v.ip)}.0 · .1 · .254 · .255 · 254 appareils.`, hints: ['Les 3 premiers nombres ne changent pas : c’est la partie réseau.', 'Réseau .0, première .1, dernière .254, diffusion .255.'], done: (e) => e.type === 'ex-done' && e.id === 'calc' },
   ],
   quizzes: [{ after: 3, q: () => 'Peut-on donner l’adresse .255 à une imprimante ?', options: () => [
     { t: 'Non : c’est l’adresse de diffusion, réservée', ok: true, f: 'Oui : .255 sert à parler à tout le monde. Comme .0 (le réseau), on ne la donne à personne.' },
@@ -151,11 +151,11 @@ const meme = mission({
   ticket: (v) => ({ from: v.user.full, service: v.service, host: v.host, category: 'Réseau › Partage',
     subject: `Je ne vois plus le PC ${de(v.col.first)}`, message: `Bonjour, mon ancien collègue avait mis une adresse IP à la main sur mon PC. Depuis ce matin je n’arrive plus à joindre le PC ${de(v.col.first)} (${v.colIp}), ni Internet. ${v.col.first}, elle, n’a aucun souci.`,
     short: 'Vérifier si les deux PC sont dans le même réseau, puis corriger l’adresse.', solved: 'Le PC est revenu dans le bon réseau : il voit le collègue et Internet.' }),
-  intro: () => '🧭 Deux PC se parlent directement seulement s’ils sont dans le même réseau (la même rue). On compare les adresses avec le masque.',
+  intro: () => '🧭 Deux PC se parlent directement seulement s’ils sont dans le même réseau. On compare les adresses avec le masque.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: `réseau ${v.net}.0/24`, a: { name: v.host, l1: st.fixed ? st.fixed : v.wrong, l2: st.fixed ? 'même réseau ✓' : 'autre rue ?', state: st.fixed ? 'ok' : 'bad' }, b: { kind: 'pc', name: `PC ${de(v.col.first)}`, l1: v.colIp, l2: '/24', state: 'ok' } }),
-  kid: () => 'Deux maisons dans la même rue : on va chez le voisin à pied. Dans deux rues différentes, il faut passer par le carrefour (la passerelle). Et si ta maison dit être dans une rue qui n’existe pas, personne ne te trouve.',
+  kid: () => 'Deux appareils du même réseau se parlent directement. S’ils sont dans des réseaux différents, ils passent par la passerelle (le routeur). Et si l’adresse d’un PC ne correspond pas au réseau où il est branché, il ne joint plus rien, même pas la passerelle.',
   compare: () => [
-    ['🛣️', 'Même réseau', 'Avec /24 : les 3 premiers nombres sont identiques. Les PC se parlent directement.'],
+    ['🟢', 'Même réseau', 'Avec /24 : les 3 premiers nombres sont identiques. Les PC se parlent directement.'],
     ['🔀', 'Réseaux différents', 'Il faut passer par la passerelle… qui doit être dans TON réseau.'],
     ['🔍', 'Le masque décide', 'Avec /16 (255.255.0.0), seuls les 2 premiers nombres comptent.'],
   ],
@@ -169,14 +169,14 @@ const meme = mission({
     const ex = exercises(S, [
       { id: 'pairs', kind: 'choose', title: '🛣️ Même rue ?', intro: 'Regarde le masque, puis compare les nombres qui comptent.', questions: shuffle([
         { q: `${v.net}.20 et ${v.net}.200, masque /24 (255.255.255.0)`, options: [{ t: 'Même réseau', ok: true, f: 'Les 3 premiers nombres sont identiques.' }, { t: 'Réseaux différents', f: 'Avec /24, on compare les 3 premiers nombres : ils sont identiques.' }] },
-        { q: `192.168.1.20 et 192.168.2.20, masque /24`, options: [{ t: 'Même réseau', f: 'Regarde le 3ᵉ nombre : 1 et 2. Avec /24, il doit être identique.' }, { t: 'Réseaux différents', ok: true, f: 'Le 3ᵉ nombre diffère : deux rues différentes.' }] },
+        { q: `192.168.1.20 et 192.168.2.20, masque /24`, options: [{ t: 'Même réseau', f: 'Regarde le 3ᵉ nombre : 1 et 2. Avec /24, il doit être identique.' }, { t: 'Réseaux différents', ok: true, f: 'Le 3ᵉ nombre diffère : deux réseaux différents.' }] },
         { q: `10.0.5.1 et 10.0.200.9, masque /16 (255.255.0.0)`, options: [{ t: 'Même réseau', ok: true, f: 'Avec /16, seuls les 2 premiers nombres comptent : 10.0 = 10.0.' }, { t: 'Réseaux différents', f: 'Avec /16 (255.255.0.0), on ne compare que les 2 premiers nombres.' }] },
-        { q: `172.16.5.10 et 172.16.50.10, masque /24`, options: [{ t: 'Même réseau', f: '3ᵉ nombre : 5 et 50. Avec /24, ce n’est pas la même rue.' }, { t: 'Réseaux différents', ok: true, f: '5 ≠ 50 : deux réseaux différents.' }] },
+        { q: `172.16.5.10 et 172.16.50.10, masque /24`, options: [{ t: 'Même réseau', f: '3ᵉ nombre : 5 et 50. Avec /24, ce n’est pas le même réseau.' }, { t: 'Réseaux différents', ok: true, f: '5 ≠ 50 : deux réseaux différents.' }] },
       ]) },
       { id: 'mine', kind: 'choose', title: '🔎 Et ce PC ?', questions: [{ q: 'Ce PC et celui de ta collègue : quel nombre de l’adresse ne va pas ?', options: shuffle([
-        { t: 'Le 3ᵉ nombre', ok: true, f: `Oui : ${v.wrong} n’est pas dans ${v.net}.x. Le PC est « dans une autre rue ».` },
-        { t: 'Le dernier nombre', f: 'Le dernier nombre, c’est la maison : il peut être différent. Regarde le 3ᵉ.' },
-        { t: 'Le masque', f: 'Le masque est bon (/24, comme les collègues). C’est l’adresse qui n’est pas dans la bonne rue.' }]) }] },
+        { t: 'Le 3ᵉ nombre', ok: true, f: `Oui : ${v.wrong} n’est pas dans ${v.net}.x. Le PC est dans un autre réseau.` },
+        { t: 'Le dernier nombre', f: 'Le dernier nombre désigne l’appareil : il peut être différent. Regarde le 3ᵉ.' },
+        { t: 'Le masque', f: 'Le masque est bon (/24, comme les collègues). C’est l’adresse qui n’est pas dans le bon réseau.' }]) }] },
     ]);
     return h('div', {}, net.el, ex.el);
   },
@@ -186,12 +186,12 @@ const meme = mission({
     if (st.opened?.cmd && !st.opened?.net && deskCoach(e, v, st, S, { net: '« Connexions réseau »' })) return;
     if (e.type === 'app-open' && e.id === 'cmd' && !st.cfg) S.coach('Tape ipconfig : compare l’adresse du PC avec celle de ta collègue.');
     if (e.type === 'ipconfig') { st.cfg = true; if (!st.fixed) S.coach('Compare : adresse du PC, masque, passerelle, et l’adresse de ta collègue. Puis les exercices sous le PC.'); }
-    if (e.type === 'ping' && !st.fixed && !e.ok) S.coach('« Défaillance générale » : le PC ne sait pas aller vers cette adresse. Elle n’est pas dans sa rue, et sa passerelle non plus.');
+    if (e.type === 'ping' && !st.fixed && !e.ok) S.coach('« Défaillance générale » : le PC ne sait pas aller vers cette adresse. Elle n’est pas dans son réseau, et sa passerelle non plus.');
     if (e.type === 'ex-done' && e.id === 'mine') S.coach(`Corrige l’adresse : ouvre « Connexions réseau » ${r === 'clic' ? 'en cliquant (Démarrer › Système Windows › Panneau de configuration…)' : 'avec ⊞ + R › ncpa.cpl'}, puis Ethernet › Propriétés › IPv4.`);
     if (e.type === 'ipv4-apply') {
       const c = e.cfg, ok = c.mode === 'dhcp' || (sameNet(c.ip, v.gw, c.mask) && c.mask === '255.255.255.0' && ![v.gw, v.dc, v.colIp].includes(c.ip) && !/\.(0|255)$/.test(c.ip));
       if (!ok) S.coach(c.ip === v.colIp ? 'C’est l’adresse de ta collègue : conflit assuré ! Choisis une autre adresse.' : `Pas encore : l’adresse doit être en ${v.net}.x (plage des PC .100 à .199), masque 255.255.255.0.`);
-      else { st.fixed = c.mode === 'dhcp' ? v.ip : c.ip; S.coach(`Le PC est dans la bonne rue ✓ Vérifie : ping ${v.colIp}.`); }
+      else { st.fixed = c.mode === 'dhcp' ? v.ip : c.ip; S.coach(`Le PC est dans le bon réseau ✓ Vérifie : ping ${v.colIp}.`); }
     }
   },
   objectives: [
@@ -204,10 +204,10 @@ const meme = mission({
     { type: 'cmd', text: (v) => `Vérifie : le PC joint celui ${de(v.col.first)}.`, solution: (v) => `ping ${v.colIp}`, hints: ['Retourne dans l’invite de commandes.', (v) => `ping ${v.colIp}`], done: (e, v, st) => e.type === 'ping' && e.ok && e.ip === v.colIp && !!st.fixed },
   ],
   quizzes: [{ after: 4, q: () => 'Pourquoi Internet ne marchait pas non plus ?', options: () => [
-    { t: 'La passerelle n’était pas dans le réseau du PC : il ne pouvait pas l’atteindre', ok: true, f: 'Oui : pour sortir, il faut passer par la passerelle… qui doit être dans la même rue que le PC.' },
-    { t: 'La box était en panne', f: 'Non : ta collègue avait Internet. C’est ce PC qui était dans la mauvaise rue.' },
+    { t: 'La passerelle n’était pas dans le réseau du PC : il ne pouvait pas l’atteindre', ok: true, f: 'Oui : pour sortir, il faut passer par la passerelle… qui doit être dans le même réseau que le PC.' },
+    { t: 'La box était en panne', f: 'Non : ta collègue avait Internet. C’est ce PC qui était dans le mauvais réseau.' },
     { t: 'Le câble était abîmé', f: 'Le câble allait bien (pas de croix rouge). C’est l’adresse qui était fausse.' }] }],
-  lesson: (v) => ['Même réseau en /24 = les 3 premiers nombres identiques ; en /16 = les 2 premiers.', 'Un PC dans la mauvaise rue ne voit ni ses voisins ni sa passerelle (donc pas Internet).', `Correction : une adresse en ${v.net}.x, ou mieux : « Obtenir une adresse IP automatiquement ».`],
+  lesson: (v) => ['Même réseau en /24 = les 3 premiers nombres identiques ; en /16 = les 2 premiers.', 'Un PC dans le mauvais réseau ne joint ni les autres appareils ni sa passerelle (donc pas Internet).', `Correction : une adresse en ${v.net}.x, ou mieux : « Obtenir une adresse IP automatiquement ».`],
   flemme: () => 'Même réseau ? Compare les nombres où le masque vaut 255. Sinon : corriger l’IP (ou DHCP).',
 });
 
@@ -220,13 +220,13 @@ const decoupe = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', category: 'Formation › Réseau',
     subject: 'Un réseau par service', message: `On veut séparer les services : la compta (${v.compta} PC) dans son morceau de réseau, l’accueil (${v.accueil} appareils) dans un autre. Au tableau, je t’explique comment on coupe un /24 en morceaux. Ensuite, c’est toi qui calcules.`,
     short: 'Couper un /24 en /25 et /26, compter les appareils, choisir la bonne taille.', solved: 'Tu sais découper un réseau et choisir la bonne taille.' }),
-  intro: () => '🧭 Chaque lampe en plus dans le masque coupe le réseau en deux. Pas de PC aujourd’hui : on est au tableau avec Sam.',
+  intro: () => '🧭 Chaque bit en plus dans le masque coupe le réseau en deux. Pas de PC aujourd’hui : on est au tableau avec Sam.',
   schema: () => lan({ gw: '…', routerSub: 'un /24 coupé en morceaux', a: { name: 'Compta', l1: '/26 ?', l2: '', state: 'neutral' }, b: { kind: 'pc', name: 'Accueil', l1: '/27 ?', l2: '', state: 'neutral' } }),
-  kid: () => 'Une pizza de 256 parts. /24 = la pizza entière. /25 = coupée en 2 moitiés de 128. /26 = coupée en 4 quarts de 64. Dans chaque morceau, on enlève 2 parts : la première (le nom du réseau) et la dernière (la diffusion).',
+  kid: () => 'Découper un réseau en sous-réseaux, c’est réserver une partie des adresses à chaque service ou chaque site. Chaque bit ajouté au masque coupe le réseau en deux. Dans chaque morceau, deux adresses ne peuvent pas servir : la première (le nom du réseau) et la dernière (la diffusion, qui parle à tous).',
   compare: () => [
-    ['🍕', '/24', '1 réseau de 256 adresses → 254 appareils.'],
-    ['🍕½', '/25 (255.255.255.128)', '2 réseaux de 128 → 126 appareils chacun.'],
-    ['🍕¼', '/26 (255.255.255.192)', '4 réseaux de 64 → 62 appareils chacun. Ils commencent à .0, .64, .128, .192.'],
+    ['1️⃣', '/24', '1 réseau de 256 adresses → 254 appareils.'],
+    ['2️⃣', '/25 (255.255.255.128)', '2 réseaux de 128 → 126 appareils chacun.'],
+    ['4️⃣', '/26 (255.255.255.192)', '4 réseaux de 64 → 62 appareils chacun. Ils commencent à .0, .64, .128, .192.'],
   ],
   paths: () => [{ goal: 'La méthode', clic: ['taille = 256 ÷ nombre de morceaux', 'appareils = taille − 2', 'les morceaux commencent à 0, taille, 2×taille…'], raccourci: 'pareil' }],
   notes: () => ['/25 → 2 × 128 · /26 → 4 × 64 · /27 → 8 × 32. Appareils = taille − 2.', 'Masque : /25 = 255.255.255.128 · /26 = .192 · /27 = .224.'],
@@ -260,7 +260,7 @@ const decoupe = mission({
   ],
   quizzes: [{ after: 2, q: () => 'Un PC en 192.168.10.70/26 et un autre en 192.168.10.130/26 : même réseau ?', options: () => [
     { t: 'Non : l’un est dans le morceau .64, l’autre dans le morceau .128', ok: true, f: 'Oui : en /26, .70 est entre .64 et .127 ; .130 entre .128 et .191.' },
-    { t: 'Oui : les 3 premiers nombres sont identiques', f: 'Ça marche en /24. En /26, la rue continue dans le dernier nombre !' },
+    { t: 'Oui : les 3 premiers nombres sont identiques', f: 'Ça marche en /24. En /26, la partie réseau continue dans le dernier nombre !' },
     { t: 'Oui : le masque est le même', f: 'Même masque, mais pas le même morceau : .70 et .130 ne sont pas dans le même quart.' }] }],
   lesson: () => ['/25 = 2 × 128 (126 appareils) · /26 = 4 × 64 (62) · /27 = 8 × 32 (30).', 'Les morceaux /26 : .0, .64, .128, .192. Diffusion = juste avant le suivant.', 'On choisit le plus petit morceau où tout le monde rentre, avec un peu de marge.'],
   flemme: () => 'Taille = 256 ÷ morceaux ; appareils = taille − 2. /26 = 62, /27 = 30.',
@@ -275,13 +275,13 @@ const planM = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', category: 'Réseau › Nouveau site',
     subject: `Le nouveau bureau de ${v.site}`, message: `On ouvre un bureau à ${v.site} : réseau ${v.net}.0/24. Avant de brancher quoi que ce soit, il faut le plan d’adressage : quelle plage pour quels appareils. J’ai préparé les plages, à toi de ranger chaque appareil au bon endroit.`,
     short: 'Ranger chaque appareil dans la bonne plage du plan d’adressage.', solved: 'Le plan d’adressage du nouveau site est prêt.' }),
-  intro: () => '🧭 Un plan d’adressage, c’est le plan d’un parking : une zone pour les camions, une pour les voitures, une pour les vélos. Tout le monde sait où se garer.',
+  intro: () => '🧭 Un plan d’adressage réserve une plage d’adresses à chaque famille d’appareils. On évite les conflits, et on reconnaît un appareil à son adresse.',
   schema: (v) => lan({ gw: `${v.net}.1`, routerSub: `${v.net}.0/24`, a: { name: 'PC (DHCP)', l1: '.100 → .199', l2: '', state: 'neutral' }, b: { kind: 'server', name: 'Serveurs', l1: '.10 → .19', l2: 'adresses fixes', state: 'neutral' } }),
-  kid: () => 'Dans un parking, les places handicapées, les camions et les voitures ont chacun leur zone, peinte au sol. Le plan d’adressage, c’est la peinture au sol du réseau.',
+  kid: () => 'Un plan d’adressage est un document qui réserve une plage d’adresses à chaque famille d’appareils. Il évite les conflits et permet de reconnaître un appareil à son adresse. Sans plan, quelqu’un finit par fixer une imprimante sur une adresse que le DHCP donne aussi à un PC.',
   compare: () => [
     ['📌', 'Adresses fixes', 'Passerelle, switchs, serveurs, imprimantes : toujours la même adresse (fixe ou réservée).'],
-    ['🎟️', 'Plage DHCP', 'Les PC et portables : le DHCP leur donne une adresse libre dans leur plage.'],
-    ['📞', 'Une plage par famille', 'Téléphones, bornes Wi-Fi, caméras… chacun sa plage : on s’y retrouve d’un coup d’œil.'],
+    ['📮', 'Plage DHCP', 'Les PC et portables : le DHCP leur donne une adresse libre dans leur plage.'],
+    ['📞', 'Une plage par famille', 'Téléphones, bornes Wi-Fi, caméras… Une adresse suffit à savoir de quoi il s’agit.'],
   ],
   paths: () => [{ goal: 'Ranger', clic: ['qui a besoin d’une adresse fixe ?', 'à quelle famille il appartient ?', 'la plage de cette famille'], raccourci: 'pareil' }],
   notes: (v) => [`.1 passerelle · .2-.9 réseau (switchs, bornes) · .10-.19 serveurs · .20-.39 imprimantes · .50-.69 divers · .100-.199 PC (DHCP) · .200-.249 téléphones.`],
@@ -342,10 +342,10 @@ const boss = mission({
     short: 'Trouver pourquoi le PC ne voit qu’une partie du réseau, et corriger.', solved: 'Le masque est corrigé : le PC voit tout le réseau et Internet.' }),
   intro: () => '👑 Le boss de la zone : masque, réseau, passerelle. Le PC voit une partie du réseau seulement… à toi de comprendre pourquoi.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'passerelle', a: { name: v.host, l1: v.ip, l2: st.fixed ? '/24 ✓' : 'masque ?', state: st.fixed ? 'ok' : 'bad' }, b: { kind: 'server', name: 'SRV-DC01', l1: v.dc, l2: st.fixed ? 'joignable ✓' : 'injoignable', state: st.fixed ? 'ok' : 'bad' } }),
-  kid: () => 'Imagine qu’on t’ait dit que ta rue s’arrête au numéro 127. Tu vas chez les voisins du 1 au 127… mais pour toi, le 200 et le 254 n’existent pas dans ta rue. Et le carrefour (la passerelle) est au 254 : tu ne peux plus sortir !',
+  kid: () => 'Un masque trop long coupe le réseau en morceaux. Avec /25, le PC croit que son réseau s’arrête à .127 : il joint les appareils en dessous, mais pas ceux au-dessus. Si la passerelle est en .254, il la considère hors de son réseau et n’a plus Internet.',
   compare: () => [
-    ['✂️', 'Masque /25', '255.255.255.128 : la rue s’arrête à .127 (ou commence à .128).'],
-    ['🛣️', 'Masque /24', '255.255.255.0 : la rue va de .1 à .254.'],
+    ['✂️', 'Masque /25', '255.255.255.128 : le réseau va de .0 à .127, ou de .128 à .255.'],
+    ['📏', 'Masque /24', '255.255.255.0 : les appareils vont de .1 à .254.'],
     ['🚦', 'La passerelle', 'Elle doit être DANS le réseau du PC, sinon impossible de sortir.'],
   ],
   paths: () => [CMDP, NETP],
@@ -361,7 +361,7 @@ const boss = mission({
         { q: 'Son masque, en notation / :', a: (t) => num(t) === 25, sol: '/25', ph: '/…', why: '255.255.255.128 = 24 lampes + la lampe 128 = 25.', ok: '/25 : la moitié d’un /24.' },
         { q: 'La dernière adresse de son réseau (diffusion) :', a: ipIs(`${v.net}.127`), sol: `${v.net}.127`, ph: '…', why: 'En /25, le 1ᵉʳ morceau va de .0 à .127.', ok: 'Pour lui, le réseau s’arrête à .127.' }] },
       { id: 'why', kind: 'choose', title: '🔎 Le verdict', questions: [{ q: `Pourquoi le PC joint ${v.colIp} mais pas ${v.dc} ni la passerelle ${v.gw} ?`, options: shuffle([
-        { t: 'Avec /25, ils sont hors de son réseau, et sa passerelle aussi', ok: true, f: `Oui : pour lui, le réseau s’arrête à .127. ${v.dc} et ${v.gw} sont « dans une autre rue », et il ne peut même pas atteindre la passerelle.` },
+        { t: 'Avec /25, ils sont hors de son réseau, et sa passerelle aussi', ok: true, f: `Oui : pour lui, le réseau s’arrête à .127. ${v.dc} et ${v.gw} sont hors de son réseau, et il ne peut même pas atteindre la passerelle.` },
         { t: 'Le serveur est en panne', f: 'Les autres PC du bureau voient le serveur. C’est ce PC qui a un souci.' },
         { t: 'Le câble est mal branché', f: `Le PC joint ${v.colIp} : le câble va bien. C’est le masque.` }]) }] },
     ]);

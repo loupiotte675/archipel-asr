@@ -12,7 +12,7 @@ const lessonTicket = (subject, message, short, solved) => () => ({ from: SAM, se
 const take = (a, n) => shuffle(a).slice(0, n);
 const lessonMission = (def) => mission({
   island: 'reseau', zone: 0,
-  intro: () => '🧭 Pas de panne aujourd’hui : Sam t’apprend les bases. D’abord on comprend avec des comparaisons, ensuite c’est toi qui trouves les réponses.',
+  intro: () => '🧭 Pas de panne aujourd’hui : Sam t’apprend les bases. D’abord on comprend les notions, ensuite c’est toi qui trouves les réponses.',
   start: () => 'Aux exercices →',
   where: () => 'Exercices · c’est toi qui trouves',
   ...def,
@@ -28,8 +28,8 @@ const ROLES = [
   { id: 'srv', label: '🗄️ Rend un service à tout le monde' },
 ];
 const DEVICES = [
-  { t: 'Switch', cat: 'relie', why: 'Le switch est la multiprise du réseau : tous les câbles du bureau y arrivent.' },
-  { t: 'Box / routeur', cat: 'sort', why: 'La box est la porte vers l’extérieur (Internet).' },
+  { t: 'Switch', cat: 'relie', why: 'Le switch relie les appareils du réseau : tous les câbles du bureau y arrivent.' },
+  { t: 'Box / routeur', cat: 'sort', why: 'La box relie le bureau à l’extérieur (Internet).' },
   { t: 'Borne Wi-Fi au plafond', cat: 'wifi', why: 'Une borne (point d’accès) transforme le câble en Wi-Fi.' },
   { t: 'Serveur de fichiers', cat: 'srv', why: 'Un serveur rend un service à tous : ici, il garde les dossiers partagés.' },
   { t: 'Contrôleur de domaine', cat: 'srv', why: 'C’est un serveur : il vérifie les comptes et mots de passe de tout le monde.' },
@@ -60,13 +60,13 @@ const reseauSert = lessonMission({
     'Salut ! Avant ta première panne, faisons le tour du bureau. Je veux que tu saches reconnaître chaque appareil du réseau et à quoi il sert. Ensuite, on verra la différence entre LAN, WAN et Internet.',
     'Reconnaître les appareils du réseau, et LAN / WAN / Internet.', 'Tu sais maintenant à quoi sert chaque appareil du réseau.'),
   schema: () => lan({ gw: '', routerSub: 'la porte vers Internet', a: { name: 'Un PC', l1: '', l2: 'utilise le réseau', state: 'neutral' }, b: { kind: 'server', name: 'Un serveur', l1: '', l2: 'rend un service', state: 'neutral' } }),
-  kid: () => 'Un réseau, c’est comme les routes d’une ville : il permet aux appareils de s’envoyer des messages.',
+  kid: () => 'Un réseau relie des appareils pour qu’ils échangent des données : ouvrir un dossier partagé, imprimer, aller sur Internet. Chaque équipement a un rôle précis. Connaître ce rôle permet de deviner d’où vient une panne : si tout un bureau est coupé, on regarde le switch ; si seul Internet manque, on regarde la box.',
   compare: () => [
-    ['🛣️', 'Le câble réseau', 'La route : les messages roulent dessus.'],
-    ['🔀', 'Le switch', 'Le carrefour du quartier : il envoie chaque message dans la bonne rue, vers le bon appareil.'],
-    ['🚪', 'La box / le routeur', 'Le péage à la sortie de la ville : pour aller ailleurs (Internet), on passe par lui.'],
-    ['📶', 'La borne Wi-Fi', 'Une route invisible, par les ondes, pour ceux qui n’ont pas de câble.'],
-    ['🏢', 'LAN / WAN / Internet', 'Les rues de ton quartier / l’autoroute entre deux villes de l’entreprise / toutes les routes du monde.'],
+    ['🔀', 'Le switch', 'Boîtier avec beaucoup de prises, dans une baie. Il relie les appareils du bâtiment. Panne : s’il s’éteint, tout ce qui y est branché est coupé.'],
+    ['🚪', 'La box / le routeur', 'Relie le réseau du bâtiment à Internet. Panne : les PC se voient entre eux, mais plus de sites web.'],
+    ['📶', 'La borne Wi-Fi', 'Boîtier au plafond ou au mur, relié au switch par un câble. Panne : le Wi-Fi disparaît, le filaire marche encore.'],
+    ['🗄️', 'Le serveur', 'Ordinateur qui rend un service à tous : dossiers partagés, comptes, impressions.'],
+    ['🏢', 'LAN / WAN / Internet', 'LAN = le réseau d’un bâtiment. WAN = le lien entre des sites éloignés. Internet = le réseau mondial.'],
   ],
   notes: () => ['Chaque appareil a un rôle. Quand quelque chose ne marche pas, savoir qui fait quoi aide à trouver la panne.'],
   sim: exSim((v) => [
@@ -74,18 +74,18 @@ const reseauSert = lessonMission({
     { id: 'scopes', kind: 'sort', title: 'LAN, WAN ou Internet ?', intro: 'LAN = dans le bâtiment. WAN = entre des sites de l’entreprise. Internet = le monde entier.', cats: SCOPES, items: v.places },
     {
       id: 'paths', kind: 'choose', title: 'Le trajet d’un message',
-      intro: 'Imagine le message comme une voiture : par quels carrefours passe-t-il ?',
+      intro: 'Par quels équipements passe le message, dans quel ordre ?',
       questions: [
         { q: 'Julie imprime sur l’imprimante de son étage. Par où passe le document ?', options: [
           { t: 'PC → switch → imprimante', ok: true, f: 'Oui : tout reste dans le bâtiment, la box n’est pas utilisée.' },
           { t: 'PC → switch → box → Internet → imprimante', f: 'Non : l’imprimante est dans le bâtiment, pas besoin de sortir sur Internet.' },
           { t: 'PC → imprimante, sans rien entre', f: 'Au bureau, chaque appareil est branché au switch : le message passe par lui.' }] },
         { q: 'Julie va sur google.fr. Par où passe sa demande ?', options: [
-          { t: 'PC → switch → box → Internet', ok: true, f: 'Oui : pour sortir du bâtiment, on passe par la box (la porte).' },
-          { t: 'PC → serveur de fichiers → Internet', f: 'Non : le serveur de fichiers garde les dossiers, il ne sert pas de porte vers Internet.' },
+          { t: 'PC → switch → box → Internet', ok: true, f: 'Oui : pour sortir du bâtiment, on passe par la box.' },
+          { t: 'PC → serveur de fichiers → Internet', f: 'Non : le serveur de fichiers garde les dossiers, il ne donne pas accès à Internet.' },
           { t: 'PC → borne Wi-Fi → Internet', f: 'Même en Wi-Fi, la borne est reliée au switch puis à la box : c’est la box qui sort.' }] },
         { q: 'Le switch tombe en panne. Que se passe-t-il ?', options: [
-          { t: 'Plus aucun PC branché dessus ne communique, même entre eux', ok: true, f: 'Oui : le carrefour est fermé, plus personne ne circule.' },
+          { t: 'Plus aucun PC branché dessus ne communique, même entre eux', ok: true, f: 'Oui : tous leurs câbles arrivent au switch. S’il est arrêté, plus rien ne passe.' },
           { t: 'Seul Internet est coupé, le reste marche', f: 'Non : le switch relie TOUS les appareils du bureau, pas seulement la sortie.' },
           { t: 'Rien, le Wi-Fi prend le relais pour les PC fixes', f: 'Les PC fixes sont branchés par câble au switch : sans lui, ils sont coupés.' }] },
       ],
@@ -97,7 +97,7 @@ const reseauSert = lessonMission({
     { id: 'paths', goal: 'Trouve le trajet de chaque message.', solution: 'Dans le bâtiment : PC → switch → appareil. Vers Internet : PC → switch → box → Internet.' },
   ]),
   lesson: () => ['Le switch relie les appareils du bureau ; la box (routeur) fait sortir vers Internet ; la borne donne le Wi-Fi.', 'Les PC, imprimantes et téléphones utilisent le réseau ; les serveurs rendent un service à tous.', 'LAN = le bâtiment · WAN = entre les sites · Internet = le monde.'],
-  flemme: () => 'Switch = carrefour du bureau · box = sortie vers Internet · LAN, WAN, Internet.',
+  flemme: () => 'Switch = relie les appareils du bâtiment · box = sortie vers Internet · LAN, WAN, Internet.',
 });
 
 // ========== 2. Les câbles et les prises ==========
@@ -124,13 +124,13 @@ const reseauCables = lessonMission({
     'On va suivre un câble ! Tu verras qu’entre le PC et le switch, il y a plusieurs morceaux. Quand un PC n’a plus de réseau, il faut savoir où chercher. À la fin, je te donne le cahier de brassage et tu me trouves un port.',
     'Reconnaître les câbles réseau et suivre un câble jusqu’au switch.', 'Tu sais suivre un câble du PC jusqu’au switch.'),
   schema: (v) => cablingSchema({ wall: v.target.wall, panel: v.target.panel, swPort: v.target.sw }),
-  kid: () => 'Le câblage d’un bureau, c’est comme la plomberie d’une maison.',
+  kid: () => 'Entre un PC et le switch, il y a plusieurs morceaux de câble : le cordon du bureau, la prise murale, le câble dans le mur, le panneau de brassage, puis un petit cordon. Si un seul morceau est coupé ou débranché, le PC n’a plus de réseau. Le dépannage consiste à trouver lequel.',
   compare: () => [
-    ['🚿', 'Le cordon (PC → prise)', 'Le tuyau souple entre le robinet et le mur.'],
-    ['🧱', 'Le câble dans le mur', 'Le tuyau caché dans le mur : on ne le voit pas, on ne le change presque jamais.'],
-    ['🗄️', 'Le panneau de brassage', 'Le compteur d’eau où arrivent tous les tuyaux de la maison, chacun avec un numéro.'],
-    ['🔀', 'Le cordon de brassage', 'Le petit tuyau qui relie un numéro du compteur au switch (la pompe).'],
-    ['🔌', 'RJ45, Cat6, fibre', 'RJ45 = la forme de la prise. Cat5e/Cat6 = la qualité du tuyau (la vitesse). Fibre = un tuyau à lumière, pour aller très loin.'],
+    ['🔌', 'Le cordon (PC → prise)', 'Le câble visible du bureau. C’est le plus souvent lui le coupable : écrasé, tordu ou débranché.'],
+    ['🧱', 'Le câble dans le mur', 'Relie la prise murale au local technique. On ne le change presque jamais.'],
+    ['🗄️', 'Le panneau de brassage', 'Rangée de prises numérotées dans la baie. Chaque numéro correspond à une prise murale.'],
+    ['🔀', 'Le cordon de brassage', 'Court câble entre le panneau et le switch. S’il manque, la prise murale est morte.'],
+    ['📏', 'RJ45, Cat6, fibre', 'RJ45 = la forme de la prise. Cat5e et Cat6 = la qualité du câble, donc sa vitesse. Fibre = transport par la lumière, pour les longues distances.'],
   ],
   notes: (v) => [`Sur le schéma : la prise murale ${v.target.wall} arrive au port ${v.target.panel} du panneau, puis un cordon va au port ${v.target.sw} du switch.`, 'Un câble en cuivre (RJ45) ne doit pas dépasser 100 mètres. Plus loin : la fibre.'],
   sim: exSim((v) => [
@@ -187,13 +187,13 @@ const reseauOsi = lessonMission({
     'Les techniciens rangent tout ce qui se passe sur le réseau en 7 couches : c’est le modèle OSI. Ça paraît scolaire, mais c’est super utile : quand ça ne marche pas, on vérifie couche par couche, en partant du bas.',
     'Les 7 couches OSI, les 4 couches TCP/IP, et à quoi ça sert pour dépanner.', 'Tu sais ranger un problème dans la bonne couche.'),
   schema: () => osiSchema(),
-  kid: () => 'Envoyer un message sur le réseau, c’est comme envoyer un colis : chaque étape a son travail.',
+  kid: () => 'Pour qu’un message passe d’un PC à un autre, le travail est découpé en 7 couches. Chacune a son rôle, et ses pannes à elle.',
   compare: () => [
-    ['🚚', 'Couche 1 · Physique', 'La route et le camion : le câble, le Wi-Fi.'],
-    ['🏘️', 'Couche 2 · Liaison', 'Le facteur du quartier, qui connaît chaque boîte aux lettres : l’adresse MAC, le switch.'],
-    ['🗺️', 'Couche 3 · Réseau', 'L’adresse complète (ville, rue) pour aller d’une ville à l’autre : l’adresse IP, le routeur.'],
-    ['📦', 'Couche 4 · Transport', 'Le colis numéroté, avec le nom de la personne qui le reçoit : TCP/UDP et les ports.'],
-    ['✉️', 'Couches 5-6-7', 'Le contenu du colis et la personne qui l’ouvre : l’application (site web, messagerie).'],
+    ['1️⃣', 'Couche 1 · Physique', 'Câble, prise, Wi-Fi. Panne : câble débranché, voyant du switch éteint.'],
+    ['2️⃣', 'Couche 2 · Liaison', 'Adresse MAC, switch, VLAN. Panne : port dans le mauvais VLAN.'],
+    ['3️⃣', 'Couche 3 · Réseau', 'Adresse IP, routeur. Panne : le PC a une adresse en 169.254.'],
+    ['4️⃣', 'Couche 4 · Transport', 'TCP/UDP et ports. Panne : le pare-feu bloque le port 443.'],
+    ['🖥️', 'Couches 5-6-7', 'Le logiciel. Panne : le ping passe, mais Outlook ne se connecte pas.'],
     ['🧠', 'Pour s’en souvenir', 'De bas en haut : « Pour Le Réseau, Tout Se Passe Automatiquement ».'],
   ],
   notes: () => ['TCP/IP, c’est la même idée en 4 couches : Accès réseau (1+2), Internet (3), Transport (4), Application (5+6+7).', 'Pour dépanner, on part du bas : le câble, puis l’adresse, puis l’application.'],
@@ -234,12 +234,12 @@ const reseauBinaire = lessonMission({
     'Tu as remarqué que dans une adresse IP, les nombres ne dépassent jamais 255 ? Et que le masque s’écrit 255.255.255.0 ou « /24 » ? Pour comprendre, il faut savoir compter comme un ordinateur : en binaire. Promis, c’est facile avec des lampes.',
     'Compter en binaire avec 8 lampes, et comprendre 255 et /24.', 'Tu sais lire et écrire un octet en binaire.'),
   schema: (v) => bitsSvg(v.ex),
-  kid: () => 'Un ordinateur ne connaît que deux choses : allumé (1) ou éteint (0). Comme une rangée de lampes.',
+  kid: () => 'Un ordinateur ne manipule que des 0 et des 1, comme une rangée de lampes éteintes ou allumées. Une adresse IP est en réalité écrite avec 32 de ces chiffres. Savoir les lire explique pourquoi un nombre d’IP ne dépasse jamais 255, et ce que veut dire « /24 ».',
   compare: () => [
-    ['💡', 'Un bit', 'Une lampe : éteinte = 0, allumée = 1.'],
-    ['🔢', 'Un octet', 'Une rangée de 8 lampes. Chaque lampe vaut le double de sa voisine : 128, 64, 32, 16, 8, 4, 2, 1.'],
-    ['➕', 'Lire un octet', 'On additionne les nombres des lampes allumées. Toutes allumées : 128+64+32+16+8+4+2+1 = 255.'],
-    ['🏠', 'Une adresse IP', '4 octets séparés par des points : 192.168.1.10 = 4 rangées de 8 lampes, soit 32 lampes.'],
+    ['💡', 'Un bit', 'Un seul chiffre : 0 (éteint) ou 1 (allumé).'],
+    ['🔢', 'Un octet', '8 bits. Chacun vaut le double du suivant : 128, 64, 32, 16, 8, 4, 2, 1.'],
+    ['➕', 'Lire un octet', 'On additionne les valeurs des bits à 1. Tous à 1 : 128+64+32+16+8+4+2+1 = 255.'],
+    ['🌐', 'Une adresse IP', '4 octets séparés par des points : 192.168.1.10, soit 32 bits.'],
   ],
   notes: (v) => [`Sur le dessin : ${v.ex} s’écrit avec les lampes ${[128, 64, 32, 16, 8, 4, 2, 1].filter((w) => v.ex & w).join(' et ')}.`, 'Pour écrire un nombre : on allume la plus grosse lampe qui « rentre », on enlève, et on recommence avec le reste.'],
   sim: exSim((v) => [
@@ -261,7 +261,7 @@ const reseauBinaire = lessonMission({
     { id: 'mask', goal: 'Fais le lien avec les adresses IP.', solution: '8 bits par octet · 255 maximum · 32 bits dans une IP · 255.255.255.0 = 24 bits à 1 = /24.' },
   ]),
   lesson: () => ['Un octet = 8 bits = 8 lampes qui valent 128, 64, 32, 16, 8, 4, 2, 1.', 'Le plus grand octet : 255 (tout allumé). Une adresse IP = 4 octets = 32 bits.', '255.255.255.0 = 24 bits à 1 : on l’écrit aussi /24.'],
-  flemme: () => '128 64 32 16 8 4 2 1 : on additionne les lampes allumées. 255 = tout allumé. 255.255.255.0 = /24.',
+  flemme: () => '128 64 32 16 8 4 2 1 : on additionne les bits à 1. 255 = tout à 1. 255.255.255.0 = /24.',
 });
 
 // ========== 5. Les trois adresses d'un PC (sur un vrai PC, depuis le bureau) ==========
@@ -282,11 +282,11 @@ const reseauAdresses = mission({
   }),
   intro: () => '🧭 Tu pars du bureau du PC. Comprenons d’abord les trois adresses.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'la box', a: { name: st.found ? v.host : 'Ce PC', l1: st.found ? v.ip : 'IP ?', l2: st.found ? v.mac : 'MAC ?', state: st.found ? 'ok' : 'neutral' }, b: { kind: 'server', name: 'SRV-DC01', l1: v.dc, l2: '', state: 'neutral' } }),
-  kid: () => 'Un PC a trois « adresses », comme toi tu as un prénom, une adresse postale et un numéro de carte d’identité.',
+  kid: () => 'Un PC est identifié de trois façons sur le réseau : un nom, une adresse IP et une adresse MAC. Selon l’outil, on te demandera l’un ou l’autre : le nom pour se connecter à distance, l’IP pour un ping, la MAC pour une réservation d’adresse.',
   compare: () => [
-    ['🙂', 'Le nom (hostname)', 'Ton prénom : facile à retenir pour les humains (PC-COMPTA-04).'],
-    ['🏠', 'L’adresse IP', 'Ton adresse postale : elle dit où tu habites dans le réseau. Si tu déménages (autre réseau), elle change.'],
-    ['🪪', 'L’adresse MAC', 'Ton numéro de carte d’identité : gravé en usine dans la carte réseau, il ne change pas. 6 paires de caractères (ex. 80-5E-C0-1A-2B-3C).'],
+    ['🏷️', 'Le nom (hostname)', 'Facile à retenir : PC-COMPTA-04. On le lit avec la commande hostname.'],
+    ['🌐', 'L’adresse IP', 'Dit où se trouve le PC sur le réseau. Elle change si on le branche sur un autre réseau. Commande : ipconfig.'],
+    ['🔢', 'L’adresse MAC', 'Numéro donné en usine à la carte réseau : 6 paires de caractères (80-5E-C0-1A-2B-3C). Commande : getmac.'],
   ],
   paths: () => [PATHS.cmd, { goal: 'Lire la carte d’identité', clic: 'taper ipconfig /all (tout est dedans)', raccourci: 'taper hostname, puis getmac, puis ipconfig : une commande par adresse' }],
   notes: () => ['Dans ipconfig /all : « Nom de l’hôte » = le nom · « Adresse IPv4 » = l’IP · « Adresse physique » = la MAC.', 'Les commandes courtes : hostname (le nom), getmac (la MAC), ipconfig (l’IP).'],
@@ -354,8 +354,13 @@ const reseauBoss0 = lessonMission({
     short: 'Pour 5 appels : la couche et l’appareil en cause. Puis du binaire.', solved: 'Tu ranges chaque problème dans la bonne couche.',
   }),
   schema: () => osiSchema(),
-  kid: () => 'Ranger un problème dans la bonne couche, c’est savoir par où commencer à chercher.',
-  compare: () => [['🚚', 'Couche 1', 'Câble, prise, Wi-Fi.'], ['🏘️', 'Couche 2', 'Switch, adresse MAC.'], ['🗺️', 'Couche 3', 'Adresse IP, passerelle, routeur.'], ['✉️', 'Couche 7', 'L’application : site web, messagerie.']],
+  kid: () => 'Classer une panne dans la bonne couche dit par où commencer à chercher. On remonte de bas en haut : d’abord le câble, puis le switch, puis l’adresse IP, puis le logiciel. Vérifier Outlook ne sert à rien si le câble est débranché.',
+  compare: () => [
+    ['1️⃣', 'Couche 1', 'Câble, prise, Wi-Fi. Signe : croix rouge, voyant éteint.'],
+    ['2️⃣', 'Couche 2', 'Switch, adresse MAC, VLAN. Signe : câble bon, mais mauvais réseau.'],
+    ['3️⃣', 'Couche 3', 'Adresse IP, passerelle, routeur. Signe : adresse en 169.254.'],
+    ['7️⃣', 'Couche 7', 'Le logiciel : site web, messagerie. Signe : tout le reste marche.'],
+  ],
   notes: () => ['Indice : si les autres choses marchent, le problème est haut (application). Si rien ne marche, il est bas (câble).'],
   start: () => 'Affronter le boss →',
   sim: exSim((v) => [

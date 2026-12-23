@@ -6,7 +6,7 @@ https://loupiotte675.github.io/archipel-asr/ (dépôt `loupiotte675/archipel-asr
 ## Le but (décidé le 2026-12-09)
 Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - **10 à 20 heures de contenu par île.**
-- Chaque île commence par une **zone 0 « Les bases »** : le vocabulaire et les notions, avec des comparaisons de la vie courante.
+- Chaque île commence par une **zone 0 « Les bases »** : le vocabulaire et les notions, expliqués pour de vrai (voir « Règles d'explication »).
 - Ensuite **6 à 8 zones**. Dans chaque zone, **4 à 6 missions** du plus facile au plus dur, puis **un boss** : un ticket final qui mélange tout ce qu'on vient de voir dans la zone.
 - Une mission dure en moyenne **10 à 15 minutes**. Une île compte donc environ 45 à 60 missions.
 - Les outils du travail sont utilisés partout : **NinjaOne, Microsoft 365, UniFi, SentinelOne, Wazo, 3CX**.
@@ -14,16 +14,51 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 ## Règles (demandées par l'utilisateur, pour toutes les missions, déjà faites et à venir)
 - **Toujours partir du tout début** : le bureau Windows (ou l'écran d'accueil de l'appareil). Jamais au milieu du chemin.
 - **Deux façons de faire, à chaque manipulation** : le chemin complet en cliquant (ex. Panneau de configuration → Réseau et Internet → Centre Réseau et partage → Modifier les paramètres de la carte) ET le raccourci des techniciens (ex. ⊞ + R → ncpa.cpl). Les deux sont montrés à chaque fois. On **pratique l'un puis l'autre, en alternant d'une partie à l'autre** (`v.route` = 'clic' | 'raccourci', calculé par le moteur ; `?route=` pour tester).
-- **Comprendre avant de manipuler** : chaque notion est expliquée par une comparaison de la vie courante (`compare` : l'IP = l'adresse de la maison, la passerelle = la porte du quartier, le DNS = l'annuaire…).
+- **Comprendre avant de manipuler** : chaque notion est expliquée avant le simulateur, selon les « Règles d'explication » ci-dessous.
 - **Trouver les valeurs soi-même** : la fiche ne donne pas les réponses. Le joueur les cherche (ipconfig /all, la console, le plan d'adressage, un calcul…). Les conseils expliquent la notion au lieu de donner la réponse.
 - Le modèle de mission : **Ticket → Schéma → Comprendre → Simulateur → Questions → Bilan (3 lignes)**.
 - Indices par étapes : indice 1, puis indice 2, puis la solution (avec « L'écrire pour moi » si c'est une commande).
 - Mode flemme (2 min) sur chaque mission. Aucune culpabilité, pas de série à garder.
 - Simulateurs en 2D, **fidèles aux vraies interfaces** (sans logo copié), rien d'exagéré.
-- Tout expliquer **comme à un enfant de 11 ans** : une image simple, des mots courts.
+- Tout expliquer selon les **« Règles d'explication »** ci-dessous.
 - **Une zone à la fois**, testée par Claude dans le navigateur (les deux chemins) avant de passer à la suivante.
 - **Mise en ligne à la fin de chaque île**, puis prévenir l'utilisateur pour qu'il teste sur Android.
 - Avant de coder une île, **montrer son plan détaillé à l'utilisateur et attendre sa validation**.
+
+## Règles d'explication (demandées par l'utilisateur le 2026-12-23)
+1. **Mots simples, phrases courtes, zéro prérequis.** Tout sigle est expliqué à sa première apparition dans la mission.
+2. **On explique la vraie chose** : ce que c'est, à quoi ça sert au travail, où on la voit (écran, matériel, commande), et la panne typique qui va avec.
+3. **Une comparaison seulement si la notion est abstraite** (IP, masque, DNS, VLAN, trunk…). Une phrase maximum, techniquement juste, une seule image par notion dans toute l'appli. Ensuite, le vrai vocabulaire.
+4. **Aucune comparaison pour ce qui se voit ou se manipule** : matériel, menu, bouton, commande, procédure.
+5. **Plus d'univers enfantin** : école, cantine, jouets, animaux, château, copains.
+6. **`kid`** (« 💡 Pour comprendre ») : 2 à 4 phrases, pas de pavé. **`compare`** : des lignes « mot → ce que c'est, où on le voit, la panne typique ».
+7. **Ne pas simplifier au point de dire faux.** En cas de doute technique, vérifier dans la documentation officielle.
+
+**Les seules images autorisées (une par notion)** :
+| Notion | Image |
+|---|---|
+| Adresse IP et masque | une adresse postale : la rue (le réseau) et le numéro (l'appareil) |
+| DNS | un annuaire : un nom donne une adresse |
+| VLAN | plusieurs switchs séparés dans un seul boîtier |
+| NAT | un standard téléphonique : un seul numéro vu de l'extérieur |
+| Bit et octet | des lampes allumées ou éteintes (le dessin de l'exercice) |
+| Hash (empreinte) | une empreinte digitale |
+
+### Réécriture des explications : îles à cocher
+- [x] Réseau
+- [ ] Windows & GPO
+- [ ] Support
+- [ ] Imprimantes
+- [ ] Téléphonie
+- [ ] Microsoft 365
+- [ ] Postes
+- [ ] PowerShell
+- [ ] Sécurité
+- [ ] Supervision
+- [ ] Linux
+- [ ] Sauvegarde
+- [ ] Virtualisation
+- [ ] Windows Server
 
 ## Accueil, révisions et sauvegarde (2026-12-23, v29)
 - **Continuer** : gros bouton à l'accueil. D'abord la mission quittée au milieu, sinon la suite de la dernière île jouée, sinon l'ordre conseillé.
@@ -54,7 +89,7 @@ Toutes mes applis sont sur la même adresse (`loupiotte675.github.io`) et partag
 ## À ajouter au moteur (avant la première île agrandie)
 - **Zones avec plusieurs missions** : `ISLANDS[].zones` devient une liste d'objets `{ title, missions: [...] }`. L'écran d'une zone liste ses missions dans l'ordre, avec une coche ✓ pour celles réussies.
 - **Boss** : `boss: true` sur la dernière mission d'une zone. Ticket plus long, plusieurs problèmes mélangés, moins d'indices. Badge 👑 quand il est battu.
-- **Leçon de zone 0** (`kind: 'lesson'`) : cartes de notions avec comparaisons, puis de petits exercices interactifs où le joueur trouve lui-même la réponse : trier, relier, compter en binaire, suivre un câble. Une leçon se termine toujours par une petite manipulation depuis le bureau quand c'est possible.
+- **Leçon de zone 0** (`kind: 'lesson'`) : cartes de notions (la vraie chose, où on la voit, la panne typique), puis de petits exercices interactifs où le joueur trouve lui-même la réponse : trier, relier, compter en binaire, suivre un câble. Une leçon se termine toujours par une petite manipulation depuis le bureau quand c'est possible.
 - **Progression** : barre de progression par île et par zone, temps estimé restant. Rien n'est verrouillé (conseillé : dans l'ordre).
 - Nouveaux simulateurs pour Réseau : baie de brassage + testeur de câble, exercices de calcul (binaire, /24, sous-réseaux), `arp`, `getmac`, `netstat`, `Test-NetConnection`, `route print`, `nslookup` complet, fichier `hosts`, `netsh wlan`, Paramètres Windows › Wi-Fi, UniFi (DHCP, IP fixe, redirection de port, Wi-Fi, PoE, alertes).
 
@@ -64,11 +99,11 @@ Toutes mes applis sont sur la même adresse (`loupiotte675.github.io`) et partag
 9 zones · 56 missions · environ 12 à 14 heures. 👑 = boss de la zone. « déjà faite » = mission existante, rangée ici.
 
 ### Zone 0 — Les bases
-1. **À quoi sert un réseau ?** — LAN, WAN, Internet ; PC, switch, routeur, box, borne Wi-Fi, serveur. *Comparaison : les routes, les carrefours et la poste.* Exercice : ranger chaque appareil à sa place sur le plan d'un bureau.
-2. **Les câbles et les prises** — RJ45, catégories (Cat5e, Cat6), fibre, prise murale → panneau de brassage → switch. *Comparaison : la plomberie d'une maison.* Exercice : suivre un câble de la prise murale jusqu'au switch.
-3. **Le modèle OSI et TCP/IP** — les 7 couches et les 4 couches de TCP/IP. *Comparaison : envoyer un colis (emballage, adresse, camion, route).* Exercice : ranger câble, MAC, IP, port, HTTP dans la bonne couche.
-4. **Compter en binaire** — bits, octets, 0 à 255. *Comparaison : 8 lampes allumées ou éteintes.* Exercice : écrire 192, 168, 255 en lampes, et l'inverse.
-5. **Les trois adresses d'un PC** — MAC, IP, nom. *Comparaison : le numéro de carte d'identité, l'adresse postale, le prénom.* Manipulation depuis le bureau : trouver les trois sur ton PC (clic : Paramètres › Réseau › Propriétés ; raccourci : ⊞ + R cmd → ipconfig /all, hostname).
+1. **À quoi sert un réseau ?** — LAN, WAN, Internet ; PC, switch, routeur, box, borne Wi-Fi, serveur. Exercice : ranger chaque appareil à sa place sur le plan d'un bureau.
+2. **Les câbles et les prises** — RJ45, catégories (Cat5e, Cat6), fibre, prise murale → panneau de brassage → switch. Exercice : suivre un câble de la prise murale jusqu'au switch.
+3. **Le modèle OSI et TCP/IP** — les 7 couches et les 4 couches de TCP/IP. Exercice : ranger câble, MAC, IP, port, HTTP dans la bonne couche.
+4. **Compter en binaire** — bits, octets, 0 à 255. Exercice : écrire 192, 168, 255 en lampes, et l'inverse.
+5. **Les trois adresses d'un PC** — MAC, IP, nom. Manipulation depuis le bureau : trouver les trois sur ton PC (clic : Paramètres › Réseau › Propriétés ; raccourci : ⊞ + R cmd → ipconfig /all, hostname).
 6. 👑 **Le premier jour du technicien** — un collègue décrit 5 problèmes : pour chacun, trouver la couche et l'appareil en cause.
 
 ### Zone 1 — Câbles, prises et matériel
@@ -81,15 +116,13 @@ Toutes mes applis sont sur la même adresse (`loupiotte675.github.io`) et partag
 
 ### Zone 2 — Adresse MAC et ARP
 1. **La carte d'identité du PC** — trouver l'adresse MAC (clic : Paramètres › Réseau ; raccourci : getmac, ipconfig /all).
-2. **« Qui a cette adresse ? »** — ARP : arp -a. *Comparaison : crier un prénom dans la cour pour savoir qui c'est.*
-3. **Le fabricant caché** — les 6 premiers caractères de la MAC disent la marque ; identifier un appareil inconnu dans UniFi.
+2. **« Qui a cette adresse ? »** — ARP : arp -a. 3. **Le fabricant caché** — les 6 premiers caractères de la MAC disent la marque ; identifier un appareil inconnu dans UniFi.
 4. **Conflit d'adresse IP** — deux appareils ont la même IP : retrouver le coupable avec arp -a et UniFi.
 5. **Toujours la même adresse** — réservation DHCP par MAC dans UniFi (« Fixed IP »).
 6. 👑 **L'appareil mystère** — un appareil inconnu prend l'adresse de l'imprimante : le trouver, le nommer, lui réserver une autre adresse.
 
 ### Zone 3 — Adresses IP, masque et sous-réseaux
-1. **IP privée, IP publique** — 10.x, 172.16–31.x, 192.168.x ; trouver l'IP de ton PC et l'IP publique de l'entreprise. *Comparaison : le numéro de bureau et l'adresse de l'immeuble.*
-2. **Le masque et le /24** — la partie quartier et la partie maison ; trouver l'adresse du réseau, la première, la dernière, la diffusion.
+1. **IP privée, IP publique** — 10.x, 172.16–31.x, 192.168.x ; trouver l'IP de ton PC et l'IP publique de l'entreprise. 2. **Le masque et le /24** — la partie quartier et la partie maison ; trouver l'adresse du réseau, la première, la dernière, la diffusion.
 3. **Même réseau ou pas ?** — deux PC ne se voient pas : calculer si leurs adresses sont dans le même réseau.
 4. **Découper le réseau** — /25, /26 : un sous-réseau par service, combien de machines dans chacun.
 5. **Une adresse fixe pour l'accueil** (déjà faite) — Propriétés IPv4, valeurs trouvées avec ipconfig /all.
@@ -105,7 +138,7 @@ Toutes mes applis sont sur la même adresse (`loupiotte675.github.io`) et partag
 6. 👑 **Plus rien ne marche !** (déjà faite) — 3 pannes au hasard : câble, box, opérateur.
 
 ### Zone 5 — DHCP et DNS
-1. **Le DHCP distribue les adresses** — les 4 étapes (découverte, offre, demande, accord). *Comparaison : l'accueil d'un hôtel qui donne une chambre.* Voir l'étendue et les baux dans UniFi.
+1. **Le DHCP distribue les adresses** — les 4 étapes (découverte, offre, demande, accord). Voir l'étendue et les baux dans UniFi.
 2. **Plus de place !** — l'étendue est pleine : agrandir la plage ou raccourcir le bail.
 3. **L'intranet est introuvable** (déjà faite) — DNS forcé à 8.8.8.8 ; nslookup, propriétés IPv4.
 4. **nslookup en détail** — interroger un autre serveur DNS, enregistrements A et MX.
@@ -114,24 +147,21 @@ Toutes mes applis sont sur la même adresse (`loupiotte675.github.io`) et partag
 7. 👑 **Lundi matin, personne n'a internet** — DHCP coupé et DNS mal réglé en même temps.
 
 ### Zone 6 — Ports, NAT et routage
-1. **Les ports** — 80, 443, 25, 587, 3389, 5060… *Comparaison : les portes numérotées d'un immeuble.* netstat -an : quelles portes sont ouvertes.
+1. **Les ports** — 80, 443, 25, 587, 3389, 5060… netstat -an : quelles portes sont ouvertes.
 2. **La passerelle et la table de routage** — route print : par où sortent les paquets.
-3. **Le NAT** — 30 PC partagent une seule IP publique. *Comparaison : le standard téléphonique de l'entreprise.*
-4. **Ouvrir une porte depuis Internet** — redirection de port dans UniFi (ex. le boîtier des caméras).
+3. **Le NAT** — 30 PC partagent une seule IP publique. 4. **Ouvrir une porte depuis Internet** — redirection de port dans UniFi (ex. le boîtier des caméras).
 5. **Deux sites reliés** — route vers le réseau d'un autre site, tester avec tracert.
 6. 👑 **Le service web est injoignable de l'extérieur** — mauvais port redirigé et mauvaise IP interne.
 
 ### Zone 7 — Switch, VLAN et PoE
-1. **Pourquoi des VLAN ?** — *Comparaison : les étages d'un immeuble avec des badges différents.*
-2. **Un réseau à part pour les téléphones** (déjà faite) — réseau VLAN + profil de port dans UniFi.
+1. **Pourquoi des VLAN ?** — 2. **Un réseau à part pour les téléphones** (déjà faite) — réseau VLAN + profil de port dans UniFi.
 3. **Port « access » ou « trunk »** — non étiqueté / étiqueté : quel port transporte quels VLAN.
 4. **Le PoE** — alimenter un téléphone ou une borne par le câble ; budget PoE du switch.
 5. **Le réseau invités** — VLAN isolé : les invités ont Internet mais ne voient pas les PC.
 6. 👑 **Le téléphone ne s'allume pas et le PC est dans le mauvais réseau** — PoE coupé et mauvais profil de port.
 
 ### Zone 8 — Wi-Fi
-1. **Les bases du Wi-Fi** — SSID, 2,4 GHz et 5 GHz, canaux, WPA2/WPA3. *Comparaison : des radios sur des fréquences différentes.*
-2. **Créer le Wi-Fi invités** — UniFi : nouveau réseau Wi-Fi relié au VLAN invités.
+1. **Les bases du Wi-Fi** — SSID, 2,4 GHz et 5 GHz, canaux, WPA2/WPA3. 2. **Créer le Wi-Fi invités** — UniFi : nouveau réseau Wi-Fi relié au VLAN invités.
 3. **Connecter un PC** — clic : Paramètres › Wi-Fi ; raccourci : netsh wlan show interfaces / show profiles ; oublier un réseau.
 4. **Le signal est faible** — lire la force du signal, choisir la bonne borne, éviter les canaux qui se chevauchent.
 5. **Le mot de passe a changé** — reconnecter un poste, oublier l'ancien profil.
@@ -144,10 +174,10 @@ Toutes mes applis sont sur la même adresse (`loupiotte675.github.io`) et partag
 Les deux chemins : **clic** = menu Démarrer › Outils d'administration, Gestionnaire de serveur, fenêtres · **raccourci** = ⊞ + R (`dsa.msc`, `gpmc.msc`, `lusrmgr.msc`, `sysdm.cpl`…) et PowerShell (`Get-ADUser`, `gpresult`…).
 
 ### Zone 0 — Les bases
-1. **Groupe de travail ou domaine ?** — *Comparaison : une bande de copains (chacun chez soi) contre une école avec un secrétariat.* Exercice : ranger 8 situations.
-2. **Active Directory et le contrôleur de domaine** — l'annuaire, le serveur qui dit oui ou non. *Comparaison : le registre des élèves et le surveillant à l'entrée.* Manipulation : trouver le nom du domaine et du contrôleur sur ton PC (clic : Paramètres › Système › Informations ; raccourci : `set logonserver`, `systeminfo`).
-3. **Compte local, compte de domaine** — *Comparaison : la clé de ta maison contre ton badge d'entreprise.* Manipulation : `whoami` et l'écran de connexion (`.\admin`, `ENTREPRISE\lea`, `lea@entreprise.local`).
-4. **OU, groupes, GPO** — *Comparaison : les classeurs de l'armoire, les listes de diffusion, le règlement intérieur.* Exercice : relier chaque besoin à OU, groupe ou GPO.
+1. **Groupe de travail ou domaine ?** — Exercice : ranger 8 situations.
+2. **Active Directory et le contrôleur de domaine** — l'annuaire, le serveur qui dit oui ou non. Manipulation : trouver le nom du domaine et du contrôleur sur ton PC (clic : Paramètres › Système › Informations ; raccourci : `set logonserver`, `systeminfo`).
+3. **Compte local, compte de domaine** — Manipulation : `whoami` et l'écran de connexion (`.\admin`, `ENTREPRISE\lea`, `lea@entreprise.local`).
+4. **OU, groupes, GPO** — Exercice : relier chaque besoin à OU, groupe ou GPO.
 5. **Les consoles de l'administrateur** — Utilisateurs et ordinateurs AD, Gestion des stratégies de groupe, Gestion de l'ordinateur. Manipulation : ouvrir chacune par les deux chemins.
 6. 👑 **Premier jour au château** — 6 demandes : dire pour chacune quel outil et quel objet (compte, groupe, OU, GPO) il faut toucher.
 
@@ -187,14 +217,14 @@ Les deux chemins : **clic** = menu Démarrer › Outils d'administration, Gestio
 ### Zone 5 — OU et groupes
 1. **Le nouveau service** — *déjà faite.*
 2. **Sécurité ou distribution ?** — et les étendues : globale, locale de domaine, universelle.
-3. **Les groupes dans les groupes (AGDLP)** — *Comparaison : les classes dans l'équipe de foot de l'école.* Exercice puis mise en place pour un dossier partagé.
+3. **Les groupes dans les groupes (AGDLP)** — Exercice puis mise en place pour un dossier partagé.
 4. **Membre de… quoi ?** — onglet « Membre de », `whoami /groups`, `Get-ADGroupMember`.
 5. **Déléguer** — permettre à la cheffe d'un service de réinitialiser les mots de passe de son OU seulement.
 6. 👑 **La réorganisation** — deux services fusionnent : OU, groupes et droits à remettre d'aplomb.
 
 ### Zone 6 — GPO
 1. **Un lecteur réseau pour tout le service** — *déjà faite.*
-2. **L'ordre d'application** — local, site, domaine, OU (*comparaison : la loi, le règlement de la ville, celui de l'école, celui de la classe*).
+2. **L'ordre d'application** — local, site, domaine, OU ( ).
 3. **Ordinateur ou utilisateur ?** — fond d'écran, Panneau de configuration bloqué : où ranger chaque réglage.
 4. **Vérifier sur le PC** — `gpupdate /force` puis `gpresult /r` (raccourci) ou `rsop.msc` (clic).
 5. **Filtrer** — appliquer une GPO à un seul groupe (filtrage de sécurité).
@@ -211,7 +241,7 @@ Les deux chemins : **clic** = menu Démarrer › Outils d'administration, Gestio
 
 ### Zone 8 — Partages et droits NTFS
 1. **Un dossier pour le service** — *déjà faite.*
-2. **Partage contre NTFS** — le plus restrictif gagne (*comparaison : la porte de l'immeuble et la porte de l'appartement*).
+2. **Partage contre NTFS** — le plus restrictif gagne ( ).
 3. **L'héritage** — désactiver l'héritage d'un sous-dossier sans tout casser.
 4. **Les droits effectifs** — l'onglet « Accès effectif » pour une personne.
 5. **Accès refusé, même pour l'admin** — le propriétaire et la prise de possession.
@@ -224,11 +254,11 @@ Appareils : imprimante Kyocera ECOSYS (bureau), copieur multifonction Kyocera TA
 Les deux chemins : **clic** = menu Démarrer › Paramètres / Panneau de configuration / Edge › favori · **raccourci** = ⊞ + R puis `control printers`, `printmanagement.msc`, `printui /s`, `services.msc`, `https://IP-de-l-imprimante`, et les commandes (`ping`, `Test-NetConnection -Port 9100`, `Get-Printer`, `Get-PrintJob`, `Restart-Service Spooler`).
 
 ### Zone 0 — Les bases
-1. **Laser ou jet d'encre ?** — *Comparaison : le tampon encreur contre le pochoir et la poudre.* Exercice : ranger 8 situations.
-2. **Le multifonction** — *Comparaison : un couteau suisse.* Imprimer, copier, scanner, faxer : relier chaque besoin à sa fonction.
-3. **Pilote, port, file d'attente** — *Comparaison : le traducteur, l'adresse, la file à la boulangerie.* Manipulation : sur le PC, lire le pilote et le port d'une imprimante.
-4. **Le spouleur** — *Comparaison : le secrétaire qui range les lettres avant de les poster.* Voir la file d'une imprimante, mettre en pause, reprendre.
-5. **Locale, réseau, partagée** — *Comparaison : la radio de ta chambre, celle du salon, celle qu'on prête.* Exercice : reconnaître les 3 sortes.
+1. **Laser ou jet d'encre ?** — Exercice : ranger 8 situations.
+2. **Le multifonction** — Imprimer, copier, scanner, faxer : relier chaque besoin à sa fonction.
+3. **Pilote, port, file d'attente** — Manipulation : sur le PC, lire le pilote et le port d'une imprimante.
+4. **Le spouleur** — Voir la file d'une imprimante, mettre en pause, reprendre.
+5. **Locale, réseau, partagée** — Exercice : reconnaître les 3 sortes.
 6. 👑 **Premier jour à l'atelier** — 6 demandes : dire pour chacune s'il faut regarder l'imprimante, le PC, le serveur ou le réseau.
 
 ### Zone 1 — L'imprimante sur le réseau
@@ -240,7 +270,7 @@ Les deux chemins : **clic** = menu Démarrer › Paramètres / Panneau de config
 6. 👑 **L'imprimante fantôme** — elle ne répond plus : adresse changée après une coupure, et un PC qui a pris son adresse.
 
 ### Zone 2 — Les pilotes
-1. **PCL ou PostScript ?** — *Comparaison : deux langues pour dire la même chose.* Choisir selon le besoin (bureautique, PAO).
+1. **PCL ou PostScript ?** — Choisir selon le besoin (bureautique, PAO).
 2. **Le pilote universel** — Kyocera KX / HP Universal : un pilote pour plusieurs modèles.
 3. **32 ou 64 bits** — le pilote qui manque sur le serveur.
 4. **Des caractères bizarres** — mauvais pilote : des pages de symboles. Changer le pilote.
@@ -249,7 +279,7 @@ Les deux chemins : **clic** = menu Démarrer › Paramètres / Panneau de config
 
 ### Zone 3 — Installer à la main sur un PC
 1. **Ajouter une imprimante par son IP** — port TCP/IP standard, bon pilote.
-2. **WSD contre TCP/IP** — *Comparaison : l'invité qui se présente tout seul contre l'adresse écrite.* Pourquoi on préfère TCP/IP.
+2. **WSD contre TCP/IP** — Pourquoi on préfère TCP/IP.
 3. **L'imprimante par défaut** — et « Laisser Windows gérer mon imprimante par défaut ».
 4. **Les préférences** — recto verso, noir et blanc par défaut, bac.
 5. **La page de test** — l'imprimer et la lire.
@@ -265,8 +295,7 @@ Les deux chemins : **clic** = menu Démarrer › Paramètres / Panneau de config
 
 ### Zone 5 — Le déploiement par GPO
 1. **L'imprimante pour tout le service** — *déjà faite* (GPO, par défaut).
-2. **Par utilisateur ou par ordinateur ?** — *Comparaison : le badge de la personne contre la clé du bureau.*
-3. **Le ciblage** — une seule GPO, une imprimante par étage (ciblage par groupe).
+2. **Par utilisateur ou par ordinateur ?** — 3. **Le ciblage** — une seule GPO, une imprimante par étage (ciblage par groupe).
 4. **Retirer une vieille imprimante** — action « Supprimer » dans la GPO.
 5. **Vérifier sur le PC** — gpresult, gpupdate, Get-Printer.
 6. 👑 **Le 2ᵉ étage n'a rien** — GPO liée à la mauvaise OU, mauvais chemin, filtrage oublié.
@@ -284,7 +313,7 @@ Les deux chemins : **clic** = menu Démarrer › Paramètres / Panneau de config
 2. **Scan vers dossier : le copieur** — chemin \\serveur\partage, compte et mot de passe dans le carnet.
 3. **Scan vers e-mail** — SMTP de Microsoft 365 : smtp.office365.com, port 587, TLS.
 4. **Le mot de passe a expiré** — le scan échoue : lire l'erreur, corriger le compte.
-5. **SMB1, SMB2** — le vieux copieur qui ne parle que SMB1 : *comparaison* avec une vieille clé qui ne rentre plus.
+5. **SMB1, SMB2** — le vieux copieur qui ne parle que SMB1.
 6. 👑 **Plus aucun scan** — partage renommé, mot de passe changé, port SMTP faux.
 
 ### Zone 8 — Le dépannage
@@ -301,15 +330,14 @@ Les deux chemins : **clic** = menu Démarrer › Edge › favori ★ (Wazo, 3CX,
 
 ### Zone 0 — Les bases
 1. **Le téléphone ne marche plus** — *déjà faite* (le chemin d'un appel : câble ou trunk).
-2. **Classique ou VoIP ?** — *Comparaison : la lettre papier contre l'e-mail.* Exercice : ranger 8 situations (ligne cuivre, SIP, softphone…).
-3. **IPBX, poste, ligne, numéro interne** — *Comparaison : le standard d'un hôtel et le numéro des chambres.* Manipulation : trouver le numéro interne et l'IP de son téléphone (touche OK / Menu › État).
-4. **SIP et RTP** — *Comparaison : SIP = le coup de sonnette, RTP = la conversation.* Exercice : remettre dans l'ordre les étapes d'un appel (REGISTER, INVITE, 180 Ringing, 200 OK, BYE).
-5. **Trunk, SDA, numéro présenté** — *Comparaison : la grosse ligne de l'immeuble, les numéros directs des appartements, l'adresse sur l'enveloppe.*
-6. 👑 **Premier jour au standard** — 6 demandes : dire pour chacune s'il faut toucher au poste, à Wazo, au trunk ou au réseau.
+2. **Classique ou VoIP ?** — Exercice : ranger 8 situations (ligne cuivre, SIP, softphone…).
+3. **IPBX, poste, ligne, numéro interne** — Manipulation : trouver le numéro interne et l'IP de son téléphone (touche OK / Menu › État).
+4. **SIP et RTP** — Exercice : remettre dans l'ordre les étapes d'un appel (REGISTER, INVITE, 180 Ringing, 200 OK, BYE).
+5. **Trunk, SDA, numéro présenté** — 6. 👑 **Premier jour au standard** — 6 demandes : dire pour chacune s'il faut toucher au poste, à Wazo, au trunk ou au réseau.
 
 ### Zone 1 — Le réseau de la voix
 1. **Le PoE** — le téléphone alimenté par le câble (UniFi : port PoE, budget du switch).
-2. **Le VLAN voix** — *Comparaison : une voie réservée aux bus.* Vérifier le VLAN du port (UniFi) et l'IP reçue par le téléphone.
+2. **Le VLAN voix** — Vérifier le VLAN du port (UniFi) et l'IP reçue par le téléphone.
 3. **LLDP** — le switch dit au téléphone quel VLAN prendre ; ce que le téléphone affiche.
 4. **Le PC derrière le téléphone** — le port PC du Yealink : PC sur le VLAN données, téléphone sur le VLAN voix.
 5. **La priorité de la voix (QoS)** — DSCP 46, pourquoi la voix passe avant les téléchargements.
@@ -335,7 +363,7 @@ Les deux chemins : **clic** = menu Démarrer › Edge › favori ★ (Wazo, 3CX,
 ### Zone 4 — Yealink en détail
 1. **Configurer le téléphone à la main** — *déjà faite.*
 2. **La page web du téléphone** — l'ouvrir par son IP (clic : Edge ; raccourci : ⊞ + R `https://IP`), compte admin.
-3. **Le provisioning automatique** — *Comparaison : le téléphone qui va chercher sa fiche tout seul.* Adresse du serveur de provisioning, redémarrage.
+3. **Le provisioning automatique** — Adresse du serveur de provisioning, redémarrage.
 4. **Le firmware** — lire la version, savoir quand mettre à jour.
 5. **Les touches de supervision (BLF)** — voir si un collègue est en ligne, l'appeler d'une touche.
 6. **Remettre à zéro** — réinitialisation usine (menu ou touche OK longue), puis reprovisionner.
@@ -357,8 +385,7 @@ Les deux chemins : **clic** = menu Démarrer › Edge › favori ★ (Wazo, 3CX,
 5. 👑 **Fermé pour les fêtes** — message de fermeture (WAV, pas MP3), jours fériés 25/12 et 01/01, « sans touche » vide dans le menu vocal.
 
 ### Zone 7 — Qualité des appels
-1. **Les codecs** — G.711 (qualité, bande passante), G.729 (économe), Opus. *Comparaison : la photo en grand format ou compressée.*
-2. **La voix hachée** — perte de paquets, gigue, latence : lire les statistiques de l'appel.
+1. **Les codecs** — G.711 (qualité, bande passante), G.729 (économe), Opus. 2. **La voix hachée** — perte de paquets, gigue, latence : lire les statistiques de l'appel.
 3. **On n'entend pas l'autre (son à sens unique)** — le NAT et le SIP ALG du routeur.
 4. ~~L'écho~~ — rangé dans le boss (exercice « symptôme → cause » + question sur l'écho).
 5. 👑 **Le nouveau routeur, le nouvel opérateur** — erreur 488 (aucun codec commun) + son à sens unique (SIP ALG).
@@ -379,11 +406,11 @@ Les deux chemins : **clic** = Démarrer › Edge › favori ★ NinjaOne, puis l
 Données toujours inventées (Entreprise, entreprise.local, Sophie Martin…). Les bonnes pratiques de tickets sont générales, sans aucun nom réel.
 
 ### Zone 0 — Les bases
-1. **Le ticket** — *Comparaison : le bon de réparation du garagiste.* Ce qu'on y met, pourquoi on n'oublie rien.
-2. **Incident ou demande ?** — *Comparaison : la panne de voiture contre la révision.* Exercice : trier 10 appels.
-3. **Impact et urgence = priorité** — *Comparaison : le tri aux urgences de l'hôpital.* Exercice : la grille impact × urgence.
-4. **Le SLA** — *Comparaison : « livré en 24 h ou remboursé ».* Délai de réponse, délai de résolution.
-5. **N1, N2, N3 et le RMM** — *Comparaison : le médecin généraliste, puis le spécialiste.* Ce qu'est NinjaOne (l'agent sur chaque PC).
+1. **Le ticket** — Ce qu'on y met, pourquoi on n'oublie rien.
+2. **Incident ou demande ?** — Exercice : trier 10 appels.
+3. **Impact et urgence = priorité** — Exercice : la grille impact × urgence.
+4. **Le SLA** — Délai de réponse, délai de résolution.
+5. **N1, N2, N3 et le RMM** — Ce qu'est NinjaOne (l'agent sur chaque PC).
 6. 👑 **Lundi 8 h 30** — 6 appels : pour chacun, le type, la priorité et qui s'en occupe.
 
 ### Zone 1 — Bien prendre un ticket (NinjaOne › Gestion des tickets)
@@ -395,8 +422,7 @@ Données toujours inventées (Entreprise, entreprise.local, Sophie Martin…). L
 6. 👑 **Trois appels en dix minutes** — trois tickets propres à créer, sans rien oublier.
 
 ### Zone 2 — Poser les bonnes questions (nouveau simulateur : l'appel de l'utilisateur)
-1. **Les 5 questions de base** — quoi, depuis quand, qui d'autre, qu'est-ce qui a changé, quel message exact. *Comparaison : le médecin qui pose ses questions avant l'ordonnance.*
-2. **Questions ouvertes, questions fermées** — et reformuler pour être sûr d'avoir compris.
+1. **Les 5 questions de base** — quoi, depuis quand, qui d'autre, qu'est-ce qui a changé, quel message exact. 2. **Questions ouvertes, questions fermées** — et reformuler pour être sûr d'avoir compris.
 3. **Le message d'erreur exact** — le faire lire, le noter mot pour mot.
 4. **Un seul ou tout le monde ?** — la portée du problème dit où chercher (le PC, le réseau, le serveur).
 5. **Reproduire le problème** — le voir de ses yeux (NinjaOne Remote, avec l'accord de la personne).
@@ -446,7 +472,7 @@ Données toujours inventées (Entreprise, entreprise.local, Sophie Martin…). L
 ### Zone 8 — Clôturer et expliquer
 1. **Vérifier avec l'utilisateur** — « ça marche chez vous ? » avant de passer en Résolu.
 2. **La description publique claire** — sans jargon : choisir et réécrire.
-3. **Expliquer simplement** — trouver la bonne comparaison pour l'utilisateur.
+3. **Expliquer simplement** — trouver des mots simples pour l'utilisateur.
 4. **L'utilisateur mécontent** — rester calme, reformuler, proposer une solution et un délai.
 5. **Résolu, pas Fermé** — et la note de fin pour l'équipe.
 6. 👑 **Un ticket de A à Z** — de l'appel à la clôture : questions, ticket, dépannage à distance, note, explication.
@@ -464,10 +490,10 @@ Outils : le PC neuf (premier démarrage de Windows), Paramètres, Gestionnaire d
 Les deux chemins : **clic** = Démarrer › Paramètres / Panneau de configuration / Edge › favori ★ NinjaOne · **raccourci** = ⊞ + R puis `devmgmt.msc`, `ms-settings:windowsupdate`, `control /name Microsoft.BitLockerDriveEncryption`, `cmd`, `powershell`.
 
 ### Zone 0 — Les bases
-1. **La vie d'un PC** — *Comparaison : une voiture de société : on la prépare, on l'entretient, on la rend.* Ranger 8 étapes dans l'ordre (commande, préparation, livraison, entretien, remplacement, effacement).
-2. **Le master et les pilotes** — *Comparaison : le moule à gâteau, puis les décorations propres à chaque gâteau.* Image de base contre pilotes du modèle.
-3. **L'agent RMM** — *Comparaison : le carnet de santé qui se remplit tout seul.* Ce que NinjaOne voit d'un PC (matériel, logiciels, correctifs, alertes).
-4. **Domaine, Entra ou les deux ?** — *Comparaison : le badge de l'école, celui de la mairie, ou les deux sur la même carte.* Reconnaître 6 situations.
+1. **La vie d'un PC** — Ranger 8 étapes dans l'ordre (commande, préparation, livraison, entretien, remplacement, effacement).
+2. **Le master et les pilotes** — Image de base contre pilotes du modèle.
+3. **L'agent RMM** — Ce que NinjaOne voit d'un PC (matériel, logiciels, correctifs, alertes).
+4. **Domaine, Entra ou les deux ?** — Reconnaître 6 situations.
 5. **Lire la fiche d'un PC** — dans NinjaOne : modèle, numéro de série, garantie, utilisateur, dernière connexion.
 6. 👑 **Premier jour à l'établi** — 6 demandes : dire pour chacune s'il faut préparer, mettre à jour, déployer, chiffrer ou remplacer.
 
@@ -490,15 +516,15 @@ Les deux chemins : **clic** = Démarrer › Paramètres / Panneau de configurati
 ### Zone 3 — Mettre le PC dans NinjaOne
 1. **Installer l'agent** — télécharger l'installateur de la bonne organisation et du bon emplacement.
 2. **Le PC apparaît** — le retrouver, vérifier l'organisation, l'emplacement, le rôle.
-3. **La bonne policy** — *Comparaison : le règlement intérieur appliqué selon la classe.* Changer la policy d'un PC rangé au mauvais endroit.
+3. **La bonne policy** — Changer la policy d'un PC rangé au mauvais endroit.
 4. **Les champs personnalisés** — date d'achat, utilisateur principal, numéro d'inventaire.
 5. **Les alertes du nouveau PC** — lire et régler ce qui remonte (disque, antivirus, redémarrage en attente).
 6. 👑 **Le PC rangé chez le mauvais client** — mauvaise organisation, mauvaise policy, champs vides.
 
 ### Zone 4 — Déployer un logiciel
-1. **Installer à la main, une fois** — *comparaison* : faire un gâteau soi-même ou commander à la boulangerie.
+1. **Installer à la main, une fois**.
 2. **winget** — `winget search`, `winget install`, `winget list` (raccourci) ; le Microsoft Store (clic).
-3. **Installation silencieuse** — un MSI avec `/qn` : *comparaison* avec le livreur qui ne sonne pas.
+3. **Installation silencieuse** — un MSI avec `/qn`.
 4. **Déployer avec NinjaOne** — Logiciels › installer sur un PC, puis sur tout un service.
 5. **Désinstaller proprement** — le vieux logiciel qu'on n'a plus le droit d'utiliser.
 6. 👑 **Le service Commercial change de logiciel** — installer le nouveau sur 5 PC, retirer l'ancien, vérifier.
@@ -506,7 +532,7 @@ Les deux chemins : **clic** = Démarrer › Paramètres / Panneau de configurati
 ### Zone 5 — Les mises à jour Windows
 1. **Windows Update sur le PC** — vérifier, installer, historique, redémarrage.
 2. **Les correctifs dans NinjaOne** — Correctifs : analyser, lire l'état (en attente, installé, échec).
-3. **Approuver ou refuser** — *Comparaison : goûter le plat avant de le servir à toute la cantine.* Un groupe test d'abord.
+3. **Approuver ou refuser** — Un groupe test d'abord.
 4. **Le correctif en échec** — lire le code d'erreur, relancer après redémarrage.
 5. **Redémarrer sans gêner** — fenêtre de maintenance, prévenir l'utilisateur.
 6. 👑 **Le parc pas à jour** — 3 PC en retard, un correctif qui casse l'impression : bloquer celui-là, installer les autres.
@@ -520,8 +546,7 @@ Les deux chemins : **clic** = Démarrer › Paramètres / Panneau de configurati
 6. 👑 **Le lundi automatique** — nettoyage planifié, champ « dernier nettoyage » rempli, et un PC où le script échoue.
 
 ### Zone 7 — BitLocker et inventaire (nouveaux simulateurs : BitLocker et l'écran de récupération)
-1. **Pourquoi chiffrer** — *Comparaison : le journal intime avec un cadenas : le voleur a le cahier, pas ce qui est écrit.*
-2. **Activer BitLocker** — Panneau de configuration (clic) ou `manage-bde -on C:` (raccourci).
+1. **Pourquoi chiffrer** — 2. **Activer BitLocker** — Panneau de configuration (clic) ou `manage-bde -on C:` (raccourci).
 3. **Où est la clé ?** — dans NinjaOne, dans Entra ou dans l'annuaire, *jamais* sur un post-it.
 4. **L'écran bleu BitLocker** — l'utilisateur appelle : vérifier qui il est, lire l'ID de la clé, donner la clé.
 5. **L'inventaire** — numéro de série, garantie, date d'achat : trouver les PC à remplacer.
@@ -551,32 +576,28 @@ Outils (tout inventé : Entreprise, entreprise.fr, entreprise.onmicrosoft.com) :
 Les deux chemins : **clic** = Edge › favori ★ Admin Microsoft 365 › les menus · **raccourci** = ⊞ + R › l'adresse directe du bon centre (`admin.exchange.microsoft.com`…) ou PowerShell avec la commande.
 
 ### Zone 0 — Les bases
-1. **Le tenant** — *Comparaison : un immeuble de bureaux : une seule adresse, des appartements (les services), un seul gardien pour les badges (Entra).* Tenant, entreprise.onmicrosoft.com, les centres d'administration.
-2. **Les licences** — *Comparaison : l'abonnement à la salle de sport : Basic (l'accès), Standard (+ les cours), Premium (+ le coach et la sécurité).* Ranger 8 besoins dans la bonne offre.
+1. **Le tenant** — Tenant, entreprise.onmicrosoft.com, les centres d'administration.
+2. **Les licences** — Ranger 8 besoins dans la bonne offre.
 3. **Qui fait quoi** — Exchange, Teams, SharePoint, OneDrive, Entra, Intune, Defender : relier chaque besoin à son service.
-4. **Les rôles d'admin** — *Comparaison : les clés de l'immeuble : le passe-partout (Global Admin) se garde au coffre ; chacun a la clé de sa porte.* Choisir le plus petit rôle pour 6 tâches.
+4. **Les rôles d'admin** — Choisir le plus petit rôle pour 6 tâches.
 5. **Le centre d'administration** — trouver un utilisateur, ses licences, la santé du service.
 6. 👑 **Premier jour dans le nuage** — 6 demandes : dire où aller (Microsoft 365, Exchange, Entra, Teams, SharePoint, Defender).
 
 ### Zone 1 — Utilisateurs et licences
-1. **Créer un compte** — prénom, nom, adresse (UPN), emplacement France, mot de passe à changer. *Comparaison : la fiche d'inscription au club.*
-2. **Donner une licence** — sans emplacement, pas de licence ; compter les licences restantes.
-3. **La licence par groupe** — ajouter au groupe « Licence Premium » ; *comparaison : la carte de cantine donnée à toute la classe.*
-4. **Plus de licence !** — l'erreur de licence : trouver un compte d'ancien salarié qui en garde une, la libérer.
+1. **Créer un compte** — prénom, nom, adresse (UPN), emplacement France, mot de passe à changer. 2. **Donner une licence** — sans emplacement, pas de licence ; compter les licences restantes.
+3. **La licence par groupe** — ajouter au groupe « Licence Premium » ; 4. **Plus de licence !** — l'erreur de licence : trouver un compte d'ancien salarié qui en garde une, la libérer.
 5. **Changer de nom** — mariage : nouveau nom, nouvelle adresse, l'ancienne gardée en **alias**.
 6. 👑 **Trois arrivées lundi** — 3 comptes complets (licence par groupe, groupes, service), une licence manquante à trouver.
 
 ### Zone 2 — Mots de passe et MFA
 1. **Réinitialiser un mot de passe** — par le portail (clic) ou PowerShell ; changement à la première connexion.
-2. **Couper l'accès tout de suite** — bloquer ne suffit pas (jusqu'à 24 h) : réinitialiser **et** déconnecter toutes les sessions. *Comparaison : changer la serrure ET reprendre les clés.*
-3. **La MFA** — *Comparaison : la carte bancaire + le code.* Ce qui compte comme 2e facteur ; enregistrer Authenticator.
+2. **Couper l'accès tout de suite** — bloquer ne suffit pas (jusqu'à 24 h) : réinitialiser **et** déconnecter toutes les sessions. 3. **La MFA** — Ce qui compte comme 2e facteur ; enregistrer Authenticator.
 4. **Le téléphone perdu** — vérifier l'identité, puis « Exiger un nouvel enregistrement MFA ».
 5. **Les journaux de connexion** — lire une connexion refusée : quand, d'où, pourquoi (mot de passe, MFA, pays).
 6. 👑 **Personne ne peut se connecter** — un mélange : compte bloqué par erreur, MFA à réenregistrer, mot de passe expiré, lu dans les journaux.
 
 ### Zone 3 — Exchange : boîtes et groupes
-1. **Les types de boîtes** — utilisateur, partagée, salle, équipement ; *comparaison : la boîte aux lettres perso, celle de l'accueil, le planning de la salle.*
-2. **La boîte partagée** — créer contact@, ajouter des membres (Accès total, Envoyer en tant que).
+1. **Les types de boîtes** — utilisateur, partagée, salle, équipement ; 2. **La boîte partagée** — créer contact@, ajouter des membres (Accès total, Envoyer en tant que).
 3. **Les trois droits** — Accès total, Envoyer en tant que, Envoyer de la part de : 6 situations à trier.
 4. **Les alias** — une adresse en plus (compta@) sur une boîte existante.
 5. **Les salles de réunion** — créer une salle, réservation automatique, capacité.
@@ -594,23 +615,21 @@ Les deux chemins : **clic** = Edge › favori ★ Admin Microsoft 365 › les me
 1. **Suivre un message** — Flux de messagerie › Suivi des messages : Remis, Échec, En quarantaine.
 2. **Lire un NDR** — les codes 5.1.1 (adresse fausse), 5.7.1 (refusé), 5.2.2 (boîte pleine) : trouver la cause.
 3. **La quarantaine** — un vrai mail client bloqué : le libérer (portail Defender).
-4. **Les enregistrements DNS** — MX, SPF, DKIM, DMARC : *comparaison : l'adresse de la boîte aux lettres, la liste des facteurs autorisés, le tampon officiel, le règlement.*
-5. **Le SPF qui casse** — un nouvel outil d'envoi oublié dans le SPF : corriger l'enregistrement.
+4. **Les enregistrements DNS** — MX, SPF, DKIM, DMARC : 5. **Le SPF qui casse** — un nouvel outil d'envoi oublié dans le SPF : corriger l'enregistrement.
 6. 👑 **Les mails du nouveau logiciel partent en spam** — suivi, NDR, SPF, DKIM à activer.
 
 ### Zone 6 — Teams, SharePoint et OneDrive
 1. **Créer une équipe** — propriétaires et membres ; équipe = groupe M365 + site SharePoint.
 2. **Un invité** — ajouter un partenaire externe à une équipe.
 3. **Les droits d'un site** — SharePoint : lecture, modification, contrôle total.
-4. **Partager un fichier** — lien « personnes de l'entreprise » ou « personnes précises » ; *comparaison : la clé prêtée à une personne, pas cachée sous le paillasson.*
-5. **Le fichier écrasé** — restaurer une version précédente, ou la corbeille du site.
+4. **Partager un fichier** — lien « personnes de l'entreprise » ou « personnes précises » ; 5. **Le fichier écrasé** — restaurer une version précédente, ou la corbeille du site.
 6. 👑 **Le projet Horizon** — équipe, invité en lecture seule, dossier confidentiel, un fichier à restaurer.
 
 ### Zone 7 — Sécurité de la messagerie
 1. **Le mail d'hameçonnage** — repérer les indices, le signaler, le supprimer partout.
 2. **Le transfert externe bloqué** — NDR 5.7.520 : pourquoi c'est bloqué, créer l'exception pour une seule boîte.
 3. **La règle cachée** — trouver une règle qui transfère tout vers une adresse inconnue.
-4. **L'accès conditionnel** — *comparaison : le videur à l'entrée, qui vérifie qui, d'où, avec quoi.* Lire et activer une règle simple (MFA pour tous, bloquer les anciennes méthodes).
+4. **L'accès conditionnel** — Lire et activer une règle simple (MFA pour tous, bloquer les anciennes méthodes).
 5. **Le score de sécurité** — choisir les 3 actions les plus utiles.
 6. 👑 **Compte piraté !** — la procédure complète : mot de passe, sessions, MFA, règle de transfert, journaux, prévenir.
 
@@ -757,7 +776,7 @@ Les deux chemins : **clic** = Edge › favori ★ · **raccourci** = ⊞ + R ›
 - Gestionnaire de serveur (shell `server: true`, `start: 'srvmgr'`) : menu « Outils » qui ouvre les vraies consoles. aduc / gpmc / fileServer / winPC acceptent l'option `desk: {}` pour partir du bureau.
 - `js/sim/browser.js` : Edge (onglet, barre d'adresse, favoris) pour ouvrir les consoles web ; ⊞+R accepte une adresse web (`runAny`).
 - `js/missions/common.js` : `PATHS` (chemins cmd, ncpa.cpl), `openObj()` (objectif « ouvre X par le chemin du jour »), `deskCoach()` (conseils communs du bureau).
-- Moteur : `compare(v)` (comparaisons de la vie courante), `paths(v)` (les deux chemins ; celui du jour = `v.route`), `text` d'objectif peut être une fonction.
+- Moteur : `compare(v)` (les notions de la mission, voir « Règles d'explication »), `paths(v)` (les deux chemins ; celui du jour = `v.route`), `text` d'objectif peut être une fonction.
 - `js/sim/` : les simulateurs réutilisables (invite de commandes, fenêtres Windows, UniFi, console Active Directory `aduc.js`, etc.).
 - Réseau : `missions/reseau-z0…z8-*.js` (une zone par fichier, `RESEAU_Zn`). Ingrédients communs : `buildPC()` et `baseVariant()` dans `reseau-z2-mac.js`, `ufNet()` dans `reseau-z5-dhcp-dns.js`, `ufSw()` dans `reseau-z7-vlan-poe.js`, `site()` (bornes + Wi-Fi) dans `reseau-z8-wifi.js`. Le PC simulé est `sim/netpc.js` (`world.wifi`, `world.routes`, `world.conns`, `world.hostsFile`, `world.dhcp.full`, `world.wanReach`, hôtes avec `via` pour un autre site).
 - `js/sim/printing.js` : panneau de l'imprimante, sa page web (EWS), serveur d'impression et « Périphériques et imprimantes ». `printVariant` / `printModel` (dans `missions/imprimantes-serveur.js`).

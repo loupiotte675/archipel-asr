@@ -84,7 +84,7 @@ function run(root, ctx, def) {
   const schemaCard = () => def.schema ? h('div', { class: 'schema card', html: def.schema(v, st) }) : null;
 
   // « Pour comprendre » : chaque notion comparée à une chose de la vie courante.
-  const compareCard = () => def.compare ? h('div', { class: 'compare' }, h('h3', {}, '🧒 Pour comprendre'),
+  const compareCard = () => def.compare ? h('div', { class: 'compare' }, h('h3', {}, '💡 Pour comprendre'),
     def.kid ? h('p', { class: 'cmp-intro' }, def.kid(v)) : null,
     def.compare(v).map(([ico, word, like]) => h('div', { class: 'cmp-row' }, h('span', { class: 'cmp-ico' }, ico), h('b', {}, word), h('span', {}, like)))) : null;
   // « Deux façons d'y aller » : le chemin en cliquant et le raccourci, celui du jour mis en avant.
@@ -185,7 +185,7 @@ function run(root, ctx, def) {
     ],
     'Schéma': () => [
       schemaCard(),
-      def.compare ? compareCard() : def.kid ? h('div', { class: 'kid' }, h('b', {}, '🧒 Pour comprendre'), h('p', {}, def.kid(v))) : null,
+      def.compare ? compareCard() : def.kid ? h('div', { class: 'kid' }, h('b', {}, '💡 Pour comprendre'), h('p', {}, def.kid(v))) : null,
       pathsCard(),
       h('ul', { class: 'legend' }, def.notes(v).map((n) => h('li', {}, n))),
       h('button', { class: 'btn primary big', onclick: () => go('Mission') }, def.start?.(v) || 'Commencer →'),
