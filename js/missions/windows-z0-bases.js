@@ -10,7 +10,7 @@ import { h, pick, rint } from '../ui.js';
 const take = (a, n) => shuffle(a).slice(0, n);
 const lesson = (def) => mission({ island: 'windows', zone: 0, intro: () => '🧭 Pas de panne aujourd’hui : Sam t’apprend les bases. D’abord on comprend avec des comparaisons, ensuite c’est toi qui trouves.', start: () => 'Aux exercices →', where: () => 'Exercices · c’est toi qui trouves', ...def });
 const exSim = (list) => (v, S) => exercises(S, list(v)).el;
-const exObj = (id, text, solution, hints) => ({ text, solution, hints: hints || ['Chaque erreur affiche une explication : lis-la.', 'Reviens aux comparaisons du début (🧒 Pour comprendre).'], done: (e) => e.type === 'ex-done' && e.id === id });
+const exObj = (id, text, solution, hints) => ({ text, solution, hints: hints || ['Chaque erreur affiche une explication : lis-la.', 'Reviens aux explications du début (💡 Pour comprendre).'], done: (e) => e.type === 'ex-done' && e.id === id });
 const domSchema = (v, st = {}) => adSchema({ dc: 'SRV-DC01', domain: DOMAIN, tree: [{ text: 'Entreprise', depth: 0, kind: 'ou' }, { text: 'Utilisateurs', depth: 1, kind: 'ou' }, { text: v.svc?.name || 'Comptabilité', depth: 2, kind: 'ou' }, { text: 'Groupes', depth: 1, kind: 'ou' }, { text: 'Ordinateurs', depth: 1, kind: 'ou' }],
   pcs: [{ name: v.host || 'PC-COMPTA-03', login: v.user?.login || 'lea.lopez', state: st.ok ? 'ok' : 'neutral', line: st.ok ? 'trouvé ✓' : 'membre du domaine' }] });
 
@@ -30,14 +30,14 @@ const domaine = lesson({
   title: 'Groupe de travail ou domaine ?',
   words: ['groupetravail', 'domaine', 'dc'],
   variant: () => ({ ...winVariant(), items: take(SITU, 7) }),
-  ticket: lessonTicket('Bienvenue au château !', 'Salut ! Sur l’île Windows, tout tourne autour du « domaine ». Avant de toucher aux comptes, je veux que tu saches ce que c’est, et pourquoi une entreprise en a besoin.', 'Comprendre groupe de travail et domaine.', 'Tu sais pourquoi une entreprise a un domaine.'),
+  ticket: lessonTicket('Bienvenue dans l’équipe !', 'Salut ! Sur l’île Windows, tout tourne autour du « domaine ». Avant de toucher aux comptes, je veux que tu saches ce que c’est, et pourquoi une entreprise en a besoin.', 'Comprendre groupe de travail et domaine.', 'Tu sais pourquoi une entreprise a un domaine.'),
   schema: (v) => domSchema(v),
-  kid: () => 'Une bande de copains : chacun a la clé de sa maison, et pour inviter quelqu’un il faut faire une clé par maison. Une école : un secrétariat tient la liste de tous les élèves, et ton badge ouvre toutes les portes où tu as le droit d’aller.',
+  kid: () => 'Dans un groupe de travail, chaque PC garde ses propres comptes : il faut tout créer PC par PC. Dans un domaine, un serveur garde tous les comptes : le même identifiant ouvre tous les PC, et les règles sont les mêmes partout. Presque toutes les entreprises de plus de quelques postes utilisent un domaine.',
   compare: () => [
-    ['🏘️', 'Groupe de travail', 'Les maisons des copains : chaque PC garde ses propres comptes.'],
-    ['🏫', 'Domaine', 'L’école : un seul registre pour tout le monde, et les mêmes règles partout.'],
-    ['🗂️', 'Active Directory', 'Le registre de l’école : comptes, groupes, PC.'],
-    ['👮', 'Contrôleur de domaine', 'Le secrétariat qui vérifie ton badge chaque matin : le serveur SRV-DC01.'],
+    ['💻', 'Groupe de travail', 'Le réglage par défaut de Windows. Les comptes sont sur chaque PC. Convient à un tout petit bureau.'],
+    ['🏢', 'Domaine', 'Les comptes et les règles sont gérés au même endroit, sur un serveur.'],
+    ['🗂️', 'Active Directory (AD)', 'L’annuaire du domaine : comptes, groupes, PC.'],
+    ['🖥️', 'Contrôleur de domaine', 'Le serveur qui vérifie les mots de passe (ici SRV-DC01). Panne : s’il est injoignable, plus de nouvelle connexion ni d’accès aux dossiers.'],
   ],
   notes: () => ['En entreprise, presque tous les PC sont « membres du domaine ».'],
   sim: exSim((v) => [
@@ -52,20 +52,20 @@ const domaine = lesson({
         { t: 'Le PC tout seul', f: 'Pas pour un compte du domaine : le PC demande au serveur.' },
         { t: 'La box Internet', f: 'La box ne connaît pas les comptes Windows.' }] },
       { q: 'Le contrôleur de domaine est en panne. Que se passe-t-il le lendemain matin ?', options: [
-        { t: 'Les gens ont du mal à se connecter : plus personne ne vérifie les badges', ok: true, f: 'Oui (Windows garde un petit souvenir des dernières connexions, mais le reste bloque). C’est pour ça qu’on en a souvent deux.' },
+        { t: 'Les gens ont du mal à se connecter : plus aucun serveur ne vérifie les mots de passe', ok: true, f: 'Oui (Windows garde un petit souvenir des dernières connexions, mais le reste bloque). C’est pour ça qu’on en a souvent deux.' },
         { t: 'Rien du tout', f: 'Le DC est au cœur de tout : comptes, mots de passe, GPO.' },
         { t: 'Internet ne marche plus', f: 'Internet passe par la box. Mais le DC fait souvent aussi le DNS…' }] }] },
   ]),
   objectives: [exObj('sort', 'Range les situations : groupe de travail ou domaine.', 'Chacun chez soi = groupe de travail ; un annuaire central = domaine.'), exObj('why', 'Réponds aux questions.', 'Le compte est dans l’annuaire ; le DC vérifie les mots de passe.')],
   quizzes: [{ after: 1, q: () => 'Comment s’appelle l’annuaire central de Windows ?', options: () => [{ t: 'Active Directory', ok: true, f: 'Oui : AD, rangé sur le contrôleur de domaine.' }, { t: 'Le Panneau de configuration', f: 'Non, c’est sur chaque PC.' }, { t: 'Le DNS', f: 'Le DNS est l’annuaire des noms → adresses IP.' }] }],
   lesson: () => ['Groupe de travail : chaque PC a ses comptes. Domaine : un annuaire central (Active Directory).', 'Le contrôleur de domaine (SRV-DC01) garde l’annuaire et vérifie les mots de passe.', 'Avec un domaine : un compte pour tous les PC, et des règles pour tous (GPO).'],
-  flemme: () => 'Domaine = annuaire central (AD) sur le contrôleur de domaine.',
+  flemme: () => 'Domaine = comptes centralisés (AD) sur le contrôleur de domaine.',
 });
 
 // ========== 2. Active Directory et le contrôleur de domaine (sur un PC) ==========
 const IN_AD = [
   { t: 'Le compte de Léa', cat: 'in', why: 'Les comptes du domaine sont dans l’annuaire.' }, { t: 'Le groupe « GG_COMPTA »', cat: 'in', why: 'Les groupes sont dans l’annuaire.' },
-  { t: 'Le PC PC-COMPTA-03', cat: 'in', why: 'Chaque PC membre du domaine a sa fiche dans l’annuaire.' }, { t: 'Les OU (les tiroirs)', cat: 'in', why: 'Les OU rangent l’annuaire.' },
+  { t: 'Le PC PC-COMPTA-03', cat: 'in', why: 'Chaque PC membre du domaine a sa fiche dans l’annuaire.' }, { t: 'Les OU (les dossiers de l’annuaire)', cat: 'in', why: 'Les OU rangent l’annuaire.' },
   { t: 'Le fichier « Budget 2026.xlsx »', cat: 'out', why: 'Les fichiers sont sur le serveur de fichiers, pas dans l’annuaire.' }, { t: 'Les e-mails de Léa', cat: 'out', why: 'Les e-mails sont dans la messagerie (Microsoft 365).' },
   { t: 'Le fond d’écran de Léa', cat: 'out', why: 'C’est un réglage du PC (une GPO peut le choisir, mais l’image n’est pas dans l’annuaire).' },
 ];
@@ -78,11 +78,11 @@ const adDc = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: v.host, category: 'Formation › Windows & GPO', subject: 'Le domaine de ce PC', message: `Va sur le PC ${v.host}. Trouve le nom du domaine dont il est membre, son nom complet, et le nom du contrôleur de domaine qui a vérifié le mot de passe ce matin.`, short: 'Trouver le domaine, le nom complet du PC et le contrôleur de domaine.', solved: 'Tu sais lire le domaine d’un PC et trouver son contrôleur.' }),
   intro: () => '🧭 Un PC membre du domaine connaît son domaine. Et il sait quel serveur l’a laissé entrer ce matin.',
   schema: (v, st) => domSchema(v, st),
-  kid: () => 'Sur ton carnet de correspondance, il y a le nom de ton école (le domaine). Et le matin, c’est un surveillant précis qui a contrôlé ton carnet (le serveur d’ouverture de session).',
-  compare: () => [
-    ['🏫', 'Le domaine', `Le nom de l’école : ${DOMAIN}.`],
+  kid: () => 'Un PC du domaine porte le nom du domaine dans son nom complet. À l’ouverture de session, un contrôleur de domaine vérifie le mot de passe. Savoir lequel a répondu aide au dépannage, par exemple quand un PC interroge le serveur d’un autre site et met longtemps à ouvrir la session.',
+  compare: (v) => [
+    ['🏢', 'Le domaine', `Son nom ici : ${DOMAIN}. On le lit dans Paramètres › Système › Informations.`],
     ['🏷️', 'Nom complet du PC', 'Le nom du PC + le domaine : PC-COMPTA-03.entreprise.local.'],
-    ['👮', 'Le serveur d’ouverture de session', 'Le contrôleur de domaine qui a vérifié le mot de passe ce matin.'],
+    ['🖥️', 'Le serveur d’ouverture de session', 'Le contrôleur de domaine qui a vérifié le mot de passe. Commande : set logonserver.'],
   ],
   paths: () => [ABOUTP, PATHS.cmd, { goal: 'Qui m’a laissé entrer ?', clic: ['cmd', 'set logonserver'], raccourci: ['cmd', 'set logonserver'] }],
   notes: () => ['set logonserver (ou echo %logonserver%) : le contrôleur qui a vérifié le mot de passe.', 'systeminfo affiche aussi le domaine.'],
@@ -94,14 +94,14 @@ const adDc = mission({
       { id: 'read', kind: 'ask', title: '🏫 Ce que tu as trouvé', questions: [
         { q: 'Le nom du domaine :', a: [DOMAIN], ph: '…', why: 'Paramètres › Informations › « Domaine », ou systeminfo › « Domaine ».', ok: 'Le nom de l’école.' },
         { q: 'Le nom complet du PC :', a: [`${v.host}.${DOMAIN}`], ph: 'NOM.domaine', why: 'Le nom du PC, un point, puis le domaine.', ok: 'Il identifie le PC dans tout le réseau.' },
-        { q: 'Le contrôleur de domaine de ce matin :', a: ['SRV-DC01', '\\\\SRV-DC01'], ph: 'SRV-…', why: 'set logonserver → LOGONSERVER=\\\\…', ok: 'Le gardien de l’annuaire.' }] },
+        { q: 'Le contrôleur de domaine de ce matin :', a: ['SRV-DC01', '\\\\SRV-DC01'], ph: 'SRV-…', why: 'set logonserver → LOGONSERVER=\\\\…', ok: 'Le serveur qui tient l’annuaire et vérifie les mots de passe.' }] },
       { id: 'inad', kind: 'sort', title: '🗂️ Dans l’annuaire ou pas ?', intro: 'Active Directory range les comptes, les groupes et les PC. Pas les fichiers !', cats: [{ id: 'in', label: '🗂️ Dans Active Directory' }, { id: 'out', label: '📦 Ailleurs' }], items: IN_AD },
     ]);
     return h('div', {}, el, ex.el);
   },
   react(e, v, st, S) {
     if (e.type === 'sh-start' && v.route === 'clic' && !st.opened?.about) { S.coach('Touche « Paramètres » (la roue ⚙), dans la liste.'); return; }
-    if (e.type === 'about-open') S.coach('Lis la ligne « Domaine ». Puis ouvre l’invite de commandes pour trouver le gardien.');
+    if (e.type === 'about-open') S.coach('Lis la ligne « Domaine ». Puis ouvre l’invite de commandes pour trouver le contrôleur de domaine.');
     if (deskCoach(e, v, st, S, { about: 'Paramètres', cmd: 'l’invite de commandes' })) return;
     if (e.type === 'app-open' && e.id === 'cmd') S.coach('Demande au PC le serveur qui l’a laissé entrer : set logonserver');
     if (e.type === 'env' && /logonserver|\*/.test(e.name)) { st.ok = true; S.coach('LOGONSERVER = le contrôleur de domaine. Réponds sous le PC.'); }
@@ -136,12 +136,12 @@ const comptes = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: v.host, category: 'Formation › Windows & GPO', subject: 'Qui est connecté ?', message: `Va sur le PC ${v.host}. Avec quel compte la session est-elle ouverte : un compte local ou un compte du domaine ? Montre-le avec les commandes, puis apprends à reconnaître les deux sortes de comptes.`, short: 'Lire le compte connecté (whoami) et reconnaître local / domaine.', solved: 'Tu reconnais un compte local d’un compte du domaine.' }),
   intro: () => '🧭 Sur l’écran de connexion, on peut taper un compte du domaine OU un compte qui n’existe que sur ce PC. Il faut savoir les reconnaître.',
   schema: (v, st) => domSchema(v, st),
-  kid: () => 'La clé de ta maison n’ouvre que ta maison (compte local). Ton badge d’entreprise ouvre tous les bureaux où tu as le droit d’entrer (compte du domaine).',
+  kid: () => 'Un compte local existe sur un seul PC. Un compte du domaine existe dans l’annuaire de l’entreprise et marche sur tous les PC du domaine. Panne typique : la personne tape le bon mot de passe, mais Windows cherche le compte au mauvais endroit et le refuse.',
   compare: () => [
     ['🔑', 'Compte local', '.\\nom ou NOMDUPC\\nom : il n’existe que sur ce PC.'],
     ['🪪', 'Compte du domaine', 'ENTREPRISE\\prenom.nom : il marche sur tous les PC du domaine.'],
     ['📧', 'L’UPN', 'prenom.nom@entreprise.local : le même compte du domaine, écrit comme un e-mail.'],
-    ['🙋', 'whoami', '« Qui suis-je ? » : le compte de la session ouverte.'],
+    ['🙋', 'whoami', 'La commande qui affiche le compte de la session ouverte.'],
   ],
   paths: () => [PATHS.cmd, { goal: 'Qui suis-je ?', clic: ['whoami', 'whoami /upn'], raccourci: ['whoami', 'whoami /upn'] }],
   notes: () => ['whoami → DOMAINE\\nom. La partie avant la barre « \\ » dit où vit le compte.'],
@@ -176,7 +176,7 @@ const comptes = mission({
 
 // ========== 4. OU, groupes, GPO ==========
 const NEEDS = [
-  { t: 'Ranger les comptes de la Compta ensemble', cat: 'ou', why: 'Ranger = un tiroir : une OU.' },
+  { t: 'Ranger les comptes de la Compta ensemble', cat: 'ou', why: 'Ranger des comptes = une OU.' },
   { t: 'Ranger les PC portables à part', cat: 'ou', why: 'Ranger des objets = OU.' },
   { t: 'Donner l’accès au dossier Compta à 6 personnes', cat: 'grp', why: 'Donner un droit à plusieurs personnes = un groupe.' },
   { t: 'Envoyer un e-mail à toute l’équipe commerciale', cat: 'grp', why: 'Une liste de personnes = un groupe (de distribution).' },
@@ -192,11 +192,11 @@ const annuaire = lesson({
   variant: () => ({ ...winVariant(), items: take(NEEDS, 7) }),
   ticket: lessonTicket('Les trois outils de l’annuaire', 'Dans Active Directory, on range avec des OU, on donne des droits avec des groupes, et on applique des règles avec des GPO. On confond souvent les trois : à toi de les ranger.', 'Savoir à quoi servent OU, groupes et GPO.', 'Tu sais choisir entre OU, groupe et GPO.'),
   schema: (v) => domSchema(v),
-  kid: () => 'Dans l’armoire de l’école : les classeurs rangent les fiches (OU). La liste « chorale » dit qui a le droit d’aller en salle de musique (groupe). Le règlement intérieur s’applique tout seul à tous ceux d’un couloir (GPO).',
+  kid: () => 'L’annuaire contient trois choses à ne pas confondre. L’OU range les comptes et les PC. Le groupe donne des droits à plusieurs personnes. La GPO applique des réglages automatiquement. Les mélanger est l’erreur la plus fréquente au début.',
   compare: () => [
-    ['🗄️', 'OU (unité d’organisation)', 'Un classeur de l’armoire : on y RANGE des comptes ou des PC.'],
-    ['👥', 'Groupe', 'Une liste de personnes : on lui DONNE des droits (dossier, imprimante).'],
-    ['📜', 'GPO', 'Un règlement : il s’APPLIQUE tout seul aux comptes ou PC rangés dans une OU.'],
+    ['🗄️', 'OU (unité d’organisation)', 'Un dossier de l’annuaire : on y RANGE des comptes ou des PC.'],
+    ['👥', 'Groupe', 'Une liste de comptes : on lui DONNE des droits (dossier, imprimante).'],
+    ['📜', 'GPO (stratégie de groupe)', 'Des réglages : ils s’APPLIQUENT tout seuls aux comptes ou PC rangés dans une OU.'],
   ],
   notes: () => ['Retiens trois verbes : ranger (OU), donner (groupe), appliquer (GPO).'],
   sim: exSim((v) => [
@@ -204,7 +204,7 @@ const annuaire = lesson({
     { id: 'link', kind: 'choose', title: 'Qui va avec qui ?', questions: [
       { q: 'Une GPO s’applique aux comptes…', options: [{ t: 'rangés dans l’OU où elle est liée (et en dessous)', ok: true, f: 'Oui : la GPO se « lie » à une OU.' }, { t: 'membres d’un groupe, partout', f: 'Pas directement : une GPO se lie à une OU (on peut filtrer par groupe, zone 6).' }, { t: 'de tout le monde, toujours', f: 'Seulement si elle est liée au domaine entier.' }] },
       { q: 'Peut-on donner l’accès à un dossier à une OU ?', options: [{ t: 'Non : les droits se donnent à des groupes (ou des comptes)', ok: true, f: 'Oui : une OU range, elle ne reçoit pas de droits.' }, { t: 'Oui, c’est la bonne méthode', f: 'Non, on utilise un groupe.' }, { t: 'Oui, mais seulement le lundi', f: '😄 Non.' }] },
-      { q: 'Un compte peut être…', options: [{ t: 'dans UNE seule OU, mais dans PLUSIEURS groupes', ok: true, f: 'Oui : un seul tiroir, mais plusieurs listes.' }, { t: 'dans plusieurs OU', f: 'Non : un compte est rangé à un seul endroit.' }, { t: 'dans un seul groupe', f: 'Non : on peut être dans beaucoup de groupes.' }] }] },
+      { q: 'Un compte peut être…', options: [{ t: 'dans UNE seule OU, mais dans PLUSIEURS groupes', ok: true, f: 'Oui : une seule OU, mais plusieurs groupes.' }, { t: 'dans plusieurs OU', f: 'Non : un compte est rangé à un seul endroit.' }, { t: 'dans un seul groupe', f: 'Non : on peut être dans beaucoup de groupes.' }] }] },
   ]),
   objectives: [exObj('sort', 'Range chaque besoin : OU, groupe ou GPO.', 'Ranger = OU ; donner un droit = groupe ; règle automatique = GPO.'), exObj('link', 'Réponds aux questions.', 'GPO → OU ; droits → groupes ; un compte : une OU, plusieurs groupes.')],
   quizzes: [{ after: 1, q: () => 'Pour que le lecteur S: arrive chez tous les comptables, on fait…', options: () => [{ t: 'Une GPO liée à l’OU de la Comptabilité', ok: true, f: 'Oui (zone 6).' }, { t: 'Un groupe sans rien d’autre', f: 'Le groupe donne le droit d’ouvrir le dossier ; la GPO connecte le lecteur.' }, { t: 'Une nouvelle OU', f: 'L’OU range ; c’est la GPO qui agit.' }] }],
@@ -221,11 +221,11 @@ const consoles = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: 'SRV-DC01', category: 'Formation › Windows & GPO', subject: 'Le tour des consoles', message: `Sur le serveur SRV-DC01, ouvre les trois consoles qu’on utilise tous les jours : l’annuaire, les GPO et les journaux. Dans chacune, trouve une information : combien de comptes dans l’OU ${v.svc.name}, la GPO liée au domaine, et le numéro (ID) des échecs de connexion.`, short: 'Ouvrir ADUC, GPMC, l’Observateur d’événements et y lire une information.', solved: 'Tu connais les trois consoles du quotidien.' }),
   intro: () => '🧭 Sur le serveur, tout se fait dans des « consoles ». Deux chemins : le Gestionnaire de serveur › Outils, ou ⊞ + R avec leur nom en .msc.',
   schema: (v) => domSchema(v),
-  kid: () => 'Le secrétariat de l’école a trois classeurs : le registre des élèves (l’annuaire), le règlement (les GPO) et le cahier de bord où tout est noté (les journaux).',
+  kid: () => 'Une console est une fenêtre d’administration de Windows. On l’ouvre en tapant son nom dans Exécuter (⊞+R). Trois consoles servent tous les jours : une pour les comptes, une pour les règles, une pour les journaux.',
   compare: () => [
     ['🗂️', 'dsa.msc', 'Utilisateurs et ordinateurs Active Directory : les comptes, groupes, OU.'],
     ['📜', 'gpmc.msc', 'Gestion de stratégie de groupe : les GPO.'],
-    ['📓', 'eventvwr.msc', 'Observateur d’événements : le cahier de bord du serveur.'],
+    ['📓', 'eventvwr.msc', 'Observateur d’événements : le serveur y note les connexions, les erreurs, les comptes verrouillés.'],
   ],
   paths: () => [PATHS.aduc, PATHS.gpmc, PATHS.eventvwr],
   notes: () => ['Le Gestionnaire de serveur s’ouvre tout seul : son menu « Outils » liste toutes les consoles.'],
@@ -268,8 +268,13 @@ const boss = lesson({
   intro: () => '👑 Le boss des bases : six demandes de la journée. Pour chacune, choisis le bon outil et le bon objet.',
   ticket: lessonTicket('Six demandes ce matin', 'Bonjour ! Voici les demandes de ce matin. Pour chacune, dis-moi où tu vas et ce que tu touches. Pas besoin de les faire : je veux voir si tu sais où chercher.', 'Choisir le bon outil et le bon objet pour 6 demandes.', 'Tu sais où aller pour chaque demande.'),
   schema: (v) => domSchema(v),
-  kid: () => 'Un bon technicien, c’est d’abord quelqu’un qui sait quelle porte ouvrir.',
-  compare: () => [['🗂️', 'Annuaire', 'Comptes, groupes, OU : dsa.msc.'], ['📜', 'GPO', 'Règles pour tous : gpmc.msc.'], ['📓', 'Journaux', 'Ce qui s’est passé : eventvwr.msc.'], ['💻', 'Sur le PC', 'Comptes locaux, nom du PC, domaine : lusrmgr.msc, sysdm.cpl.']],
+  kid: () => 'Chaque demande se traite dans une console précise. Un compte verrouillé, c’est dsa.msc. Un réglage pour tout un service, c’est gpmc.msc. Une erreur à comprendre, c’est eventvwr.msc. Choisir la bonne évite de chercher longtemps.',
+  compare: () => [
+    ['🗂️', 'Annuaire', 'Comptes, groupes, OU : dsa.msc.'],
+    ['📜', 'GPO', 'Règles pour tous : gpmc.msc.'],
+    ['📓', 'Journaux', 'Ce qui s’est passé : eventvwr.msc.'],
+    ['💻', 'Sur le PC', 'Comptes locaux, nom du PC, domaine : lusrmgr.msc, sysdm.cpl.'],
+  ],
   notes: () => ['Pas de piège : relis bien chaque demande.'],
   sim: exSim((v) => [{ id: 'six', kind: 'choose', title: '📥 Les six demandes', questions: shuffle([
     { q: `« ${v.people[0].first} a oublié son mot de passe. »`, options: [{ t: 'Annuaire (dsa.msc) › son compte › Réinitialiser le mot de passe', ok: true, f: 'Oui : un compte du domaine se gère dans l’annuaire.' }, { t: 'Sur son PC › comptes locaux', f: 'Son compte est dans le domaine, pas dans le PC.' }, { t: 'Une GPO', f: 'Une GPO ne change pas un mot de passe.' }] },

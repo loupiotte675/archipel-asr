@@ -44,12 +44,12 @@ export default mission({
     ],
     pcs: [{ name: `PC de ${v.u.first}`, login: v.u.login, state: st.fixed ? 'ok' : 'bad', line: st.fixed ? 'session ouverte ✓' : `${v.tries} erreurs → verrouillé` }],
   }),
-  kid: () => 'Quand on se trompe trop de fois de mot de passe, le serveur ferme la porte à clé pendant un moment. C’est pour arrêter un voleur qui essaierait des mots de passe au hasard. Toi, le technicien, tu as la clé : tu peux rouvrir la porte, et si besoin donner un nouveau mot de passe provisoire.',
+  kid: () => 'Après plusieurs mauvais mots de passe, Active Directory verrouille le compte pendant un moment. C’est une protection contre quelqu’un qui essaierait des mots de passe au hasard. Le technicien peut déverrouiller le compte. Il ne change le mot de passe que si la personne l’a oublié.',
   compare: () => [
-    ['🔢', 'Le verrouillage', 'Le digicode de l’immeuble qui se bloque après 5 mauvais codes : ça arrête un voleur qui essaierait tous les codes.'],
-    ['🔓', 'Déverrouiller', 'Le gardien rouvre la porte. La personne garde son code : elle le connaît.'],
-    ['🔑', 'Réinitialiser le mot de passe', 'La personne a oublié son code : le gardien lui en donne un nouveau, provisoire, qu’elle changera tout de suite.'],
-    ['👯', 'Deux personnes au même prénom', 'Deux « Léa » dans l’école : on vérifie la classe (le service) avant de rouvrir la mauvaise porte.'],
+    ['🔢', 'Le verrouillage', 'Ici, 5 mauvais mots de passe suffisent. Message à l’écran : « Le compte référencé est actuellement verrouillé ».'],
+    ['🔓', 'Déverrouiller', 'Propriétés du compte › onglet Compte. La personne garde son mot de passe.'],
+    ['🔑', 'Réinitialiser le mot de passe', 'Seulement si elle l’a oublié : on donne un mot de passe provisoire, qu’elle changera à la connexion.'],
+    ['👥', 'Deux personnes au même prénom', 'On vérifie le service avant d’agir, sinon on touche au mauvais compte.'],
   ],
   paths: () => [PATHS.aduc, { goal: 'Débloquer le compte', clic: ['compte', 'Propriétés', 'onglet Compte', 'cocher « Déverrouiller le compte »', 'OK'], raccourci: ['compte', 'Réinitialiser le mot de passe… (si oublié)', 'cocher « Déverrouiller le compte de l’utilisateur »', 'OK'] }],
   notes: (v) => [
@@ -76,7 +76,7 @@ export default mission({
   state: () => ({ fixed: false }),
   react(e, v, st, S) {
     if (deskCoach(e, v, st, S, { aduc: '« Utilisateurs et ordinateurs Active Directory »' })) return;
-    if (e.type === 'app-open' && e.id === 'aduc' && viaOk(e.via, v.route) && !st.found) S.coach(`Voici l’annuaire. Dans quel service travaille ${v.u.first} ? Relis le ticket, puis ouvre ce tiroir (OU).`);
+    if (e.type === 'app-open' && e.id === 'aduc' && viaOk(e.via, v.route) && !st.found) S.coach(`Voici l’annuaire. Dans quel service travaille ${v.u.first} ? Relis le ticket, puis ouvre l’OU de ce service.`);
     if (e.type === 'ad-select' && e.id === 'twin') S.coach(`Attention, c’est ${v.twin.first} ${v.twin.last}, du service ${v.svc2[1]}. Ce n’est pas la bonne personne !`);
     if (e.type === 'ad-select' && e.id === 'u') { st.found = true; S.coach('C’est le bon compte ✓'); }
     if ((e.type === 'ad-props' && e.id === 'twin') || (e.type === 'ad-reset-open' && e.user.id === 'twin')) S.coach(`Stop : c’est le compte de ${v.twin.first} ${v.twin.last} (${v.svc2[1]}). Ferme et choisis le bon.`);

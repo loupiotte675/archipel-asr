@@ -41,7 +41,7 @@ export default mission({
       { text: 'entreprise.local', depth: 0, kind: 'domain' },
       { text: 'Entreprise', depth: 1, kind: 'ou' },
       { text: 'Utilisateurs', depth: 2, kind: 'ou' },
-      { text: st.inOu || st.created ? v.svc.name : '? (le tiroir du service)', depth: 3, kind: 'ou', hl: !st.created },
+      { text: st.inOu || st.created ? v.svc.name : '? (le dossier du service)', depth: 3, kind: 'ou', hl: !st.created },
       { text: v.colleagues[0].full, depth: 4, kind: 'user' },
       { text: st.created ? v.nu.full : `${v.nu.full} (à créer)`, depth: 4, kind: 'user', hl: !st.created, ghost: !st.created },
     ],
@@ -50,12 +50,13 @@ export default mission({
       { name: 'PC du nouveau', login: st.created ? v.login : '?', state: st.created ? 'ok' : 'bad', line: st.created ? 'compte connu ✓' : 'compte inconnu ✗' },
     ],
   }),
+  kid: () => 'Pour ouvrir une session, une personne doit avoir un compte dans Active Directory (AD), l’annuaire des comptes de l’entreprise, tenu par le serveur. On crée le compte dans l’OU (le dossier) de son service. Panne typique : un compte créé au mauvais endroit ne reçoit pas les réglages du service, comme les lecteurs réseau.',
   compare: () => [
-    ['📒', 'Active Directory', 'Le registre de l’école : chaque personne de l’entreprise y a sa fiche, rangée sur le serveur.'],
-    ['🗄️', 'Une OU (unité d’organisation)', 'Un tiroir du classeur, un par service. On range chaque fiche dans le tiroir de son service.'],
-    ['🪪', 'Le compte', 'La carte de cantine : sans elle, le portique reste fermé. Sans compte, le PC refuse d’ouvrir la session.'],
-    ['🏷️', 'L’identifiant', 'Le nom sur la boîte aux lettres : il suit toujours la même règle, pour que tout le monde s’y retrouve.'],
-    ['🔑', 'Le mot de passe provisoire', 'La clé donnée le jour du déménagement : le nouveau locataire change la serrure tout de suite.'],
+    ['📒', 'Active Directory', 'L’annuaire des comptes, des groupes et des PC. On l’ouvre avec dsa.msc.'],
+    ['🗄️', 'Une OU (unité d’organisation)', 'Un dossier de l’annuaire, souvent un par service. On crée le compte dans celui de son service.'],
+    ['🪪', 'Le compte', 'Ce qui permet à la personne de se connecter. Sans compte, le PC refuse d’ouvrir la session.'],
+    ['🏷️', 'L’identifiant', 'Ce qu’on tape pour se connecter. Il suit toujours la même règle : ici, prenom.nom.'],
+    ['🔑', 'Le mot de passe provisoire', 'Choisi par le technicien, il ne sert qu’une fois : la personne doit en choisir un nouveau à la première connexion.'],
   ],
   paths: () => [PATHS.aduc, { goal: 'Créer un utilisateur dans l’OU', clic: ['touche l’OU', 'touche-la encore (= clic droit)', 'Nouveau', 'Utilisateur'], raccourci: ['touche l’OU', 'bouton « Créer un utilisateur » de la barre d’outils (la silhouette)'] }],
   notes: (v) => [
@@ -78,10 +79,10 @@ export default mission({
   react(e, v, st, S) {
     if (deskCoach(e, v, st, S, { aduc: '« Utilisateurs et ordinateurs Active Directory »' })) return;
     const right = `ou-${v.svc.code}`;
-    if (e.type === 'app-open' && e.id === 'aduc' && viaOk(e.via, v.route) && !st.inOu) S.coach(`Voici l’annuaire. Ouvre « Entreprise › Utilisateurs » et cherche le tiroir (OU) du service de ${v.nu.first}.`);
+    if (e.type === 'app-open' && e.id === 'aduc' && viaOk(e.via, v.route) && !st.inOu) S.coach(`Voici l’annuaire. Ouvre « Entreprise › Utilisateurs » et cherche l’OU (le dossier) du service de ${v.nu.first}.`);
     if (e.type === 'ad-select' && e.id === 'co-users' && !st.inOu) S.coach(`Bien. Les services sont rangés ici. Lequel est celui de ${v.nu.first} ? Regarde la fiche des RH.`);
     if (e.type === 'ad-select' && e.id === 'users') S.coach('« Users », c’est le dossier par défaut de Windows. Dans cette entreprise, on range les comptes dans « Entreprise › Utilisateurs ».');
-    if (e.type === 'ad-select' && /^ou-/.test(e.id) && e.id !== right && !st.created) S.coach(`Ce tiroir, c’est un autre service. ${v.nu.first} travaillera au service ${v.svc.name}.`);
+    if (e.type === 'ad-select' && /^ou-/.test(e.id) && e.id !== right && !st.created) S.coach(`Cette OU est celle d’un autre service. ${v.nu.first} travaillera au service ${v.svc.name}.`);
     if (e.type === 'ad-select' && e.id === right) { st.inOu = true; if (!st.created) S.coach(v.route === 'clic' ? `Tu es dans « ${v.svc.name} ». Touche-le encore une fois pour ouvrir son menu : Nouveau › Utilisateur.` : `Tu es dans « ${v.svc.name} ». Dans la barre d’outils, la silhouette « Créer un utilisateur » fait la même chose que le menu.`); }
     if (e.type === 'ad-new-user-open') S.coach(e.parent === right ? `Remplis la fiche. Pour le « nom d’ouverture de session », applique la règle : ${RULE}.` : `Attention : tu es en train de créer le compte ailleurs que dans « ${v.svc.name} ».`);
     if (e.type === 'ad-wizard-page' && e.page === 1) S.coach('Invente un mot de passe provisoire, tape-le deux fois. Règle : au moins 7 caractères, avec 3 sortes parmi MAJUSCULE, minuscule, chiffre, symbole. Laisse cochée la 1re case.');
@@ -93,7 +94,7 @@ export default mission({
       const pbs = problems(u, v);
       st.created = !pbs.length && u.parent === right;
       if (pbs.length) S.coach(`Le compte est créé, mais : ${pbs.join(', ')}. Supprime-le (menu › Supprimer) et recommence.`);
-      else if (u.parent !== right) S.coach(`Compte créé, mais pas dans le bon tiroir. Menu du compte › « Déplacer… » › ${v.svc.name}.`);
+      else if (u.parent !== right) S.coach(`Compte créé, mais pas dans la bonne OU. Menu du compte › « Déplacer… » › ${v.svc.name}.`);
       else S.coach('Compte créé ✓ Maintenant, ouvre ses « Propriétés » pour écrire son poste dans « Description ».');
     }
     if (e.type === 'ad-moved' && st.user && e.obj === st.user) {
@@ -108,7 +109,7 @@ export default mission({
     {
       text: 'Trouve et ouvre l’OU du service de la nouvelle personne.',
       solution: (v) => `Dans l’arbre à gauche : entreprise.local › Entreprise › Utilisateurs › ${v.svc.name}.`,
-      hints: ['Dans l’arbre à gauche, les dossiers jaunes avec une petite fiche sont les « unités d’organisation » (OU) : les tiroirs.', 'Le service est écrit sur la fiche des RH. Ouvre « Entreprise », puis « Utilisateurs ».'],
+      hints: ['Dans l’arbre à gauche, les dossiers jaunes avec une petite fiche sont les « unités d’organisation » (OU).', 'Le service est écrit sur la fiche des RH. Ouvre « Entreprise », puis « Utilisateurs ».'],
       done: (e, v) => e.type === 'ad-select' && e.id === `ou-${v.svc.code}`,
     },
     {
@@ -129,7 +130,7 @@ export default mission({
       after: 2,
       q: () => 'Pourquoi laisser cochée « L’utilisateur doit changer le mot de passe à la prochaine ouverture de session » ?',
       options: () => [
-        { t: 'Pour que la personne choisisse un mot de passe que toi, tu ne connais pas', ok: true, f: 'Exactement. Comme la clé du déménagement : le locataire change la serrure. Le technicien ne doit pas connaître le mot de passe de quelqu’un.' },
+        { t: 'Pour que la personne choisisse un mot de passe que toi, tu ne connais pas', ok: true, f: 'Exactement. Le technicien ne doit pas connaître le mot de passe de quelqu’un.' },
         { t: 'Pour que le compte s’active plus vite', f: 'Non, le compte marche tout de suite. Cette case oblige juste à changer le mot de passe à la première connexion.' },
         { t: 'Parce que Windows l’exige toujours', f: 'Ce n’est pas obligatoire, mais c’est une bonne pratique de sécurité.' },
       ],

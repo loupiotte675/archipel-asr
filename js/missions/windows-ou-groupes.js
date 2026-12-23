@@ -40,13 +40,13 @@ export default mission({
     ],
     pcs: [v.a, v.b].map((p, i) => ({ name: `PC de ${p.first}`, login: p.login, state: st.members?.[i] ? 'ok' : 'neutral', line: st.members?.[i] ? `membre de ${v.group} ✓` : 'pas encore de groupe' })),
   }),
-  kid: (v) => `Les OU, ce sont des classeurs : on y range les fiches des personnes, un classeur par service. Les groupes, ce sont des badges : on donne le badge « ${v.group} » à ${v.a.first} et ${v.b.first}. Plus tard, chaque porte (un dossier, une imprimante…) dira « j’ouvre pour ce badge ». Et quand quelqu’un arrive, on lui donne juste le badge !`,
-  compare: (v) => [
-    ['🗄️', 'Une OU', 'Un tiroir du classeur, un par service. Une fiche (un compte) est rangée dans UN seul tiroir.'],
-    ['📥', 'Le dossier « Users »', 'Le bac « à trier » posé à l’entrée : les fiches y attendent qu’on les range dans le bon tiroir.'],
-    ['🎫', 'Un groupe', `Un badge : on donne le badge du service à chaque personne du service. Une personne peut avoir PLUSIEURS badges.`],
-    ['🚪', 'Les droits', 'Plus tard, chaque porte (un dossier, une imprimante…) dira : « j’ouvre pour ce badge ». Nouveau venu ? On lui donne juste le badge.'],
-    ['🏷️', 'La règle de nommage', 'Toutes les étiquettes s’écrivent pareil, comme les noms sur les boîtes aux lettres. Regarde les groupes qui existent déjà.'],
+  kid: (v) => `Une OU sert à ranger les comptes : un compte est dans une seule OU. Un groupe sert à donner des droits : un compte peut être dans plusieurs groupes. On donne donc l’accès au groupe « ${v.group} », puis on y ajoute ${v.a.first} et ${v.b.first}. Pour un nouvel arrivant, il suffira de l’ajouter au groupe.`,
+  compare: () => [
+    ['🗄️', 'Une OU', 'Un dossier de l’annuaire, un par service. C’est aussi là qu’on applique les GPO (les règles automatiques).'],
+    ['📥', 'Le dossier « Users »', 'L’endroit par défaut des comptes. Aucune GPO ne peut y être liée : on déplace les comptes dans une OU.'],
+    ['🎫', 'Un groupe', 'Une liste de comptes à qui on donne un droit en une seule fois.'],
+    ['🚪', 'Les droits', 'On les pose sur un dossier ou une imprimante, pour le groupe. Panne typique : « accès refusé » parce que la personne n’est pas dans le groupe.'],
+    ['🏷️', 'La règle de nommage', 'Tous les groupes s’écrivent de la même façon. Regarde ceux qui existent déjà avant d’en créer un.'],
   ],
   paths: () => [PATHS.aduc, { goal: 'Ajouter un compte à un groupe', clic: ['touche le compte', 'touche-le encore (= clic droit)', 'Ajouter à un groupe…'], raccourci: ['touche le compte', 'bouton « Ajouter au groupe » de la barre d’outils'] }],
   notes: (v) => [
@@ -142,7 +142,7 @@ export default mission({
       q: () => 'Quelle est la différence entre une OU et un groupe ?',
       options: () => [
         { t: 'L’OU sert à ranger les comptes, le groupe sert à donner des droits', ok: true, f: 'Bravo, c’est LA chose à retenir. Un compte est rangé dans UNE seule OU, mais peut être dans PLUSIEURS groupes.' },
-        { t: 'C’est pareil, ce sont deux noms pour la même chose', f: 'Non : l’OU est un classeur (ranger), le groupe est un badge (donner des droits).' },
+        { t: 'C’est pareil, ce sont deux noms pour la même chose', f: 'Non : l’OU sert à ranger, le groupe sert à donner des droits.' },
         { t: 'L’OU contient les PC, le groupe contient les personnes', f: 'Pas tout à fait : une OU peut contenir des personnes ET des PC. Elle sert à ranger.' },
       ],
     },
@@ -157,9 +157,9 @@ export default mission({
     },
   ],
   lesson: (v) => [
-    `Nouveau › Unité d’organisation pour créer un « classeur » (ici ${v.name}).`,
+    `Nouveau › Unité d’organisation pour créer une OU (ici ${v.name}).`,
     'Menu d’un compte › Déplacer… pour le ranger dans la bonne OU.',
-    `Nouveau › Groupe (Globale, Sécurité), puis « Ajouter à un groupe… » pour donner le badge ${v.group}.`,
+    `Nouveau › Groupe (Globale, Sécurité), puis « Ajouter à un groupe… » pour y ajouter les personnes (${v.group}).`,
   ],
   flemme: (v) => `Nouvelle OU ${v.name} › Déplacer les comptes › Nouveau groupe ${v.group} › Ajouter à un groupe.`,
 });

@@ -46,9 +46,9 @@ const reinit = mission({
   ticket: (v) => ({ from: `${v.user.first} ${v.user.last}`, service: v.svc.name, host: v.host, category: 'Comptes › Accès', subject: 'Mot de passe oublié', message: `Bonjour, je reviens de trois semaines de congés et j’ai complètement oublié mon mot de passe. Vous pouvez m’en donner un nouveau ? (je suis au poste ${v.host})`, short: `Mot de passe provisoire pour ${v.user.first} ${v.user.last}, à changer à la connexion.`, solved: `${v.user.first} se connecte et choisit son mot de passe.` }),
   intro: () => '🧭 Réinitialiser, c’est facile. Le faire PROPREMENT, c’est : un mot de passe provisoire, et l’obligation de le changer tout de suite.',
   schema: (v, st) => sch(v, st, `${v.user.first} ${v.user.last}`, 'mot de passe oublié'),
-  kid: () => 'Ton élève a perdu la clé de son casier. Le gardien lui donne une clé provisoire, et l’élève doit en choisir une nouvelle dès qu’il ouvre le casier. Comme ça, le gardien ne connaît pas la clé définitive.',
+  kid: () => 'Quand une personne a oublié son mot de passe, on lui en donne un provisoire. On coche « L’utilisateur doit changer le mot de passe à la prochaine ouverture de session ». Ainsi, le technicien ne connaît pas le mot de passe définitif. Avant tout, on vérifie que c’est bien elle qui demande.',
   compare: () => [
-    ['🔑', 'Mot de passe provisoire', 'Une clé de dépannage, connue du technicien.'],
+    ['🔑', 'Mot de passe provisoire', 'Choisi par le technicien, il ne sert qu’à la première connexion.'],
     ['🔁', '« Doit changer à la prochaine ouverture »', 'Windows oblige à choisir le sien dès la connexion.'],
     ['🕵️', 'Vérifier l’identité', 'Un pirate peut appeler en se faisant passer pour quelqu’un.'],
   ],
@@ -89,7 +89,7 @@ const strategie = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: 'SRV-DC01', category: 'Windows › Mots de passe', subject: 'Les règles des mots de passe', message: 'Un utilisateur demande « pourquoi mon mot de passe est refusé ? » et « au bout de combien d’erreurs je suis bloqué ? ». Va lire les règles du domaine, et réponds-lui.', short: 'Lire la stratégie de mots de passe du domaine.', solved: 'Tu connais les règles du domaine.' }),
   intro: () => '🧭 Les règles des mots de passe (longueur, durée, verrouillage) sont dans la GPO « Default Domain Policy ». Elles valent pour tout le domaine.',
   schema: (v, st) => adSchema({ dc: 'SRV-DC01', domain: DOMAIN, tree: [{ text: DOMAIN, depth: 0, kind: 'domain' }, { text: 'Default Domain Policy', depth: 1, kind: 'folder', hl: true }], pcs: [{ name: 'tout le domaine', login: '', state: st.ok ? 'ok' : 'neutral', line: 'mêmes règles pour tous' }] }),
-  kid: () => 'Le règlement intérieur de l’école, affiché à l’entrée : « code du casier : 8 chiffres minimum, à changer tous les 3 mois ; 5 erreurs = casier bloqué 30 minutes ».',
+  kid: () => 'La stratégie de mot de passe fixe les règles pour tout le domaine : longueur, durée de vie, verrouillage. Elle se règle dans la GPO « Default Domain Policy ». Un technicien la consulte pour expliquer un refus de mot de passe ou un compte qui se verrouille.',
   compare: () => [
     ['📏', 'Longueur minimale', 'Le nombre de caractères minimum.'],
     ['⏳', 'Durée de vie maximale', 'Au bout de combien de jours Windows oblige à changer.'],
@@ -138,9 +138,9 @@ const qui = mission({
   ticket: (v) => ({ from: `${v.user.first} ${v.user.last}`, service: v.svc.name, host: v.host, category: 'Comptes › Accès', subject: 'Bloquée alors que je n’ai rien fait !', message: `Bonjour, mon compte est verrouillé, mais je n’ai fait AUCUNE erreur de mot de passe ce matin, promis ! Je suis sur mon PC habituel ${v.host}.`, short: 'Trouver de quel ordinateur viennent les erreurs (événement 4740).', solved: 'Tu as trouvé le PC qui envoie les mauvais mots de passe.' }),
   intro: () => '🧭 Quand un compte se verrouille, le contrôleur de domaine l’écrit dans son journal Sécurité : événement 4740, avec le nom de l’ordinateur d’où venaient les erreurs.',
   schema: (v, st) => adSchema({ dc: 'SRV-DC01', domain: DOMAIN, tree: [{ text: 'Journal Sécurité', depth: 0, kind: 'folder' }, { text: '4740 : compte verrouillé', depth: 1, kind: 'folder', hl: true }], pcs: [{ name: v.host, login: v.user.login, state: 'neutral', line: 'son PC (innocent ?)' }, { name: st.ok ? v.caller : '???', login: v.user.login, state: st.ok ? 'bad' : 'neutral', line: st.ok ? 'le coupable' : 'à trouver' }] }),
-  kid: () => 'Quelqu’un tape des mauvais codes sur ton casier. Le gardien a un cahier : « 8h12, casier de Léa bloqué, codes tapés depuis la porte B ». On va lire le cahier.',
+  kid: () => 'Quand un compte se verrouille sans arrêt, un appareil envoie un ancien mot de passe quelque part. Le contrôleur de domaine note chaque verrouillage dans son journal Sécurité, avec le nom de l’ordinateur concerné. C’est là qu’on trouve d’où vient le problème.',
   compare: () => [
-    ['📓', 'Journal Sécurité', 'Le cahier du gardien, sur le contrôleur de domaine.'],
+    ['📓', 'Journal Sécurité', 'Dans eventvwr.msc, sur le contrôleur de domaine.'],
     ['4625', 'Échec d’ouverture de session', 'Un mauvais mot de passe.'],
     ['4740', 'Compte verrouillé', 'Avec « Nom de l’ordinateur appelant » : d’où venaient les erreurs.'],
   ],
@@ -155,7 +155,7 @@ const qui = mission({
     for (let i = 0; i < 5; i++) list.push({ id: 4625, user: me, pc: v.caller, min: 30 - i * 2 });
     list.push({ id: 4740, user: me, pc: v.caller, min: 21 }, { id: 4624, user: o[2].login, pc: `PC-${v.svc.code}-11`, min: 10 }, { id: 4740, user: o[0].login, pc: `PC-${v.svc.code}-02`, min: 140 });
     const srv = dcServer(v, S, { dir, logs: { Sécurité: secLog(list), Système: [], Application: [] }, apps: ['eventvwr', 'aduc'] });
-    const ex = exercises(S, [{ id: 'who', kind: 'ask', title: '📓 Le cahier du gardien', questions: [
+    const ex = exercises(S, [{ id: 'who', kind: 'ask', title: '📓 Le journal Sécurité', questions: [
       { q: `L’ordinateur d’où venaient les erreurs pour ${me} :`, a: [v.caller], ph: 'PC-…', why: `Événement 4740 de ${me} › « Nom de l’ordinateur appelant ».`, ok: `Ce n’est pas ${v.host} : ${v.user.first} disait vrai !` }] },
       { id: 'next', kind: 'choose', title: '🔧 Et maintenant ?', questions: [{ q: 'Que faire en premier ?', options: [{ t: `Aller voir ${v.caller} : une session ou un lecteur réseau avec l’ancien mot de passe`, ok: true, f: 'Oui : sinon le compte se re-verrouillera dans quelques minutes.' }, { t: 'Juste déverrouiller le compte', f: 'Il se re-verrouillera : l’appareil coupable continue d’envoyer l’ancien mot de passe.' }, { t: 'Supprimer le compte', f: 'Beaucoup trop !' }] }] }]);
     return h('div', {}, srv.el, ex.el);
@@ -185,14 +185,14 @@ const service = mission({
   title: 'La sauvegarde ne tourne plus',
   words: ['comptesvc', 'strategiemdp'],
   variant: () => ({ ...winVariant(), svcAcc: pick(['svc.sauvegarde', 'svc.backup', 'svc.save']) }),
-  ticket: (v) => ({ from: SAM, service: 'Support informatique', host: 'SRV-DC01', category: 'Windows › Comptes de service', subject: 'Sauvegarde en échec', message: `La sauvegarde de cette nuit a échoué : « Échec d’ouverture de session pour ${v.svcAcc} : le mot de passe a expiré ». C’est un compte de SERVICE (utilisé par un logiciel, pas par une personne). Fais en sorte que son mot de passe n’expire plus. Le mot de passe lui-même ne change pas (il est noté dans le coffre-fort).`, short: `${v.svcAcc} : le mot de passe n’expire jamais, et pas de changement obligatoire.`, solved: 'La sauvegarde repart.' }),
+  ticket: (v) => ({ from: SAM, service: 'Support informatique', host: 'SRV-DC01', category: 'Windows › Comptes de service', subject: 'Sauvegarde en échec', message: `La sauvegarde de cette nuit a échoué : « Échec d’ouverture de session pour ${v.svcAcc} : le mot de passe a expiré ». C’est un compte de SERVICE (utilisé par un logiciel, pas par une personne). Fais en sorte que son mot de passe n’expire plus. Le mot de passe lui-même ne change pas (il est noté dans le gestionnaire de mots de passe).`, short: `${v.svcAcc} : le mot de passe n’expire jamais, et pas de changement obligatoire.`, solved: 'La sauvegarde repart.' }),
   intro: () => '🧭 Un logiciel ne sait pas changer son mot de passe tout seul. Pour un compte de service, on coche « Le mot de passe n’expire jamais »… et on lui donne un mot de passe très long.',
   schema: (v, st) => adSchema({ dc: 'SRV-DC01', domain: DOMAIN, tree: [{ text: 'Entreprise', depth: 0, kind: 'ou' }, { text: 'Comptes de service', depth: 1, kind: 'ou' }, { text: v.svcAcc, depth: 2, kind: 'user', hl: st.ok ? null : 'bad' }], pcs: [{ name: 'SRV-SAUVEGARDE', login: v.svcAcc, state: st.ok ? 'ok' : 'bad', line: st.ok ? 'sauvegarde OK ✓' : 'mot de passe expiré' }] }),
-  kid: () => 'Le robot qui arrose les plantes a une clé de la serre. Si on change la serrure tous les mois, le robot ne peut plus entrer : il ne sait pas aller chercher la nouvelle clé !',
+  kid: () => 'Un compte de service est utilisé par un logiciel, pas par une personne. Si son mot de passe expire, le logiciel ne peut pas en choisir un autre et s’arrête. C’est une cause classique de sauvegarde ou de scan qui tombe en panne d’un jour à l’autre.',
   compare: () => [
     ['🤖', 'Compte de service', 'Un compte utilisé par un logiciel (sauvegarde, scanner…).'],
     ['♾️', 'N’expire jamais', 'Le mot de passe reste valable : le logiciel continue de marcher.'],
-    ['🔐', 'En échange', 'Un mot de passe très long (20 caractères ou plus), gardé dans un coffre-fort de mots de passe.'],
+    ['🔐', 'En échange', 'Un mot de passe très long (20 caractères ou plus), gardé dans un gestionnaire de mots de passe.'],
   ],
   paths: () => [PATHS.aduc, PATHS.adps, { goal: 'N’expire jamais', clic: ['Comptes de service › le compte', 'Propriétés › onglet Compte', 'cocher « Le mot de passe n’expire jamais »', 'décocher « doit changer »', 'OK'], raccourci: ['PowerShell', 'Set-ADUser COMPTE -PasswordNeverExpires $true -ChangePasswordAtLogon $false'] }],
   notes: () => ['Search-ADAccount -PasswordNeverExpires liste tous les comptes réglés comme ça : à surveiller.'],
@@ -204,7 +204,7 @@ const service = mission({
     dir.nodes.push({ id: 'ou-svc', kind: 'ou', name: 'Comptes de service', parent: 'co', protected: true });
     const srv = dcServer(v, S, { dir, apps: ['aduc', 'ps'], open: ['co'] });
     const ex = exercises(S, [{ id: 'q', kind: 'choose', title: '🤖 Compte de service', questions: [
-      { q: 'Quel mot de passe pour un compte de service qui n’expire jamais ?', options: [{ t: 'Très long (20+ caractères) et gardé dans un coffre-fort', ok: true, f: 'Oui : il ne change jamais, donc il doit être impossible à deviner.' }, { t: 'Le même que l’administrateur', f: 'Jamais ! Un mot de passe par compte.' }, { t: 'Le nom du logiciel', f: 'Bien trop facile à deviner.' }] },
+      { q: 'Quel mot de passe pour un compte de service qui n’expire jamais ?', options: [{ t: 'Très long (20+ caractères) et gardé dans un gestionnaire de mots de passe', ok: true, f: 'Oui : il ne change jamais, donc il doit être impossible à deviner.' }, { t: 'Le même que l’administrateur', f: 'Jamais ! Un mot de passe par compte.' }, { t: 'Le nom du logiciel', f: 'Bien trop facile à deviner.' }] },
       { q: 'Ce réglage, on le met…', options: [{ t: 'Seulement aux comptes de service', ok: true, f: 'Oui : les personnes, elles, changent leur mot de passe.' }, { t: 'À tout le monde, c’est plus simple', f: 'Non : ce serait affaiblir tout le domaine.' }, { t: 'Aux administrateurs', f: 'Surtout pas : ce sont les comptes les plus visés.' }] }] }]);
     return h('div', {}, srv.el, ex.el);
   },
@@ -218,10 +218,10 @@ const service = mission({
     toolObj({ clic: 'l’annuaire', rac: 'Windows PowerShell', clicName: 'Utilisateurs et ordinateurs Active Directory', clicApp: 'aduc', racApp: 'ps', racRun: 'powershell' }),
     { type: 'cmd', text: (v) => `${v.svcAcc} : « Le mot de passe n’expire jamais ».`, solution: (v) => (v.route === 'clic' ? 'Propriétés › Compte › cocher « Le mot de passe n’expire jamais »' : `Set-ADUser ${v.svcAcc} -PasswordNeverExpires $true`), hints: ['Onglet « Compte » (console) ou -PasswordNeverExpires (PowerShell).', (v) => `Set-ADUser ${v.svcAcc} -PasswordNeverExpires $true`], done: (e, v) => adEv(e) && !!U(v.svcAcc)?.neverExpires },
     { type: 'cmd', text: 'Et pas de changement obligatoire.', solution: (v) => (v.route === 'clic' ? 'décocher « doit changer le mot de passe »' : `Set-ADUser ${v.svcAcc} -ChangePasswordAtLogon $false`), hints: ['Un logiciel ne sait pas changer de mot de passe.', (v) => `-ChangePasswordAtLogon $false`], done: (e, v) => adEv(e) && !!U(v.svcAcc) && !U(v.svcAcc).mustChange },
-    exObj('q', 'Réponds aux questions.', 'Long mot de passe dans un coffre ; seulement pour les comptes de service.'),
+    exObj('q', 'Réponds aux questions.', 'Long mot de passe dans un gestionnaire ; seulement pour les comptes de service.'),
   ],
   quizzes: [{ after: 2, q: () => 'Pourquoi la sauvegarde a-t-elle échoué ?', options: () => [{ t: 'Le mot de passe du compte a expiré, et le logiciel ne sait pas le changer', ok: true, f: 'Oui.' }, { t: 'Le disque est plein', f: 'Pas ici : le message parle du mot de passe.' }, { t: 'Le serveur est éteint', f: 'Non.' }] }],
-  lesson: () => ['Compte de service = utilisé par un logiciel.', '« N’expire jamais » + pas de changement obligatoire.', 'En échange : mot de passe très long, dans un coffre-fort.'],
+  lesson: () => ['Compte de service = utilisé par un logiciel.', '« N’expire jamais » + pas de changement obligatoire.', 'En échange : mot de passe très long, dans un gestionnaire de mots de passe.'],
   flemme: () => 'Set-ADUser svc -PasswordNeverExpires $true -ChangePasswordAtLogon $false',
 });
 
@@ -238,8 +238,12 @@ const boss = mission({
   ticket: (v) => ({ from: `${v.user.first} ${v.user.last}`, service: v.svc.name, host: v.host, category: 'Comptes › Accès', subject: 'Bloqué EN BOUCLE !!!', message: `J’ai changé mon mot de passe hier comme Windows le demandait. Depuis, mon compte se bloque toutes les 10 minutes ! On me débloque, et 10 minutes après ça recommence. Aidez-moi !`, short: 'Trouver la cause du verrouillage en boucle, puis débloquer.', solved: `${v.user.first} n’est plus bloqué.` }),
   intro: () => '👑 Le boss des mots de passe : un verrouillage qui revient sans cesse. Débloquer ne suffit pas : il faut trouver le coupable.',
   schema: (v, st) => sch(v, st, `${v.user.first} ${v.user.last} 🔒`, 'verrouillé en boucle'),
-  kid: () => 'Quelqu’un essaie l’ANCIEN code de ton casier toutes les 10 minutes. Tant qu’on ne trouve pas qui, le casier se rebloque.',
-  compare: () => [['📓', '4740', 'L’ordinateur appelant.'], ['🔓', 'Déverrouiller', 'Après avoir trouvé la cause.'], ['📱', 'Les coupables classiques', 'Ancienne session, téléphone (Wi-Fi, mails), lecteur réseau, tâche planifiée.']],
+  kid: () => 'Déverrouiller le compte ne suffit pas si un appareil continue d’envoyer l’ancien mot de passe : il se verrouille à nouveau quelques minutes après. On cherche d’abord l’appareil avec l’événement 4740, on corrige, puis on déverrouille.',
+  compare: () => [
+    ['📓', 'Événement 4740', 'Il donne l’ordinateur d’où viennent les mauvais mots de passe.'],
+    ['🔓', 'Déverrouiller', 'Après avoir trouvé la cause.'],
+    ['📱', 'Les coupables classiques', 'Ancienne session, téléphone (Wi-Fi, mails), lecteur réseau, tâche planifiée.'],
+  ],
   paths: () => [PATHS.eventvwr, PATHS.aduc, PATHS.adps],
   notes: () => ['SRV-WIFI est le serveur qui vérifie les mots de passe du Wi-Fi d’entreprise : si c’est lui l’appelant, c’est un appareil en Wi-Fi.'],
   start: () => 'Aller sur le serveur →',
