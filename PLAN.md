@@ -50,7 +50,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - [x] Support
 - [x] Imprimantes
 - [x] Téléphonie
-- [ ] Microsoft 365
+- [x] Microsoft 365
 - [ ] Postes
 - [ ] PowerShell
 - [ ] Sécurité

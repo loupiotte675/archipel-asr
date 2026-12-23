@@ -43,8 +43,11 @@ const suivi = mission({
   ticket: (v) => tk(v, CAT, 'Mon client n’a pas reçu mon devis', `J’ai envoyé un devis hier à contact@client-alpha.example, et le client dit qu’il n’a rien reçu. Il est parti ou pas ?`, 'Suivre le message, lire son état, répondre.', 'On sait où est le devis.', v.u),
   intro: () => '🧭 Le SUIVI DES MESSAGES (centre Exchange, ou Get-MessageTraceV2) montre ce que chaque mail est devenu : REMIS (bien arrivé chez le serveur du destinataire), REMIS DANS COURRIER INDÉSIRABLE, ÉCHEC (refusé, avec un code), EN QUARANTAINE (retenu chez nous). On ne devine pas : on regarde.',
   schema: () => flow([['🔎', 'Chercher', ''], ['📄', 'L’état', ''], ['💬', 'Répondre', '']], -1),
-  kid: () => 'Le suivi du colis sur le site de La Poste : « livré », « en attente au bureau de poste », « adresse introuvable ».',
-  compare: () => [['📦', 'Le suivi des messages', 'Le suivi du colis.'], ['✅', 'Remis', '« Livré dans la boîte aux lettres ».']],
+  kid: () => 'Le suivi des messages montre ce qu’est devenu un mail : remis, refusé, en quarantaine ou classé indésirable. On demande l’expéditeur, le destinataire et l’heure. Avant de dire « le mail est perdu », on regarde ici.',
+  compare: () => [
+    ['🔎', 'Le suivi des messages', 'Centre Exchange › Flux de messagerie › Suivi des messages.'],
+    ['✅', 'Remis', 'Le serveur du destinataire a accepté le mail. S’il ne le voit pas, il cherche dans ses indésirables.'],
+  ],
   paths: (v) => [pathOf('exo', 'trace', ['Suivi des messages']), { goal: 'Avec PowerShell', clic: ['(le centre Exchange)'], raccourci: ['⊞ Windows + R', 'powershell', 'Connect-ExchangeOnline', `Get-MessageTraceV2 -SenderAddress ${v.u.upn}`] }],
   notes: () => ['« Remis » veut dire : le serveur du client l’a accepté. Ensuite, c’est chez lui (dossier spam, règle…).', 'Le suivi remonte à 10 jours.'],
   start: () => 'Aller au PC →',
@@ -59,7 +62,7 @@ const suivi = mission({
   react(e, v, st, S) { if (coach5(e, v, st, S, 'exo', 'Menu de gauche : Suivi des messages.')) return; if (e.type === 'x-trace' && !e.n) S.coach('Aucun résultat : vérifie l’adresse de l’expéditeur.'); },
   objectives: [traceTool(), traceSearch((v) => v.u.upn, (v) => v.u.full), exObj('ask', 'Note l’état du devis.', 'Colonne État.'), exObj('say', 'Choisis ta réponse.', 'Selon l’état.')],
   lesson: () => ['Suivi des messages : Remis, Indésirable, Échec, Quarantaine.', 'On regarde avant de répondre.'],
-  flemme: () => 'Le suivi du colis.',
+  flemme: () => 'Suivi des messages › l’état exact.',
 });
 
 // ========== 2. Lire un NDR ==========
@@ -71,8 +74,11 @@ const ndr = mission({
   ticket: (v) => tk(v, CAT, 'Message « Remise impossible »', `J’ai reçu un message « Impossible de remettre le message » quand j’ai écrit à notre client Beta. Je ne comprends pas ce qu’il veut dire.`, 'Lire le code du NDR, trouver la cause.', 'La cause est trouvée : une faute de frappe.', v.u2),
   intro: () => '🧭 Un NDR (rapport de non-remise) revient quand un mail est refusé. Le CODE dit pourquoi : 5.1.1 l’adresse n’existe pas (faute de frappe), 5.2.2 la boîte du destinataire est pleine, 5.7.1 refusé (pas le droit d’écrire à cette adresse), 4.4.7 le serveur ne répond pas. Un code qui commence par 5 = échec définitif ; par 4 = temporaire.',
   schema: () => flow([['📨', 'Le NDR', ''], ['🔢', 'Le code', ''], ['🧠', 'La cause', '']], -1),
-  kid: () => 'La lettre revient avec un tampon : « N’habite pas à l’adresse indiquée ». Le tampon dit pourquoi.',
-  compare: () => [['📮', 'Le NDR', 'La lettre qui revient.'], ['🔖', 'Le code', 'Le tampon de La Poste.']],
+  kid: () => 'Un NDR (rapport de non-remise) est le mail d’erreur reçu quand un message n’a pas pu être livré. Il contient un code. Ce code dit si l’adresse est fausse, la boîte pleine ou l’envoi refusé. On demande à la personne de transférer ce message.',
+  compare: () => [
+    ['↩️', 'Le NDR', '« Votre message n’a pas pu être remis à… »'],
+    ['🔢', 'Le code', '5.1.1 ou 5.1.10 : l’adresse n’existe pas. 5.2.2 : boîte pleine. 5.7.x : refus de sécurité.'],
+  ],
   paths: (v) => [pathOf('exo', 'trace', ['Suivi des messages', 'la ligne Échec']), { goal: 'Avec PowerShell', clic: ['(le centre Exchange)'], raccourci: ['Connect-ExchangeOnline', `Get-MessageTraceV2 -SenderAddress ${v.u2.upn}`] }],
   notes: () => ['Le NDR que reçoit l’utilisateur contient le même code.', '5.x.x = définitif, 4.x.x = Exchange réessaie.'],
   start: () => 'Aller au PC →',
@@ -90,7 +96,7 @@ const ndr = mission({
   react(e, v, st, S) { if (coach5(e, v, st, S, 'exo', 'Suivi des messages : cherche ses envois.')) return; if (e.type === 'x-trace-open' && e.code) S.coach(`Code ${e.code} : regarde bien l’adresse du destinataire, lettre par lettre.`); },
   objectives: [exObj('sort', 'Range chaque situation sous le bon code.', '5.1.1 adresse ; 5.2.2 pleine ; 5.7.1 refusé.'), traceTool(), traceSearch((v) => v.u2.upn, (v) => v.u2.full), exObj('ask', 'Note le code et l’adresse mal tapée.', '5.1.1 ; achats@clinet-beta.example.')],
   lesson: () => ['NDR = code + raison.', '5.1.1 adresse, 5.2.2 pleine, 5.7.1 refusé.'],
-  flemme: () => 'Le tampon sur la lettre.',
+  flemme: () => 'Lire le code du NDR.',
 });
 
 // ========== 3. La quarantaine ==========
@@ -102,8 +108,12 @@ const quar = mission({
   ticket: (v) => tk(v, CAT, 'Commande client introuvable', `Notre client Gamma dit qu’il m’a envoyé une commande ce matin (commandes@client-gamma.example), je n’ai rien reçu, même pas dans les indésirables.`, 'Trouver le mail en quarantaine, le libérer, ne pas libérer le dangereux.', 'La commande est arrivée, le virus est supprimé.', v.u3),
   intro: () => '🧭 La QUARANTAINE (portail Microsoft Defender) garde les mails jugés dangereux ou indésirables AVANT qu’ils n’arrivent. On vérifie : un vrai client → LIBÉRER (et signaler le faux positif). Un programme malveillant (facture.pdf.exe…) → JAMAIS libérer : supprimer.',
   schema: (v, st) => flow([['🧪', 'Quarantaine', ''], ['✔', 'Libérer le vrai', st.r ? '✓' : ''], ['🗑', 'Supprimer le faux', st.d ? '✓' : '']], [st.r, st.d].filter(Boolean).length),
-  kid: () => 'Le gardien de l’immeuble garde les colis suspects dans sa loge. Il te rend celui de ta grand-mère, mais jette celui qui fait tic-tac.',
-  compare: () => [['📦', 'La quarantaine', 'La loge du gardien.'], ['✔', 'Libérer', 'Rendre le colis.'], ['🗑', 'Supprimer', 'Jeter le colis piégé.']],
+  kid: () => 'La quarantaine retient les mails jugés dangereux ou suspects avant qu’ils arrivent. Parfois, un vrai mail y est bloqué. On vérifie l’expéditeur, les liens et les pièces jointes avant de le libérer. En cas de doute, on ne libère pas.',
+  compare: () => [
+    ['🛡️', 'La quarantaine', 'Portail Defender (security.microsoft.com) › Quarantaine.'],
+    ['✔', 'Libérer', 'Le mail est livré : seulement s’il est sûr.'],
+    ['🗑', 'Supprimer', 'Pour un vrai mail piégé.'],
+  ],
   paths: () => [pathOf('def', 'quarantine', ['Quarantaine'])],
   notes: () => ['Une pièce jointe en « .pdf.exe » est un programme déguisé.', 'Signaler le faux positif aide Microsoft à mieux trier.'],
   start: () => 'Aller au PC →',
@@ -122,7 +132,7 @@ const quar = mission({
     { text: 'Libère la commande du client (et signale le faux positif).', solution: 'La ligne « Commande n° … » › ✔ Libérer › cocher « Signaler » › Libérer le message.', hints: ['L’expéditeur : commandes@client-gamma.example.'], done: (e) => e.type === 'd-release' && e.kind === 'spam' && e.report },
     { text: 'Supprime le message dangereux.', solution: '« Facture impayée URGENT » › 🗑 Supprimer.', hints: ['La pièce jointe facture.pdf.exe est un programme.'], done: (e, v, st) => e.type === 'd-delete' && !st.T.mails.some((m) => m.kind === 'malware') }],
   lesson: () => ['Quarantaine : vérifier avant de libérer.', 'Vrai client : libérer + signaler.', 'Programme malveillant : supprimer.'],
-  flemme: () => 'Rendre le bon colis, jeter le piégé.',
+  flemme: () => 'Vérifier, libérer le bon, supprimer le piégé.',
 });
 
 // ========== 4. Les enregistrements DNS ==========
@@ -133,10 +143,15 @@ const dns = mission({
   words: ['mx', 'spf', 'dkim', 'dmarc'],
   variant: () => m3Variant(),
   ticket: (v) => tk(v, CAT, 'Documenter le DNS de la messagerie', 'Pour la Documentation : relève l’enregistrement MX et le SPF du domaine entreprise.fr, et explique à quoi servent MX, SPF, DKIM et DMARC.', 'Comprendre les 4 enregistrements, les lire.', 'Le DNS de la messagerie est documenté.'),
-  intro: () => '🧭 Quatre enregistrements DNS pour les mails. MX : quel serveur REÇOIT les mails du domaine. SPF (un TXT « v=spf1 … ») : la liste des serveurs qui ont le droit d’ENVOYER pour le domaine. DKIM (2 CNAME) : un tampon signé sur chaque mail. DMARC (TXT « _dmarc ») : la consigne quand SPF/DKIM échouent.',
+  intro: () => '🧭 Quatre enregistrements DNS pour les mails. MX : quel serveur REÇOIT les mails du domaine. SPF (un TXT « v=spf1 … ») : la liste des serveurs qui ont le droit d’ENVOYER pour le domaine. DKIM (2 CNAME) : une signature ajoutée à chaque mail. DMARC (TXT « _dmarc ») : la consigne quand SPF/DKIM échouent.',
   schema: () => flow([['📮', 'MX', 'recevoir'], ['📋', 'SPF', 'qui envoie'], ['🔏', 'DKIM', 'tampon'], ['📜', 'DMARC', 'consigne']], -1),
-  kid: () => 'MX : l’adresse de ta boîte aux lettres. SPF : la liste des facteurs autorisés. DKIM : le tampon officiel sur l’enveloppe. DMARC : le règlement qui dit quoi faire d’une lettre sans tampon.',
-  compare: () => [['📮', 'MX', 'L’adresse de la boîte aux lettres.'], ['📋', 'SPF', 'La liste des facteurs autorisés.'], ['🔏', 'DKIM', 'Le tampon officiel.'], ['📜', 'DMARC', 'Le règlement.']],
+  kid: () => 'La messagerie d’un domaine dépend d’enregistrements DNS, publiés chez l’hébergeur du nom de domaine. MX sert à recevoir. SPF, DKIM et DMARC prouvent que les mails envoyés viennent bien de l’entreprise. S’ils manquent, les mails finissent en indésirables.',
+  compare: () => [
+    ['📥', 'MX', 'Le serveur qui reçoit les mails du domaine.'],
+    ['📋', 'SPF', 'La liste des serveurs autorisés à envoyer pour le domaine.'],
+    ['🔏', 'DKIM', 'Une signature ajoutée à chaque mail : elle prouve qu’il n’a pas été modifié.'],
+    ['📜', 'DMARC', 'La consigne si SPF et DKIM échouent : ne rien faire, quarantaine ou rejet.'],
+  ],
   paths: () => [DNS_PATH],
   notes: () => ['Un seul SPF par domaine ! Pour ajouter un expéditeur, on modifie le SPF existant.', 'Avec Microsoft 365, le MX finit par mail.protection.outlook.com.'],
   start: () => 'Aller au PC →',
@@ -159,8 +174,8 @@ const dns = mission({
     { text: (v) => (v.route === 'clic' ? 'Ouvre la zone DNS (Edge › favori ★ DomaineFacile).' : 'Demande le MX : ⊞ Windows + R › cmd › nslookup -type=mx entreprise.fr'), solution: (v) => (v.route === 'clic' ? '⊞ Démarrer › Microsoft Edge › favori ★ DomaineFacile.' : 'nslookup -type=mx entreprise.fr'), hints: [(v) => (v.route === 'clic' ? 'Les favoris d’Edge.' : 'nslookup pose une question au DNS.')], done: (e, v) => (v.route === 'clic' ? e.type === 'web-go' && e.ok && e.site === 'dns' && e.via === 'fav' : e.type === 'dns-q' && e.name === 'entreprise.fr' && e.rtype === 'MX') },
     { text: (v) => (v.route === 'clic' ? 'Repère le MX et le SPF dans la liste.' : 'Demande aussi le SPF : nslookup -type=txt entreprise.fr'), solution: (v) => (v.route === 'clic' ? 'Lignes MX et TXT (v=spf1).' : 'nslookup -type=txt entreprise.fr'), hints: ['Le SPF est un enregistrement TXT.'], done: (e, v) => (v.route === 'clic' ? e.type === 'web-go' && e.site === 'dns' : e.type === 'dns-q' && e.rtype === 'TXT') },
     exObj('ask', 'Note le MX et le include du SPF.', 'entreprise-fr.mail.protection.outlook.com ; include:spf.protection.outlook.com.')],
-  lesson: () => ['MX recevoir, SPF qui envoie, DKIM tampon, DMARC consigne.', 'Un seul SPF par domaine.'],
-  flemme: () => 'Boîte, facteurs, tampon, règlement.',
+  lesson: () => ['MX recevoir, SPF qui envoie, DKIM signature, DMARC consigne.', 'Un seul SPF par domaine.'],
+  flemme: () => 'MX reçoit · SPF autorise · DKIM signe · DMARC décide.',
 });
 
 // ========== 5. Le SPF qui casse ==========
@@ -190,8 +205,11 @@ const spf = mission({
   ticket: (v) => tk(v, CAT, 'Les factures partent en spam', `Depuis qu’on utilise Facturo (le logiciel de facturation en ligne), nos clients reçoivent nos factures (factures@entreprise.fr) dans leurs indésirables. La notice de Facturo dit : « Ajoutez include:spf.facturo.example à l’enregistrement SPF de votre domaine. »`, 'Lire le suivi (SPF en échec), corriger le SPF.', 'Les factures de Facturo passent le SPF.'),
   intro: () => '🧭 Quand un logiciel envoie des mails « de » notre domaine, il doit être dans le SPF, sinon les serveurs des clients le prennent pour un usurpateur → spam. On MODIFIE le SPF existant (un seul par domaine !) en ajoutant son « include: », sans retirer Microsoft 365, et le « -all » reste à la fin.',
   schema: () => flow([['📋', 'SPF actuel', 'Microsoft 365'], ['➕', 'include:spf.facturo.example', ''], ['✅', 'Un seul SPF', '']], -1),
-  kid: () => 'Un nouveau facteur distribue tes lettres, mais il n’est pas sur la liste des facteurs autorisés : le voisin méfiant jette ses lettres. On l’ajoute à la liste.',
-  compare: () => [['📋', 'Le SPF', 'La liste des facteurs autorisés.'], ['➕', 'L’include', 'Ajouter le nouveau facteur à la liste.']],
+  kid: () => 'Le SPF liste les serveurs autorisés à envoyer des mails pour l’entreprise. Si un nouvel outil envoie des factures sans être dans la liste, ses mails partent en indésirables. On ajoute l’outil à l’enregistrement existant : il ne doit y avoir qu’un seul SPF par domaine.',
+  compare: () => [
+    ['📋', 'Le SPF', 'Un enregistrement DNS de type TXT, qui commence par v=spf1.'],
+    ['➕', 'L’include', 'include:nom-du-service : autorise les serveurs de ce service.'],
+  ],
   paths: () => [SPF_PATH],
   notes: () => ['v=spf1 include:spf.protection.outlook.com include:spf.facturo.example -all', 'La modification met de quelques minutes à quelques heures à se propager.'],
   start: () => 'Aller au PC →',
@@ -200,13 +218,13 @@ const spf = mission({
   sim(v, S) {
     const T = m3Tenant(v, (t) => { t.mails = [...noise(v), ...['client-alpha', 'client-beta', 'client-gamma'].map((c) => mk('factures@entreprise.fr', `compta@${c}.example`, 'Votre facture', 'spam', { spf: 'Échec : le serveur de Facturo n’est pas autorisé par le SPF de entreprise.fr', why: 'Classé comme courrier indésirable par le serveur du client.' }))]; });
     const d = m3Desk({ S, v, T, sites: ['dns'] }); S.st.dns = d.Z;
-    return wrap(ex(S, [{ id: 'why', kind: 'choose', title: '🧠 Pourquoi en spam ?', questions: [{ q: 'Le suivi des messages dit « SPF : échec ». Pourquoi ?', options: [{ t: 'Facturo envoie pour entreprise.fr mais n’est pas dans le SPF', ok: true, f: 'Oui : il n’est pas sur la liste des facteurs autorisés.' }, { t: 'La boîte factures@ est pleine', f: 'Non : ce serait un NDR 5.2.2.' }, { t: 'Le MX est faux', f: 'Non : le MX sert à recevoir.' }] }] }]), d.el);
+    return wrap(ex(S, [{ id: 'why', kind: 'choose', title: '🧠 Pourquoi en spam ?', questions: [{ q: 'Le suivi des messages dit « SPF : échec ». Pourquoi ?', options: [{ t: 'Facturo envoie pour entreprise.fr mais n’est pas dans le SPF', ok: true, f: 'Oui : il n’est pas dans la liste des serveurs autorisés.' }, { t: 'La boîte factures@ est pleine', f: 'Non : ce serait un NDR 5.2.2.' }, { t: 'Le MX est faux', f: 'Non : le MX sert à recevoir.' }] }] }]), d.el);
   },
   react(e, v, st, S) { if (v.route === 'clic' && m3Coach(e, v, st, S, 'dns', 'Repère le TXT qui commence par v=spf1, puis « Modifier ».')) return; spfCoach(e, v, st, S, 'spf.facturo.example'); },
   objectives: [exObj('why', 'Comprends la cause.', 'Facturo n’est pas dans le SPF.'), dnsOpen(), spfObj('spf.facturo.example'),
     { text: 'Vérifie le SPF publié : nslookup -type=txt entreprise.fr (cmd) ou Resolve-DnsName entreprise.fr -Type TXT (PowerShell).', solution: '⊞ Windows + R › cmd › nslookup -type=txt entreprise.fr', hints: ['Une vérification après chaque changement DNS.'], done: (e, v, st) => e.type === 'dns-q' && e.rtype === 'TXT' && st.dns.records.some((r) => r.type === 'TXT' && r.value.includes('spf.facturo.example')) }],
   lesson: () => ['Un logiciel qui envoie pour nous : dans le SPF.', 'Modifier le SPF existant, jamais un deuxième.', 'Vérifier avec nslookup.'],
-  flemme: () => 'Le facteur ajouté à la liste.',
+  flemme: () => 'Un seul SPF, avec l’include du nouvel outil.',
 });
 
 // ========== 6. Boss : les mails du nouveau logiciel partent en spam ==========
@@ -219,8 +237,12 @@ const boss = mission({
   ticket: (v) => tk(v, CAT, 'La newsletter arrive en spam', `La communication envoie la newsletter avec MailCampagne (newsletter@entreprise.fr) : presque tout arrive en spam chez les clients. Regarde le suivi des messages. La notice de MailCampagne dit : « Ajoutez include:spf.mailcampagne.example à votre SPF. » Et Sam veut qu’on active enfin la signature DKIM de entreprise.fr.`, 'Suivi, SPF, DKIM (CNAME + activation).', 'La newsletter passe SPF et DKIM.'),
   intro: () => '👑 On lit d’abord le suivi des messages : SPF en échec et aucune signature DKIM. Puis : 1) SPF : ajouter l’include (en modifiant l’existant). 2) DKIM : publier les 2 CNAME dans le DNS (selector1._domainkey et selector2._domainkey). 3) Activer la signature DKIM dans Defender (ça échoue si les CNAME manquent).',
   schema: (v, st) => flow([['🔎', 'Suivi', st.t ? '✓' : ''], ['📋', 'SPF', st.s ? '✓' : ''], ['🔗', '2 CNAME', st.c ? '✓' : ''], ['🔏', 'DKIM activé', st.k ? '✓' : '']], [st.t, st.s, st.c, st.k].filter(Boolean).length - 1),
-  kid: () => 'Le nouveau facteur doit être sur la liste (SPF), et chaque lettre doit porter le tampon officiel (DKIM). Le tampon se commande d’abord à la mairie (les CNAME) avant de s’en servir.',
-  compare: () => [['📋', 'SPF', 'La liste des facteurs.'], ['🔏', 'DKIM', 'Le tampon officiel.'], ['🔗', 'Les CNAME', 'Le tampon déposé à la mairie.']],
+  kid: () => 'Une newsletter classée en spam manque souvent de deux preuves. SPF autorise l’outil d’envoi. DKIM signe les messages. Pour DKIM, on publie d’abord deux enregistrements CNAME dans le DNS, puis on active la signature. Dans l’autre ordre, l’activation échoue.',
+  compare: () => [
+    ['📋', 'SPF', 'L’include de l’outil d’envoi.'],
+    ['🔏', 'DKIM', 'La signature, à activer dans le portail Defender.'],
+    ['🔗', 'Les CNAME', 'Deux enregistrements DNS à créer avant d’activer DKIM.'],
+  ],
   paths: () => [pathOf('exo', 'trace', ['Suivi des messages']), SPF_PATH, pathOf('def', 'dkim', ['Authentification e-mail (DKIM)', 'Activer'])],
   notes: () => [`CNAME selector1._domainkey → ${DKIM_V(1)}`, `CNAME selector2._domainkey → ${DKIM_V(2)}`],
   start: () => 'Aller au PC →',
@@ -243,7 +265,7 @@ const boss = mission({
     { text: 'Publie les 2 CNAME DKIM dans la zone DNS.', solution: `＋ Ajouter › CNAME › selector1._domainkey › ${DKIM_V(1)} ; puis selector2._domainkey › ${DKIM_V(2)}.`, hints: ['Type CNAME, deux fois.', 'Les valeurs sont dans les notes de la fiche (ou dans le message d’erreur de Defender).'], done: (e, v, st) => e.type === 'dns-add' && [1, 2].every((n) => st.dns.records.some((r) => r.type === 'CNAME' && r.name === `selector${n}._domainkey` && r.value === DKIM_V(n))) },
     { text: 'Active la signature DKIM dans Defender.', solution: 'Edge › favori ★ Defender › Authentification e-mail (DKIM) › Activer.', hints: ['Favori « ★ Defender ».'], done: (e) => e.type === 'd-dkim' && e.on }],
   lesson: () => ['Lire le suivi d’abord.', 'SPF : l’include en plus.', 'DKIM : 2 CNAME, puis activer.'],
-  flemme: () => 'Liste des facteurs + tampon officiel.',
+  flemme: () => 'SPF, puis CNAME, puis DKIM.',
 });
 
 export const M365_Z5 = [suivi, ndr, quar, dns, spf, boss];

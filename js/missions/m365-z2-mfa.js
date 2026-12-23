@@ -43,8 +43,11 @@ const reset = mission({
   ticket: (v) => tk(v, CAT, 'Mot de passe oublié', `Je rentre de vacances et j’ai oublié mon mot de passe Microsoft 365. Je l’ai déjà essayé plusieurs fois… (Sam a vérifié mon identité en me rappelant sur mon poste.)`, 'Réinitialiser le mot de passe, à changer à la connexion.', 'Mot de passe provisoire donné, changé à la connexion.', v.u),
   intro: () => '🧭 Réinitialiser un mot de passe : fiche de l’utilisateur › Réinitialiser le mot de passe. Toujours cocher « changer à la première connexion » : le technicien ne doit pas connaître le mot de passe définitif. Et on vérifie l’IDENTITÉ avant (rappel sur son poste, son manager) : un pirate peut appeler en se faisant passer pour un collègue.',
   schema: (v, st) => flow([['☎️', 'Vérifier l’identité', ''], ['🔑', 'Réinitialiser', st.ok ? '✓' : ''], ['🔁', 'Changer à la connexion', st.ok ? '✓' : '']], st.ok ? 2 : 0),
-  kid: () => 'Le serrurier te refait une clé provisoire… mais seulement après avoir vérifié que c’est bien ta maison. Et tu changes la serrure toi-même ensuite.',
-  compare: () => [['🗝️', 'Mot de passe provisoire', 'La clé du serrurier.'], ['🔁', 'Changer à la connexion', 'Tu remets ta propre serrure.']],
+  kid: () => 'Réinitialiser un mot de passe donne un accès complet au compte. On vérifie donc d’abord l’identité de la personne, par exemple en la rappelant à un numéro connu. On donne un mot de passe provisoire, qu’elle doit changer à la connexion.',
+  compare: () => [
+    ['🔑', 'Mot de passe provisoire', 'Transmis de vive voix, jamais par mail.'],
+    ['🔁', 'Changer à la connexion', 'La case à garder cochée : le technicien ne connaît pas le mot de passe final.'],
+  ],
   paths: (v) => [pathOf('admin', 'users', ['Utilisateurs actifs', v.u.full, '🔑 Réinitialiser le mot de passe']), PS],
   notes: () => ['Jamais de mot de passe provisoire envoyé par mail à la personne : elle ne peut pas lire ses mails !', 'En PowerShell : Update-MgUser -PasswordProfile @{…ForceChangePasswordNextSignIn=$true}.'],
   start: () => 'Aller au PC →',
@@ -64,7 +67,7 @@ const reset = mission({
     done: (e, v) => e.type === 'm3-reset' && e.upn === v.u.upn && e.mustChange && viaOk(e, v),
   }],
   lesson: () => ['Vérifier l’identité d’abord.', 'Provisoire + changer à la connexion.', 'Jamais par mail.'],
-  flemme: () => 'Réinitialiser, case cochée.',
+  flemme: () => 'Identité vérifiée, réinitialiser, case cochée.',
 });
 
 // ========== 2. Couper l'accès tout de suite ==========
@@ -76,8 +79,12 @@ const couper = mission({
   ticket: (v) => tk(v, CAT, `URGENT : accès de ${v.u2.full}`, `La direction vient de licencier ${v.u2.full}. Son accès à Microsoft 365 doit être coupé MAINTENANT, y compris sur son téléphone, où Outlook est encore ouvert.`, 'Bloquer, réinitialiser le mot de passe, déconnecter toutes les sessions.', 'Plus aucun accès, même sur le téléphone.'),
   intro: () => '🧭 Bloquer la connexion empêche les NOUVELLES connexions… mais un téléphone déjà connecté peut garder l’accès jusqu’à 24 h ! Pour couper tout de suite : 1) bloquer, 2) réinitialiser le mot de passe, 3) déconnecter TOUTES les sessions (révoquer).',
   schema: (v, st) => flow([['🚫', 'Bloquer', st.b ? '✓' : ''], ['🔑', 'Mot de passe', st.r ? '✓' : ''], ['📴', 'Sessions', st.s ? '✓' : '']], [st.b, st.r, st.s].filter(Boolean).length - 1),
-  kid: () => 'Quelqu’un ne doit plus entrer dans la maison : tu changes la serrure ET tu reprends les clés qu’il a déjà dans sa poche.',
-  compare: () => [['🚫', 'Bloquer', 'Interdire l’entrée à la porte.'], ['🔑', 'Nouveau mot de passe', 'Changer la serrure.'], ['📴', 'Révoquer les sessions', 'Reprendre les clés déjà dans sa poche.']],
+  kid: () => 'Bloquer un compte empêche les nouvelles connexions. Mais les appareils déjà connectés peuvent continuer un moment. Il faut aussi changer le mot de passe et révoquer les sessions, pour obliger chaque appareil à se reconnecter.',
+  compare: () => [
+    ['🚫', 'Bloquer', 'Plus aucune nouvelle connexion possible.'],
+    ['🔑', 'Nouveau mot de passe', 'L’ancien, peut-être connu d’un autre, ne sert plus.'],
+    ['📴', 'Révoquer les sessions', 'Déconnecte les appareils. L’effet peut prendre jusqu’à une heure environ.'],
+  ],
   paths: (v) => [pathOf('admin', 'users', ['Utilisateurs actifs', v.u2.full, 'Bloquer / Réinitialiser / Se déconnecter de toutes les sessions']), { goal: 'Avec PowerShell', clic: ['(le portail)'], raccourci: ['Connect-MgGraph', 'Update-MgUser -AccountEnabled:$false', 'Update-MgUser -PasswordProfile', 'Revoke-MgUserSignInSession'] }],
   notes: () => ['La déconnexion peut prendre quelques minutes sur certaines applis.', 'Même procédure en cas de compte piraté.'],
   start: () => 'Aller au PC →',
@@ -97,7 +104,7 @@ const couper = mission({
     { text: 'Réinitialise son mot de passe.', solution: (v) => (v.route === 'clic' ? '🔑 Réinitialiser le mot de passe › Réinitialiser.' : RESET_PS(v.u2)), hints: [(v) => (v.route === 'clic' ? 'Le bouton 🔑.' : 'Update-MgUser -PasswordProfile @{…}')], done: (e, v) => e.type === 'm3-reset' && e.upn === v.u2.upn && viaOk(e, v) },
     { text: 'Déconnecte toutes ses sessions.', solution: (v) => (v.route === 'clic' ? 'Onglet Compte › « Se déconnecter de toutes les sessions ».' : `Revoke-MgUserSignInSession -UserId ${v.u2.upn}`), hints: [(v) => (v.route === 'clic' ? 'Onglet Compte, ligne « Sessions ».' : 'Revoke-MgUserSignInSession')], done: (e, v) => e.type === 'm3-signout' && e.upn === v.u2.upn && viaOk(e, v) }],
   lesson: () => ['Bloquer : jusqu’à 24 h.', 'Bloquer + mot de passe + sessions = coupé tout de suite.'],
-  flemme: () => 'Serrure + clés.',
+  flemme: () => 'Bloquer + mot de passe + sessions.',
 });
 
 // ========== 3. La MFA ==========
@@ -109,8 +116,12 @@ const mfa = mission({
   ticket: (v) => tk(v, CAT, `MFA de ${v.n1.full}`, `${v.n1.full} est arrivé·e hier. Avant de l’appeler pour l’aider à installer Microsoft Authenticator, regarde dans Entra quelles méthodes d’authentification sont déjà enregistrées sur son compte.`, 'Comprendre la MFA, lire les méthodes d’un compte.', 'Tu sais ce qu’est la MFA.'),
   intro: () => '🧭 La MFA (authentification multifacteur) : prouver qui on est avec DEUX choses différentes. Ce que je SAIS (le mot de passe) + ce que j’AI (le téléphone avec Microsoft Authenticator). Un pirate qui vole le mot de passe reste bloqué : il n’a pas le téléphone. Entra › Utilisateurs › la personne › Méthodes d’authentification.',
   schema: () => flow([['🔤', 'Ce que je sais', 'mot de passe'], ['📱', 'Ce que j’ai', 'téléphone'], ['✅', 'Connexion', '']], 1),
-  kid: () => 'La carte bancaire : la carte seule ne suffit pas, il faut aussi le code. Un voleur de carte sans le code ne peut rien faire.',
-  compare: () => [['💳', 'Le téléphone', 'La carte bancaire (ce que j’ai).'], ['🔢', 'Le mot de passe', 'Le code (ce que je sais).']],
+  kid: () => 'Le MFA (authentification multifacteur) demande deux preuves différentes, par exemple un mot de passe et une validation sur le téléphone. Un pirate qui a volé le mot de passe reste bloqué. C’est l’une des protections les plus efficaces pour un compte.',
+  compare: () => [
+    ['🔢', 'Ce que je sais', 'Le mot de passe, un code PIN.'],
+    ['📱', 'Ce que j’ai', 'Le téléphone avec Microsoft Authenticator, ou une clé de sécurité.'],
+    ['👆', 'Ce que je suis', 'L’empreinte digitale ou le visage.'],
+  ],
   paths: () => [{ goal: 'Ouvrir Entra › Utilisateurs', clic: ['⊞ Démarrer', 'Microsoft Edge', 'favori ★ Entra', 'Utilisateurs'], raccourci: ['⊞ Windows + R', urlOf('entra', 'users'), 'OK'] }],
   notes: () => ['L’enregistrement se fait par la personne : aka.ms/mfasetup, ou à sa première connexion.', 'Le SMS marche, mais Authenticator est plus sûr.'],
   start: () => 'Aller au PC →',
@@ -131,7 +142,7 @@ const mfa = mission({
   react(e, v, st, S) { if (m3Coach(e, v, st, S, 'entra', 'Utilisateurs, puis la personne, puis « Méthodes d’authentification ».')) return; if (e.type === 'm3-en-tab' && e.tab === 'auth' && e.upn.startsWith(v.n1.login)) S.coach('Aucune méthode : à sa prochaine connexion, Microsoft lui demandera d’enregistrer Authenticator.'); },
   objectives: [exObj('sort', 'Range : vraie MFA ou pas ?', 'Mot de passe + téléphone ou empreinte : oui. Deux choses « que je sais » : non.'), goObj('entra', 'users', 'Utilisateurs'), { text: (v) => `Ouvre les méthodes d’authentification de ${v.n1.full}.`, solution: (v) => `Utilisateurs › ${v.n1.full} › Méthodes d’authentification.`, hints: ['Touche son nom, puis l’onglet.'], done: (e, v) => e.type === 'm3-en-tab' && e.tab === 'auth' && e.upn === `${v.n1.login}@entreprise.fr` }, exObj('ask', 'Note combien de méthodes sont enregistrées.', '0.'), exObj('flow', 'Prépare l’aide à l’enregistrement.', 'Authenticator ; aka.ms/mfasetup.')],
   lesson: () => ['MFA : je sais + j’ai.', 'Entra › Méthodes d’authentification.', 'Authenticator, aka.ms/mfasetup.'],
-  flemme: () => 'Carte + code.',
+  flemme: () => 'Deux preuves de types différents.',
 });
 
 // ========== 4. Le téléphone perdu ==========
@@ -143,8 +154,12 @@ const perdu = mission({
   ticket: (v) => tk(v, CAT, 'Téléphone perdu', `J’ai perdu mon téléphone dans le train hier. J’ai un nouveau téléphone, mais je ne peux plus me connecter : Microsoft envoie la demande de validation sur l’ancien !`, 'Vérifier l’identité, exiger un nouvel enregistrement MFA, révoquer les sessions.', 'Nouvel Authenticator enregistré, l’ancien téléphone ne sert plus à rien.', v.u3),
   intro: () => '🧭 Téléphone perdu : 1) VÉRIFIER L’IDENTITÉ (rappel sur son poste fixe, ou par son manager) : un pirate pourrait demander la même chose ! 2) Entra › la personne › Méthodes d’authentification › « Exiger un nouvel enregistrement de la MFA ». 3) Révoquer les sessions : l’ancien téléphone, peut-être volé, est déconnecté.',
   schema: (v, st) => flow([['☎️', 'Identité', st.id ? '✓' : ''], ['📱', 'Nouvel enregistrement', st.m ? '✓' : ''], ['📴', 'Sessions', st.s ? '✓' : '']], [st.id, st.m, st.s].filter(Boolean).length - 1),
-  kid: () => 'Tu as perdu ta carte bancaire : la banque vérifie que c’est bien toi, fait opposition sur l’ancienne, et t’en envoie une nouvelle.',
-  compare: () => [['☎️', 'Vérifier l’identité', 'La banque te pose ses questions.'], ['📱', 'Nouvel enregistrement', 'La nouvelle carte.'], ['📴', 'Révoquer', 'L’opposition sur l’ancienne.']],
+  kid: () => 'Le téléphone sert de deuxième preuve pour se connecter. S’il est perdu, la personne est bloquée. On vérifie son identité, on supprime l’ancienne méthode, on lui fait enregistrer le nouveau téléphone. Un pirate utilise souvent ce prétexte : la vérification est indispensable.',
+  compare: () => [
+    ['☎️', 'Vérifier l’identité', 'Rappeler à un numéro connu ou demander au responsable.'],
+    ['📱', 'Nouvel enregistrement', 'Entra › Méthodes d’authentification : on oblige à enregistrer à nouveau le MFA.'],
+    ['📴', 'Révoquer', 'L’ancien téléphone est déconnecté.'],
+  ],
   paths: (v) => [{ goal: 'Entra › la personne', clic: ['Edge', 'favori ★ Entra', 'Utilisateurs', v.u3.full, 'Méthodes d’authentification'], raccourci: ['⊞ Windows + R', urlOf('entra', 'users'), v.u3.full, 'Méthodes d’authentification'] }],
   notes: () => ['À sa prochaine connexion, la personne scanne le QR code avec Authenticator sur le nouveau téléphone.', 'Si le téléphone était un téléphone d’entreprise : on l’efface aussi (Intune, zone 8).'],
   start: () => 'Aller au PC →',
@@ -178,8 +193,11 @@ const journaux = mission({
   ticket: (v) => tk(v, CAT, `Connexion suspecte sur le compte de ${v.u2.full}`, `${v.u2.full} a reçu une alerte « tentative de connexion inhabituelle » ce matin. Regarde dans les journaux de connexion d’Entra : d’où venait la tentative, et pourquoi a-t-elle échoué ?`, 'Lire la connexion refusée : quand, d’où, pourquoi.', 'Tu sais lire un journal de connexion.'),
   intro: () => '🧭 Entra › Journaux de connexion : chaque connexion, réussie ou non, avec la date, l’application, l’adresse IP, le PAYS et le CODE D’ERREUR. 50126 : mauvais mot de passe. 50053 : compte verrouillé. 50057 : compte bloqué. 50055 : mot de passe expiré. 500121 : MFA échouée. 53003 : bloqué par l’accès conditionnel.',
   schema: () => flow([['📜', 'Journaux', ''], ['🔎', 'La ligne en échec', ''], ['🧾', 'Le code', '']], 2),
-  kid: () => 'Le cahier du gardien de l’immeuble : il note qui a sonné, à quelle heure, et pourquoi il n’a pas ouvert.',
-  compare: () => [['📒', 'Les journaux', 'Le cahier du gardien.'], ['🔢', 'Le code d’erreur', 'La raison écrite dans la marge.']],
+  kid: () => 'Entra enregistre chaque tentative de connexion : la date, le lieu, l’appareil et le résultat. Un échec a un code qui donne la raison exacte. On lit ce code avant de réinitialiser quoi que ce soit.',
+  compare: () => [
+    ['📒', 'Les journaux', 'Entra › Journaux de connexion, filtrés sur la personne.'],
+    ['🔢', 'Le code d’erreur', 'Exemple : 50126 = mauvais identifiant ou mot de passe.'],
+  ],
   paths: () => [{ goal: 'Entra › Journaux de connexion', clic: ['Edge', 'favori ★ Entra', 'Journaux de connexion'], raccourci: ['⊞ Windows + R', urlOf('entra', 'signins'), 'OK'] }],
   notes: () => ['Échec 500121 depuis l’étranger = le pirate a le bon mot de passe ! Il faut le changer tout de suite.', 'Échec 50126 = mauvais mot de passe : la MFA n’a même pas été demandée.'],
   start: () => 'Aller au PC →',
@@ -194,7 +212,7 @@ const journaux = mission({
   react(e, v, st, S) { if (m3Coach(e, v, st, S, 'entra', 'Journaux de connexion : cherche la ligne en échec.')) return; if (e.type === 'm3-signin' && e.upn === v.u2.upn && e.code) S.coach('Lis le lieu, le code et la raison.'); },
   objectives: [goObj('entra', 'signins', 'Journaux de connexion'), { text: (v) => `Ouvre la connexion en échec de ${v.u2.full}.`, solution: 'Touche la ligne « Échec » à son nom.', hints: ['La colonne État.'], done: (e, v) => e.type === 'm3-signin' && e.upn === v.u2.upn && e.code }, exObj('ask', 'Note le pays et le code d’erreur.', 'Dans le détail de la ligne.'), exObj('what', 'Décide de la suite.', '500121 : changer le mot de passe ; 50126 : prévenir et surveiller.')],
   lesson: () => ['Journaux : quand, d’où, pourquoi.', '50126 mot de passe, 500121 MFA, 50057 bloqué, 50055 expiré.'],
-  flemme: () => 'Le cahier du gardien.',
+  flemme: () => 'Journaux de connexion › le code d’erreur.',
 });
 
 // ========== 6. Boss : personne ne peut se connecter ==========
@@ -206,8 +224,12 @@ const boss = mission({
   ticket: (v) => tk(v, CAT, 'Trois collègues bloqués', `Ce matin, ${v.u.full}, ${v.u2.full} et ${v.u3.full} n’arrivent pas à se connecter. Chacun a un problème différent. Lis les journaux de connexion dans Entra, trouve la cause de chacun et répare. (Les identités ont été vérifiées par téléphone.)`, 'Lire trois échecs, trois réparations différentes.', 'Les trois collègues travaillent.'),
   intro: () => '👑 Le bon réflexe : ne pas deviner. On lit le CODE dans les journaux, et chaque code a sa réparation. 50057 (désactivé) : débloquer. 500121 (MFA échouée, téléphone changé) : nouvel enregistrement MFA. 50055 (mot de passe expiré) : réinitialiser, à changer à la connexion.',
   schema: (v, st) => flow([['📜', 'Lire', ''], ['🔓', v.u.first, st.a ? '✓' : ''], ['📱', v.u2.first, st.b ? '✓' : ''], ['🔑', v.u3.first, st.c ? '✓' : '']], [st.a, st.b, st.c].filter(Boolean).length),
-  kid: () => 'Trois enfants n’arrivent pas à entrer à l’école : l’un est sur la liste des interdits par erreur, l’autre a perdu sa carte, le troisième a une carte périmée. Une solution pour chacun.',
-  compare: () => [['🚫', '50057', 'Sur la liste des interdits.'], ['📱', '500121', 'La carte perdue.'], ['📅', '50055', 'La carte périmée.']],
+  kid: () => 'Trois personnes ne peuvent plus se connecter, avec trois codes différents. Chaque code correspond à une réparation. Réinitialiser le mot de passe de tout le monde ne réglerait qu’un seul cas.',
+  compare: () => [
+    ['🚫', '50057', 'Le compte est désactivé (bloqué).'],
+    ['📱', '500121', 'La validation MFA a échoué : téléphone perdu, par exemple.'],
+    ['📅', '50055', 'Le mot de passe a expiré.'],
+  ],
   paths: () => [{ goal: 'Entra › Journaux de connexion', clic: ['Edge', 'favori ★ Entra', 'Journaux de connexion'], raccourci: ['⊞ Windows + R', urlOf('entra', 'signins'), 'OK'] }, pathOf('admin', 'users', ['Utilisateurs actifs', 'la personne'])],
   notes: () => ['Le déblocage et le mot de passe : centre d’administration (ou Entra). La MFA : Entra.'],
   start: () => 'Aller au PC →',

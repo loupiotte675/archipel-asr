@@ -39,8 +39,11 @@ const jour = mission({
   ticket: (v) => tk(v, CAT, `Départ de ${v.u2.full}`, `${v.u2.full} quitte l’entreprise ce soir à 17 h. Coupe tous ses accès Microsoft 365 dès son départ. On ne supprime RIEN pour l’instant.`, 'Bloquer, changer le mot de passe, couper les sessions. Ne pas supprimer.', `${v.u2.first} n’a plus accès à rien.`, v.u),
   intro: () => '🧭 Le jour du départ, on COUPE sans rien effacer : 1) bloquer la connexion, 2) changer le mot de passe, 3) couper toutes les sessions (téléphone, PC…). On ne SUPPRIME pas : le responsable a souvent besoin des mails et des fichiers. La suppression viendra plus tard.',
   schema: () => flow([['🚫', 'Bloquer', ''], ['🔑', 'Mot de passe', ''], ['📴', 'Sessions', ''], ['⏳', 'Supprimer… plus tard', '']], -1),
-  kid: () => 'Quand un élève change d’école, on lui reprend son badge de cantine le dernier jour, mais on garde son casier quelques jours pour que le maître récupère les cahiers.',
-  compare: () => [['🎫', 'Bloquer + mot de passe + sessions', 'Reprendre le badge.'], ['🗄️', 'Ne pas supprimer', 'Garder le casier quelques jours.']],
+  kid: () => 'Le dernier jour, on bloque la connexion, on change le mot de passe et on révoque les sessions. On ne supprime pas le compte : ses mails et ses fichiers peuvent encore servir. Un compte supprimé n’est récupérable que 30 jours.',
+  compare: () => [
+    ['🚫', 'Bloquer + mot de passe + sessions', 'L’accès s’arrête sur tous les appareils.'],
+    ['🗄️', 'Ne pas supprimer', 'D’abord récupérer les mails et les fichiers.'],
+  ],
   paths: () => [pathOf('admin', 'users', ['Utilisateurs actifs', '🚫 Bloquer', '🔑 Réinitialiser', 'Se déconnecter de toutes les sessions']), { goal: 'En PowerShell', clic: ['(le portail)'], raccourci: ['⊞ Windows + R', 'powershell', 'Connect-MgGraph', 'Update-MgUser -AccountEnabled:$false', 'Update-MgUser -PasswordProfile …', 'Revoke-MgUserSignInSession'] }],
   notes: () => ['Bloquer seul peut mettre jusqu’à 24 h à s’appliquer partout : c’est pour ça qu’on coupe aussi les sessions.'],
   start: () => 'Aller au PC →',
@@ -54,7 +57,7 @@ const jour = mission({
   },
   objectives: [exObj('ordre', 'Trie : aujourd’hui ou plus tard ?', 'Couper et convertir aujourd’hui ; supprimer plus tard.'), ...cutObjs((v) => v.u2)],
   lesson: () => ['Couper : bloquer, mot de passe, sessions.', 'Ne pas supprimer le jour même.'],
-  flemme: () => 'Le badge, pas le casier.',
+  flemme: () => 'Couper l’accès, garder les données.',
 });
 
 // ========== 2. La boîte du partant ==========
@@ -66,8 +69,12 @@ const boite = mission({
   ticket: (v) => tk(v, CAT, `Les mails de ${v.u2.first}`, `${v.u2.full} a quitté l’entreprise hier (son compte est déjà bloqué). Je suis responsable de son équipe : je dois pouvoir lire ses mails et ceux qui continuent d’arriver. Et on veut récupérer sa licence.`, 'Convertir en boîte partagée, donner l’accès au responsable, PUIS retirer la licence.', `${v.u.first} lit les mails de ${v.u2.first}, la licence est libérée.`, v.u),
   intro: () => '🧭 L’astuce : CONVERTIR la boîte du partant en BOÎTE PARTAGÉE. Elle garde tous ses mails, continue de recevoir, et une boîte partagée n’a PAS besoin de licence (jusqu’à 50 Go). On donne l’Accès total au responsable, et SEULEMENT APRÈS on retire la licence. L’ordre compte : sans licence et sans conversion, la boîte serait effacée.',
   schema: (v, st) => flow([['🔄', 'Convertir', st.c ? '✓' : ''], ['🔓', 'Accès total', st.d ? '✓' : ''], ['🧾', 'Retirer la licence', st.l ? '✓' : '']], [st.c, st.d, st.l].filter(Boolean).length - 1),
-  kid: () => 'Le casier de l’élève parti devient le « casier de la classe » : il n’a plus besoin d’un nom, la maîtresse a la clé, et on peut redonner l’étiquette à un nouvel élève.',
-  compare: () => [['🗄️', 'Boîte partagée', 'Le casier de la classe.'], ['🗝️', 'Accès total', 'La clé de la maîtresse.'], ['🏷️', 'La licence libérée', 'L’étiquette redonnée.']],
+  kid: () => 'On convertit la boîte de la personne partie en boîte partagée. Son responsable peut alors la consulter, et la licence redevient libre. Il faut convertir AVANT de retirer la licence, sinon la boîte est supprimée après 30 jours.',
+  compare: () => [
+    ['👥', 'Boîte partagée', 'Sans licence jusqu’à 50 Go.'],
+    ['📂', 'Accès total', 'À donner au responsable.'],
+    ['🧾', 'La licence libérée', 'Disponible pour un nouvel arrivant.'],
+  ],
   paths: (v) => [pathOf('exo', 'mailboxes', [v.u2.full, 'Autres', 'Convertir', 'Délégation']), { goal: 'En PowerShell', clic: ['(le centre Exchange)'], raccourci: ['powershell', 'Connect-ExchangeOnline', `Set-Mailbox -Identity ${v.u2.upn} -Type Shared`, `Add-MailboxPermission -Identity ${v.u2.upn} -User ${v.u.upn} -AccessRights FullAccess`] }, pathOf('admin', 'users', [v.u2.full, 'Licences et applications'])],
   notes: () => ['Au-delà de 50 Go, ou avec un archivage, une boîte partagée a besoin d’une licence.'],
   start: () => 'Aller au PC →',
@@ -81,7 +88,7 @@ const boite = mission({
   },
   objectives: [...boxObjs((v) => v.u2, (v) => v.u), licObj((v) => v.u2)],
   lesson: () => ['Partant → boîte partagée.', 'Accès total au responsable.', 'Licence retirée APRÈS la conversion.'],
-  flemme: () => 'Le casier de la classe.',
+  flemme: () => 'Convertir, donner l’accès, puis libérer la licence.',
 });
 
 // ========== 3. Les fichiers du partant ==========
@@ -93,8 +100,11 @@ const onedrive = mission({
   ticket: (v) => tk(v, CAT, `Les fichiers de ${v.u2.first}`, `${v.u2.full} a quitté l’entreprise. Ses fichiers de travail sont dans son OneDrive, pas sur SharePoint. Je suis responsable de son équipe, il me les faut avant que le compte soit supprimé.`, 'Donner au responsable l’accès au OneDrive du partant.', `${v.u.first} a accès aux fichiers de ${v.u2.first}.`, v.u),
   intro: () => '🧭 Le ONEDRIVE, c’est l’espace de fichiers PERSONNEL de chaque compte. Quand quelqu’un part, on donne au responsable l’accès à ses fichiers (Admin › la fiche › onglet OneDrive). Après la suppression du compte, le OneDrive est gardé 30 jours seulement : il faut récupérer avant !',
   schema: () => flow([['👤', 'La fiche', ''], ['☁️', 'Onglet OneDrive', ''], ['🔗', 'Lien pour le responsable', '']], -1),
-  kid: () => 'Le classeur personnel de l’élève qui part : la maîtresse le récupère avant qu’il parte à la benne.',
-  compare: () => [['☁️', 'OneDrive', 'Le classeur personnel.'], ['🗂️', 'SharePoint', 'L’armoire de la classe.']],
+  kid: () => 'Le OneDrive d’une personne est supprimé quelque temps après son compte : 30 jours par défaut. Ses fichiers de travail doivent être copiés avant dans SharePoint. L’administrateur peut créer un lien d’accès depuis la fiche du compte.',
+  compare: () => [
+    ['☁️', 'OneDrive', 'Les fichiers personnels de travail. Onglet OneDrive de la fiche.'],
+    ['🗂️', 'SharePoint', 'L’endroit durable, lié à l’équipe.'],
+  ],
   paths: (v) => [pathOf('admin', 'users', [v.u2.full, 'OneDrive', 'Créer le lien vers les fichiers'])],
   notes: () => ['Le bon réflexe : ranger les fichiers d’équipe dans SharePoint/Teams, pas dans OneDrive.'],
   start: () => 'Aller au PC →',
@@ -104,7 +114,7 @@ const onedrive = mission({
   react(e, v, st, S) { if (m3Coach(e, v, st, S, 'admin', 'Utilisateurs actifs, puis la fiche du partant.')) return; if (e.type === 'm3-tab' && e.tab === 'onedrive') S.coach('Choisis le responsable, puis « Créer le lien vers les fichiers ».'); if (e.type === 'm3-od' && e.who !== v.u.upn) S.coach(`C’est ${v.u.first} (le responsable) qui doit avoir l’accès.`); },
   objectives: [goObj('admin', 'users', 'Utilisateurs actifs'), odObj((v) => v.u2, (v) => v.u), exObj('days', 'Combien de jours ?', '30 jours.')],
   lesson: () => ['OneDrive = fichiers perso.', 'Accès au responsable avant de supprimer.', '30 jours après suppression.'],
-  flemme: () => 'Le classeur avant la benne.',
+  flemme: () => 'OneDrive vers SharePoint, avant la suppression.',
 });
 
 // ========== 4. Les appareils (Intune) ==========
@@ -116,8 +126,11 @@ const appareils = mission({
   ticket: (v) => tk(v, CAT, `Appareils de ${v.u2.first}`, `${v.u2.full} part ce soir. Son PC portable appartient à l’entreprise : il sera redonné à quelqu’un d’autre. Sur son téléphone personnel, ${v.u2.first} avait Outlook et Teams pour le travail : on doit retirer nos données, mais pas ses photos !`, 'PC de l’entreprise : réinitialiser. Téléphone perso : mettre hors service.', 'Les données de l’entreprise restent dans l’entreprise.', v.u),
   intro: () => '🧭 INTUNE gère les appareils. Deux boutons à ne pas confondre : 🧹 RÉINITIALISER = tout effacer, retour usine (pour un appareil de l’ENTREPRISE). 🚪 METTRE HORS SERVICE = retirer seulement les données et applis de l’entreprise (pour un appareil PERSONNEL : les photos restent).',
   schema: () => flow([['🏢', 'Entreprise', '🧹 tout effacer'], ['🏠', 'Personnel', '🚪 données pro seulement']], -1),
-  kid: () => 'À la fin de l’année, on vide entièrement le casier de l’école (il est à l’école). Mais dans ton cartable à toi, on reprend juste le livre de la bibliothèque.',
-  compare: () => [['🧹', 'Réinitialiser', 'Vider le casier de l’école.'], ['🚪', 'Mettre hors service', 'Reprendre le livre dans TON cartable.']],
+  kid: () => 'Intune gère les PC et les téléphones à distance. « Réinitialiser » efface tout l’appareil : on le fait sur un PC de l’entreprise. « Mettre hors service » retire seulement les données de travail : on le fait sur un téléphone personnel. Se tromper efface les photos de la personne.',
+  compare: () => [
+    ['🧹', 'Réinitialiser', 'Retour à l’état d’usine. Appareil de l’ENTREPRISE.'],
+    ['🚪', 'Mettre hors service', 'Retire les applis et données de travail. Appareil PERSONNEL.'],
+  ],
   paths: () => [pathOf('intune', 'devices', ['Appareils › Tous les appareils'])],
   notes: () => ['Réinitialiser un téléphone perso effacerait les photos de la personne : grosse faute !'],
   start: () => 'Aller au PC →',
@@ -129,7 +142,7 @@ const appareils = mission({
     devObj('wipe', (v) => `Réinitialise le PC de l’entreprise de ${v.u2.first}.`, (v) => devicesFor(v, v.u2)[0]),
     devObj('retire', (v) => `Mets hors service le téléphone personnel de ${v.u2.first}.`, (v) => devicesFor(v, v.u2)[1])],
   lesson: () => ['Entreprise → Réinitialiser.', 'Personnel → Mettre hors service.'],
-  flemme: () => 'Le casier, pas le cartable.',
+  flemme: () => 'PC de l’entreprise : réinitialiser ; téléphone perso : mettre hors service.',
 });
 
 // ========== 5. Supprimer et restaurer ==========
@@ -141,8 +154,11 @@ const restaurer = mission({
   ticket: (v) => tk(v, CAT, 'Compte supprimé par erreur !', `Hier, en faisant le ménage, un collègue a supprimé le compte de ${v.u3.full} au lieu de celui de ${v.u2.full} (parti il y a 2 mois, tout est déjà récupéré). ${v.u3.first} ne peut plus rien faire ! Répare, et supprime le bon compte.`, 'Restaurer le compte supprimé par erreur, supprimer le bon.', `${v.u3.first} retrouve tout, le compte de ${v.u2.first} est supprimé.`, v.u3),
   intro: () => '🧭 Un compte SUPPRIMÉ n’est pas perdu tout de suite : pendant 30 JOURS il est dans « Utilisateurs supprimés », et « Restaurer » le remet avec sa boîte et son OneDrive. Penser ensuite à vérifier sa licence. Après 30 jours, c’est définitif.',
   schema: (v, st) => flow([['♻️', 'Restaurer', st.r ? '✓' : ''], ['🗑', 'Supprimer le bon', st.d ? '✓' : '']], [st.r, st.d].filter(Boolean).length - 1),
-  kid: () => 'La corbeille du bureau de la maîtresse : tant que le ramassage n’est pas passé (30 jours), on peut reprendre la feuille jetée par erreur.',
-  compare: () => [['♻️', 'Utilisateurs supprimés', 'La corbeille avant le ramassage.'], ['📅', '30 jours', 'Le jour du ramassage.']],
+  kid: () => 'Un compte supprimé par erreur reste 30 jours dans « Utilisateurs supprimés ». On peut le restaurer avec sa boîte, ses fichiers et ses groupes. Après 30 jours, il est perdu. Il faut une licence libre pour lui rendre ses services.',
+  compare: () => [
+    ['♻️', 'Utilisateurs supprimés', 'Centre d’administration › Utilisateurs › Utilisateurs supprimés.'],
+    ['📅', '30 jours', 'Après ce délai, la suppression est définitive.'],
+  ],
   paths: (v) => [pathOf('admin', 'deleted', ['Utilisateurs supprimés', 'Restaurer']), pathOf('admin', 'users', [v.u2.full, '🗑 Supprimer'])],
   notes: () => ['Avant de supprimer : vérifier le nom deux fois.', 'Restaurer redonne la boîte et le OneDrive.'],
   start: () => 'Aller au PC →',
@@ -154,7 +170,7 @@ const restaurer = mission({
     { text: (v) => `Restaure le compte de ${v.u3.first}.`, solution: (v) => `Utilisateurs supprimés › ${v.u3.full} › Restaurer.`, hints: ['Le bouton « Restaurer » sur sa ligne.'], done: (e, v) => e.type === 'm3-restore' && e.upn === v.u3.upn },
     { text: (v) => `Supprime le compte de ${v.u2.first}.`, solution: (v) => `Utilisateurs actifs › ${v.u2.full} › 🗑 Supprimer › Supprimer.`, hints: ['Sa fiche, bouton 🗑.'], done: (e, v) => e.type === 'm3-delete' && e.upn === v.u2.upn }],
   lesson: () => ['Supprimé = 30 jours pour restaurer.', 'Vérifier le nom deux fois.'],
-  flemme: () => 'La corbeille avant le ramassage.',
+  flemme: () => 'Utilisateurs supprimés › Restaurer (30 jours).',
 });
 
 // ========== 6. Boss : le départ complet ==========
@@ -166,8 +182,12 @@ const boss = mission({
   ticket: (v) => tk(v, CAT, `Départ de ${v.u2.full} : procédure complète`, `${v.u2.full} quitte l’entreprise ce soir. Son responsable est ${v.u.full}. À faire : 1) couper tous ses accès, 2) ses mails vont à ${v.u.first} (et on récupère la licence), 3) ses fichiers OneDrive aussi, 4) son PC portable (entreprise) sera redonné, son téléphone est personnel.`, 'Couper, boîte partagée + accès, OneDrive, appareils, licence.', `Le départ de ${v.u2.first} est terminé, proprement.`, v.u),
   intro: () => '👑 Toute la procédure de départ : COUPER (bloquer, mot de passe, sessions) → BOÎTE PARTAGÉE + Accès total au responsable → ONEDRIVE pour le responsable → APPAREILS (PC : réinitialiser ; téléphone perso : mettre hors service) → LICENCE retirée en dernier.',
   schema: (v, st) => flow([['✂️', 'Couper', st.cut ? '✓' : ''], ['📬', 'Boîte', st.box ? '✓' : ''], ['☁️', 'OneDrive', st.od ? '✓' : ''], ['📱', 'Appareils', st.dev ? '✓' : ''], ['🧾', 'Licence', st.lic ? '✓' : '']], [st.cut, st.box, st.od, st.dev, st.lic].filter(Boolean).length - 1),
-  kid: () => 'Le dernier jour d’un élève : on reprend le badge, son casier devient celui de la classe, la maîtresse récupère son classeur, on vide le casier de l’école mais pas son cartable, et on redonne son étiquette.',
-  compare: () => [['🎫', 'Couper', 'Reprendre le badge.'], ['🗄️', 'Boîte partagée', 'Le casier de la classe.'], ['🧹', 'Intune', 'Le casier vidé, pas le cartable.']],
+  kid: () => 'Un départ complet suit une liste : couper l’accès, convertir la boîte, récupérer les fichiers, traiter les appareils, libérer la licence. L’ordre compte. La licence vient après la conversion, et la suppression du compte en dernier.',
+  compare: () => [
+    ['🚫', 'Couper', 'Bloquer, mot de passe, sessions.'],
+    ['👥', 'Boîte partagée', 'Avant de retirer la licence.'],
+    ['🧹', 'Intune', 'PC effacé, téléphone personnel seulement nettoyé.'],
+  ],
   paths: (v) => [pathOf('admin', 'users', [v.u2.full]), pathOf('exo', 'mailboxes', [v.u2.full, 'Autres › Convertir', 'Délégation']), pathOf('intune', 'devices', ['Appareils'])],
   notes: () => ['La licence en DERNIER : après la conversion de la boîte.', 'Le compte sera supprimé dans un mois, quand le responsable aura tout récupéré.'],
   start: () => 'Aller au PC →',
@@ -188,7 +208,7 @@ const boss = mission({
     devObj('retire', (v) => `Intune : mets hors service son téléphone (personnel).`, (v) => devicesFor(v, v.u2)[1]),
     licObj((v) => v.u2)],
   lesson: () => ['Couper → boîte → OneDrive → appareils → licence.', 'Supprimer plus tard.'],
-  flemme: () => 'Badge, casier, classeur, cartable, étiquette.',
+  flemme: () => 'Accès, boîte, fichiers, appareils, licence.',
 });
 
 export const M365_Z8 = [jour, boite, onedrive, appareils, restaurer, boss];

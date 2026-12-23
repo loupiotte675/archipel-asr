@@ -133,7 +133,7 @@ export function vlanSchema(o) {
       <text x="${x}" y="363" text-anchor="middle" font-size="9.5" fill="${col}">${o.nets[d.net].name}</text>`;
   }).join('');
   const up = sw.pos[7];
-  const legend = o.nets.map((n, i) => `<rect x="20" y="${390 + i * 20}" width="18" height="5" rx="2" fill="${n.color}"/><text x="46" y="${396 + i * 20}" font-size="11" fill="${INK}">VLAN ${n.vlan} « ${n.name} » : ${n.subnet}</text>`).join('');
+  const legend = o.nets.map((n, i) => `<rect x="20" y="${390 + i * 20}" width="18" height="5" rx="2" fill="${n.color}"/><text x="46" y="${396 + i * 20}" font-size="11" fill="${INK}">${n.vlan ? `VLAN ${n.vlan} « ${n.name} » : ${n.subnet}` : n.name}</text>`).join('');
   return `<svg viewBox="0 0 360 440" role="img" aria-label="Schéma : passerelle, switch, PC et téléphones dans des réseaux séparés">
     <path d="M118 66 L118 104" stroke="#8a949c" stroke-width="3" stroke-dasharray="5 4"/>
     <path d="${cable(up[0], up[1] - 14, 118, 136)}" stroke="#6b7280" stroke-width="3.5" fill="none"/>

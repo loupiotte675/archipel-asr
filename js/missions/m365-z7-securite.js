@@ -29,8 +29,11 @@ const phish = mission({
   ticket: (v) => tk(v, CAT, 'Mail bizarre', `J’ai reçu un mail « ${v.ph} » avec un lien. Je n’ai pas cliqué, je l’ai signalé avec le bouton « Signaler ». Mes collègues l’ont reçu aussi !`, 'Retrouver le signalement, supprimer le mail de toutes les boîtes.', 'Le faux mail a disparu de toutes les boîtes.', v.u),
   intro: () => '🧭 L’HAMEÇONNAGE (phishing) : un faux mail qui imite un service connu pour voler un mot de passe. Quand un utilisateur le SIGNALE (bouton « Signaler » d’Outlook), il arrive dans Defender › Soumissions. Là, « Supprimer partout » l’efface de TOUTES les boîtes qui l’ont reçu, d’un coup.',
   schema: () => flow([['📣', 'Signalé', ''], ['🛡', 'Defender', ''], ['🗑', 'Supprimé partout', '']], -1),
-  kid: () => 'Un faux prospectus « Gagne une console » dans toutes les boîtes aux lettres de l’immeuble : un voisin prévient le gardien, et le gardien les ramasse toutes d’un coup.',
-  compare: () => [['📣', 'Signaler', 'Prévenir le gardien.'], ['🧹', 'Supprimer partout', 'Le gardien ramasse tous les prospectus.']],
+  kid: () => 'Le phishing est un faux mail qui cherche à voler un mot de passe. Quand une personne le signale, d’autres l’ont sûrement reçu. L’administrateur le retrouve dans toutes les boîtes et le supprime partout, puis cherche qui a cliqué.',
+  compare: () => [
+    ['📣', 'Signaler', 'Le bouton « Signaler » d’Outlook prévient l’équipe.'],
+    ['🧹', 'Supprimer partout', 'Portail Defender : une seule action pour toutes les boîtes.'],
+  ],
   paths: () => [pathOf('def', 'submissions', ['Soumissions'])],
   notes: () => ['Si quelqu’un a cliqué ET tapé son mot de passe : on le change tout de suite (et on coupe ses sessions).', 'On ne supprime que le vrai faux mail : un mail légitime signalé par erreur reste.'],
   start: () => 'Aller au PC →',
@@ -48,7 +51,7 @@ const phish = mission({
   objectives: [exObj('signs', 'Trie les signes d’hameçonnage.', 'Faux domaine, urgence, lien qui demande le mot de passe = hameçonnage.'), goObj('def', 'submissions', 'Soumissions'),
     { text: (v) => `Supprime partout le mail « ${v.ph} » (pas le mail légitime).`, solution: (v) => `Ligne « ${v.ph} » › Supprimer partout.`, hints: ['Regarde l’expéditeur : lequel est extérieur et suspect ?'], done: (e, v, st) => e.type === 'd-purge' && e.id === st.T.mails[0].id }],
   lesson: () => ['Signalé → Defender › Soumissions.', 'Supprimer partout = toutes les boîtes.'],
-  flemme: () => 'Le gardien ramasse tout.',
+  flemme: () => 'Retrouver, supprimer partout, vérifier qui a cliqué.',
 });
 
 const traceObj = (who) => ({ text: (v) => (v.route === 'clic' ? `Centre Exchange › Suivi des messages : cherche les envois de ${who(v).first}.` : `PowerShell : Connect-ExchangeOnline puis Get-MessageTraceV2 -SenderAddress ${who(v).upn}`), solution: (v) => (v.route === 'clic' ? `Edge › ★ Exchange › Suivi des messages › Expéditeur : ${who(v).upn} › Rechercher.` : `Connect-ExchangeOnline puis Get-MessageTraceV2 -SenderAddress ${who(v).upn}`), hints: [(v) => (v.route === 'clic' ? 'Le favori Exchange, menu Suivi des messages.' : 'Get-MessageTraceV2 -SenderAddress …')], done: (e, v) => e.type === 'x-trace' && (e.from || '').includes(who(v).upn) && (v.route === 'clic') === (e.via !== 'ps') });
@@ -61,8 +64,11 @@ const transfert = mission({
   ticket: (v) => tk(v, CAT, 'Les factures n’arrivent plus chez le comptable', `La direction a validé : les mails reçus par ${v.u.full} doivent être transférés automatiquement à notre cabinet comptable (cabinet@compta-plus.example). Le transfert est réglé sur la boîte, mais le cabinet ne reçoit rien et ${v.u.first} reçoit des messages d’erreur.`, 'Trouver le code d’erreur, autoriser le transfert pour CETTE boîte seulement.', 'Le cabinet reçoit les factures, et seulement pour cette boîte.', v.u2),
   intro: () => '🧭 Par défaut, Microsoft 365 BLOQUE le transfert automatique vers l’extérieur (code 5.7.520) : c’est le premier truc d’un pirate qui vole une boîte. Quand c’est voulu et validé, on crée une STRATÉGIE ANTI-SPAM SORTANTE pour CETTE boîte seulement, avec le transfert « Activé ». On ne touche jamais à la stratégie par défaut (elle protège tout le monde).',
   schema: (v, st) => flow([['🔎', 'Suivi', st.code ? '5.7.520' : ''], ['🚦', 'Stratégie pour 1 boîte', st.pol ? '✓' : '']], st.pol ? 1 : st.code ? 0 : -1),
-  kid: () => 'Le règlement de l’école interdit de sortir pendant la récré. Pour un élève qui a rendez-vous chez le dentiste, on fait un mot d’autorisation pour LUI, on ne supprime pas le règlement.',
-  compare: () => [['📜', 'Stratégie par défaut', 'Le règlement pour tous.'], ['✉️', 'Stratégie pour une boîte', 'Le mot d’autorisation pour un élève.']],
+  kid: () => 'Microsoft bloque par défaut le transfert automatique des mails vers l’extérieur. C’est une protection : un pirate s’en sert pour copier les messages. Si une seule boîte en a vraiment besoin, on crée une exception pour elle. On ne change pas la règle de tous.',
+  compare: () => [
+    ['📜', 'Stratégie par défaut', 'S’applique à tout le monde : on la laisse bloquée.'],
+    ['✉️', 'Stratégie pour une boîte', 'Autorise le transfert pour cette adresse seulement.'],
+  ],
   paths: (v) => [{ goal: 'Le suivi', clic: ['Edge', 'favori ★ Exchange', 'Suivi des messages'], raccourci: ['⊞ Windows + R', 'powershell', 'Connect-ExchangeOnline', `Get-MessageTraceV2 -SenderAddress ${v.u.upn}`] }, pathOf('def', 'outbound', ['Stratégies anti-spam', '＋ Créer une stratégie (sortant)'])],
   notes: () => ['Le transfert doit être validé par écrit : on envoie des mails de l’entreprise dehors.', 'Une boîte qui transfère vers l’extérieur sans raison = boîte peut-être piratée (voir la règle cachée).'],
   start: () => 'Aller au PC →',
@@ -74,7 +80,7 @@ const transfert = mission({
   objectives: [traceObj((v) => v.u), exObj('code', 'Note le code d’erreur.', '5.7.520.'), goObj('def', 'outbound', 'Stratégies anti-spam'),
     { text: (v) => `Crée une stratégie sortante pour la boîte de ${v.u.first} seulement, transfert « Activé ».`, solution: (v) => `＋ Créer une stratégie (sortant) › nom « Transfert ${v.u.last} » › Utilisateurs : ${v.u.full} › Activé › Créer.`, hints: ['Le bouton « ＋ Créer une stratégie (sortant) ».', 'Règles de transfert automatique : « Activé ».'], done: (e, v) => e.type === 'd-policy' && e.users === v.u.upn && e.fwd === 'on' }],
   lesson: () => ['5.7.520 = transfert externe bloqué.', 'Exception = une stratégie pour une boîte.', 'Ne jamais ouvrir la stratégie par défaut.'],
-  flemme: () => 'Le mot d’autorisation, pas la fin du règlement.',
+  flemme: () => 'Une stratégie pour cette boîte, pas pour tous.',
 });
 
 // ========== 3. La règle cachée ==========
@@ -86,8 +92,11 @@ const regle = mission({
   ticket: (v) => tk(v, CAT, 'Mails qui disparaissent', `Depuis lundi, certains mails que je devrais recevoir n’arrivent jamais dans ma boîte de réception, et ils ne sont pas non plus dans les éléments supprimés. La semaine dernière j’avais cliqué sur un lien « document partagé » un peu bizarre…`, 'Trouver et supprimer la règle qui détourne les mails.', 'Plus aucun mail ne part en douce.', v.u2),
   intro: () => '🧭 Un pirate qui a volé un mot de passe crée souvent une RÈGLE DE BOÎTE DE RÉCEPTION discrète : « tous les messages → transférer vers mon adresse, puis supprimer ». Son nom est souvent vide ou « . » pour passer inaperçu. On la voit dans Outlook (Fichier › Gérer les règles et alertes) ou en PowerShell : Get-InboxRule, puis Remove-InboxRule.',
   schema: (v, st) => flow([['🔎', 'Lister les règles', st.seen ? '✓' : ''], ['🗑', 'Supprimer la règle', st.del ? '✓' : ''], ['🔑', 'Changer le mot de passe', '']], st.del ? 1 : st.seen ? 0 : -1),
-  kid: () => 'Quelqu’un a mis un faux panneau « courrier → déposez-le chez moi » devant ta boîte aux lettres : le facteur obéit. On enlève le panneau.',
-  compare: () => [['🪧', 'La règle cachée', 'Le faux panneau devant la boîte.'], ['🧹', 'Supprimer la règle', 'Enlever le panneau.']],
+  kid: () => 'Après avoir volé un compte, un pirate crée souvent une règle de messagerie. Elle transfère les mails vers lui ou cache les réponses dans un dossier peu visible. Changer le mot de passe ne supprime pas cette règle : il faut la chercher.',
+  compare: () => [
+    ['🕵️', 'La règle cachée', 'Nom vide ou bizarre, transfert vers une adresse inconnue.'],
+    ['🧹', 'Supprimer la règle', 'Puis changer le mot de passe et révoquer les sessions.'],
+  ],
   paths: (v) => [{ goal: 'Dans Outlook (au PC de l’utilisateur)', clic: ['⊞ Démarrer', 'Outlook', 'Fichier', 'Gérer les règles et alertes', '🗑 Supprimer la règle'], raccourci: ['(PowerShell sur ton PC)'] }, { goal: 'En PowerShell (ton PC)', clic: ['(Outlook)'], raccourci: ['⊞ Windows + R', 'powershell', 'Connect-ExchangeOnline', `Get-InboxRule -Mailbox ${v.u2.upn}`, 'Remove-InboxRule -Mailbox … -Identity "…"'] }],
   notes: () => ['Après : changer le mot de passe et couper les sessions (le pirate a peut-être encore l’accès).', 'Une règle qui transfère vers l’extérieur, c’est presque toujours un piratage.'],
   start: () => 'Aller au PC →',
@@ -110,7 +119,7 @@ const regle = mission({
     exObj('after', 'Réponds : et ensuite ?', 'Changer le mot de passe et couper les sessions.'),
   ],
   lesson: () => ['Règle qui transfère dehors = piratage.', 'Outlook › Règles, ou Get-InboxRule.', 'Puis mot de passe + sessions.'],
-  flemme: () => 'Le faux panneau.',
+  flemme: () => 'Chercher et supprimer la règle.',
 });
 
 // ========== 4. L'accès conditionnel ==========
@@ -123,10 +132,14 @@ const ca = mission({
   ticket: (v) => tk(v, CAT, 'Activer la MFA obligatoire', `La stratégie « ${CA_MFA} » tourne en « Rapport seul » depuis 2 semaines sans problème. Avant de l’activer, vérifie quel compte en est exclu (on ne doit jamais s’enfermer dehors), puis active-la.`, 'Vérifier l’exclusion, activer la stratégie.', 'La MFA est obligatoire pour tout le monde.', v.u),
   intro: () => '🧭 L’ACCÈS CONDITIONNEL (Entra) : des règles « SI … ALORS … ». SI quelqu’un se connecte ALORS exiger la MFA ; SI ça vient d’un pays à risque ALORS bloquer. « RAPPORT SEUL » : la règle observe sans bloquer (pour tester). On EXCLUT toujours le compte de secours (urgence), pour ne jamais s’enfermer dehors si la MFA tombe en panne.',
   schema: () => flow([['❓', 'SI qui / d’où', ''], ['➡️', 'ALORS', 'MFA ou blocage'], ['🆘', 'Sauf', 'compte de secours']], -1),
-  kid: () => 'La règle du collège : « pour entrer, montre ta carte ». Mais le directeur garde un double des clés dans un coffre, au cas où la machine à cartes tombe en panne.',
-  compare: () => [['🪪', 'La règle MFA', 'Montrer sa carte pour entrer.'], ['🆘', 'Le compte de secours exclu', 'Le double des clés dans le coffre.'], ['👀', 'Rapport seul', 'Une semaine d’essai sans punir.']],
+  kid: () => 'L’accès conditionnel pose des conditions à la connexion, comme « MFA obligatoire pour tous ». Une erreur peut bloquer tout le monde, administrateurs compris. On garde donc un compte de secours exclu de la règle, et on la teste d’abord en mode « Rapport seul ».',
+  compare: () => [
+    ['🔐', 'La règle MFA', 'Entra › Accès conditionnel. MFA = deux preuves pour se connecter.'],
+    ['🆘', 'Le compte de secours exclu', 'Il permet d’entrer si la règle bloque tout le monde.'],
+    ['👀', 'Rapport seul', 'La règle est évaluée sans être appliquée : on voit qui serait bloqué.'],
+  ],
   paths: () => [pathOf('entra', 'ca', ['Accès conditionnel'])],
-  notes: () => ['Le compte de secours a un mot de passe très long, rangé dans un coffre, et on surveille ses connexions.', 'Toujours tester en « Rapport seul » avant d’activer.'],
+  notes: () => ['Le compte de secours a un mot de passe très long, gardé hors ligne en lieu sûr, et on surveille ses connexions.', 'Toujours tester en « Rapport seul » avant d’activer.'],
   start: () => 'Aller au PC →',
   where: () => W_TECH,
   state: () => ({}),
@@ -138,7 +151,7 @@ const ca = mission({
   objectives: [goObj('entra', 'ca', 'Accès conditionnel'), exObj('excl', 'Trouve le compte exclu.', 'urgence@entreprise.onmicrosoft.com.'),
     { text: `Active la stratégie « ${CA_MFA} ».`, solution: `${CA_MFA} › Activer la stratégie : Activé › Enregistrer.`, hints: ['Ouvre la stratégie, puis le menu « Activer la stratégie ».'], done: (e) => e.type === 'm3-ca' && e.name === CA_MFA && e.state === 'on' }],
   lesson: () => ['SI … ALORS …', 'Rapport seul avant d’activer.', 'Toujours exclure le compte de secours.'],
-  flemme: () => 'La carte, et le double des clés.',
+  flemme: () => 'Exclure le compte de secours, rapport seul, puis activer.',
 });
 
 // ========== 5. Le score de sécurité ==========
@@ -150,22 +163,25 @@ const score = mission({
   ticket: (v) => tk(v, CAT, 'Améliorer le score de sécurité', 'Le score de sécurité est bas. Planifie les 2 actions recommandées qui rapportent le PLUS de points. Les autres, on en parlera en réunion.', 'Trouver les 2 actions qui rapportent le plus, les planifier.', 'Les 2 actions les plus utiles sont prévues.', v.u),
   intro: () => '🧭 Le SCORE DE SÉCURITÉ (Defender) : une note en % et une liste d’actions recommandées, chacune avec des points. On commence par celles qui rapportent le plus (souvent : MFA pour les admins, bloquer les vieux protocoles). Toutes les actions ne sont pas bonnes pour l’entreprise : on réfléchit avant.',
   schema: () => flow([['📊', 'Le score', '%'], ['📝', 'Les actions', '+ points'], ['📅', 'Planifier', '']], -1),
-  kid: () => 'Le bulletin de notes avec les conseils du prof : « révise les tables de multiplication : +4 points ». Tu commences par ce qui rapporte le plus.',
-  compare: () => [['📊', 'Le score', 'La note du bulletin.'], ['📝', 'Les actions', 'Les conseils du prof.']],
+  kid: () => 'Le degré de sécurisation (Secure Score) note la configuration du tenant. Il propose une liste d’actions avec les points gagnés. On commence par celles qui rapportent beaucoup et gênent peu les utilisateurs. Un bon score réduit le risque, il ne le supprime pas.',
+  compare: () => [
+    ['📊', 'Le score', 'Portail Defender › Degré de sécurisation.'],
+    ['📝', 'Les actions', 'Chaque action explique comment faire et ce que ça change pour les utilisateurs.'],
+  ],
   paths: () => [pathOf('def', 'score', ['Score de sécurité'])],
-  notes: () => ['Forcer le changement de mot de passe tous les mois est déconseillé aujourd’hui : les gens écrivent leur mot de passe sur un post-it.'],
+  notes: () => ['Forcer le changement de mot de passe tous les mois est déconseillé aujourd’hui : les gens choisissent alors des mots de passe faibles ou les écrivent sur un papier.'],
   start: () => 'Aller au PC →',
   where: () => W_TECH,
   state: () => ({}),
   sim(v, S) {
-    return wrap(ex(S, [{ id: 'pw', kind: 'choose', title: '🔑 Bonne idée ?', questions: [{ q: 'Forcer tout le monde à changer de mot de passe tous les 30 jours :', options: [{ t: 'Mauvaise idée : les gens choisissent des mots de passe faibles ou les notent', ok: true, f: 'Oui : mieux vaut un mot de passe long + la MFA.' }, { t: 'Très bonne idée', f: 'Non : c’est déconseillé aujourd’hui (mots de passe faibles, post-it).' }] }] }]),
+    return wrap(ex(S, [{ id: 'pw', kind: 'choose', title: '🔑 Bonne idée ?', questions: [{ q: 'Forcer tout le monde à changer de mot de passe tous les 30 jours :', options: [{ t: 'Mauvaise idée : les gens choisissent des mots de passe faibles ou les notent', ok: true, f: 'Oui : mieux vaut un mot de passe long + la MFA.' }, { t: 'Très bonne idée', f: 'Non : c’est déconseillé aujourd’hui (mots de passe faibles ou notés sur papier).' }] }] }]),
       m3Desk({ S, v, T: m3Tenant(v, (t) => { t.score = [{ id: 'pwexp', name: 'Faire expirer les mots de passe tous les 30 jours', pts: 1 }, { id: 'legacy', name: 'Bloquer l’authentification héritée (anciens protocoles)', pts: 8 }, { id: 'share', name: 'Désactiver le partage avec les invités', pts: 3 }, { id: 'mfaadm', name: 'Exiger la MFA pour les rôles d’administration', pts: 10 }, { id: 'audit', name: 'Activer la stratégie de rétention des journaux', pts: 2 }]; }), sites: ['def'], def: { pages: ['score', 'quarantine'] } }).el);
   },
   react(e, v, st, S) { if (m3Coach(e, v, st, S, 'def', 'Menu de gauche : Score de sécurité.')) return; if (e.type === 'd-score' && !['legacy', 'mfaadm'].includes(e.id)) S.coach('Celle-là rapporte peu : compare la colonne Points.'); },
   objectives: [exObj('pw', 'Réponds à la question sur les mots de passe.', 'Mauvaise idée.'), goObj('def', 'score', 'Score de sécurité'),
     { text: 'Planifie les 2 actions qui rapportent le plus de points.', solution: '« Exiger la MFA pour les rôles d’administration » (+10) et « Bloquer l’authentification héritée » (+8) › Planifier.', hints: ['Compare la colonne Points.'], done: (e, v, st) => e.type === 'd-score' && ['legacy', 'mfaadm'].every((id) => st.T.score.find((a) => a.id === id).done) }],
   lesson: () => ['Score = note + actions.', 'Commencer par ce qui rapporte le plus.', 'Réfléchir avant d’appliquer.'],
-  flemme: () => 'Les conseils du bulletin.',
+  flemme: () => 'Degré de sécurisation › actions recommandées.',
 });
 
 // ========== 6. Boss : le compte piraté ==========
@@ -178,8 +194,12 @@ const boss = mission({
   ticket: (v) => tk(v, CAT, 'URGENT : des clients reçoivent des mails bizarres de ma part', `Plusieurs clients et collègues m’appellent : ils ont reçu de ma part un mail « ${v.ph} » que je n’ai jamais envoyé ! Je ne comprends pas.`, 'Confirmer le piratage, couper l’accès, nettoyer la boîte, effacer le faux mail.', `Le compte de ${v.u2.first} est sécurisé et nettoyé.`, v.u2),
   intro: () => '👑 Un compte piraté, dans l’ordre : 1) CONFIRMER (Entra › journaux de connexion : une connexion réussie depuis un pays étrange). 2) COUPER : bloquer la connexion, changer le mot de passe, révoquer les sessions. 3) NETTOYER : la règle cachée (PowerShell Exchange). 4) EFFACER le faux mail envoyé (Defender › Soumissions). Puis on débloque l’utilisateur avec son nouveau mot de passe.',
   schema: (v, st) => flow([['🔎', 'Confirmer', st.c ? '✓' : ''], ['✂️', 'Couper', st.cut ? '✓' : ''], ['🧹', 'Nettoyer', st.r ? '✓' : ''], ['🗑', 'Effacer', st.p ? '✓' : '']], [st.c, st.cut, st.r, st.p].filter(Boolean).length - 1),
-  kid: () => 'Quelqu’un a volé la clé de ta maison : on vérifie qu’il est entré (la caméra), on change la serrure, on le fait sortir, on enlève ce qu’il a caché, et on prévient les voisins.',
-  compare: () => [['📹', 'Journaux de connexion', 'La caméra.'], ['🔐', 'Mot de passe + sessions', 'Changer la serrure et faire sortir le voleur.'], ['🪧', 'La règle cachée', 'Ce qu’il a caché dans la maison.']],
+  kid: () => 'Un compte piraté se traite dans un ordre précis. On confirme avec les journaux, on coupe l’accès, on nettoie ce que le pirate a laissé, puis on prévient. Si on change seulement le mot de passe, ses sessions et ses règles restent actives.',
+  compare: () => [
+    ['📒', 'Journaux de connexion', 'Une connexion depuis un pays inhabituel.'],
+    ['🔐', 'Mot de passe + sessions', 'Les deux : sinon il reste connecté.'],
+    ['🕵️', 'La règle cachée', 'Transfert ou suppression de mails créés par le pirate.'],
+  ],
   paths: (v) => [pathOf('entra', 'signins', ['Journaux de connexion']), { goal: 'Couper', clic: ['Admin Microsoft 365', 'l’utilisateur', '🚫 Bloquer', '🔑 Réinitialiser', 'Se déconnecter de toutes les sessions'], raccourci: ['powershell', 'Connect-MgGraph', 'Update-MgUser -AccountEnabled:$false', 'Update-MgUser -PasswordProfile …', 'Revoke-MgUserSignInSession'] }, { goal: 'Nettoyer', clic: ['powershell', 'Connect-ExchangeOnline', `Get-InboxRule -Mailbox ${v.u2.upn}`, 'Remove-InboxRule'], raccourci: ['(pareil)'] }, pathOf('def', 'submissions', ['Soumissions', 'Supprimer partout'])],
   notes: () => ['Ne débloque qu’après avoir tout nettoyé, et donne le nouveau mot de passe de vive voix.', 'Prévenir les clients qui ont reçu le faux mail.'],
   start: () => 'Aller au PC →',
@@ -206,7 +226,7 @@ const boss = mission({
     { text: (v) => `Supprime partout le faux mail « ${v.ph} ».`, solution: 'Defender › Soumissions › Supprimer partout.', hints: ['Il a été signalé par des collègues.'], done: (e) => e.type === 'd-purge' },
   ],
   lesson: () => ['Confirmer, couper, nettoyer, effacer.', 'Règle cachée : Get-InboxRule.', 'Débloquer seulement à la fin.'],
-  flemme: () => 'Caméra, serrure, ménage, voisins.',
+  flemme: () => 'Journaux, couper, nettoyer, prévenir.',
 });
 
 export const M365_Z7 = [phish, transfert, regle, ca, score, boss];
