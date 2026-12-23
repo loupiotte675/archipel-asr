@@ -55,7 +55,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - [x] PowerShell
 - [x] Sécurité
 - [x] Supervision
-- [ ] Linux
+- [x] Linux
 - [ ] Sauvegarde
 - [ ] Virtualisation
 - [ ] Windows Server
