@@ -736,6 +736,90 @@ Les deux chemins : **clic** = Edge › favori ★ · **raccourci** = ⊞ + R ›
 - **Zone 7 — Tableau de bord et rapports** : le tour du matin · la tendance · le contrat · programmer un rapport · expliquer sans jargon · 👑 la réunion de fin d'année.
 - **Zone 8 — L'astreinte** : le planning · les canaux de nuit · l'escalade · 3 h 12 · le compte rendu · 👑 la nuit du réveillon.
 
+## 15. Intelligence artificielle — l'île des assistants (plan détaillé, à valider)
+*Demandée par l'utilisateur le 2026-12-23 : savoir gérer les IA, surtout quand elles sont raccordées aux outils (MCP), dans une boîte qui gère le parc de plusieurs clients (un MSP, « infogérant »).*
+9 zones · 54 missions (dont 9 boss) · environ 10 à 12 heures. 👑 = boss de la zone. `order: 15`.
+Une IA raccordée, c'est un nouveau collègue très rapide : on lui explique le travail, on lui donne un badge limité, et on relit ce qu'il fait.
+Les deux chemins : **clic** = Démarrer › Edge › favori ★ (assistant IA inventé, NinjaOne, console de l'IA locale) · **raccourci** = ⊞ + R puis l'adresse, et PowerShell pour les tests.
+Assistant et serveurs MCP **inventés**, sans vrai logo. NinjaOne propose une connexion MCP en « accès anticipé » (Administration › Apps, vérifié en décembre 2026) : revérifier les écrans avant de construire la zone 4.
+
+### Zone 0 — Les bases
+1. **C'est quoi, une IA qui parle ?** — *Comparaison : le clavier du téléphone qui devine le mot suivant, en mille fois plus fort.*
+2. **Sa mémoire de travail** — le contexte et les jetons. *Comparaison : un bureau où tiennent seulement quelques feuilles.*
+3. **Elle peut se tromper avec assurance** — l'hallucination : repérer une commande inventée parmi 6 réponses.
+4. **Discuter ou agir ?** — assistant, agent, script : trier 8 situations.
+5. **Où tourne-t-elle ?** — en ligne ou en local. *Comparaison : le restaurant contre ta cuisine.*
+6. 👑 **Le nouveau collègue** — 6 demandes : IA, script ou humain ?
+
+### Zone 1 — Bien demander
+1. **Contexte, but, format** — transformer « ça marche pas » en bonne demande.
+2. **Donner la bonne matière** — le message d'erreur exact, le journal utile, pas les 3 000 lignes.
+3. **Demander les étapes et les risques** — avant de lancer quoi que ce soit.
+4. **Vérifier une réponse** — la documentation, `Get-Help`, `-WhatIf`, une machine de test.
+5. **Des consignes qui restent** — écrire la fiche de poste de l'assistant de l'équipe.
+6. 👑 **Le script presque bon** — trouver ce qui cloche dans un script proposé par l'IA, avant qu'il parte sur 40 PC.
+
+### Zone 2 — Ce qu'on a le droit de lui donner
+1. **Le feu tricolore des données** — vert, orange, rouge : trier 10 extraits.
+2. **Jamais de secret** — mots de passe, clés, codes MFA : que faire si c'est déjà parti (changer, prévenir).
+3. **Anonymiser un ticket** — remplacer noms, IP et client, puis remettre les vrais à la fin.
+4. **Compte perso ou compte d'entreprise ?** — où vont les données, qui les garde.
+5. **La règle de l'entreprise** — lire une charte IA et répondre à 5 collègues.
+6. 👑 **Le journal du serveur** — le préparer pour l'IA sans rien laisser fuiter.
+
+### Zone 3 — MCP : la prise universelle
+1. **Pourquoi une prise standard ?** — *Comparaison : l'USB-C, un seul câble pour tout.*
+2. **L'hôte, le client, le serveur MCP** — *Comparaison : le chef, le serveur en salle, la cuisine.* Relier chaque pièce à son rôle.
+3. **Outils, ressources, modèles de demande** — ce qu'un serveur MCP propose à l'IA.
+4. **Local ou à distance** — sur le PC ou par HTTPS : ports, pare-feu, qui y accède.
+5. **Suivre un appel** — de « quels PC sont hors ligne ? » à la réponse, étape par étape.
+6. 👑 **Le schéma en morceaux** — remonter toute la chaîne et trouver le maillon cassé.
+
+### Zone 4 — Raccorder l'IA à NinjaOne
+1. **Activer la connexion** — dans l'administration de la console.
+2. **Lui créer son badge** — une application API à elle, jamais le compte d'un technicien.
+3. **Choisir ce qu'elle voit** — appareils et alertes oui, le reste non.
+4. **Brancher l'assistant** — l'adresse du serveur, l'authentification, le premier essai.
+5. **401, 403, pas de réponse** — badge refusé, droit manquant ou réseau : `Test-NetConnection`, puis les droits.
+6. 👑 **La première question** — « quels PC n'ont pas sauvegardé cette nuit ? » : tout raccorder et vérifier la réponse dans la console.
+
+### Zone 5 — Les droits et le bouton « oui »
+1. **Lecture seule d'abord** — *Comparaison : le stagiaire regarde avant de toucher.*
+2. **Lire, écrire, casser** — classer 12 outils par danger.
+3. **La validation humaine** — lire vraiment ce que l'IA veut faire avant d'accepter.
+4. **Le moindre privilège** — retirer les droits de trop d'une connexion existante.
+5. **La clé a une date de fin** — la ranger au coffre, la renouveler.
+6. 👑 **« Redémarre les serveurs »** — une demande floue : limiter, valider, prouver.
+
+### Zone 6 — La sécurité
+1. **L'ordre caché** — un mail ou un ticket qui donne des ordres à l'IA (injection). *Comparaison : le faux mot du directeur.*
+2. **Le faux serveur MCP** — éditeur, source, droits demandés : installer ou refuser.
+3. **La fuite discrète** — repérer des données qui sortent par un outil normal.
+4. **L'IA cachée** — trouver les outils IA branchés sans prévenir.
+5. **Qui a fait quoi ?** — lire le journal des appels.
+6. 👑 **Couper le courant** — une IA fait n'importe quoi : révoquer la clé, constater, réparer, raconter.
+
+### Zone 7 — L'IA chez un infogérant (MSP)
+1. **Un client n'est pas l'autre** — séparer les accès et les données.
+2. **Trier les tickets** — l'IA propose la priorité, le technicien décide.
+3. **Résumer un incident** — note privée et message au client, relus.
+4. **Chercher dans la documentation** — réponse avec sa source, sinon poubelle.
+5. **Ce que ça coûte** — jetons, abonnements, plafonds : lire la facture.
+6. 👑 **Le client demande** — « votre IA voit-elle mes données ? » : répondre juste, preuves à l'appui.
+
+### Zone 8 — L'IA locale et hybride
+1. **Le matériel** — mémoire de la carte graphique et taille du modèle : lequel tient ?
+2. **Installer un modèle sur un serveur** — service, port, test.
+3. **Qui a le droit de lui parler** — pare-feu, VLAN, compte.
+4. **L'hybride** — l'IA locale garde le sensible, anonymise, et envoie seulement le difficile en ligne.
+5. **La surveiller** — charge, mémoire, réponses lentes, mises à jour, retour arrière.
+6. 👑 **Le projet du patron** — monter l'hybride de A à Z : données, droits, badge, journal, coût.
+
+### Ce qu'il faut ajouter aux simulateurs
+- Nouveau : **l'assistant IA** (discussion, liste des outils raccordés, demande d'autorisation avant chaque action, journal des appels).
+- NinjaOne : la page de la connexion MCP et les applications API (droits, date de fin, révoquer).
+- Nouveau : **la console de l'IA locale** (modèles, mémoire utilisée, règles d'anonymisation et d'envoi en ligne).
+
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
 6. ✅ **Windows Server** (construite v24) — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
