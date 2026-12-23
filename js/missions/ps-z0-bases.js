@@ -84,7 +84,7 @@ const alias = pmission({
   variant: () => ({ n: rint(2, 4) }),
   ticket: (v) => tk(v, CAT, 'Qu’y a-t-il dans C:\\Scripts ?', 'Va dans le dossier C:\\Scripts et liste ce qu’il contient. Tu peux utiliser les vieilles commandes cd et dir : elles marchent dans PowerShell. Combien de fichiers ?', 'Utiliser cd et dir, découvrir les alias.', 'Tu connais les alias.'),
   intro: () => '🧭 Les vieilles commandes (cd, dir, cls, copy…) marchent dans PowerShell, car ce sont des ALIAS : des surnoms des vraies cmdlets. dir = Get-ChildItem (lister), cd = Set-Location (aller dans un dossier), cls = Clear-Host. Get-Alias dir dit qui se cache derrière. Dans un script, on écrit plutôt le vrai nom : c’est plus clair.',
-  schema: () => flow([['🏷️', 'dir', 'le surnom'], ['➡️', '', ''], ['📛', 'Get-ChildItem', 'le vrai nom']], -1),
+  schema: () => flow([['🏷️', 'dir', 'l’alias'], ['➡️', '', ''], ['📛', 'Get-ChildItem', 'le vrai nom']], -1),
   kid: () => 'Un alias est un nom court pour une commande. dir et ls lancent tous les deux Get-ChildItem. C’est pratique au clavier. Dans un script, on écrit la commande complète, pour que les collègues la comprennent.',
   compare: () => [
     ['🏷️', 'L’alias', 'Nom court : dir, ls, cd.'],
@@ -95,7 +95,7 @@ const alias = pmission({
   sim(v, S) { const E = psWorld(v); const names = ['inventaire.ps1', 'sauvegarde.ps1', 'liste-postes.csv', 'notes.txt'].slice(0, v.n); names.forEach((n, i) => addFile(E, `C:\\Scripts\\${n}`, 'x'.repeat(200 + i * 50), NOW - (i + 2) * DAY)); return psSim(S, E, [{ id: 'q', kind: 'ask', title: '🏷️ Les surnoms', questions: [{ q: 'Combien de fichiers dans C:\\Scripts ?', a: [String(v.n + 1)], ph: 'nombre', why: `${v.n + 1} fichiers.` }, { q: 'dir est l’alias de quelle cmdlet ?', a: ['Get-ChildItem'], ph: 'Verbe-Nom', why: 'Get-ChildItem.' }] }]); },
   react(e, v, st, S) { psCoach(e, v, st, S); },
   objectives: [openPs, run('Va dans C:\\Scripts (cd).', 'cd C:\\Scripts', (e, v, st) => cmdIs(e, 'set-location') && /^c:\\scripts$/i.test(st.E.cwd)), run('Liste le dossier (dir).', 'dir', (e, v, st) => cmdIs(e, 'get-childitem') && e.out.some((x) => /serveurs\.txt/i.test(x.Name || ''))), run('Demande qui se cache derrière dir : Get-Alias dir.', 'Get-Alias dir', (e) => cmdIs(e, 'get-alias')), exObj('q', 'Réponds.', (v) => `${v.n + 1} ; Get-ChildItem.`)],
-  lesson: () => ['Alias = surnom.', 'dir = Get-ChildItem, cd = Set-Location.', 'Get-Alias.'],
+  lesson: () => ['Alias = nom court d’une commande.', 'dir = Get-ChildItem, cd = Set-Location.', 'Get-Alias.'],
   flemme: () => 'dir = ls = Get-ChildItem. Get-Alias donne le vrai nom.',
 });
 

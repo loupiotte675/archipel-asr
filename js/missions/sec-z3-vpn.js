@@ -27,7 +27,7 @@ const tunnel = smission({
   title: 'Le passage secret',
   words: ['vpn', 'wireguard'],
   ticket: (v) => tk(v, CAT, 'Comment travailler de chez soi ?', 'La direction veut que les salariés puissent travailler de chez eux, en sécurité. Avant de le monter, explique le principe, puis va voir la page VPN de la passerelle UniFi.', 'Comprendre le VPN, trouver la page.', 'Tu sais à quoi sert un VPN.'),
-  intro: () => '🧭 Un VPN crée un tunnel chiffré entre un PC (à la maison, à l’hôtel) et le réseau du bureau. Dans le tunnel, tout est illisible pour les autres. Le PC se comporte comme s’il était branché au bureau : il voit le serveur de fichiers, l’imprimante… sans qu’on ouvre de porte dangereuse (comme une redirection RDP). Chez UniFi : Settings › VPN › VPN Server, avec WireGuard (moderne, rapide, une appli gratuite sur chaque PC).',
+  intro: () => '🧭 Un VPN crée un tunnel chiffré entre un PC (à la maison, à l’hôtel) et le réseau du bureau. Dans le tunnel, tout est illisible pour les autres. Le PC se comporte comme s’il était branché au bureau : il voit le serveur de fichiers, l’imprimante… sans qu’on ouvre de port dangereux (comme une redirection RDP). Chez UniFi : Settings › VPN › VPN Server, avec WireGuard (moderne, rapide, une appli gratuite sur chaque PC).',
   schema: () => flow([['🏠', 'PC maison', 'WireGuard'], ['🔐', 'Tunnel chiffré', 'par Internet'], ['🏢', 'Passerelle', 'serveur VPN'], ['🗄️', 'Serveur', 'fichiers']], -1),
   kid: () => 'Un VPN (réseau privé virtuel) crée une connexion chiffrée entre un PC et le réseau du bureau. Même sur le Wi-Fi d’un hôtel, personne ne peut lire ce qui passe dedans. Le PC accède alors au serveur de fichiers comme au bureau. Sans VPN, ces services ne doivent pas être accessibles de l’extérieur.',
   compare: () => [
@@ -38,9 +38,9 @@ const tunnel = smission({
   paths: () => paths('uf', ['⚙ Settings', 'VPN']),
   sim(v, S) { return secSim(S, { uf: ufModel(), exs: [{ id: 'q', kind: 'choose', title: '🔐 Le VPN', questions: [
     { q: 'Sur le Wi-Fi de l’hôtel, que voit un pirate du trafic qui passe dans le VPN ?', options: [{ t: 'Rien de lisible : c’est chiffré.', ok: true }, { t: 'Tout, comme sans VPN.', f: 'Le tunnel chiffre tout ce qui passe dedans.' }, { t: 'Seulement les mots de passe.', f: 'Justement non : tout est chiffré.' }] },
-    { q: 'Pourquoi un VPN plutôt qu’une redirection de port RDP ?', options: [{ t: 'Il faut une clé pour entrer, et aucune porte n’est ouverte au tout-venant.', ok: true }, { t: 'C’est plus joli.', f: 'C’est surtout beaucoup plus sûr.' }, { t: 'Le RDP ne marche pas depuis la maison.', f: 'Il marche… et les pirates aussi peuvent l’utiliser.' }] }] }] }); },
-  objectives: [exObj('q', 'Réponds aux questions sur le VPN.', 'Rien de lisible · Une clé, aucune porte ouverte'), openSite('uf'), ufPage('vpn', 'VPN')],
-  lesson: () => ['VPN = tunnel chiffré.', 'Le PC est « au bureau ».', 'Mieux qu’une porte ouverte.'],
+    { q: 'Pourquoi un VPN plutôt qu’une redirection de port RDP ?', options: [{ t: 'Il faut une clé pour entrer, et aucun port n’est ouvert au tout-venant.', ok: true }, { t: 'C’est plus joli.', f: 'C’est surtout beaucoup plus sûr.' }, { t: 'Le RDP ne marche pas depuis la maison.', f: 'Il marche… et les pirates aussi peuvent l’utiliser.' }] }] }] }); },
+  objectives: [exObj('q', 'Réponds aux questions sur le VPN.', 'Rien de lisible · Une clé, aucun port ouvert'), openSite('uf'), ufPage('vpn', 'VPN')],
+  lesson: () => ['VPN = tunnel chiffré.', 'Le PC est « au bureau ».', 'Mieux qu’un port ouvert.'],
   flemme: () => 'Connexion chiffrée + une clé par PC.',
 });
 

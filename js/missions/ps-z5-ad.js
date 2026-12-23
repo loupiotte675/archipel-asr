@@ -102,7 +102,7 @@ const inactifs = pmission({
   title: 'Les fantômes',
   words: ['ad'],
   ticket: (v) => tk(v, CAT, 'Audit de sécurité : comptes fantômes', 'L’audit demande : aucun compte ACTIF ne doit rester sans connexion depuis plus de 90 jours. Trouve-les et DÉSACTIVE-les (on ne supprime pas : on désactive).', 'Trouver les inactifs et les désactiver.', 'Plus de fantôme actif.'),
-  intro: () => '🧭 Un compte qui ne sert plus mais reste ACTIF est une porte ouverte pour un pirate. Search-ADAccount -AccountInactive -TimeSpan 90 -UsersOnly liste ceux sans connexion depuis 90 jours. Disable-ADAccount les désactive (sans rien effacer). On peut enchaîner : … | Disable-ADAccount.',
+  intro: () => '🧭 Un compte qui ne sert plus mais reste ACTIF peut servir à un pirate. Search-ADAccount -AccountInactive -TimeSpan 90 -UsersOnly liste ceux sans connexion depuis 90 jours. Disable-ADAccount les désactive (sans rien effacer). On peut enchaîner : … | Disable-ADAccount.',
   schema: () => flow([['👻', 'Search-ADAccount', '-AccountInactive -TimeSpan 90'], ['👀', 'Vérifier', ''], ['⛔', 'Disable-ADAccount', '']], -1),
   kid: () => 'Un compte que personne n’utilise depuis des mois est un risque : si un pirate s’en sert, personne ne le remarque. On cherche ces comptes et on les désactive, sans les supprimer. Un compte de service peut paraître inactif : on vérifie la liste avant.',
   compare: () => [

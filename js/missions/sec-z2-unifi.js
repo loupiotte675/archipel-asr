@@ -89,7 +89,7 @@ const rdp = smission({
   words: ['redirection'],
   variant: () => ({ ip: `192.168.10.${rint(10, 19)}` }),
   ticket: (v) => tk(v, CAT, 'Alerte : bureau à distance exposé', `Un scan externe montre que le port 3389 (bureau à distance) de notre adresse publique mène au serveur ${v.ip}. C’est une ancienne bidouille pour le télétravail. Supprime cette redirection : le télétravail passera par le VPN.`, 'Supprimer la redirection de port 3389.', 'Plus rien n’est exposé sur 3389.'),
-  intro: () => '🧭 Une redirection de port (Port Forwarding) ouvre une porte depuis TOUT Internet vers un appareil du bureau. Le bureau à distance (RDP, port 3389) exposé ainsi est attaqué en permanence par des robots qui essaient des mots de passe : c’est une des premières portes d’entrée des rançongiciels. On supprime la redirection ; pour travailler de chez soi, on utilise un VPN.',
+  intro: () => '🧭 Une redirection de port (Port Forwarding) ouvre un accès depuis TOUT Internet vers un appareil du bureau. Le bureau à distance (RDP, port 3389) exposé ainsi est attaqué en permanence par des robots qui essaient des mots de passe : c’est une des premières portes d’entrée des rançongiciels. On supprime la redirection ; pour travailler de chez soi, on utilise un VPN.',
   schema: () => flow([['🌍', 'Internet', 'robots'], ['🚪', ':3389', 'redirection'], ['🖥️', 'Serveur', 'attaqué']], -1),
   kid: () => 'Une redirection de port rend un appareil du bureau accessible depuis tout Internet. Le bureau à distance (RDP, port 3389) ainsi exposé est attaqué en continu par des programmes qui essaient des mots de passe. On supprime la redirection. Le télétravail passe par un VPN, une connexion chiffrée vers le bureau.',
   compare: () => [
@@ -98,7 +98,7 @@ const rdp = smission({
     ['🔐', 'VPN', 'Il faut d’abord s’identifier pour atteindre le réseau.'],
   ],
   paths: () => paths('uf', ['⚙ Settings', 'Policy Table', 'RDP serveur (Port Forwarding)', 'Delete']),
-  sim(v, S) { return secSim(S, { uf: ufModel({ forwards: [rdpFwd(v.ip), { name: 'Caméras (enregistreur)', wanPort: 8443, ip: '192.168.10.80', port: 443, proto: 'TCP', from: 'limited', src: '203.0.113.200', syslog: true }], fw: [] }), exs: [{ id: 'q', kind: 'choose', title: '🔐 Et pour le télétravail ?', questions: [{ q: 'Sans cette redirection, comment les salariés travaillent-ils de chez eux ?', options: [{ t: 'Par le VPN : un tunnel chiffré, avec une clé par personne.', ok: true }, { t: 'On change juste le port 3389 en 33890.', f: 'Les robots scannent TOUS les ports : ils trouvent vite la porte déplacée.' }, { t: 'On garde la redirection avec un mot de passe compliqué.', f: 'Les attaques continuent, et une faille du protocole suffit.' }] }] }] }); },
+  sim(v, S) { return secSim(S, { uf: ufModel({ forwards: [rdpFwd(v.ip), { name: 'Caméras (enregistreur)', wanPort: 8443, ip: '192.168.10.80', port: 443, proto: 'TCP', from: 'limited', src: '203.0.113.200', syslog: true }], fw: [] }), exs: [{ id: 'q', kind: 'choose', title: '🔐 Et pour le télétravail ?', questions: [{ q: 'Sans cette redirection, comment les salariés travaillent-ils de chez eux ?', options: [{ t: 'Par le VPN : un tunnel chiffré, avec une clé par personne.', ok: true }, { t: 'On change juste le port 3389 en 33890.', f: 'Les robots scannent TOUS les ports : ils trouvent vite le port déplacé.' }, { t: 'On garde la redirection avec un mot de passe compliqué.', f: 'Les attaques continuent, et une faille du protocole suffit.' }] }] }] }); },
   objectives: [openSite('uf'), ufPage('policy', 'Policy Table'),
     evt('Supprime la redirection du port 3389.', 'Policy Table › RDP serveur › Delete.', 'uf-fwd-del', (e) => e.wanPort === 3389, 'Clique sur la ligne « Port Forwarding » du RDP, puis « Delete » en bas.'),
     state('Garde l’autre redirection (caméras, limitée à une adresse).', 'Ne touche qu’au RDP.', (st) => st.uf.forwards.some((f) => f.wanPort === 8443) && !st.uf.forwards.some((f) => f.wanPort === 3389)),
@@ -113,7 +113,7 @@ const ips = smission({
   title: 'L’alarme qui ferme la porte',
   words: ['ips', 'filtrage'],
   ticket: (v) => tk(v, CAT, 'Activer la protection de la passerelle', 'Active la détection d’intrusion en mode BLOCAGE sur les réseaux Default et Invités. Et sur le Wi-Fi Invités, bloque au moins les catégories Malware, Phishing et Adult.', 'CyberSecure : IPS + filtrage.', 'La passerelle bloque les attaques et les sites dangereux.'),
-  intro: () => '🧭 Dans UniFi : Settings › CyberSecure. Intrusion Prevention : Off, Notify (IDS : l’alarme sonne, on est prévenu) ou Notify and Block (IPS : l’alarme sonne ET la porte se ferme). On choisit les réseaux surveillés. Content Filtering : pour chaque réseau, les catégories de sites à bloquer (virus, hameçonnage, adulte…). Puis Apply Changes.',
+  intro: () => '🧭 Dans UniFi : Settings › CyberSecure. Intrusion Prevention : Off, Notify (IDS : on est prévenu) ou Notify and Block (IPS : on est prévenu ET l’attaque est bloquée). On choisit les réseaux surveillés. Content Filtering : pour chaque réseau, les catégories de sites à bloquer (virus, hameçonnage, adulte…). Puis Apply Changes.',
   schema: () => flow([['🚨', 'IDS', 'prévient'], ['🚪', 'IPS', 'prévient + bloque'], ['🚫', 'Filtrage', 'catégories de sites']], -1),
   kid: () => 'La passerelle peut reconnaître des attaques dans le trafic. En mode IDS, elle prévient seulement. En mode IPS, elle prévient et bloque. L’IPS peut parfois bloquer un trafic normal : on regarde le journal après l’avoir activé.',
   compare: () => [
@@ -136,8 +136,8 @@ const boss = smission({
   title: '👑 L’attaque de la nuit',
   words: ['ips', 'redirection'],
   variant: () => ({ atk: pick(ATTACKERS), ip: `192.168.10.${rint(10, 19)}` }),
-  ticket: (v) => tk(v, CAT, 'Des milliers de tentatives cette nuit', `Le journal des menaces de la passerelle montre une attaque cette nuit sur le bureau à distance. 1) Trouve l’adresse de l’attaquant dans CyberSecure et bloque-la. 2) Supprime la redirection 3389 qui a servi de porte. 3) Passe la protection en mode blocage (IPS) sur Default. 4) Au passage : les invités ne doivent pas voir le bureau.`, 'Quatre actions sur la passerelle.', 'L’attaque est stoppée et la porte fermée.'),
-  intro: () => '🧭 Boss ! Le journal des menaces (Settings › CyberSecure › Threat Log) montre qui attaque, d’où et sur quelle porte. Un clic sur la ligne › « Block Source IP » crée tout de suite une règle de blocage. Mais il faut aussi fermer la porte (la redirection), monter l’alarme en IPS, et isoler les invités.',
+  ticket: (v) => tk(v, CAT, 'Des milliers de tentatives cette nuit', `Le journal des menaces de la passerelle montre une attaque cette nuit sur le bureau à distance. 1) Trouve l’adresse de l’attaquant dans CyberSecure et bloque-la. 2) Supprime la redirection 3389 qui a servi d’accès. 3) Passe la protection en mode blocage (IPS) sur Default. 4) Au passage : les invités ne doivent pas voir le bureau.`, 'Quatre actions sur la passerelle.', 'L’attaque est stoppée et le port fermé.'),
+  intro: () => '🧭 Boss ! Le journal des menaces (Settings › CyberSecure › Threat Log) montre qui attaque, d’où et sur quel port. Un clic sur la ligne › « Block Source IP » crée tout de suite une règle de blocage. Mais il faut aussi fermer le port (la redirection), monter l’alarme en IPS, et isoler les invités.',
   schema: () => flow([['📜', 'Threat Log', 'qui attaque ?'], ['⛔', 'Block IP', 'règle'], ['🚪', '3389', 'supprimer'], ['🛡️', 'IPS', 'bloquer']], -1),
   kid: () => 'Une attaque a visé le bureau à distance cette nuit. On lit le journal pour trouver l’adresse, on la bloque, puis on supprime la redirection. Bloquer une seule adresse ne suffit pas : l’attaquant en change. On corrige donc la cause.',
   compare: () => [
@@ -160,7 +160,7 @@ const boss = smission({
     evt('Supprime la redirection 3389.', 'Policy Table › RDP serveur › Delete.', 'uf-fwd-del', (e) => e.wanPort === 3389),
     state('Mode IPS (Notify and Block) sur Default.', 'CyberSecure › Notify and Block › Default › Apply Changes.', (st) => st.uf.cyber.ips === 'Notify and Block' && st.uf.cyber.nets.includes('Default')),
     state('Les invités ne voient pas le réseau Default.', 'Policy Table › Firewall › Block · Invités → Default.', (st) => guestsBlocked(st.uf))],
-  lesson: () => ['Threat Log : qui, d’où, quelle porte.', 'Bloquer l’IP + fermer la porte.', 'IPS en mode blocage.'],
+  lesson: () => ['Threat Log : qui, d’où, quel port.', 'Bloquer l’IP + fermer le port.', 'IPS en mode blocage.'],
   flemme: () => 'Lire, bloquer, supprimer la redirection, passer en IPS.',
 });
 

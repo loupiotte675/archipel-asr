@@ -190,7 +190,7 @@ const port = mission({
   variant: () => ({ ...baseVariant(), appN: rint(11, 19), app: pick([{ soft: 'le logiciel de compta', port: 1433, what: 'SQL Server' }, { soft: 'le logiciel de gestion', port: 8443, what: 'le service web' }]) }),
   ticket: (v) => ({ from: v.user.full, service: v.service, host: v.host, category: 'Applications › Connexion',
     subject: `${v.app.soft[0].toUpperCase() + v.app.soft.slice(1)} ne se connecte plus`, message: `Bonjour, ${v.app.soft} affiche « impossible de joindre le serveur SRV-APP01 ». Pourtant les dossiers partagés de ce serveur marchent. Merci de regarder !`,
-    short: 'Vérifier si le serveur répond, puis si la bonne « porte » (le port) est ouverte.', solved: `Le serveur répond, mais le port ${v.app.port} est fermé : escaladé à l’admin du serveur avec la preuve.` }),
+    short: 'Vérifier si le serveur répond, puis si le bon port est ouvert.', solved: `Le serveur répond, mais le port ${v.app.port} est fermé : escaladé à l’admin du serveur avec la preuve.` }),
   intro: () => '🧭 Un serveur rend plusieurs services, chacun sur un numéro de port. Le ping dit si le serveur répond ; Test-NetConnection dit si UN port précis est ouvert.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: 'la box', a: { name: v.host, l1: v.ip, l2: '', state: 'neutral' }, b: { kind: 'server', name: 'SRV-APP01', l1: `${v.net}.${v.appN}`, l2: st.closed ? `port ${v.app.port} fermé` : `port ${v.app.port} ?`, state: st.closed ? 'bad' : 'neutral' } }),
   kid: () => 'L’adresse IP désigne la machine, le port désigne le service qui tourne dessus. Un serveur peut répondre au ping alors que son application est arrêtée ou bloquée par le pare-feu. Pour le savoir, on teste le port précis de l’application.',
@@ -199,7 +199,7 @@ const port = mission({
     ['🔢', 'Un port', 'Le numéro d’un service : 445 = dossiers partagés, 443 = sites web sécurisés, 3389 = Bureau à distance, 1433 = SQL Server.'],
     ['⌨️', 'Test-NetConnection -Port', 'Commande PowerShell qui teste UN port. TcpTestSucceeded : True = ouvert, False = fermé ou bloqué.'],
   ],
-  paths: () => [PSP, { goal: 'Tester une porte', clic: ['Test-NetConnection SRV-APP01 -Port 1433', 'lire TcpTestSucceeded'], raccourci: 'pareil (ou le raccourci tnc)' }],
+  paths: () => [PSP, { goal: 'Tester un port', clic: ['Test-NetConnection SRV-APP01 -Port 1433', 'lire TcpTestSucceeded'], raccourci: 'pareil (ou le raccourci tnc)' }],
   notes: () => ['Test-NetConnection (ou tnc) se tape dans PowerShell, pas dans l’invite de commandes.', 'Ports à connaître : 80 http · 443 https · 445 partages · 3389 bureau à distance · 53 DNS.'],
   start: () => 'Aller sur le PC →',
   where: (v) => `Sur le PC ${de(v.user.first)} · tu pars du bureau`,
@@ -220,19 +220,19 @@ const port = mission({
     if (e.type === 'app-open' && e.id === 'cmd') S.coach('Test-NetConnection ne marche que dans PowerShell. Ouvre plutôt Windows PowerShell.');
     if (e.type === 'app-open' && e.id === 'ps' && !st.ping) S.coach('D’abord : le serveur répond-il ? ping srv-app01');
     if (e.type === 'ping' && e.ok && /srv-app01/.test(e.target)) { st.ping = true; S.coach(`Le serveur répond ✓ Et le port ${v.app.port} ? Test-NetConnection srv-app01 -Port ${v.app.port}`); }
-    if (e.type === 'tnc' && e.port === v.app.port && !e.ok) { st.closed = true; S.coach(`TcpTestSucceeded : False → la porte ${v.app.port} est fermée. Compare avec une porte qui marche : -Port 445 (les dossiers partagés).`); }
-    if (e.type === 'tnc' && e.port === 445 && e.ok) S.coach('445 : True ✓ Le serveur accepte d’autres portes. Fais ton verdict sous le PC.');
+    if (e.type === 'tnc' && e.port === v.app.port && !e.ok) { st.closed = true; S.coach(`TcpTestSucceeded : False → le port ${v.app.port} est fermé. Compare avec un port qui marche : -Port 445 (les dossiers partagés).`); }
+    if (e.type === 'tnc' && e.port === 445 && e.ok) S.coach('445 : True ✓ Le serveur accepte d’autres ports. Fais ton verdict sous le PC.');
     if (e.type === 'tnc' && !e.port) S.coach(`Sans -Port, c’est juste un ping. Ajoute -Port ${v.app.port}.`);
     if (e.type === 'cmd' && !e.ps && /test-netconnection|tnc/.test(e.line)) S.coach('L’invite de commandes ne connaît pas Test-NetConnection : c’est une commande PowerShell.');
   },
   objectives: [
     psOpen,
     { type: 'cmd', text: 'Vérifie que le serveur répond.', solution: 'ping srv-app01', hints: ['Le ping marche aussi dans PowerShell.', 'ping srv-app01'], done: (e) => e.type === 'ping' && e.ok && /srv-app01/.test(e.target) },
-    { type: 'cmd', text: (v) => `Teste la porte ${v.app.port} du serveur.`, solution: (v) => `Test-NetConnection srv-app01 -Port ${v.app.port}`, hints: ['Test-NetConnection, le nom du serveur, puis -Port et le numéro.', (v) => `Test-NetConnection srv-app01 -Port ${v.app.port}`], done: (e, v) => e.type === 'tnc' && e.port === v.app.port },
-    { type: 'cmd', text: 'Compare avec la porte des dossiers partagés (445).', solution: 'Test-NetConnection srv-app01 -Port 445', hints: ['Même commande, autre numéro.', 'Test-NetConnection srv-app01 -Port 445'], done: (e) => e.type === 'tnc' && e.port === 445 && e.ok },
-    { text: 'Rends ton verdict.', solution: (v) => `Serveur OK, port ${v.app.port} fermé : escalade à l’admin du serveur.`, hints: ['Le serveur répond-il ? Toutes ses portes sont-elles fermées ?', 'Une seule porte fermée = ce service-là.'], done: (e) => e.type === 'ex-done' && e.id === 'verdict' },
+    { type: 'cmd', text: (v) => `Teste le port ${v.app.port} du serveur.`, solution: (v) => `Test-NetConnection srv-app01 -Port ${v.app.port}`, hints: ['Test-NetConnection, le nom du serveur, puis -Port et le numéro.', (v) => `Test-NetConnection srv-app01 -Port ${v.app.port}`], done: (e, v) => e.type === 'tnc' && e.port === v.app.port },
+    { type: 'cmd', text: 'Compare avec le port des dossiers partagés (445).', solution: 'Test-NetConnection srv-app01 -Port 445', hints: ['Même commande, autre numéro.', 'Test-NetConnection srv-app01 -Port 445'], done: (e) => e.type === 'tnc' && e.port === 445 && e.ok },
+    { text: 'Rends ton verdict.', solution: (v) => `Serveur OK, port ${v.app.port} fermé : escalade à l’admin du serveur.`, hints: ['Le serveur répond-il ? Tous ses ports sont-ils fermés ?', 'Un seul port fermé = ce service-là.'], done: (e) => e.type === 'ex-done' && e.id === 'verdict' },
   ],
-  quizzes: [{ after: 3, q: () => 'Dans le résultat, quelle ligne dit si la porte est ouverte ?', options: () => [
+  quizzes: [{ after: 3, q: () => 'Dans le résultat, quelle ligne dit si le port est ouvert ?', options: () => [
     { t: 'TcpTestSucceeded', ok: true, f: 'Oui : True = ouverte, False = fermée.' },
     { t: 'PingSucceeded', f: 'Ça, c’est le ping (le serveur). Le port, c’est TcpTestSucceeded.' },
     { t: 'RemoteAddress', f: 'C’est juste l’adresse du serveur.' }] }],

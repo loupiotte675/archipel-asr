@@ -53,8 +53,8 @@ const deuxportes = mission({
   title: 'Je peux lire, pas enregistrer',
   words: ['partage', 'ntfs', 'acceseffectif'],
   variant: () => wv(),
-  ticket: (v) => ({ from: `${v.u.first} ${v.u.last}`, service: v.sa.name, host: `PC-${v.sa.code}-04`, category: 'Fichiers › Droits', subject: `Dossier ${v.sa.name} en lecture seule`, message: `Bonjour, j’ouvre bien \\\\SRV-FS01\\${v.sa.code}, mais quand j’enregistre : « Accès refusé ». Pourtant mon service a le droit de modifier !`, short: `Trouver quelle porte bloque ${v.u.login} sur ${v.sa.code}, et la corriger.`, solved: `${v.u.first} peut enregistrer.` }),
-  intro: () => '🧭 Depuis le réseau, il y a DEUX portes : le partage, puis NTFS. Le droit final, c’est le PLUS STRICT des deux. L’onglet « Accès effectif » le calcule pour toi.',
+  ticket: (v) => ({ from: `${v.u.first} ${v.u.last}`, service: v.sa.name, host: `PC-${v.sa.code}-04`, category: 'Fichiers › Droits', subject: `Dossier ${v.sa.name} en lecture seule`, message: `Bonjour, j’ouvre bien \\\\SRV-FS01\\${v.sa.code}, mais quand j’enregistre : « Accès refusé ». Pourtant mon service a le droit de modifier !`, short: `Trouver ce qui bloque ${v.u.login} sur ${v.sa.code}, et la corriger.`, solved: `${v.u.first} peut enregistrer.` }),
+  intro: () => '🧭 Depuis le réseau, il y a DEUX contrôles : le partage, puis NTFS. Le droit final, c’est le PLUS STRICT des deux. L’onglet « Accès effectif » le calcule pour toi.',
   schema: (v, st) => sch({ user: v.u.first, group: `GG_${v.sa.code}`, folder: v.sa.code, share: st.ok ? ['Modifier', 'ok'] : ['Lecture seule', 'bad'], ntfs: ['Modification', 'ok'] }),
   kid: () => 'Par le réseau, un dossier a deux listes de droits : celle du partage et celle de NTFS. C’est la plus stricte des deux qui compte. Si le partage est en « Lecture », la personne ne peut pas enregistrer, même avec le droit « Modification » en NTFS.',
   compare: () => [
@@ -78,20 +78,20 @@ const deuxportes = mission({
   react(e, v, st, S) {
     if (coach(e, v, st, S)) return;
     if (e.type === 'app-open' && e.id === 'explorer') S.coach(`Dossier ${v.sa.code} › Propriétés › Sécurité › Avancé › onglet « Accès effectif ».`);
-    if (e.type === 'app-open' && e.id === 'ps') S.coach(`Regarde la 1re porte : Get-SmbShareAccess -Name ${v.sa.code}`);
+    if (e.type === 'app-open' && e.id === 'ps') S.coach(`Regarde le 1er contrôle : Get-SmbShareAccess -Name ${v.sa.code}`);
     if (e.type === 'fs-effective' && low(e.who) === low(v.u.login)) S.coach('Regarde la colonne « Limité par » : c’est le partage !');
-    if (e.type === 'ps-smbaccess') S.coach('Tout le monde : Read. C’est la porte qui bloque. Donne « Change » à Utilisateurs authentifiés.');
+    if (e.type === 'ps-smbaccess') S.coach('Tout le monde : Read. C’est ce qui bloque. Donne « Change » à Utilisateurs authentifiés.');
     const was = st.ok; st.ok = can(v.m, v.f, v.u.login);
-    if (st.ok && !was && fsEv(e)) S.coach(`${v.u.first} peut enregistrer ✓ (les deux portes disent maintenant Modifier).`);
+    if (st.ok && !was && fsEv(e)) S.coach(`${v.u.first} peut enregistrer ✓ (les deux contrôles disent maintenant Modifier).`);
   },
   objectives: [
     toolObj,
     { text: (v) => `Trouve ce qui limite ${v.u.login}.`, solution: (v) => (v.route === 'clic' ? 'Sécurité › Avancé › Accès effectif › Sélectionner un utilisateur › Afficher' : `Get-SmbShareAccess -Name ${v.sa.code}`), hints: [(v) => (v.route === 'clic' ? 'Bouton « Avancé » de l’onglet Sécurité.' : 'Regarde les droits du PARTAGE.')], done: (e, v) => (e.type === 'fs-effective' && low(e.who) === low(v.u.login)) || (e.type === 'ps-smbaccess' && e.folder === v.f) },
     { type: 'cmd', text: (v) => `Corrige le partage pour que ${v.u.login} puisse enregistrer.`, solution: (v) => (v.route === 'clic' ? 'Partage › Partage avancé › Autorisations › Modifier' : `Grant-SmbShareAccess -Name ${v.sa.code} -AccountName "Utilisateurs authentifiés" -AccessRight Change -Force`), hints: ['C’est le partage, pas NTFS.', (v) => (v.route === 'clic' ? 'Coche « Modifier » dans les autorisations du partage.' : '-AccessRight Change')], done: (e, v) => fsEv(e) && can(v.m, v.f, v.u.login) },
-    exObj('q', 'Dis quelle porte bloquait.', 'Le partage.'),
+    exObj('q', 'Dis ce qui bloquait.', 'Le partage.'),
   ],
   quizzes: [{ after: 3, q: () => 'Partage : Modifier. NTFS : Lecture. Droit final ?', options: () => [{ t: 'Lecture', ok: true, f: 'Oui : le plus strict.' }, { t: 'Modifier', f: 'Non : NTFS limite à Lecture.' }, { t: 'Aucun', f: 'Non : les deux autorisent au moins la lecture.' }] }],
-  lesson: () => ['Depuis le réseau : partage ET NTFS.', 'Le droit final = le plus strict.', 'Accès effectif (ou Get-SmbShareAccess) pour trouver la porte.'],
+  lesson: () => ['Depuis le réseau : partage ET NTFS.', 'Le droit final = le plus strict.', 'Accès effectif (ou Get-SmbShareAccess) pour trouver ce qui bloque.'],
   flemme: () => 'Grant-SmbShareAccess -Name X -AccountName "Utilisateurs authentifiés" -AccessRight Change -Force',
 });
 
@@ -318,7 +318,7 @@ const boss = mission({
     if (st.ok && !st.said && fsEv(e)) { st.said = true; S.coach(`${v.u.first} peut enregistrer ✓`); }
   },
   objectives: [
-    { text: (v) => `Diagnostique : affiche les droits de ${v.u.login} sur Commandes (ou les droits du partage, ou icacls).`, solution: 'Avancé › Accès effectif — ou Get-SmbShareAccess / icacls', hints: ['Accès effectif : il dit QUELLE porte limite.'], done: (e, v) => (e.type === 'fs-effective' && low(e.who) === low(v.u.login)) || e.type === 'ps-smbaccess' || (e.type === 'fs-acl-show' && e.folder === v.cmd) },
+    { text: (v) => `Diagnostique : affiche les droits de ${v.u.login} sur Commandes (ou les droits du partage, ou icacls).`, solution: 'Avancé › Accès effectif — ou Get-SmbShareAccess / icacls', hints: ['Accès effectif : il dit CE QUI limite.'], done: (e, v) => (e.type === 'fs-effective' && low(e.who) === low(v.u.login)) || e.type === 'ps-smbaccess' || (e.type === 'fs-acl-show' && e.folder === v.cmd) },
     { type: 'cmd', text: (v) => `Corrige pour que ${v.u.login} puisse modifier Commandes.`, solution: (v) => (v.cause === 'share' ? `Partage ${v.sa.code} : Modifier pour Utilisateurs authentifiés` : `Commandes : réactiver l’héritage (ou ajouter GG_${v.sa.code} en Modification)`), hints: ['Corrige au bon endroit : partage OU NTFS.', 'icacls … /inheritance:e réactive l’héritage.'], done: (e, v) => fsEv(e) && can(v.m, v.cmd, v.u.login) },
     exObj('cause', 'Nomme la cause.', (v) => CAUSES[v.cause]),
   ],

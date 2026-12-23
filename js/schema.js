@@ -227,16 +227,15 @@ export function gpoSchema(o) {
 function door(x, y, title, sub, state) {
   const col = state === 'ok' ? OK : state === 'half' ? '#c98a12' : BAD;
   return `<g transform="translate(${x},${y})">
-    <rect x="-24" y="-38" width="48" height="76" rx="3" fill="#8a5a33" stroke="#5e3b1f" stroke-width="2"/>
-    <rect x="-17" y="-31" width="34" height="28" rx="2" fill="#a06b40"/><rect x="-17" y="2" width="34" height="28" rx="2" fill="#a06b40"/>
-    <circle cx="14" cy="2" r="3" fill="#e8c35a"/>
+    <rect x="-24" y="-38" width="48" height="76" rx="6" fill="#f4f7fb" stroke="#5b6b80" stroke-width="2"/>
+    ${[-20, -4, 12].map((dy) => `<rect x="-16" y="${dy}" width="7" height="7" rx="1.5" fill="none" stroke="#5b6b80" stroke-width="1.5"/><path d="M-4 ${dy + 3.5}h20" stroke="#5b6b80" stroke-width="2"/>`).join('')}
     <circle cx="0" cy="-48" r="9" fill="${col}"/><text x="0" y="-44" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${state === 'ok' ? '✓' : state === 'half' ? '½' : '✗'}</text>
     <text x="0" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${title}</text>
     <text x="0" y="67" text-anchor="middle" font-size="9.5" fill="${col}">${sub}</text></g>`;
 }
 // o = { user, share: { state, sub }, ntfs: { state, sub }, folder, server }
 export function shareSchema(o) {
-  return `<svg viewBox="0 0 360 250" role="img" aria-label="Schéma : pour atteindre le dossier, il faut passer la porte du partage puis la porte NTFS">
+  return `<svg viewBox="0 0 360 250" role="img" aria-label="Schéma : pour atteindre le dossier, il faut passer le contrôle du partage puis celui des droits NTFS">
     ${pc(48, 70, '', '', '', 'neutral').replace(/<text[^>]*>[^<]*<\/text>/g, '')}
     <text x="53" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${o.user}</text><text x="53" y="162" text-anchor="middle" font-size="9.5" fill="${MUTED}">${o.group || ""}</text>
     <path d="M108 110 H 300" stroke="${CABLE}" stroke-width="3" stroke-dasharray="6 5"/>
@@ -245,8 +244,8 @@ export function shareSchema(o) {
     <g transform="translate(300,84)"><path d="M0 8h18l5 5h27v35H0z" fill="#e8b84a"/><path d="M0 18h50v30H0z" fill="#f7d774"/></g>
     <text x="325" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${o.folder}</text>
     <text x="325" y="166" text-anchor="middle" font-size="9.5" fill="${MUTED}">sur ${o.server}</text>
-    <text x="180" y="222" text-anchor="middle" font-size="11" fill="${INK}">Pour entrer ET écrire, il faut que les deux portes laissent passer.</text>
-    <text x="180" y="238" text-anchor="middle" font-size="11" fill="${MUTED}">La porte la plus stricte gagne.</text>
+    <text x="180" y="222" text-anchor="middle" font-size="11" fill="${INK}">Pour entrer ET écrire, il faut que les deux contrôles laissent passer.</text>
+    <text x="180" y="238" text-anchor="middle" font-size="11" fill="${MUTED}">Le plus strict des deux gagne.</text>
   </svg>`;
 }
 

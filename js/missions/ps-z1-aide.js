@@ -75,7 +75,7 @@ const member = pmission({
   title: 'Que contient la boîte ?',
   words: ['objetps', 'pipeline'],
   ticket: (v) => tk(v, CAT, 'Quelles infos sur un service ?', 'Je voudrais savoir quelles propriétés a un service, pour faire un rapport. Utilise Get-Member : quelle propriété dit si le service démarre tout seul ?', 'Découvrir les propriétés avec Get-Member.', 'Tu connais Get-Member.'),
-  intro: () => '🧭 Get-Member (gm) affiche ce qu’il y a DANS les objets : leurs propriétés (Property) et ce qu’on peut leur faire (Method). On l’utilise après un pipeline : Get-Service | Get-Member. C’est la carte au trésor pour écrire ensuite Where-Object ou Select-Object.',
+  intro: () => '🧭 Get-Member (gm) affiche ce qu’il y a DANS les objets : leurs propriétés (Property) et ce qu’on peut leur faire (Method). On l’utilise après un pipeline : Get-Service | Get-Member. On s’en sert pour écrire ensuite Where-Object ou Select-Object.',
   schema: () => flow([['⚙️', 'Get-Service', ''], ['|', 'pipeline', ''], ['🔬', 'Get-Member', 'les étiquettes']], -1),
   kid: () => 'Get-Member montre ce que contient un objet : ses propriétés (les informations) et ses méthodes (les actions). On l’utilise quand on ne sait pas comment s’appelle la colonne à filtrer. Un nom de propriété inexistant donne un résultat vide, sans erreur.',
   compare: () => [

@@ -112,7 +112,7 @@ const roles = mission({
   title: 'Les clés de l’immeuble',
   words: ['roleadmin'],
   variant: () => m3Variant(),
-  ticket: (v) => tk(v, CAT, 'Qui est administrateur ?', 'Audit de sécurité : combien de comptes ont le rôle « Administrateur général » ? Et pour chaque tâche du stagiaire, quel est le plus petit rôle qui suffit ?', 'Lire les rôles, choisir le plus petit rôle utile.', 'Le moins de passe-partout possible.'),
+  ticket: (v) => tk(v, CAT, 'Qui est administrateur ?', 'Audit de sécurité : combien de comptes ont le rôle « Administrateur général » ? Et pour chaque tâche du stagiaire, quel est le plus petit rôle qui suffit ?', 'Lire les rôles, choisir le plus petit rôle utile.', 'Le moins d’administrateurs généraux possible.'),
   intro: () => '🧭 Un RÔLE donne le droit de gérer une partie du tenant. L’Administrateur général peut TOUT faire : on le réserve à 2 à 4 comptes (dont un compte de secours). Pour le quotidien, on donne le PLUS PETIT rôle utile : support technique (mots de passe), utilisateurs, Exchange…',
   schema: () => flow([['🗝️', 'Admin général', '2 à 4 comptes'], ['🔑', 'Rôles ciblés', 'au quotidien'], ['👤', 'Utilisateur', 'aucun']], 1),
   kid: () => 'Un rôle donne le droit d’administrer une partie de Microsoft 365. L’administrateur général peut tout faire : on le réserve à très peu de comptes. Pour le quotidien, on donne un rôle limité. Ainsi, un compte volé fait moins de dégâts.',
@@ -129,7 +129,7 @@ const roles = mission({
     const T = m3Tenant(v, (t) => { if (Math.random() < 0.5) t.find(v.u2.upn).roles.push('Administrateur général'); });
     const n = T.users.filter((u) => u.roles.includes('Administrateur général')).length;
     return wrap(m3Desk({ S, v, T, sites: ['admin'] }).el, ex(S, [
-      { id: 'ask', kind: 'ask', title: '🗝️ Les passe-partout', questions: [{ q: 'Combien de comptes ont le rôle Administrateur général ?', a: [String(n)], ph: 'un nombre', why: 'Rôles › Administrateur général : la liste « Attribué à ».' }] },
+      { id: 'ask', kind: 'ask', title: '🗝️ Les administrateurs généraux', questions: [{ q: 'Combien de comptes ont le rôle Administrateur général ?', a: [String(n)], ph: 'un nombre', why: 'Rôles › Administrateur général : la liste « Attribué à ».' }] },
       { id: 'choose', kind: 'choose', title: '🔑 Le plus petit rôle', questions: [
         { q: 'Le stagiaire doit réinitialiser les mots de passe des collègues.', options: [{ t: 'Administrateur du support technique', ok: true, f: 'Oui : mots de passe des non-admins, rien de plus.' }, { t: 'Administrateur général', f: 'Non : beaucoup trop puissant.' }] },
         { q: 'Il doit créer des boîtes partagées.', options: [{ t: 'Administrateur Exchange', ok: true, f: 'Oui : les boîtes aux lettres.' }, { t: 'Administrateur d’utilisateurs', f: 'Non : il gère les comptes, pas les boîtes.' }] },

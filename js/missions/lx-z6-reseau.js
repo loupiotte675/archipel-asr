@@ -79,9 +79,9 @@ const ports = lmission({
   title: 'Les portes ouvertes',
   words: ['ss', 'port'],
   variant: () => ({ db: pick([true, false]) }),
-  ticket: (v) => tk(v, CAT, 'Audit des ports', 'L’audit de sécurité demande la liste des ports qui ÉCOUTENT sur srv-lnx01 (les portes ouvertes), et quel programme est derrière chacun.', 'ss -tlnp.', 'La liste est faite.'),
-  intro: () => '🧭 Un programme serveur ÉCOUTE sur un port (22 = SSH, 80 = web, 443 = web sécurisé, 3306 = base de données MariaDB/MySQL). ss -tlnp liste les ports qui écoutent : t = TCP, l = écoute (listen), n = numéros, p = le programme (avec sudo pour voir les noms). Moins il y a de portes ouvertes, mieux c’est.',
-  schema: () => flow([['🚪', 'Port', 'une porte'], ['👂', 'LISTEN', 'quelqu’un écoute'], ['🔍', 'sudo ss -tlnp', 'la liste']], -1),
+  ticket: (v) => tk(v, CAT, 'Audit des ports', 'L’audit de sécurité demande la liste des ports qui ÉCOUTENT sur srv-lnx01 (les ports ouverts), et quel programme est derrière chacun.', 'ss -tlnp.', 'La liste est faite.'),
+  intro: () => '🧭 Un programme serveur ÉCOUTE sur un port (22 = SSH, 80 = web, 443 = web sécurisé, 3306 = base de données MariaDB/MySQL). ss -tlnp liste les ports qui écoutent : t = TCP, l = écoute (listen), n = numéros, p = le programme (avec sudo pour voir les noms). Moins il y a de ports ouverts, mieux c’est.',
+  schema: () => flow([['🔢', 'Port', 'un numéro'], ['👂', 'LISTEN', 'quelqu’un écoute'], ['🔍', 'sudo ss -tlnp', 'la liste']], -1),
   kid: () => 'Un service qui attend des connexions écoute sur un port, un numéro. ss -tlnp liste ces ports et le programme derrière. On vérifie qu’un service écoute bien, et qu’aucun port inutile n’est ouvert. S’il écoute sur 127.0.0.1, il n’est joignable que depuis le serveur.',
   compare: () => [
     ['🔢', 'Port', '22 = SSH, 80 = web, 443 = web chiffré.'],
@@ -90,9 +90,9 @@ const ports = lmission({
   ],
   paths: () => paths(['sudo ss -tlnp']),
   notes: () => ['Ancienne commande : netstat -tlnp (paquet net-tools).', 'Une base de données ne doit écouter que sur 127.0.0.1 si seul le serveur s’en sert.'],
-  sim(v, S) { return lxSim(S, lxWorld(v, { setup: (X) => { X.pkgs.installed.set('nginx', X.pkgs.repo.nginx.ver); svc(X, 'nginx', { desc: 'A high performance web server' }); X.ports.push({ p: 'tcp', port: 80, proc: 'nginx' }); if (v.db) { X.pkgs.installed.set('mariadb-server', X.pkgs.repo['mariadb-server'].ver); svc(X, 'mariadb', { desc: 'MariaDB database server' }); X.ports.push({ p: 'tcp', port: 3306, proc: 'mariadb' }); } } }), [{ id: 'q', kind: 'choose', title: '🚪 Les portes', questions: [{ q: 'Quels ports écoutent ?', options: [{ t: '22 et 80', ok: !v.db, f: 'Relis la colonne Local Address:Port.' }, { t: '22, 80 et 3306', ok: v.db, f: 'Relis la colonne Local Address:Port.' }, { t: '22 seulement', f: 'Il y en a d’autres.' }] }, { q: 'Quel programme écoute sur le port 80 ?', options: [{ t: 'nginx', ok: true }, { t: 'sshd', f: 'sshd, c’est le 22.' }] }] }]); },
+  sim(v, S) { return lxSim(S, lxWorld(v, { setup: (X) => { X.pkgs.installed.set('nginx', X.pkgs.repo.nginx.ver); svc(X, 'nginx', { desc: 'A high performance web server' }); X.ports.push({ p: 'tcp', port: 80, proc: 'nginx' }); if (v.db) { X.pkgs.installed.set('mariadb-server', X.pkgs.repo['mariadb-server'].ver); svc(X, 'mariadb', { desc: 'MariaDB database server' }); X.ports.push({ p: 'tcp', port: 3306, proc: 'mariadb' }); } } }), [{ id: 'q', kind: 'choose', title: '🚪 Les ports', questions: [{ q: 'Quels ports écoutent ?', options: [{ t: '22 et 80', ok: !v.db, f: 'Relis la colonne Local Address:Port.' }, { t: '22, 80 et 3306', ok: v.db, f: 'Relis la colonne Local Address:Port.' }, { t: '22 seulement', f: 'Il y en a d’autres.' }] }, { q: 'Quel programme écoute sur le port 80 ?', options: [{ t: 'nginx', ok: true }, { t: 'sshd', f: 'sshd, c’est le 22.' }] }] }]); },
   objectives: [connect(), run('Liste les ports qui écoutent (avec les programmes).', 'sudo ss -tlnp', (e) => (used(e, 'ss') || used(e, 'netstat')) && e.root && /LISTEN/.test(e.out || ''), 'Avec sudo, pour voir le nom des programmes.'), exObj('q', 'Réponds.', (v) => (v.db ? '22, 80, 3306' : '22, 80'))],
-  lesson: () => ['ss -tlnp.', '22 SSH, 80 web, 3306 BDD.', 'Le moins de portes possible.'],
+  lesson: () => ['ss -tlnp.', '22 SSH, 80 web, 3306 BDD.', 'Le moins de ports possible.'],
   flemme: () => 'sudo ss -tlnp',
 });
 

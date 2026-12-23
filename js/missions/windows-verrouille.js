@@ -122,15 +122,15 @@ export default mission({
       options: () => [
         { t: 'Pour empêcher quelqu’un de deviner le mot de passe en essayant plein de fois', ok: true, f: 'Oui ! Sans verrouillage, un pirate pourrait essayer des milliers de mots de passe.' },
         { t: 'Pour punir l’utilisateur', f: 'Non, ce n’est pas une punition : c’est une protection contre les pirates.' },
-        { t: 'Parce que le PC est en panne', f: 'Le PC va bien : c’est le serveur qui a fermé la porte du compte.' },
+        { t: 'Parce que le PC est en panne', f: 'Le PC va bien : c’est le serveur qui a verrouillé le compte.' },
       ],
     },
     {
       after: 1,
       q: (v) => `D’après le ticket, que faut-il faire pour ${v.u.first} ?`,
       options: (v) => [
-        { t: 'Déverrouiller seulement', ok: v.cause === 'locked', f: v.cause === 'locked' ? `Oui : ${v.u.first} connaît son mot de passe (c’étaient les majuscules). On rouvre juste la porte.` : `Non : ${v.u.first} ne se souvient plus de son mot de passe. Rouvrir la porte ne suffit pas, il faut aussi une nouvelle clé.` },
-        { t: 'Donner un mot de passe provisoire ET déverrouiller', ok: v.cause === 'forgot', f: v.cause === 'forgot' ? 'Oui : mot de passe oublié = nouvelle clé provisoire, et on rouvre la porte.' : `Pas besoin : ${v.u.first} connaît son mot de passe. Le changer l’embêterait pour rien.` },
+        { t: 'Déverrouiller seulement', ok: v.cause === 'locked', f: v.cause === 'locked' ? `Oui : ${v.u.first} connaît son mot de passe (c’étaient les majuscules). On déverrouille seulement le compte.` : `Non : ${v.u.first} ne se souvient plus de son mot de passe. Rouvrir la porte ne suffit pas, il faut aussi une nouvelle clé.` },
+        { t: 'Donner un mot de passe provisoire ET déverrouiller', ok: v.cause === 'forgot', f: v.cause === 'forgot' ? 'Oui : mot de passe oublié = nouveau mot de passe provisoire, et on déverrouille.' : `Pas besoin : ${v.u.first} connaît son mot de passe. Le changer l’embêterait pour rien.` },
         { t: 'Supprimer le compte et le recréer', f: 'Surtout pas ! On perdrait ses groupes, ses droits, ses fichiers… Un compte verrouillé se répare.' },
       ],
     },

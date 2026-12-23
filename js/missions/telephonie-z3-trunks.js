@@ -143,7 +143,7 @@ const dns = mission({
     ['✏️', 'Corriger', 'Recopier le bon nom dans le trunk.'],
   ],
   paths: () => [{ goal: 'Le nom existe ?', clic: ['⊞ Démarrer', 'Invite de commandes', 'nslookup <le nom lu dans l’espace client>'], raccourci: ['⊞ Windows + R', 'cmd', 'nslookup <le nom lu dans l’espace client>'] }, { goal: 'Le port SIP répond ?', clic: ['⊞ Démarrer', 'Windows PowerShell', 'Test-NetConnection <le nom> -Port 5060'], raccourci: ['⊞ Windows + R', 'powershell', 'tnc <le nom> -Port 5060'] }, PATH_WAZO, PATH_TRUNK],
-  notes: () => ['Test-NetConnection est une commande PowerShell (pas cmd). En court : tnc.', 'Le ping dit seulement que la machine existe : c’est la porte 5060 (SIP) qui compte. Beaucoup de serveurs d’opérateur ignorent même le ping.'],
+  notes: () => ['Test-NetConnection est une commande PowerShell (pas cmd). En court : tnc.', 'Le ping dit seulement que la machine existe : c’est le port 5060 (SIP) qui compte. Beaucoup de serveurs d’opérateur ignorent même le ping.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
   sim(v, S) {
@@ -162,7 +162,7 @@ const dns = mission({
     exObj('ask', 'Note ce que tu as trouvé.', (v) => `${OPIP} · ${v.typo}`),
     wzObj,
     { type: 'cmd', text: 'Corrige le nom du serveur dans le trunk.', solution: `Interconnexions › la ligne › Serveur : ${OPH} › ENREGISTRER`, hints: ['Interconnexions, la ligne.'], done: (e, v, st) => e.type === 'wz-trunk-saved' && !!st.ok }, extCall()],
-  quizzes: [{ after: 5, q: () => 'Le ping vers le serveur de l’opérateur échoue, mais Test-NetConnection -Port 5060 réussit. Le serveur…', options: () => [{ t: 'Marche : il bloque juste le ping', ok: true, f: 'Oui : beaucoup de serveurs ignorent le ping.' }, { t: 'Est en panne', f: 'Non : la porte SIP a répondu.' }] }],
+  quizzes: [{ after: 5, q: () => 'Le ping vers le serveur de l’opérateur échoue, mais Test-NetConnection -Port 5060 réussit. Le serveur…', options: () => [{ t: 'Marche : il bloque juste le ping', ok: true, f: 'Oui : beaucoup de serveurs ignorent le ping.' }, { t: 'Est en panne', f: 'Non : le port SIP a répondu.' }] }],
   lesson: () => ['nslookup : le nom existe ?', 'Test-NetConnection nom -Port 5060 : le port SIP répond ?', 'Recopier le nom exactement.'],
   flemme: () => `nslookup + tnc ${OPH} -Port 5060, puis corriger le trunk.`,
 });

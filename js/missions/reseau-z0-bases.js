@@ -59,7 +59,7 @@ const reseauSert = lessonMission({
   ticket: lessonTicket('Bienvenue ! Les appareils du réseau',
     'Salut ! Avant ta première panne, faisons le tour du bureau. Je veux que tu saches reconnaître chaque appareil du réseau et à quoi il sert. Ensuite, on verra la différence entre LAN, WAN et Internet.',
     'Reconnaître les appareils du réseau, et LAN / WAN / Internet.', 'Tu sais maintenant à quoi sert chaque appareil du réseau.'),
-  schema: () => lan({ gw: '', routerSub: 'la porte vers Internet', a: { name: 'Un PC', l1: '', l2: 'utilise le réseau', state: 'neutral' }, b: { kind: 'server', name: 'Un serveur', l1: '', l2: 'rend un service', state: 'neutral' } }),
+  schema: () => lan({ gw: '', routerSub: 'vers Internet', a: { name: 'Un PC', l1: '', l2: 'utilise le réseau', state: 'neutral' }, b: { kind: 'server', name: 'Un serveur', l1: '', l2: 'rend un service', state: 'neutral' } }),
   kid: () => 'Un réseau relie des appareils pour qu’ils échangent des données : ouvrir un dossier partagé, imprimer, aller sur Internet. Chaque équipement a un rôle précis. Connaître ce rôle permet de deviner d’où vient une panne : si tout un bureau est coupé, on regarde le switch ; si seul Internet manque, on regarde la box.',
   compare: () => [
     ['🔀', 'Le switch', 'Boîtier avec beaucoup de prises, dans une baie. Il relie les appareils du bâtiment. Panne : s’il s’éteint, tout ce qui y est branché est coupé.'],
@@ -173,7 +173,7 @@ const LAYER_ITEMS = [
   { t: 'Le switch', cat: '2', why: 'Le switch envoie les messages grâce aux adresses MAC : couche 2.' },
   { t: 'L’adresse IP', cat: '3', why: 'L’adresse IP permet d’aller d’un réseau à l’autre : couche 3, Réseau.' },
   { t: 'Le routeur', cat: '3', why: 'Le routeur choisit le chemin grâce aux adresses IP : couche 3.' },
-  { t: 'Le port 443', cat: '4', why: 'Les ports (la porte d’entrée d’un service) sont dans la couche 4, Transport.' },
+  { t: 'Le port 443', cat: '4', why: 'Les ports (le numéro d’un service) sont dans la couche 4, Transport.' },
   { t: 'TCP et UDP', cat: '4', why: 'TCP et UDP transportent les données : couche 4, Transport.' },
   { t: 'Le site web (HTTP)', cat: '7', why: 'Ce que l’utilisateur utilise directement : couche 7, Application.' },
   { t: 'Le DNS (l’annuaire)', cat: '7', why: 'Le DNS est un service utilisé par les applications : couche 7.' },

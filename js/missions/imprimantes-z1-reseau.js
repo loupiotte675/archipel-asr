@@ -137,7 +137,7 @@ const ports = mission({
   title: 'La porte 9100',
   words: ['port', 'porttcp'],
   variant: () => { const v = plVariant(); v.devs = plDevices(v, { office: 'p3145' }, { office: { proto: { raw: false, lpd: true, ipp: true, ipps: true, wsd: true, snmp: true, smb: true, smtp: true } } }); return v; },
-  ticket: (v) => ({ from: v.u.full, service: v.svcName, host: v.host, category: 'Impression', subject: 'Hors connexion', message: `La ${dname(v.devs.office)} (${v.devs.office.ip}) répond au ping, mais Windows la dit « Hors connexion » et rien ne sort. Un prestataire a « sécurisé » ses réglages hier.`, short: 'Tester la porte 9100, la rouvrir dans la page web, retester, imprimer.', solved: 'La porte 9100 est rouverte, ça imprime.' }),
+  ticket: (v) => ({ from: v.u.full, service: v.svcName, host: v.host, category: 'Impression', subject: 'Hors connexion', message: `La ${dname(v.devs.office)} (${v.devs.office.ip}) répond au ping, mais Windows la dit « Hors connexion » et rien ne sort. Un prestataire a « sécurisé » ses réglages hier.`, short: 'Tester le port 9100, le rouvrir dans la page web, retester, imprimer.', solved: 'Le port 9100 est rouvert, ça imprime.' }),
   intro: () => '🧭 L’adresse IP désigne l’imprimante ; le PORT désigne le service à joindre dessus. Windows imprime par le port 9100 (RAW). Si elle est fermée, le ping marche… mais rien ne sort. Test : Test-NetConnection adresse -Port 9100.',
   schema: (v, st) => flow([['🏢', 'ping', 'l’imprimante répond'], ['🚪', 'Port 9100', st.open ? 'ouverte' : 'fermée ?'], ['🖨️', 'Impression', st.out ? '✓' : '']], st.out ? 2 : 1, st.open ? -1 : 1),
   kid: () => 'L’adresse IP désigne l’imprimante. Le port désigne le service à joindre dessus. Windows envoie en général les documents sur le port 9100. Si ce port est bloqué, le ping répond mais rien ne s’imprime.',
@@ -154,19 +154,19 @@ const ports = mission({
   react(e, v, st, S) {
     if (plCoach(e, v, st, S, { ps: 'Windows PowerShell' })) return;
     if (e.type === 'tnc') {
-      if (e.port == 9100 && !e.ok) { st.closed = true; S.coach('TcpTestSucceeded : False → la porte 9100 est fermée. Ouvre la page web de l’imprimante, rubrique Protocoles.'); }
-      if (e.port == 9100 && e.ok && st.raw) { st.open = true; S.coach('True ✓ La porte est ouverte. Imprime une page de test.'); }
+      if (e.port == 9100 && !e.ok) { st.closed = true; S.coach('TcpTestSucceeded : False → le port 9100 est fermé. Ouvre la page web de l’imprimante, rubrique Protocoles.'); }
+      if (e.port == 9100 && e.ok && st.raw) { st.open = true; S.coach('True ✓ Le port est ouvert. Imprime une page de test.'); }
     }
     if (e.type === 'kx-proto') { if (e.proto?.raw) { st.raw = true; S.coach('RAW (9100) activé ✓ Retourne dans PowerShell et refais le test.'); } else S.coach('Il faut cocher RAW (port 9100).'); }
     if (e.type === 'pl-printed' && e.kind === 'ok') st.out = true;
   },
   objectives: [openPs(),
-    { text: 'Teste la porte 9100 de l’imprimante.', solution: (v) => `Test-NetConnection ${v.devs.office.ip} -Port 9100`, hints: ['Test-NetConnection, l’adresse, puis -Port 9100.', (v) => `Test-NetConnection ${v.devs.office.ip} -Port 9100`], done: (e, v) => e.type === 'tnc' && e.port == 9100 && !e.ok },
+    { text: 'Teste le port 9100 de l’imprimante.', solution: (v) => `Test-NetConnection ${v.devs.office.ip} -Port 9100`, hints: ['Test-NetConnection, l’adresse, puis -Port 9100.', (v) => `Test-NetConnection ${v.devs.office.ip} -Port 9100`], done: (e, v) => e.type === 'tnc' && e.port == 9100 && !e.ok },
     ewsObj('office', 'la page web de l’imprimante'),
-    { text: 'Rouvre la porte : active RAW (port 9100).', solution: 'Page web › connexion Admin › Protocoles › RAW ✓ › Envoyer.', hints: ['La rubrique « Protocoles ».', 'Coche RAW (port 9100), puis enregistre.'], done: (e) => e.type === 'kx-proto' && e.proto?.raw },
+    { text: 'Rouvre le port : active RAW (port 9100).', solution: 'Page web › connexion Admin › Protocoles › RAW ✓ › Envoyer.', hints: ['La rubrique « Protocoles ».', 'Coche RAW (port 9100), puis enregistre.'], done: (e) => e.type === 'kx-proto' && e.proto?.raw },
     { text: 'Refais le test : il doit dire True.', solution: (v) => `Test-NetConnection ${v.devs.office.ip} -Port 9100 → True`, hints: ['Retourne dans PowerShell (flèche du haut).', 'TcpTestSucceeded : True.'], done: (e, v, st) => e.type === 'tnc' && e.port == 9100 && e.ok && st.raw },
     testOk('l’imprimante')],
-  lesson: () => ['IP = l’appareil ; port = le service.', 'Windows imprime par la porte 9100 (RAW).', 'Test-NetConnection IP -Port 9100.'],
+  lesson: () => ['IP = l’appareil ; port = le service.', 'Windows imprime par le port 9100 (RAW).', 'Test-NetConnection IP -Port 9100.'],
   flemme: () => 'Test-NetConnection -Port 9100.',
 });
 

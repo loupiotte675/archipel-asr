@@ -242,8 +242,8 @@ const autolog = mission({
   react(e, v, st, S) {
     if (deskCoach(e, v, st, S, { netplwiz: '« Comptes d’utilisateurs »' })) return;
     if (e.type === 'app-open' && e.id === 'control' && v.route === 'clic') S.coach('Touche « Comptes d’utilisateurs », puis « Modifier le type de compte ».');
-    if (e.type === 'netplwiz-open') S.coach('La case du haut est décochée : la porte s’ouvre toute seule. Coche-la, puis OK.');
-    if (e.type === 'netplwiz-save') { if (!e.auto) { st.ok = true; S.coach('La porte est fermée : au prochain démarrage, Windows demandera le mot de passe.'); } else S.coach('La session automatique est toujours active : coche la case du haut.'); }
+    if (e.type === 'netplwiz-open') S.coach('La case du haut est décochée : la session s’ouvre toute seule. Coche-la, puis OK.');
+    if (e.type === 'netplwiz-save') { if (!e.auto) { st.ok = true; S.coach('C’est corrigé : au prochain démarrage, Windows demandera le mot de passe.'); } else S.coach('La session automatique est toujours active : coche la case du haut.'); }
   },
   objectives: [
     openObj('netplwiz', '« Comptes d’utilisateurs » (netplwiz)', NPWP),

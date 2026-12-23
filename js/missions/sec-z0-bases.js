@@ -12,7 +12,7 @@ const cia = smission({
   id: 'sec-z0-cia', zone: 0, n: 1, minutes: 9,
   title: 'Les trois trésors',
   words: ['cia', 'menace'],
-  ticket: (v) => tk(v, CAT, 'Formation sécurité', 'Avant de toucher aux outils : range chaque incident dans le bon « trésor » abîmé, puis ouvre Sécurité Windows sur ton PC pour voir où en est sa protection.', 'Comprendre CIA, ouvrir Sécurité Windows.', 'Tu sais ce que la sécurité protège.'),
+  ticket: (v) => tk(v, CAT, 'Formation sécurité', 'Avant de toucher aux outils : range chaque incident selon ce qui est touché (confidentialité, intégrité, disponibilité), puis ouvre Sécurité Windows sur ton PC pour voir où en est sa protection.', 'Comprendre CIA, ouvrir Sécurité Windows.', 'Tu sais ce que la sécurité protège.'),
   intro: () => '🧭 La sécurité informatique protège trois choses (on dit « CIA » en anglais, « DIC » en français) : la Confidentialité (seules les bonnes personnes lisent), l’Intégrité (personne ne modifie en douce) et la Disponibilité (ça marche quand on en a besoin). Une menace, c’est tout ce qui peut toucher l’une des trois : un virus, un voleur de mot de passe, une panne, une erreur. Sur chaque PC, Sécurité Windows montre l’état de la protection.',
   schema: () => flow([['🤫', 'Confidentialité', 'qui lit ?'], ['✅', 'Intégrité', 'qui modifie ?'], ['⏱️', 'Disponibilité', 'ça marche ?']], -1),
   kid: () => 'La sécurité informatique protège trois choses. La confidentialité : seules les bonnes personnes lisent. L’intégrité : personne ne modifie sans autorisation. La disponibilité : ça marche quand on en a besoin. Un rançongiciel, un programme qui chiffre les fichiers et réclame de l’argent, peut toucher les trois.',
@@ -52,7 +52,7 @@ const etat = smission({
   objectives: [openWinsec(), evt('Va dans « Protection contre les virus et menaces ».', 'Tuile ou menu « Virus et menaces ».', 'wsec-page', (e) => e.page === 'virus'),
     state('Réactive la protection en temps réel.', 'Paramètres de protection › Protection en temps réel : coche.', (st) => st.pc.rt, 'Dans « Paramètres de protection ».'),
     state('Mets à jour les renseignements de sécurité.', 'Mises à jour de la protection › Rechercher des mises à jour.', (st) => !st.pc.defs.old, 'En bas : « Mises à jour de la protection ».')],
-  lesson: () => ['Temps réel = le vigile à la porte.', 'Renseignements à jour = la liste des menaces connues.', 'Bouclier vert = aucune action requise.'],
+  lesson: () => ['Temps réel = chaque fichier est vérifié à l’ouverture.', 'Renseignements à jour = la liste des menaces connues.', 'Bouclier vert = aucune action requise.'],
   flemme: () => 'Temps réel activé, renseignements à jour.',
 });
 
@@ -116,7 +116,7 @@ const couches = smission({
   words: ['defenseprof', 'parefeuwin'],
   ticket: (v) => tk(v, CAT, 'PC portable en déplacement', 'Léa part en salon demain avec son portable, elle se connectera au Wi-Fi de l’hôtel. Vérifie que son pare-feu la protège bien sur un réseau public.', 'Le pare-feu doit être actif sur le réseau public.', 'Le portable est protégé en déplacement.', { full: 'Léa Bernard', service: 'Ressources humaines', host: 'PC-RH-02' }),
   intro: () => '🧭 Aucune protection ne suffit seule : on empile les couches (« défense en profondeur ») : le pare-feu de la box du bureau, le pare-feu du PC, l’antivirus, les mises à jour, les mots de passe et la double authentification, la sauvegarde… et l’utilisateur prudent. Le pare-feu Windows a trois profils : réseau avec domaine (au bureau), privé (à la maison), public (hôtel, gare, café). Le profil public est le plus dangereux : il ne doit JAMAIS être désactivé.',
-  schema: () => flow([['🧱', 'Pare-feu', 'les portes'], ['🛡️', 'Antivirus / EDR', 'les fichiers'], ['🔑', 'MFA', 'les comptes'], ['💾', 'Sauvegarde', 'le filet']], -1),
+  schema: () => flow([['🧱', 'Pare-feu', 'les connexions'], ['🛡️', 'Antivirus / EDR', 'les fichiers'], ['🔑', 'MFA', 'les comptes'], ['💾', 'Sauvegarde', 'le filet']], -1),
   kid: () => 'Aucune protection n’arrête tout. On en met donc plusieurs : pare-feu, antivirus, mises à jour, mots de passe, sauvegardes. Si l’une échoue, une autre limite les dégâts. Le pare-feu Windows applique des règles différentes selon le réseau où se trouve le PC.',
   compare: () => [
     ['🛡️', 'Défense en profondeur', 'Plusieurs protections différentes, qui se complètent.'],

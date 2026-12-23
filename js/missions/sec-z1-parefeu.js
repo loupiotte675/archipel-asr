@@ -104,8 +104,8 @@ const vnc = smission({
   id: 'sec-z1-vnc', zone: 1, n: 5, minutes: 9,
   title: 'La porte de derrière',
   words: ['parefeuwin'],
-  ticket: (v) => tk(v, CAT, 'Audit : port 5900 ouvert', 'L’audit a trouvé un port 5900 ouvert sur ce PC (un vieux logiciel de prise en main « VNC », remplacé depuis par NinjaOne). Ferme cette porte, sans toucher au reste.', 'Désactiver la règle VNC.', 'Le port 5900 est fermé.'),
-  intro: () => '🧭 Les vieilles règles oubliées sont des portes de derrière : un logiciel désinstallé laisse parfois sa règle ouverte, sur TOUS les profils. On la repère (nom, port, profil « Tout »), puis on la désactive (on peut la réactiver si besoin) ou on la supprime. On ne touche pas aux autres règles qui servent encore.',
+  ticket: (v) => tk(v, CAT, 'Audit : port 5900 ouvert', 'L’audit a trouvé un port 5900 ouvert sur ce PC (un vieux logiciel de prise en main « VNC », remplacé depuis par NinjaOne). Ferme ce port, sans toucher au reste.', 'Désactiver la règle VNC.', 'Le port 5900 est fermé.'),
+  intro: () => '🧭 Une vieille règle oubliée laisse un accès dont personne ne s’occupe : un logiciel désinstallé laisse parfois sa règle ouverte, sur TOUS les profils. On la repère (nom, port, profil « Tout »), puis on la désactive (on peut la réactiver si besoin) ou on la supprime. On ne touche pas aux autres règles qui servent encore.',
   schema: () => flow([['🔍', 'Repérer', 'port 5900'], ['⛔', 'Désactiver', 'ou supprimer'], ['✅', 'Le reste', 'intact']], -1),
   kid: () => 'VNC est un outil de prise en main à distance, sur le port 5900. Une ancienne règle l’autorise encore alors que plus personne ne l’utilise. C’est un accès possible pour un pirate. On désactive d’abord la règle, puis on la supprime si rien ne casse.',
   compare: () => [
@@ -128,7 +128,7 @@ const boss = smission({
   words: ['portee', 'icmp'],
   variant: () => { const [app, p] = pick(APPS); return { app, p, ip: `192.168.10.${rint(11, 29)}` }; },
   ticket: (v) => tk(v, CAT, `Préparer le poste de « ${v.app} »`, `Ce PC va héberger « ${v.app} » (TCP ${v.p}). 1) Ouvre ce port en entrée, nommé « ${v.app} », profil Domaine seulement, et uniquement pour le serveur ${v.ip}. 2) La supervision doit pouvoir le pinguer. 3) L’audit signale aussi un vieux VNC (port 5900) : ferme-le.`, 'Trois réglages de pare-feu.', 'Le poste est prêt et propre.'),
-  intro: () => '🧭 Boss ! Tout le pare-feu Windows d’un coup : une règle de port bien limitée (profil + étendue), une règle prédéfinie à activer, et une porte oubliée à fermer.',
+  intro: () => '🧭 Boss ! Tout le pare-feu Windows d’un coup : une règle de port bien limitée (profil + étendue), une règle prédéfinie à activer, et un port oublié à fermer.',
   schema: () => flow([['🚪', 'Port', 'Domaine + 1 IP'], ['🙋', 'Ping', 'ICMPv4'], ['⛔', 'VNC', 'fermé']], -1),
   kid: () => 'On règle le pare-feu d’un poste : autoriser le port de l’application pour un seul serveur, laisser répondre au ping, et désactiver l’ancienne règle VNC. Chaque règle doit préciser qui peut entrer et depuis quel réseau.',
   compare: () => [

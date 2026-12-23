@@ -77,8 +77,8 @@ const portsM = mission({
         { t: '445', cat: 'lan', why: '445 = les dossiers partagés.' }, { t: '3389', cat: 'lan', why: '3389 = le bureau à distance.' },
         { t: '5060', cat: 'tel', why: '5060 = SIP, les téléphones IP (Wazo, 3CX).' }]) },
       { id: 'read', kind: 'ask', title: '🔎 Ce que dit netstat', questions: [
-        { q: 'Combien de conversations vers la porte 443 (Microsoft 365) ?', a: (t) => num(t) === v.n443, sol: String(v.n443), ph: 'un nombre', why: 'Compte les lignes ESTABLISHED dont l’adresse distante finit par :443.', ok: 'Normal : Teams, Outlook… parlent en 443.' },
-        { q: 'L’adresse qui est connectée sur la porte 3389 du PC :', a: ipIs(v.rdp), sol: v.rdp, ph: '…', why: 'Cherche la ligne dont l’adresse LOCALE finit par :3389 et l’état est ESTABLISHED. Prends l’adresse distante.', ok: 'Une adresse d’Internet… sur le bureau à distance !' }] },
+        { q: 'Combien de conversations vers le port 443 (Microsoft 365) ?', a: (t) => num(t) === v.n443, sol: String(v.n443), ph: 'un nombre', why: 'Compte les lignes ESTABLISHED dont l’adresse distante finit par :443.', ok: 'Normal : Teams, Outlook… parlent en 443.' },
+        { q: 'L’adresse qui est connectée sur le port 3389 du PC :', a: ipIs(v.rdp), sol: v.rdp, ph: '…', why: 'Cherche la ligne dont l’adresse LOCALE finit par :3389 et l’état est ESTABLISHED. Prends l’adresse distante.', ok: 'Une adresse d’Internet… sur le bureau à distance !' }] },
       { id: 'act', kind: 'choose', title: '🛡️ Que faire ?', questions: [{ q: 'Une adresse d’Internet pilote le PC en bureau à distance. Que fais-tu ?', options: shuffle([
         { t: 'Débrancher le câble réseau, prévenir tout de suite le responsable sécurité, ne rien effacer', ok: true, f: 'Oui : on coupe, on prévient, on garde les traces pour l’enquête (SentinelOne, journaux).' },
         { t: 'Rien, c’est sûrement Windows Update', f: 'Non : Windows Update ne passe pas par le bureau à distance (3389).' },
@@ -89,20 +89,20 @@ const portsM = mission({
   react(e, v, st, S) {
     if (consoleCoach(e, v, st, S)) return;
     if (e.type === 'app-open' && (e.id === 'cmd' || e.id === 'ps') && !st.ns) S.coach(v.route === 'clic' ? 'Tape netstat -an' : 'Tape Get-NetTCPConnection');
-    if (e.type === 'netstat') { st.ns = true; st.seen = true; S.coach('Lis le tableau : les portes LISTENING (ouvertes), puis les conversations ESTABLISHED. Une ligne doit t’inquiéter…'); }
+    if (e.type === 'netstat') { st.ns = true; st.seen = true; S.coach('Lis le tableau : les ports LISTENING (ouverts), puis les conversations ESTABLISHED. Une ligne doit t’inquiéter…'); }
   },
   objectives: [
     consoleOpen,
-    { type: 'cmd', text: 'Liste les portes et les conversations du PC.', solution: (v) => (v.route === 'clic' ? 'netstat -an' : 'Get-NetTCPConnection'), hints: [(v) => (v.route === 'clic' ? 'netstat, avec -an (toutes, en chiffres).' : 'Get-NetTCPConnection (PowerShell).'), (v) => (v.route === 'clic' ? 'netstat -an' : 'Get-NetTCPConnection')], done: (e) => e.type === 'netstat' },
+    { type: 'cmd', text: 'Liste les ports et les conversations du PC.', solution: (v) => (v.route === 'clic' ? 'netstat -an' : 'Get-NetTCPConnection'), hints: [(v) => (v.route === 'clic' ? 'netstat, avec -an (toutes, en chiffres).' : 'Get-NetTCPConnection (PowerShell).'), (v) => (v.route === 'clic' ? 'netstat -an' : 'Get-NetTCPConnection')], done: (e) => e.type === 'netstat' },
     { text: 'Range les ports par service.', solution: '80, 443 : web · 445, 3389 : bureau · 5060 : téléphone.', hints: ['443 = https.', '3389 = bureau à distance.'], done: (e) => e.type === 'ex-done' && e.id === 'svc' },
     { text: 'Lis le résultat de netstat.', solution: (v) => `${v.n443} connexions en 443 · ${v.rdp} connecté en 3389.`, hints: ['Cherche « :443 » dans la colonne de droite.', 'Cherche « :3389 » dans la colonne de gauche.'], done: (e) => e.type === 'ex-done' && e.id === 'read' },
     { text: 'Décide quoi faire.', solution: 'Couper le réseau, prévenir la sécurité, garder les traces.', hints: ['Une intrusion possible.', 'Couper, prévenir, ne rien effacer.'], done: (e) => e.type === 'ex-done' && e.id === 'act' },
   ],
   quizzes: [{ after: 2, q: () => 'Dans « 0.0.0.0:445  LISTENING », que veut dire 0.0.0.0 ?', options: () => [
-    { t: 'Le PC écoute sur toutes ses adresses', ok: true, f: 'Oui : la porte 445 est ouverte quelle que soit la carte réseau.' },
+    { t: 'Le PC écoute sur toutes ses adresses', ok: true, f: 'Oui : le port 445 est ouvert quelle que soit la carte réseau.' },
     { t: 'Le PC n’a pas d’adresse', f: 'Non : ici 0.0.0.0 veut dire « toutes mes adresses ».' },
-    { t: 'C’est une erreur', f: 'Non : c’est normal pour une porte en écoute.' }] }],
-  lesson: (v) => ['netstat -an (ou Get-NetTCPConnection) : LISTENING = porte ouverte · ESTABLISHED = conversation en cours.', 'À connaître : 80, 443, 445, 3389, 53, 5060.', `Ici : ${v.rdp} était connecté en 3389 (bureau à distance) → couper, prévenir, garder les traces.`],
+    { t: 'C’est une erreur', f: 'Non : c’est normal pour un port en écoute.' }] }],
+  lesson: (v) => ['netstat -an (ou Get-NetTCPConnection) : LISTENING = port ouvert · ESTABLISHED = conversation en cours.', 'À connaître : 80, 443, 445, 3389, 53, 5060.', `Ici : ${v.rdp} était connecté en 3389 (bureau à distance) → couper, prévenir, garder les traces.`],
   flemme: () => 'netstat -an : cherche « :3389 ESTABLISHED » = quelqu’un pilote le PC.',
 });
 
@@ -205,7 +205,7 @@ const natM = mission({
     { text: 'Note les adresses et range le voyage d’une page web.', solution: (v) => `${v.ip} (privée) · ${v.pub} (publique). Ordre : PC → box traduit → site répond → box renvoie au PC.`, hints: ['ipconfig = privée ; Mon IP / UniFi = publique.', 'La box traduit à l’aller ET au retour.'], done: (e) => e.type === 'ex-done' && e.id === 'nat' },
   ],
   quizzes: [{ after: 5, q: () => 'Deux PC du bureau ouvrent le même site en même temps. Comment la box sait à qui rendre chaque réponse ?', options: () => [
-    { t: 'Elle a noté dans son carnet (la table NAT) quel PC a demandé, avec un numéro de porte différent', ok: true, f: 'Oui : chaque conversation a son numéro de porte côté box.' },
+    { t: 'Elle a noté dans son carnet (la table NAT) quel PC a demandé, avec un numéro de port différent', ok: true, f: 'Oui : chaque conversation a son numéro de port côté box.' },
     { t: 'Elle envoie la réponse aux deux', f: 'Non : chacun reçoit seulement sa réponse.' },
     { t: 'Le site connaît l’adresse privée des PC', f: 'Non : le site ne voit que l’adresse publique.' }] }],
   lesson: (v) => ['NAT : la box remplace les adresses privées par l’adresse publique, et retient qui a demandé quoi.', `IP publique : site « Mon IP » ou UniFi › Settings › Internet (${v.pub}).`, 'C’est l’IP publique qu’on donne à un fournisseur pour une autorisation.'],
@@ -220,8 +220,8 @@ const redir = mission({
   variant: () => ({ ...baseVariant(), pub: pubIp(), nvr: rint(30, 39), wan: pick([8443, 7443, 9443]) }),
   ticket: (v) => ({ from: 'Le gérant', service: 'Direction', host: v.host, category: 'Réseau › Accès extérieur',
     subject: 'Voir les caméras depuis chez moi', message: `Bonjour, je voudrais voir les caméras du magasin depuis mon téléphone, le soir. L’enregistreur est dans la baie, son site est en https (port 443). Le prestataire dit d’utiliser le port ${v.wan} côté Internet.`,
-    short: `Rediriger la porte ${v.wan} d’Internet vers l’enregistreur (port 443), puis tester depuis l’extérieur.`, solved: `Redirection ${v.wan} → enregistreur:443 créée et testée depuis Internet.` }),
-  intro: () => '🧭 Par défaut, la box ne laisse RIEN entrer depuis Internet (c’est très bien). Pour un appareil précis, on peut ouvrir UNE porte : la redirection de port.',
+    short: `Rediriger le port ${v.wan} d’Internet vers l’enregistreur (port 443), puis tester depuis l’extérieur.`, solved: `Redirection ${v.wan} → enregistreur:443 créée et testée depuis Internet.` }),
+  intro: () => '🧭 Par défaut, la box ne laisse RIEN entrer depuis Internet (c’est très bien). Pour un appareil précis, on peut ouvrir UN port : la redirection de port.',
   schema: (v, st) => lan({ gw: v.gw, routerSub: st.fwd ? `${v.wan} → .${v.nvr}:443` : 'tout est fermé', a: { name: 'Enregistreur', l1: `${v.net}.${v.nvr}`, l2: 'port 443', state: st.ok ? 'ok' : 'neutral' }, b: { kind: 'server', name: 'Téléphone 4G', l1: `${v.pub}:${v.wan}`, l2: st.ok ? 'ouvert ✓' : '?', state: st.ok ? 'ok' : 'neutral' } }),
   kid: () => 'Par défaut, la box refuse toute connexion qui arrive d’Internet. Une redirection de port crée une exception : ce qui arrive sur tel port est envoyé à tel appareil du bureau. Si l’adresse ou le port de destination est faux, la connexion n’aboutit pas.',
   compare: () => [
@@ -261,7 +261,7 @@ const redir = mission({
     { text: 'Trouve l’adresse de l’enregistreur.', solution: 'Client Devices › NVR-CAMERAS.', hints: ['La liste des appareils branchés.', 'Client Devices (l’icône écran).'], done: (e) => e.type === 'uf-clients' || e.type === 'uf-client-open' },
     { text: 'Crée la redirection de port.', solution: (v) => `${settings('Policy Table')} Create New Policy › Port Forwarding : WAN ${v.wan} → ${v.net}.${v.nvr}:443 TCP.`, hints: [settings('Policy Table'), (v) => `WAN Port ${v.wan} · Forward IP ${v.net}.${v.nvr} · Forward Port 443.`], done: (e, v, st) => e.type === 'uf-fwd-save' && !!st.fwd },
     webObj('check', { goal: 'Testeur', clic: ['⊞ Démarrer', 'Microsoft Edge', 'favori « ★ Testeur de port »'], raccourci: ['⊞ Windows + R', `taper ${CHECK}`, 'OK'] }, 'le testeur de port'),
-    { text: 'Teste depuis Internet : la porte répond ?', solution: (v) => `Adresse publique ${v.pub}, port ${v.wan} → OUVERT.`, hints: ['L’adresse publique : UniFi › Settings › Internet.', (v) => `Port ${v.wan}.`], done: (e, v) => e.type === 'portcheck' && e.open && e.port === v.wan },
+    { text: 'Teste depuis Internet : le port répond ?', solution: (v) => `Adresse publique ${v.pub}, port ${v.wan} → OUVERT.`, hints: ['L’adresse publique : UniFi › Settings › Internet.', (v) => `Port ${v.wan}.`], done: (e, v) => e.type === 'portcheck' && e.open && e.port === v.wan },
   ],
   quizzes: [{ after: 3, q: () => 'Pourquoi ne pas tout simplement ouvrir le port 443 de la box vers l’enregistreur ?', options: () => [
     { t: 'Le 443 est très scanné par les robots ; un port non standard attire moins (mais un VPN reste le mieux)', ok: true, f: 'Oui. Et ça laisse le 443 libre pour un autre service.' },
@@ -371,14 +371,14 @@ const boss = mission({
     if (e.type === 'uf-fwd-save' && e.ok) {
       const good = e.wanPort === 443 && e.ip === ip && e.port === 443;
       st.fixed = good;
-      S.coach(good ? 'Règle corrigée. La preuve : le testeur de port, depuis Internet.' : 'La règle est enregistrée… mais est-elle juste ? Vérifie l’adresse du serveur ET sa porte.');
+      S.coach(good ? 'Règle corrigée. La preuve : le testeur de port, depuis Internet.' : 'La règle est enregistrée… mais est-elle juste ? Vérifie l’adresse du serveur ET son port.');
     }
     if (e.type === 'portcheck' && e.open && e.port === 443) st.ok = true;
     if (e.type === 'portcheck' && !e.open && e.pub && !st.fixed) S.coach('Fermé, comme pour les clients. La règle de redirection est-elle juste ?');
   },
   objectives: [
     { text: 'Trouve la vraie adresse du serveur SRV-WEB.', solution: (v) => `ping srv-web → ${v.net}.${v.web} (ou UniFi › Client Devices).`, hints: ['Un ping par son nom donne son adresse.', 'ping srv-web'], done: (e, v, st) => !!st.found },
-    { type: 'cmd', text: 'Vérifie sur quelle porte il répond vraiment.', solution: 'Test-NetConnection srv-web -Port 443 (True) — et -Port 80 (False).', hints: ['PowerShell : Test-NetConnection … -Port …', 'Le portail est en https.'], done: (e, v, st) => !!st.p443 },
+    { type: 'cmd', text: 'Vérifie sur quel port il répond vraiment.', solution: 'Test-NetConnection srv-web -Port 443 (True) — et -Port 80 (False).', hints: ['PowerShell : Test-NetConnection … -Port …', 'Le portail est en https.'], done: (e, v, st) => !!st.p443 },
     webObj('unifi', UNIFI_P, 'la console UniFi'),
     { text: 'Corrige la redirection.', solution: (v) => `${settings('Policy Table')} Portail : WAN 443 → ${v.net}.${v.web}:443.`, hints: [settings('Policy Table'), 'Deux champs sont faux : Forward IP Address et Forward Port.'], done: (e, v, st) => e.type === 'uf-fwd-save' && !!st.fixed },
     { text: 'Prouve-le depuis Internet.', solution: (v) => `Testeur de port : ${v.pub} · 443 → OUVERT.`, hints: ['Le testeur de port (Edge).', 'Adresse publique : UniFi › Settings › Internet.'], done: (e, v, st) => !!st.ok },
@@ -386,8 +386,8 @@ const boss = mission({
   quizzes: [{ after: 4, q: () => 'Pourquoi le portail marchait-il au bureau ?', options: () => [
     { t: 'Au bureau, on va directement au serveur, sans passer par la redirection de la box', ok: true, f: 'Oui : la redirection ne sert qu’aux visiteurs venus d’Internet. Toujours tester depuis l’extérieur !' },
     { t: 'Le bureau a un meilleur Internet', f: 'Non : c’est le chemin qui est différent.' },
-    { t: 'Les clients ont un mauvais navigateur', f: 'Non : la porte était fermée pour eux.' }] }],
-  lesson: (v) => ['Accès extérieur cassé, intérieur OK → regarder la redirection de port.', `Vraie adresse (ping srv-web) et vraie porte (Test-NetConnection -Port 443) → WAN 443 → ${v.net}.${v.web}:443.`, 'Prouver avec un test depuis Internet.'],
+    { t: 'Les clients ont un mauvais navigateur', f: 'Non : le port était fermé pour eux.' }] }],
+  lesson: (v) => ['Accès extérieur cassé, intérieur OK → regarder la redirection de port.', `Vraie adresse (ping srv-web) et vrai port (Test-NetConnection -Port 443) → WAN 443 → ${v.net}.${v.web}:443.`, 'Prouver avec un test depuis Internet.'],
   flemme: () => 'Redirection : vérifier Forward IP (ping) et Forward Port (Test-NetConnection), tester de l’extérieur.',
 });
 

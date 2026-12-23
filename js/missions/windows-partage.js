@@ -122,26 +122,26 @@ export default mission({
     if (e.type === 'fs-shared' && e.folder === f) {
       if (!st.shared) S.coach(`Le nom du partage doit être celui du dossier : « ${v.folder} ».`);
       else if (!st.shareWrite) S.coach('Partagé ✓ mais en LECTURE seule : le service ne pourra pas enregistrer. Rouvre Partage avancé › Autorisations, et choisis le niveau qui permet d’écrire.');
-      else S.coach('Partagé ✓ avec le droit d’écrire. Maintenant, la 2e porte : onglet « Sécurité » › Modifier… › Ajouter le groupe du service.');
+      else S.coach('Partagé ✓ avec le droit d’écrire. Maintenant, le 2e contrôle : onglet « Sécurité » › Modifier… › Ajouter le groupe du service.');
     }
     if (e.type === 'fs-props' && e.tab === 'Sécurité' && e.folder === f && !st.ntfsOk) S.coach('Regarde : le groupe du service n’est pas dans la liste. Clique sur « Modifier… » pour l’ajouter.');
     if (e.type === 'fs-sec-edit') S.coach(`« Ajouter… », tape le nom du groupe (règle : ${RULE}), « Vérifier les noms », OK. Puis choisis le niveau qui permet de lire ET d’écrire.`);
     if (e.type === 'fs-add-principal' && /^(tout le monde|utilisateurs)/i.test(e.name)) S.coach(`Attention : « ${e.name} », c’est beaucoup trop de monde ! Le ticket dit : seulement le service. Prends le groupe du service.`);
     if (e.type === 'fs-ntfs-saved') {
       if (tooWide) S.coach('Il y a un groupe trop large (Tout le monde / Utilisateurs…). Les autres services pourraient entrer. Retire-le (Modifier… › Supprimer).');
-      else if (st.ntfsOk) S.coach(`Les deux portes sont ouvertes pour ${v.group} ✓ Passe sur « 💻 PC de ${v.u.first} » pour tester. Là aussi, tu pars du bureau.`);
+      else if (st.ntfsOk) S.coach(`Les deux contrôles laissent passer ${v.group} ✓ Passe sur « 💻 PC de ${v.u.first} » pour tester. Là aussi, tu pars du bureau.`);
       else if (g) S.coach(`${v.group} est là, mais avec « Lecture » il pourra seulement regarder. Quel niveau permet aussi d’enregistrer ?`);
       else S.coach('Le groupe du service n’est toujours pas dans la liste. Vérifie son nom avec la règle.');
     }
     if (e.type === 'ex-open') {
       if (!e.ok && e.error === 'notfound') S.coach(st.shared ? pathHelp(e.path, v) : 'Introuvable : le dossier n’est pas encore partagé. Retourne sur le serveur.');
-      if (!e.ok && e.error === 'denied') S.coach('« Accès refusé » : la porte NTFS est fermée pour ce groupe. Retourne sur le serveur, onglet Sécurité.');
+      if (!e.ok && e.error === 'denied') S.coach('« Accès refusé » : les droits NTFS bloquent ce groupe. Retourne sur le serveur, onglet Sécurité.');
       if (e.ok && !viaOk(st.exVia, v.route)) S.coach(v.route === 'clic'
         ? 'Ça marche aussi ! Mais aujourd’hui, on s’entraîne en cliquant : ⊞ Démarrer › Système Windows › Explorateur de fichiers, puis la barre d’adresse.'
         : 'Ça marche aussi ! Mais aujourd’hui, on s’entraîne au raccourci : ⊞ Windows + R, puis tape le chemin réseau.');
       else if (e.ok) S.coach('Le dossier s’ouvre ✓ Essaie maintenant d’écrire : « 📁+ Nouveau dossier ».');
     }
-    if (e.type === 'ex-write' && !e.ok) S.coach('Accès refusé pour écrire : une des deux portes est en « lecture seule ». Vérifie les autorisations du PARTAGE (Partage avancé › Autorisations).');
+    if (e.type === 'ex-write' && !e.ok) S.coach('Accès refusé pour écrire : un des deux contrôles est en « lecture seule ». Vérifie les autorisations du PARTAGE (Partage avancé › Autorisations).');
     if (e.type === 'ex-write' && e.ok) S.coach(`${v.u.first} peut lire et écrire ✓ Et une personne d’un autre service aurait « Accès refusé ».`);
   },
   objectives: [
@@ -182,9 +182,9 @@ export default mission({
       after: 2,
       q: (v) => `Imagine : le partage dit « Lecture », le NTFS dit « Modification ». Que peut faire ${v.u.first} ?`,
       options: () => [
-        { t: 'Seulement lire', ok: true, f: 'Oui ! La porte la plus stricte gagne : ici, c’est le partage, en lecture.' },
-        { t: 'Lire et écrire', f: 'Non : la porte du partage ne laisse que regarder. La plus stricte gagne.' },
-        { t: 'Rien du tout', f: 'Si, lire est possible : les deux portes laissent au moins regarder.' },
+        { t: 'Seulement lire', ok: true, f: 'Oui ! Le plus strict des deux gagne : ici, c’est le partage, en lecture.' },
+        { t: 'Lire et écrire', f: 'Non : le partage ne laisse que lire. Le plus strict gagne.' },
+        { t: 'Rien du tout', f: 'Si, lire est possible : les deux laissent au moins lire.' },
       ],
     },
     {
@@ -201,7 +201,7 @@ export default mission({
     'Propriétés › Partage › Partage avancé : « Partager ce dossier », et Autorisations « Modifier » (par défaut : Lecture seule !).',
     `Propriétés › Sécurité › Modifier… › Ajouter ${v.group} › « Modification ».`,
     `Depuis un PC : Explorateur + barre d’adresse, ou ⊞ Windows + R › ${v.path}.`,
-    'Partage + NTFS = deux portes : c’est la plus stricte qui gagne. On teste toujours depuis le PC.',
+    'Partage + NTFS = deux contrôles : c’est le plus strict qui gagne. On teste toujours depuis le PC.',
   ],
   flemme: (v) => `Partage avancé (Modifier) › Sécurité : ${v.group} en Modification › ⊞+R ${v.path}.`,
 });
