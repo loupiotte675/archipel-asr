@@ -1,0 +1,199 @@
+// Les décors 3D des îles ouvertes après les premières (carte du téléphone tenu debout).
+// Chaque décor est dessiné autour de (0, 0, 0) : +x à droite, +z vers le joueur, y = 0 au niveau de l'herbe.
+// Il tient dans un rayon d'environ 1,25. La carte est vue de haut : ce sont les dessus qu'on voit le mieux.
+
+const TAU = Math.PI * 2;
+const HALF = Math.PI / 2;
+
+// Couleurs du sol quand l'île n'a pas les couleurs du Port.
+export const PAL_DECORS = {
+  poste: { sand: '#e8d49a', cliff: '#b18a5c', grass: '#86b75c', tree: ['#3a7f38', '#4b9545'] },
+  m365: { sand: '#eadcae', cliff: '#a99476', grass: '#7dba74', tree: ['#2f7f55', '#3e9766'] },
+  virt: { sand: '#dfd0a4', cliff: '#8f8778', grass: '#8dae66', tree: ['#3c7a3c', '#4d8f49'] },
+  ps: { sand: '#e6d6a4', cliff: '#8d8272', grass: '#6fae6a', tree: ['#2a6f4a', '#37865a'] },
+  winsrv: { sand: '#e0d6b4', cliff: '#8b8f92', grass: '#7fb069', tree: ['#2d7643', '#3a8d4f'] },
+  linux: { sand: '#d3e8f1', cliff: '#9cc6da', grass: '#f3f8fb', tree: ['#4d8a78', '#e9f3f6'] },
+  securite: { sand: '#ecd59a', cliff: '#b48452', grass: '#93b45a', tree: ['#55802f', '#69973b'] },
+  sauvegarde: { sand: '#f1dc9c', cliff: '#bf935a', grass: '#82b957', tree: ['#2f8540', '#41a04f'] },
+  supervision: { sand: '#e3d8b2', cliff: '#96897a', grass: '#79b064', tree: ['#2f7540', '#3e8c4e'] },
+};
+
+const box = (m, x, y, z, w, h, d, color, ry = 0) => m.box({ x, y, z, w, h, d, color, ry });
+
+function nuage(m, x, y, z, s) {
+  for (const [dx, dy, dz, r, c] of [[0, 0.08, 0, 0.42, '#ffffff'], [-0.42, 0, 0.05, 0.3, '#eef5fa'], [0.42, 0, 0.03, 0.33, '#f5f9fc'], [0.16, 0, 0.27, 0.28, '#ffffff'], [-0.18, 0.02, -0.22, 0.28, '#e6f0f7']])
+    m.ball({ x: x + dx * s, y: y + dy * s, z: z + dz * s, r: r * s, sy: 0.72, n: 8, color: c });
+}
+
+function engrenage(m, r, ep, color, moyeu) {
+  m.prism({ r0: r, h: ep, n: 14, color });
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; box(m, Math.cos(a) * r * 1.08, 0, Math.sin(a) * r * 1.08, r * 0.34, ep, r * 0.3, color, a); }
+  m.prism({ y: ep, r0: r * 0.62, h: 0.03, n: 12, color: moyeu });
+  m.prism({ y: ep + 0.03, r0: r * 0.22, h: 0.05, n: 8, color: '#39434c' });
+}
+
+function pingouin(m) {
+  for (const s of [-1, 1]) box(m, s * 0.11, 0, 0.1, 0.15, 0.06, 0.24, '#f39a2b');
+  m.ball({ y: 0.38, r: 0.29, sy: 1.25, n: 9, color: '#27313b' });
+  m.ball({ y: 0.36, z: 0.09, r: 0.235, sy: 1.25, n: 9, color: '#ffffff' });
+  for (const s of [-1, 1]) m.put((t) => t.ball({ r: 0.09, sy: 2.6, n: 6, color: '#1d262e' }), { x: s * 0.29, y: 0.42, z: 0.03, rz: s * 0.35 });
+  m.ball({ y: 0.83, r: 0.21, n: 9, color: '#27313b' });
+  for (const s of [-1, 1]) { m.ball({ x: s * 0.085, y: 0.86, z: 0.145, r: 0.075, n: 6, color: '#ffffff' }); m.ball({ x: s * 0.085, y: 0.885, z: 0.195, r: 0.034, n: 5, color: '#11171c' }); }
+  m.put((t) => t.prism({ r0: 0.075, r1: 0, h: 0.17, n: 5, color: '#f39a2b' }), { y: 0.79, z: 0.17, rx: HALF });
+}
+
+function coffre(m) {
+  const bois = '#9a5f2e', fer = '#e0b13c';
+  box(m, 0, 0, 0, 1.15, 0.5, 0.72, bois);
+  for (const x of [-0.42, 0.42]) box(m, x, 0, 0, 0.12, 0.52, 0.75, fer);
+  // Le trésor qui dépasse
+  box(m, 0, 0.48, 0, 1.0, 0.06, 0.58, '#5b3517');
+  for (const [x, z, r, c] of [[-0.28, 0.02, 0.2, '#ffd34d'], [0.02, 0.05, 0.24, '#ffc72e'], [0.3, 0, 0.2, '#ffd34d'], [0.12, 0.17, 0.12, '#fff0a8']]) m.ball({ x, y: 0.55, z, r, sy: 0.75, n: 7, color: c });
+  m.ball({ x: -0.12, y: 0.72, z: 0.1, r: 0.08, n: 5, color: '#e0464a' }); m.ball({ x: 0.3, y: 0.7, z: 0.1, r: 0.08, n: 5, color: '#2f9fd8' });
+  // Couvercle ouvert vers l'arrière
+  m.put((t) => {
+    box(t, 0, 0, 0, 1.15, 0.6, 0.14, bois); box(t, 0, 0.08, 0.08, 0.95, 0.44, 0.03, '#6e4220');
+    for (const x of [-0.42, 0.42]) box(t, x, 0, 0, 0.12, 0.62, 0.2, fer);
+  }, { y: 0.48, z: -0.36, rx: -0.45 });
+  box(m, 0, 0.26, 0.37, 0.2, 0.22, 0.06, fer); box(m, 0, 0.31, 0.4, 0.06, 0.1, 0.03, '#4a3413');
+}
+
+export const DECORS = {
+  // L'établi : un grand plan de travail, ses outils au mur, un PC en préparation
+  poste(m) {
+    for (const x of [-0.85, 0.85]) for (const z of [-0.4, 0.35]) box(m, x, 0, z, 0.15, 0.58, 0.15, '#8a5a30');
+    box(m, 0, 0.16, 0, 1.7, 0.07, 0.7, '#a9713d');
+    box(m, 0, 0.56, 0, 2.05, 0.13, 1.05, '#d59a58'); box(m, 0, 0.57, 0.54, 2.05, 0.1, 0.04, '#b97d40');
+    m.put((t) => { // panneau à outils
+      box(t, 0, 0, 0, 2.0, 0.85, 0.08, '#2f6f8f');
+      box(t, -0.75, 0.2, 0.06, 0.08, 0.36, 0.04, '#e2b04a'); box(t, -0.75, 0.54, 0.07, 0.3, 0.14, 0.06, '#e8edf0'); // marteau
+      box(t, -0.35, 0.36, 0.06, 0.07, 0.3, 0.04, '#dfe6ea'); box(t, -0.35, 0.16, 0.06, 0.12, 0.24, 0.05, '#d8473c'); // tournevis
+      box(t, 0.05, 0.18, 0.06, 0.09, 0.42, 0.04, '#dfe6ea'); for (const s of [-1, 1]) box(t, 0.05 + s * 0.07, 0.56, 0.06, 0.08, 0.14, 0.05, '#dfe6ea'); // clé
+      box(t, 0.6, 0.42, 0.06, 0.56, 0.18, 0.04, '#dfe6ea'); box(t, 0.84, 0.36, 0.07, 0.16, 0.28, 0.05, '#e2873a'); // scie
+    }, { y: 0.68, z: -0.5, rx: -0.42 });
+    m.put((t) => { box(t, 0, 0, 0, 0.62, 0.42, 0.05, '#2b333b'); box(t, 0, 0.04, 0.03, 0.54, 0.34, 0.02, '#58b7f0'); box(t, -0.1, 0.22, 0.045, 0.22, 0.07, 0.02, '#ffffff'); }, { x: -0.1, y: 0.7, z: 0.02, rx: -0.55 });
+    box(m, -0.1, 0.69, 0.27, 0.62, 0.04, 0.3, '#39434c'); box(m, -0.1, 0.72, 0.25, 0.52, 0.02, 0.18, '#c9d2d8');
+    box(m, 0.72, 0.69, 0.24, 0.3, 0.12, 0.22, '#2f6fb5'); box(m, 0.72, 0.8, 0.16, 0.34, 0.16, 0.08, '#4b8fd6'); box(m, 0.72, 0.8, 0.34, 0.34, 0.16, 0.08, '#4b8fd6'); // étau
+    m.prism({ x: -0.72, y: 0.69, z: 0.22, r0: 0.11, h: 0.17, n: 8, color: '#f2f2ee', top: '#6b4326' }); // café
+    box(m, 0.55, 0, 0.95, 0.56, 0.28, 0.3, '#cf4236'); box(m, 0.55, 0.28, 0.95, 0.3, 0.09, 0.07, '#39434c'); // caisse à outils
+  },
+  // Les nuages : ils flottent au-dessus d'une boîte aux lettres
+  m365(m) {
+    nuage(m, -0.15, 1.1, -0.45, 1.3); nuage(m, 0.78, 0.92, 0.1, 0.85); nuage(m, -0.88, 0.78, 0.22, 0.75);
+    box(m, 0.02, 0, 0.72, 0.13, 0.4, 0.13, '#7a5230');
+    box(m, 0.02, 0.38, 0.66, 0.42, 0.24, 0.6, '#2f7fd0'); m.gable({ x: 0.02, y: 0.62, z: 0.66, w: 0.6, d: 0.42, h: 0.14, ry: HALF, color: '#4d9ae6' });
+    box(m, 0.27, 0.5, 0.7, 0.04, 0.32, 0.06, '#d8473c'); box(m, 0.27, 0.74, 0.78, 0.04, 0.1, 0.2, '#d8473c');
+    m.put((t) => { // la lettre qui s'envole
+      box(t, 0, 0, 0, 0.62, 0.42, 0.05, '#fffdf5');
+      t.tri([-0.3, 0.41, 0.04], [0.3, 0.41, 0.04], [0, 0.16, 0.04], [0.95, 0.66, 0.24]);
+    }, { x: -0.52, y: 0.5, z: 0.92, rx: -0.75, rz: 0.2 });
+  },
+  // Les machines : une grosse machine qui en fait tourner trois petites
+  virt(m) {
+    box(m, 0, 0, -0.1, 1.75, 0.68, 0.95, '#5d6f80'); box(m, 0, 0.68, -0.1, 1.85, 0.08, 1.05, '#8496a6');
+    for (const [x, c, cc] of [[-0.56, '#35a5e0', '#8ed4f7'], [0, '#f0a433', '#ffd58c'], [0.56, '#55b45c', '#a5e0a6']]) {
+      box(m, x, 0.76, -0.12, 0.46, 0.42, 0.46, c); box(m, x, 1.18, -0.12, 0.34, 0.03, 0.34, cc);
+      m.put((t) => box(t, 0, 0, 0, 0.32, 0.22, 0.03, '#ffffff'), { x, y: 0.86, z: 0.115 });
+    }
+    m.put((t) => engrenage(t, 0.34, 0.1, '#e3b23c', '#f3cf74'), { x: -0.5, y: 0.36, z: 0.42, rx: HALF - 0.35 });
+    m.put((t) => engrenage(t, 0.24, 0.1, '#d9694a', '#f09a7f'), { x: 0.13, y: 0.3, z: 0.45, rx: HALF - 0.35 });
+    box(m, 0.62, 0.22, 0.39, 0.36, 0.3, 0.04, '#26313b'); for (let i = 0; i < 3; i++) box(m, 0.52 + i * 0.1, 0.3, 0.42, 0.06, 0.13, 0.02, ['#5fe08a', '#5fe08a', '#ffc940'][i]);
+    for (const x of [-0.72, 0.72]) { m.prism({ x, y: 0.7, z: -0.5, r0: 0.12, r1: 0.1, h: 0.75, n: 8, color: '#c7d0d7', top: '#39434c' }); m.prism({ x, y: 1.25, z: -0.5, r0: 0.125, h: 0.1, n: 8, color: '#d8473c' }); }
+  },
+  // Les commandes : un terminal géant et son clavier
+  ps(m) {
+    box(m, 0, 0, -0.42, 0.9, 0.22, 0.5, '#4a5661');
+    m.put((t) => {
+      box(t, 0, 0, 0, 2.0, 1.3, 0.16, '#d5dce2'); box(t, 0, 0.09, 0.09, 1.82, 1.12, 0.03, '#123a6b');
+      box(t, 0, 1.08, 0.11, 1.82, 0.13, 0.03, '#2f6fb5'); for (let i = 0; i < 3; i++) box(t, 0.6 + i * 0.12, 1.11, 0.13, 0.07, 0.07, 0.02, ['#ffffff', '#ffffff', '#ff6b5c'][i]);
+      t.put((u) => box(u, 0, 0, 0, 0.11, 0.42, 0.04, '#ffffff'), { x: -0.72, y: 0.9, z: 0.12, rz: -Math.PI + 0.86 }); // le chevron >
+      t.put((u) => box(u, 0, 0, 0, 0.11, 0.42, 0.04, '#ffffff'), { x: -0.72, y: 0.36, z: 0.12, rz: -0.86 });
+      box(t, 0.02, 0.36, 0.12, 0.42, 0.1, 0.04, '#ffd64a');
+      box(t, 0.35, 0.8, 0.12, 0.7, 0.06, 0.03, '#7fb8ee'); box(t, 0.24, 0.64, 0.12, 0.48, 0.06, 0.03, '#7fe0a0');
+    }, { y: 0.24, z: -0.2, rx: -0.6 });
+    m.put((t) => {
+      box(t, 0, 0, 0, 1.75, 0.13, 0.62, '#39434c');
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++) { if (r === 2 && i > 1 && i < 6) continue; box(t, -0.735 + i * 0.21, 0.13, -0.19 + r * 0.19, 0.17, 0.06, 0.15, r === 0 && i === 0 ? '#ff7a5c' : '#eef2f5'); }
+      box(t, 0, 0.13, 0.19, 0.8, 0.06, 0.15, '#eef2f5'); box(t, 0.735, 0.14, 0.095, 0.17, 0.07, 0.34, '#4b9ae0');
+    }, { y: 0.16, z: 0.78, rx: 0.16 });
+  },
+  // Les serveurs : trois baies, leurs voyants, leurs ventilateurs
+  winsrv(m) {
+    box(m, 0, 0.02, 0, 2.15, 0.16, 1.25, '#b9c2c9');
+    [[-0.68, 1.15], [0, 1.37], [0.68, 1.15]].forEach(([x, h], k) => {
+      box(m, x, 0.18, -0.1, 0.6, h, 0.8, '#2b3742'); box(m, x, 0.18 + h, -0.1, 0.64, 0.06, 0.84, '#465664');
+      m.prism({ x, y: 0.24 + h, z: -0.12, r0: 0.21, h: 0.04, n: 10, color: '#90a2b1', top: '#1d262e' });
+      for (let i = 0; i < 2; i++) box(m, x, 0.27 + h, -0.12, 0.36, 0.03, 0.07, '#90a2b1', i * HALF + 0.5);
+      const n = k === 1 ? 6 : 5;
+      for (let i = 0; i < n; i++) {
+        const y = 0.27 + i * 0.22;
+        box(m, x, y, 0.31, 0.52, 0.16, 0.05, '#6d8191'); box(m, x - 0.1, y + 0.05, 0.34, 0.26, 0.06, 0.02, '#37a6ea');
+        box(m, x + 0.13, y + 0.05, 0.345, 0.06, 0.07, 0.02, '#6cf09a'); box(m, x + 0.21, y + 0.05, 0.345, 0.06, 0.07, 0.02, (i + k) % 3 ? '#6cf09a' : '#ffc940');
+      }
+    });
+    m.seg([-0.68, 0.24, 0.5], [0.68, 0.24, 0.5], 0.06, '#2b7bd4'); m.seg([-0.5, 0.24, 0.57], [0.85, 0.24, 0.57], 0.06, '#e5b31e');
+  },
+  // Les pingouins : trois manchots de la banquise et leur igloo
+  linux(m) {
+    m.ball({ x: -0.5, y: 0.02, z: -0.5, r: 0.68, sy: 0.95, n: 10, color: '#dcedf6' });
+    m.put((t) => { t.prism({ r0: 0.31, h: 0.36, n: 8, color: '#c5dfec', top: '#2c4a5e' }); }, { x: -0.38, y: 0.18, z: -0.02, rx: HALF, ry: -0.15 });
+    m.put(pingouin, { x: 0.52, y: 0.04, z: -0.12, s: 1.3, ry: 0.15 });
+    m.put(pingouin, { x: 0.05, y: 0, z: 0.6, s: 0.88, ry: -0.2 });
+    m.put(pingouin, { x: -0.68, y: -0.02, z: 0.55, s: 0.66, ry: 0.35 });
+    m.prism({ x: 0.85, y: -0.05, z: 0.72, r0: 0.3, r1: 0.27, h: 0.15, n: 8, color: '#ffffff', top: '#4aa6cc' });
+  },
+  // Les remparts : une enceinte à six tours, un bouclier au milieu
+  securite(m) {
+    const R = 1.08, P = Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * TAU; return [Math.cos(a) * R, Math.sin(a) * R * 0.92]; });
+    m.prism({ y: -0.02, r0: 1.0, h: 0.16, n: 6, color: '#d8bd86' });
+    P.forEach(([x, z], i) => {
+      const [x2, z2] = P[(i + 1) % 6], ry = Math.atan2(z2 - z, x2 - x), L = Math.hypot(x2 - x, z2 - z);
+      box(m, (x + x2) / 2, 0, (z + z2) / 2, L, 0.5, 0.2, '#d6ab6c', ry);
+      for (let k = 1; k < 5; k++) box(m, x + (x2 - x) * k / 5, 0.5, z + (z2 - z) * k / 5, 0.12, 0.13, 0.22, '#e8c78f', ry);
+      m.prism({ x, y: -0.05, z, r0: 0.27, r1: 0.23, h: 0.85, n: 8, color: '#c99a5b' });
+      m.prism({ x, y: 0.8, z, r0: 0.29, h: 0.09, n: 8, color: '#eacb95', top: '#b98a4e' });
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU + 0.3; box(m, x + Math.cos(a) * 0.23, 0.89, z + Math.sin(a) * 0.23, 0.11, 0.12, 0.11, '#eacb95', a); }
+    });
+    box(m, 0, 0, R * 0.8, 0.42, 0.62, 0.3, '#e0b97c'); box(m, 0, 0, R * 0.8 + 0.15, 0.28, 0.44, 0.04, '#6b4326');
+    m.put((t) => { // le bouclier
+      const S = (k, z, c) => { const p = [[-0.5, 0.95], [0, 1.08], [0.5, 0.95], [0.46, 0.42], [0, 0], [-0.46, 0.42]].map(([a, b]) => [a * k, 0.55 + (b - 0.55) * k, z]); for (let i = 0; i < 6; i++) t.tri(p[i], p[(i + 1) % 6], [0, 0.6, z + 0.09 * k], c); };
+      S(1, 0, [0.97, 0.95, 0.88]); S(0.82, 0.05, [0.16, 0.46, 0.76]);
+      t.put((u) => box(u, 0, 0, 0, 0.12, 0.3, 0.05, '#ffffff'), { x: -0.04, y: 0.42, z: 0.14, rz: 0.8 }); t.put((u) => box(u, 0, 0, 0, 0.12, 0.52, 0.05, '#ffffff'), { x: -0.06, y: 0.42, z: 0.14, rz: -0.6 }); // coché
+      box(t, 0, 0, -0.06, 0.3, 0.6, 0.1, '#8a5a30');
+    }, { y: 0.35, z: 0.12, rx: -0.55, s: 1.05 });
+    box(m, P[4][0], 0.85, P[4][1], 0.05, 0.75, 0.05, '#6b4326'); m.tri([P[4][0], 1.6, P[4][1]], [P[4][0], 1.25, P[4][1]], [P[4][0] - 0.45, 1.42, P[4][1] + 0.05], [0.85, 0.28, 0.24]);
+  },
+  // Les coffres : un coffre au trésor ouvert et un coffre-fort
+  sauvegarde(m) {
+    m.put(coffre, { x: -0.38, y: 0.02, z: 0.38, s: 1.1, ry: 0.12 });
+    m.put((t) => {
+      box(t, 0, 0, 0, 0.95, 1.0, 0.7, '#5f7282'); box(t, 0, 1.0, 0, 1.0, 0.06, 0.75, '#8b9dab');
+      box(t, 0, 0.1, 0.36, 0.78, 0.8, 0.05, '#a9b8c3');
+      t.put((u) => { u.prism({ r0: 0.2, h: 0.06, n: 12, color: '#e0b13c' }); for (let i = 0; i < 3; i++) box(u, 0, 0.06, 0, 0.46, 0.05, 0.06, '#39434c', (i / 3) * Math.PI); }, { x: 0.02, y: 0.54, z: 0.39, rx: HALF });
+    }, { x: 0.45, y: 0, z: -0.55, s: 1.12, ry: -0.12, rx: -0.1 });
+    for (const [x, z, h] of [[0.72, 0.5, 0.2], [0.98, 0.3, 0.13], [0.62, 0.8, 0.1]]) for (let i = 0; i < h / 0.045; i++) m.prism({ x: x + (i % 2) * 0.02, y: 0.04 + i * 0.05, z, r0: 0.13, h: 0.045, n: 9, color: i % 2 ? '#e8ae22' : '#ffd34d' });
+  },
+  // La tour de contrôle : la vigie vitrée, son radar, la piste et un avion
+  supervision(m) {
+    m.put((t) => {
+      box(t, 0, 0, 0, 2.2, 0.2, 0.62, '#56626d');
+      for (let i = 0; i < 5; i++) box(t, -0.84 + i * 0.42, 0.2, 0, 0.22, 0.02, 0.07, '#ffffff');
+    }, { x: 0.02, y: 0.02, z: 0.72 });
+    m.put((t) => { // avion
+      t.put((u) => u.prism({ r0: 0.12, r1: 0.09, h: 0.8, n: 7, color: '#ffffff' }), { x: -0.4, rz: -HALF });
+      t.put((u) => u.prism({ r0: 0.12, r1: 0, h: 0.16, n: 7, color: '#d8473c' }), { x: -0.4, rz: HALF });
+      box(t, -0.02, -0.02, 0, 0.22, 0.05, 1.0, '#4b9ae0'); box(t, 0.35, 0, 0, 0.13, 0.04, 0.42, '#4b9ae0'); box(t, 0.36, 0.05, 0, 0.14, 0.24, 0.05, '#d8473c');
+    }, { x: 0.5, y: 0.42, z: 0.72, ry: -0.25, s: 0.85 });
+    box(m, 0.55, 0, -0.35, 0.8, 0.42, 0.55, '#e4e0d6'); box(m, 0.55, 0.42, -0.35, 0.88, 0.07, 0.63, '#7c8a96'); // salle radar
+    m.prism({ x: 0.6, y: 0.49, z: -0.35, r0: 0.05, h: 0.2, n: 6, color: '#5f6d78' });
+    m.put((t) => { t.prism({ r0: 0.07, r1: 0.32, h: 0.15, n: 10, color: '#f4f4f2', top: '#c9d5de', cap: -0.11 }); box(t, 0, 0.05, 0, 0.04, 0.24, 0.04, '#d8473c'); }, { x: 0.6, y: 0.68, z: -0.33, rx: 0.6, rz: -0.35 });
+    const x = -0.42, z = -0.28;
+    m.prism({ x, z, r0: 0.34, r1: 0.23, h: 1.3, n: 8, color: '#eef1f3' }); m.prism({ x, y: 0.55, z, r0: 0.31, r1: 0.285, h: 0.2, n: 8, color: '#d8473c' });
+    m.prism({ x, y: 1.3, z, r0: 0.3, r1: 0.52, h: 0.14, n: 8, color: '#8b9dab' });
+    m.prism({ x, y: 1.44, z, r0: 0.47, r1: 0.58, h: 0.34, n: 8, color: '#3fa3d8' });
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; m.put((t) => box(t, 0, 0, 0, 0.05, 0.36, 0.05, '#ffffff'), { x: x + Math.cos(a) * 0.5, y: 1.44, z: z + Math.sin(a) * 0.5, rz: -Math.cos(a) * 0.3, rx: Math.sin(a) * 0.3 }); }
+    m.prism({ x, y: 1.78, z, r0: 0.64, r1: 0.56, h: 0.09, n: 8, color: '#f4f6f7', top: '#d8473c' });
+    m.prism({ x, y: 1.87, z, r0: 0.2, h: 0.1, n: 8, color: '#f4f6f7' });
+    m.prism({ x, y: 1.95, z, r0: 0.04, h: 0.42, n: 5, color: '#5f6d78' }); m.ball({ x, y: 2.4, z, r: 0.08, n: 6, color: '#ff5a3c' });
+  },
+};

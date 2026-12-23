@@ -1,6 +1,8 @@
 // Carte 3D low-poly de l'archipel, en WebGL pur (aucune bibliothèque à télécharger).
 // Facettes plates façon années 90 : la normale de chaque triangle est calculée dans le shader.
 
+import { DECORS, PAL_DECORS } from './decors.js';
+
 const TAU = Math.PI * 2;
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
@@ -42,6 +44,23 @@ class Mesh {
     const a = P(-w / 2, 0, -d / 2), b = P(w / 2, 0, -d / 2), cc = P(w / 2, 0, d / 2), dd = P(-w / 2, 0, d / 2);
     const r1 = P(-w / 2, h, 0), r2 = P(w / 2, h, 0);
     this.quad(a, b, r2, r1, c); this.quad(dd, cc, r2, r1, c); this.tri(a, dd, r1, c); this.tri(b, cc, r2, c);
+  }
+  // Boule à facettes (nuages, pingouins, pièces d'or…), centrée sur (x, y, z)
+  ball({ x = 0, y = 0, z = 0, r, sy = 1, n = 7, color }) {
+    const L = [[-1, 0.02], [-0.6, 0.8], [0.15, 0.99], [0.7, 0.71], [1, 0]];
+    for (let i = 0; i < 4; i++) this.prism({ x, z, y: y + L[i][0] * r * sy, r0: L[i][1] * r, r1: L[i + 1][1] * r, h: (L[i + 1][0] - L[i][0]) * r * sy, n, color });
+  }
+  // Pose une forme dessinée autour de (0, 0, 0) : agrandie (s), penchée (rx, puis rz), tournée (ry), puis déplacée.
+  put(fn, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) {
+    const t = new Mesh(); fn(t);
+    const [cx, sx, cy, sy, cz, sz] = [Math.cos(rx), Math.sin(rx), Math.cos(ry), Math.sin(ry), Math.cos(rz), Math.sin(rz)];
+    for (let i = 0; i < t.p.length; i += 3) {
+      const a = t.p[i] * s, b = t.p[i + 1] * s, c = t.p[i + 2] * s;
+      const b1 = b * cx - c * sx, c1 = b * sx + c * cx, a2 = a * cz - b1 * sz, b2 = a * sz + b1 * cz;
+      this.p.push(x + a2 * cy + c1 * sy, y + b2, z - a2 * sy + c1 * cy);
+    }
+    for (const v of t.c) this.c.push(v);
+    for (const v of t.w) this.w.push(v);
   }
   // Câble : une fine poutre horizontale entre deux points
   seg(p, q, th, color) {
@@ -177,24 +196,43 @@ const LAND = {
   },
 };
 
-function buildWorld(islands, mist) {
-  const m = new Mesh();
+function buildWorld({ portrait, islands, mist }) {
+  const m = new Mesh(), hauts = {}, bas = {};
+  // Repères pour ranger la carte debout : les points les plus hauts et les plus bas de chaque île, vus à l'écran.
+  // Trois angles, car on voit les îles plus ou moins de haut selon leur place à l'écran.
+  const ANGLES = [PITCH_P - FOVY * 0.45, PITCH_P, PITCH_P + FOVY * 0.45];
+  const mesurer = (I, id, from) => {
+    const extreme = (a, sens) => {
+      let best = -Infinity, k = from;
+      for (let i = from; i < m.p.length; i += 3) {
+        const v = sens * (m.p[i + 1] * Math.cos(a) - m.p[i + 2] * Math.sin(a));
+        if (v > best) { best = v; k = i; }
+      }
+      return [I.x, m.p[k + 1], m.p[k + 2]];
+    };
+    hauts[id] = ANGLES.map((a) => extreme(a, 1)); bas[id] = ANGLES.map((a) => extreme(a, -1));
+  };
   for (const I of islands) {
-    const rand = rng(hashStr(I.id)), pal = PAL[I.id] || PAL.port;
+    const from = m.p.length, decor = portrait && DECORS[I.id];
+    const rand = rng(hashStr(I.id)), pal = (decor && PAL_DECORS[I.id]) || PAL[I.id] || PAL.port;
     const y = islandBase(m, I, pal, rand);
     LAND[I.id]?.(m, I, rand, y);
-    scatterTrees(m, I, pal, rand, y, I.id === 'port' ? 3 : 5, I.id === 'port');
+    if (decor) m.put(decor, { x: I.x, y: y + 0.06, z: I.z });
+    scatterTrees(m, I, pal, rand, y, I.id === 'port' ? 3 : 5, I.id === 'port' || !!decor);
+    mesurer(I, I.id, from);
   }
   for (const M of mist) {
-    const rand = rng(hashStr(M.name)), I = { ...M, r: 1.5 };
+    const from = m.p.length, rand = rng(hashStr(M.name)), I = { ...M, r: 1.5 };
     const y = islandBase(m, I, PAL.mist, rand);
     scatterTrees(m, I, PAL.mist, rand, y, 4, false);
+    mesurer(I, M.name, from);
   }
-  return m;
+  return { mesh: m, hauts, bas };
 }
 
+const WATER_CELL = 2.25;
 function buildWater() {
-  const m = new Mesh(), col = rgb('#3f8fb0'), S = 2.25, N = 40, o = -N * S / 2;
+  const m = new Mesh(), col = rgb('#3f8fb0'), S = WATER_CELL, N = 40, o = -N * S / 2;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const x0 = o + i * S, z0 = o + j * S, x1 = x0 + S, z1 = z0 + S;
     m.quad([x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1], col, 1);
@@ -258,28 +296,39 @@ void main() {
   gl_FragColor = vec4(mix(c, uFog, f), 1.0);
 }`;
 
+// ---------- Disposition debout ----------
+const PITCH_P = 1.12, FOVY = 0.84;
+const DEMI_LARGEUR = 5; // ce qu'on voit de chaque côté du milieu : c'est ce qui règle le zoom
+// Le Port en bas, puis deux colonnes en zigzag, dans l'ordre conseillé. Une nouvelle île se place toute seule à la suite.
+function rangerDebout(islands, mist) {
+  const suite = [...islands.filter((I) => I.id !== 'port').sort((a, b) => (a.order ?? 999) - (b.order ?? 999)), ...mist];
+  const place = new Map(suite.map((I, i) => {
+    const droite = i % 2 === 1;
+    return [I, { ...I, x: droite ? 2.45 : -2.45, z: -5.6 - Math.floor(i / 2) * 6.2 - (droite ? 2.4 : 0) }];
+  }));
+  return { islands: islands.map((I) => place.get(I) || I), mist: mist.map((M) => place.get(M)) };
+}
+
 // ---------- La carte ----------
 export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
-  // Téléphone tenu debout : les îles se rangent plus serrées en largeur et plus étalées en profondeur.
-  const PORTRAIT = innerWidth < innerHeight;
-  const lay = (o) => (PORTRAIT ? (o.p ? { ...o, x: o.p[0], z: o.p[1] } : { ...o, x: o.x * 0.56, z: o.z * 1.3 }) : o);
-  islands = islands.map(lay); mist = mist.map((M) => (PORTRAIT && M.p ? { ...M, x: M.p[0], z: M.p[1] } : M));
-  const byId = Object.fromEntries(islands.map((I) => [I.id, I]));
   const labels = [];
+  let glisse = false;
   for (const I of islands) {
     const b = document.createElement('button');
     b.className = 'isl' + (I.id === 'port' ? ' port' : '');
     b.innerHTML = `<b>${I.label}</b>${I.nick ? `<small>${I.nick}</small>` : ''}`;
-    b.addEventListener('click', () => onPick(I.id));
+    b.style.order = I.id === 'port' ? 0 : I.order ?? 999;
+    // Une étiquette qu'on a fait glisser n'ouvre pas l'île (detail = 0 : clavier ou lecteur d'écran).
+    b.addEventListener('click', (e) => { if (!glisse || e.detail === 0) onPick(I.id); });
     labelsEl.append(b);
-    labels.push({ el: b, p: [I.x, I.labelY ?? 2.3, I.z] });
+    labels.push({ id: I.id, el: b, p: [I.x, I.labelY ?? 2.3, I.z] });
   }
   for (const M of mist) {
     const s = document.createElement('span');
     s.className = 'isl mist';
     s.textContent = '☁️ ' + M.name;
     labelsEl.append(s);
-    labels.push({ el: s, p: [M.x, 1.4, M.z] });
+    labels.push({ id: M.name, el: s, p: [M.x, 1.4, M.z] });
   }
 
   let gl = null, ext = null;
@@ -296,19 +345,38 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     const mk = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return b; };
     return { p: mk(m.p), c: mk(m.c), w: mk(m.w), n: m.p.length / 3 };
   };
-  const world = upload(buildWorld(islands, mist)), water = upload(buildWater()), boatMesh = upload(buildBoat());
+  // Deux dispositions : couchée (ordinateur, paysage) et debout. Chacune est construite la première fois qu'on en a besoin.
+  const vues = {};
+  function vue(portrait) {
+    return vues[portrait] ||= (() => {
+      const v = { portrait, ...(portrait ? rangerDebout(islands, mist) : { islands, mist }) };
+      const { mesh, hauts, bas } = buildWorld(v);
+      return Object.assign(v, { byId: Object.fromEntries(v.islands.map((I) => [I.id, I])), world: upload(mesh), hauts, bas });
+    })();
+  }
+  let V = vue(innerWidth < innerHeight);
+  const water = upload(buildWater()), boatMesh = upload(buildBoat());
   const FOG = rgb('#b4d8e8');
 
   // ----- Bateau -----
   const dockOf = (id) => {
-    const I = byId[id];
+    const I = V.byId[id], port = V.byId.port;
     if (id === 'port') return [I.x - 0.45 + 0.42, I.z + I.r * 1.62];
-    const l = Math.hypot(I.x, I.z - byId.port.z);
-    return [I.x - (I.x / l) * I.r * 1.5, I.z - ((I.z - byId.port.z) / l) * I.r * 1.5];
+    if (V.portrait) return [I.x - Math.sign(I.x) * I.r * 0.9, I.z + I.r * 1.2]; // du côté du chenal
+    const l = Math.hypot(I.x, I.z - port.z);
+    return [I.x - (I.x / l) * I.r * 1.5, I.z - ((I.z - port.z) / l) * I.r * 1.5];
   };
-  const boat = { pos: dockOf('port'), heading: Math.PI, path: [], at: 'port', cb: null };
+  const boat = { pos: dockOf('port'), heading: Math.PI, path: [], at: 'port', cb: null, speed: 7 };
+  // Debout : le bateau contourne le Port, puis serpente dans le chenal entre les deux colonnes.
+  function chenal(a, b) {
+    const P = V.byId.port, k = P.r / 1.7;
+    const pts = [[P.x + 1.9 * k, P.z + 1.8 * k], [P.x + 2.7 * k, P.z], [P.x + 1.7 * k, P.z - 2 * k],
+      ...[...V.islands, ...V.mist].filter((I) => I !== P).map((I) => [-Math.sign(I.x) * 0.5, I.z])];
+    const monte = b[1] < a[1], z0 = Math.min(a[1], b[1]), z1 = Math.max(a[1], b[1]);
+    return [...pts.filter((p) => p[1] > z0 + 0.2 && p[1] < z1 - 0.2).sort((p, q) => (monte ? q[1] - p[1] : p[1] - q[1])), b];
+  }
   function route(a, b, depth = 0) {
-    if (depth < 3) for (const I of islands) {
+    if (depth < 3) for (const I of V.islands) {
       const R = I.r * 1.45, dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1;
       const t = Math.max(0, Math.min(1, ((I.x - a[0]) * dx + (I.z - a[1]) * dz) / L2));
       const cx = a[0] + dx * t, cz = a[1] + dz * t, dist = Math.hypot(cx - I.x, cz - I.z);
@@ -323,12 +391,18 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   }
   function sailTo(id, cb) {
     if (boat.at === id && !boat.path.length) { cb?.(); return; }
-    boat.path = route(boat.pos, dockOf(id)); boat.at = id; boat.cb = cb || null;
+    boat.path = (V.portrait ? chenal : route)(boat.pos, dockOf(id)); boat.at = id; boat.cb = cb || null;
+    boat.speed = 7;
+    if (V.portrait) { // longue traversée : le bateau accélère, et la carte le suit
+      let l = 0, p = boat.pos;
+      for (const q of boat.path) { l += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; }
+      boat.speed = Math.max(7, l / 2.4); suivre = true; elan = 0; ancre = null;
+    }
     if (!active) { boat.pos = dockOf(id); boat.path = []; const f = boat.cb; boat.cb = null; f?.(); }
   }
   function stepBoat(dt) {
     if (!boat.path.length) return;
-    const [tx, tz] = boat.path[0], dx = tx - boat.pos[0], dz = tz - boat.pos[1], d = Math.hypot(dx, dz), step = 7 * dt;
+    const [tx, tz] = boat.path[0], dx = tx - boat.pos[0], dz = tz - boat.pos[1], d = Math.hypot(dx, dz), step = boat.speed * dt;
     let want = Math.atan2(dx, dz), diff = ((want - boat.heading + Math.PI * 3) % TAU) - Math.PI;
     boat.heading += diff * Math.min(1, dt * 8);
     if (d <= step) { boat.pos = [tx, tz]; boat.path.shift(); if (!boat.path.length) { const f = boat.cb; boat.cb = null; f?.(); } }
@@ -337,49 +411,70 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
 
   // ----- Caméra et interactions -----
   let W = 1, H = 1, yaw = 0, yawTarget = 0, vp = IDENT, eye = [0, 1, 0], dist = 30;
-  // Téléphone debout : la caméra cherche le zoom et le centrage qui font tenir toutes les îles (et leurs étiquettes)
-  // entre la barre du haut et la carte du Port, quelle que soit la taille de l'écran.
+  // Debout : tz = l'endroit de la carte placé au milieu de l'écran (plus petit = plus haut dans l'archipel).
+  let tz = 0, elan = 0, suivre = false, viser = 'port', ancre = 'port', zone = { top: 50, bottom: 400 };
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    mesurerZone();
+    for (const L of labels) L.w = L.h = 0;
+    if (V.portrait !== W < H) { // le téléphone a été tourné : l'autre disposition, le bateau reste à la même île
+      const f = boat.cb;
+      V = vue(W < H); yaw = yawTarget = 0; elan = 0; suivre = false; viser = boat.at;
+      boat.pos = dockOf(boat.at); boat.path = []; boat.cb = null; f?.();
+    }
   }
-  const PITCH_P = 1.12, FOVY = 0.84;
-  let fit = { dist: 40, tz: 0, key: '' };
-  const fitPts = [...islands.map((I) => ({ x: I.x, z: I.z, r: I.r, ly: I.labelY ?? 2.3, lh: 40 })), ...mist.map((M) => ({ x: M.x, z: M.z, r: 1.4, ly: 1.4, lh: 22 }))];
   function setCam(d, tz, pitch) {
     const asp = W / H;
     eye = [Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, tz + Math.cos(yaw) * Math.cos(pitch) * d];
     vp = mul(perspective(FOVY, asp, 0.5, 300), lookAt(eye, [0, 0, tz], [0, 1, 0]));
   }
-  function fitPortrait(top, bottom) {
-    let d = 40, tz = 0;
-    const t = Math.tan(FOVY / 2);
-    for (let i = 0; i < 40; i++) {
-      setCam(d, tz, PITCH_P);
-      let y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
-      for (const P of fitPts) {
-        const a = project([P.x, P.ly, P.z]), b = project([P.x, 0, P.z + P.r]), l = project([P.x - P.r, 0, P.z]), r = project([P.x + P.r, 0, P.z]);
-        if (!a || !b || !l || !r) continue;
-        y0 = Math.min(y0, a[1] - P.lh); y1 = Math.max(y1, b[1]); x0 = Math.min(x0, l[0]); x1 = Math.max(x1, r[0]);
-      }
-      const s = Math.max((y1 - y0) / (bottom - top), (x1 - x0) / (W - 8));
-      tz += (((y0 + y1) / 2 - (top + bottom) / 2) * 2 * d * t) / H * 0.8;
-      d *= Math.pow(s, 0.8);
-    }
-    return { dist: d, tz };
+  // L'endroit libre entre la barre du haut et le panneau du bas.
+  function mesurerZone() {
+    const bar = document.querySelector('.topbar')?.getBoundingClientRect(), card = document.querySelector('#port-card')?.getBoundingClientRect();
+    if (bar?.height) zone.top = bar.bottom + 4;
+    if (card?.height) zone.bottom = card.top - 4;
+    if (ancre) viser = ancre; // personne n'a encore bougé la carte : elle reste bien centrée
   }
-  function camera() {
-    const asp = W / H, portrait = asp < 1;
-    if (portrait) {
-      const card = document.querySelector('#port-card');
-      const cr = card && card.getClientRects().length && getComputedStyle(card).display !== 'none' ? card.getBoundingClientRect() : null;
-      const top = 50, bottom = cr && cr.top > H * 0.4 ? cr.top - 6 : H - 6;
-      const key = `${W}x${H}:${Math.round(bottom)}`;
-      if (fit.key !== key) { const y = yaw; yaw = 0; fit = { ...fitPortrait(top, bottom), key }; yaw = y; }
-      dist = fit.dist; setCam(dist, fit.tz, PITCH_P);
+  const obs = globalThis.ResizeObserver && new ResizeObserver(mesurerZone);
+  for (const s of ['.topbar', '#port-card']) { const e = document.querySelector(s); if (e) obs?.observe(e); }
+
+  const angle = (y) => PITCH_P + Math.atan(((y / H) * 2 - 1) * Math.tan(FOVY / 2)); // sous l'horizon, pour une hauteur d'écran
+  // Le tz qui affiche le point p à la hauteur d'écran y.
+  const tzPour = (p, y) => p[2] + (Math.sin(PITCH_P) * dist - p[1]) / Math.tan(angle(y)) - Math.cos(PITCH_P) * dist;
+  const hauteur = (L) => (L.h ||= L.el.offsetHeight);
+  // Les deux bouts : l'étiquette la plus haute sous la barre, le ponton du Port au-dessus du panneau.
+  function borner(v) {
+    let min = Infinity, max = -Infinity;
+    for (const L of labels) {
+      for (const p of V.hauts[L.id]) min = Math.min(min, tzPour(p, zone.top + hauteur(L) + 14));
+      for (const p of V.bas[L.id]) max = Math.max(max, tzPour(p, zone.bottom - 6));
+    }
+    return min > max ? (min + max) / 2 : Math.max(min, Math.min(max, v));
+  }
+  const milieu = () => (zone.top + zone.bottom) / 2;
+  function defiler(dt) {
+    if (viser) { const I = V.byId[viser] || V.byId.port; tz = tzPour([I.x, 0.8, I.z], milieu()); viser = null; }
+    if (suivre) {
+      const I = V.byId[boat.at], but = borner(boat.path.length ? tzPour([0, 0, boat.pos[1]], milieu()) : tzPour([I.x, 0.8, I.z], milieu()));
+      tz += (but - tz) * Math.min(1, dt * 6);
+      if (!boat.path.length && Math.abs(but - tz) < 0.01) suivre = false;
+    } else if (elan && !down) {
+      tz += elan * dt; elan *= Math.exp(-dt * 3.2);
+      if (Math.abs(elan) < 0.15) elan = 0;
+    }
+    const b = borner(tz);
+    if (b !== tz) { tz = b; elan = 0; }
+  }
+  function camera(dt) {
+    const asp = W / H, t = Math.tan(FOVY / 2);
+    if (V.portrait) {
+      yaw = yawTarget = 0;
+      dist = DEMI_LARGEUR / (t * asp);
+      defiler(dt);
+      setCam(dist, tz, PITCH_P);
     } else {
-      const t = Math.tan(FOVY / 2);
       dist = Math.max(10.6 / (t * asp), 10.4 / t * 0.9);
       setCam(dist, -0.6, 0.95);
     }
@@ -392,7 +487,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   }
   function pick(sx, sy) {
     let best = null, bd = Infinity;
-    for (const I of islands) {
+    for (const I of V.islands) {
       const c = project([I.x, 0.5, I.z]), e = project([I.x + I.r * 1.2, 0.5, I.z]);
       if (!c || !e) continue;
       const d = Math.hypot(sx - c[0], sy - c[1]), rad = Math.max(40, Math.hypot(e[0] - c[0], e[1] - c[1]));
@@ -401,15 +496,43 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     if (best) onPick(best);
   }
   let down = null;
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, yaw: yawTarget, moved: false }; canvas.setPointerCapture?.(e.pointerId); });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!down) return;
-    const dx = e.clientX - down.x;
-    if (Math.abs(dx) > 8) down.moved = true;
-    if (down.moved) yawTarget = Math.max(-0.8, Math.min(0.8, down.yaw - dx * 0.005));
+  function appuyer(e, surCarte) {
+    if (down) { down.moved = glisse = true; return; } // deuxième doigt : jamais une île ouverte par erreur
+    // Toucher la carte pendant qu'elle glisse l'arrête, sans ouvrir d'île.
+    const arret = V.portrait && Math.abs(elan) > 1.5;
+    glisse = arret; elan = 0; if (V.portrait) suivre &&= boat.path.length > 0;
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawTarget, tz, moved: arret, surCarte, traces: [[e.timeStamp, tz]] };
+  }
+  canvas.addEventListener('pointerdown', (e) => { appuyer(e, true); canvas.setPointerCapture?.(e.pointerId); });
+  labelsEl.addEventListener('pointerdown', (e) => { if (V.portrait) appuyer(e, false); });
+  const auSol = (y) => (Math.sin(PITCH_P) * dist) / Math.tan(angle(y));
+  addEventListener('pointermove', (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (!V.portrait) {
+      if (Math.abs(dx) > 8) down.moved = true;
+      if (down.moved) yawTarget = Math.max(-0.8, Math.min(0.8, down.yaw - dx * 0.005));
+      return;
+    }
+    if (!down.moved && Math.hypot(dx, dy) > 8) down.moved = true;
+    if (!down.moved) return;
+    glisse = true; suivre = false; ancre = null;
+    tz = borner(down.tz + auSol(e.clientY) - auSol(down.y)); // l'endroit touché reste sous le doigt
+    if (tz !== down.tz + auSol(e.clientY) - auSol(down.y)) { down.tz = tz; down.y = e.clientY; }
+    down.traces.push([e.timeStamp, tz]);
+    while (down.traces.length > 2 && e.timeStamp - down.traces[0][0] > 90) down.traces.shift();
   });
-  canvas.addEventListener('pointerup', (e) => { if (down && !down.moved) pick(e.clientX, e.clientY); down = null; });
-  canvas.addEventListener('pointercancel', () => { down = null; });
+  addEventListener('pointerup', (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const d = down; down = null;
+    if (!d.moved) { if (d.surCarte) pick(e.clientX, e.clientY); return; }
+    const [t0, z0] = d.traces[0], [t1, z1] = d.traces.at(-1);
+    if (V.portrait && t1 > t0 && e.timeStamp - t1 < 100) elan = Math.max(-45, Math.min(45, ((z1 - z0) / (t1 - t0)) * 1000));
+  });
+  addEventListener('pointercancel', (e) => { if (down?.id === e.pointerId) down = null; });
+  const molette = (e) => { if (V.portrait) { e.preventDefault(); suivre = false; ancre = null; elan = 0; tz = borner(tz + e.deltaY * (e.deltaMode ? 0.6 : 0.02)); } };
+  canvas.addEventListener('wheel', molette, { passive: false });
+  labelsEl.addEventListener('wheel', molette, { passive: false });
   addEventListener('resize', resize);
 
   // ----- Rendu -----
@@ -420,6 +543,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     }
     gl.drawArrays(gl.TRIANGLES, 0, mesh.n);
   }
+  const sommet = (id) => V.hauts[id].map(project).reduce((a, b) => (a && b ? (b[1] < a[1] ? b : a) : null));
   let active = true, raf = 0, last = 0;
   function frame(ms) {
     if (!active) { raf = 0; return; }
@@ -428,7 +552,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     if (canvas.width !== Math.round(W * Math.min(devicePixelRatio || 1, 2)) || W !== (canvas.clientWidth || innerWidth)) resize();
     yaw += (yawTarget - yaw) * Math.min(1, dt * 6);
     stepBoat(dt);
-    camera();
+    camera(dt);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(FOG[0], FOG[1], FOG[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -438,14 +562,20 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     gl.uniform1f(loc.uTime, t);
     gl.uniform3fv(loc.uEye, eye);
     gl.uniform3fv(loc.uFog, FOG);
-    gl.uniform2f(loc.uFogRange, dist * 0.95, dist * 1.6);
-    draw(world, IDENT);
-    draw(water, IDENT);
+    gl.uniform2f(loc.uFogRange, dist * (V.portrait ? 1.15 : 0.95), dist * (V.portrait ? 2.6 : 1.6));
+    draw(V.world, IDENT);
+    // Debout, l'eau suit la caméra case par case : elle couvre toujours tout l'écran.
+    draw(water, V.portrait ? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, Math.round(tz / WATER_CELL) * WATER_CELL, 1] : IDENT);
     const c = Math.cos(boat.heading), s = Math.sin(boat.heading), by = 0.04 + Math.sin(t * 2.2) * 0.04;
     draw(boatMesh, [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, boat.pos[0], by, boat.pos[1], 1]);
     for (const L of labels) {
-      const p = project(L.p);
-      const vis = p && p[0] > -60 && p[0] < W + 60 && p[1] > 0 && p[1] < H + 40;
+      const p = V.portrait ? sommet(L.id) : project(L.p);
+      let vis = p && p[0] > -60 && p[0] < W + 60 && p[1] > 0 && p[1] < H + 40;
+      if (V.portrait && p) { // juste au-dessus de l'île, et effacée avant de toucher la barre du haut ou le panneau du bas
+        p[1] -= 2;
+        const net = Math.min(1, (p[1] - hauteur(L) - zone.top) / 10, (zone.bottom - p[1]) / 10);
+        vis = net > 0; L.el.style.opacity = vis ? net.toFixed(2) : 0;
+      } else L.el.style.opacity = '';
       L.el.style.visibility = vis ? 'visible' : 'hidden';
       if (vis) { const hw = (L.w ||= L.el.offsetWidth) / 2, x = Math.max(hw + 4, Math.min(W - hw - 4, p[0])); L.el.style.transform = `translate3d(${(x - hw).toFixed(1)}px, ${p[1].toFixed(1)}px, 0) translate(0, -100%)`; }
     }
@@ -455,6 +585,8 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
 
   return {
     sailTo,
+    // À l'ouverture : la carte debout se place sur cette île, et le bateau y attend déjà.
+    ouvrirSur(id) { if (V.portrait && V.byId[id]) { boat.at = id; boat.pos = dockOf(id); boat.path = []; ancre = id; } mesurerZone(); },
     setActive(on) { active = on; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } },
   };
 }
@@ -470,7 +602,7 @@ function makeProgram(gl) {
 // Si le téléphone ne sait pas faire de 3D : une carte simple, vue de dessus.
 function fallback2D(canvas, labels) {
   canvas.style.display = 'none';
-  document.body.classList.add('nogl');
+  document.body.classList.add('nogl'); // debout, c'est le CSS qui range les noms en deux colonnes
   const place = () => {
     for (const L of labels) {
       L.el.style.visibility = 'visible';
@@ -478,5 +610,5 @@ function fallback2D(canvas, labels) {
     }
   };
   place(); addEventListener('resize', place);
-  return { sailTo(id, cb) { cb?.(); }, setActive() {} };
+  return { sailTo(id, cb) { cb?.(); }, setActive() {}, ouvrirSur() {} };
 }

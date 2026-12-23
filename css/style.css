@@ -39,6 +39,12 @@ p { margin: 0.4em 0; }
 .isl small { display: block; font-size: 11px; color: var(--muted); }
 .isl.mist { pointer-events: none; background: rgba(255, 255, 255, 0.4); box-shadow: none; color: #5f7480; font-size: 12px; font-style: italic; }
 @media (orientation: portrait) { .isl.mist { font-size: 10.5px; padding: 2px 6px; } .isl b { font-size: 13px; } }
+@media (orientation: portrait) {
+  .isl { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  /* Sans 3D : les noms des îles en deux colonnes, qu'on fait défiler */
+  .nogl #labels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; align-content: start; top: calc(56px + env(safe-area-inset-top)); bottom: 250px; padding: 8px 12px; overflow-y: auto; pointer-events: auto; }
+  .nogl .isl { position: static; transform: none !important; min-height: 56px; white-space: normal; touch-action: auto; }
+}
 body.in-mission #labels, body.in-mission .topbar, body.in-mission .port-card { display: none; }
 
 .topbar { position: fixed; top: 0; left: 0; right: 0; padding: calc(12px + env(safe-area-inset-top)) 16px 0; pointer-events: none; }

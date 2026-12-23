@@ -32,6 +32,14 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - **Mode flemme** : une révision, sinon une mission déjà réussie, sinon la prochaine du parcours. Jamais une mission au hasard dans une île pas encore vue.
 - **Sauvegarde** : Réglages › Enregistrer / Récupérer (fichier). Récupérer complète la progression, n'efface jamais rien. Toute nouvelle donnée de progression : l'ajouter dans `exporter` et `importer`.
 
+## Carte du téléphone tenu debout (2026-12-23, v30)
+- **Disposition** : le Port en bas, puis deux colonnes en zigzag dans l'ordre conseillé (`order`), en montant : x = ±2,45 et z = -5,6 - rangée × 6,2, avec 2,4 de plus vers le large à droite. Tout est calculé par `rangerDebout` dans `js/map3d.js` : une nouvelle île avec son `order` se place toute seule à la suite.
+- **Zoom** : il dépend seulement de la largeur de l'écran (`DEMI_LARGEUR`), jamais du nombre d'îles. On fait défiler la carte au doigt, avec un peu d'élan, et elle s'arrête aux deux bouts. Glisser n'ouvre jamais une île.
+- **Ouverture** : la carte et le bateau se placent sur l'île du bouton « Continuer », ou sur le Port la première fois. La carte suit le bateau et garde sa place au retour d'une île ou d'une mission.
+- **Étiquettes** : posées juste au-dessus de l'île, jamais l'une sur l'autre, ni sous la barre du haut, ni sous le panneau du bas. À vérifier en 360 × 640, 412 × 780 et 412 × 915 après chaque nouvelle île.
+- **Décors** : chaque nouvelle île reçoit un décor 3D qui colle à son surnom, dans `js/decors.js` (rayon de 1,25 au maximum).
+- **Paysage et ordinateur** : disposition d'origine (`x`, `z` dans `js/data.js`), sans les nouveaux décors. Ne pas la modifier sans demande.
+
 ## Caches partagés (règle technique)
 
 Toutes mes applis sont sur la même adresse (`loupiotte675.github.io`) et partagent leurs caches. `sw.js` ne supprime que les anciens caches de cette appli, ceux dont le nom commence par `archipel-`. Ne jamais toucher aux autres, sinon les autres applis ne marchent plus hors ligne.
@@ -814,3 +822,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-22 : île Sécurité (l’île des remparts) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (Sécurité Windows, pare-feu avancé, UniFi Policy Table / VPN / CyberSecure, WireGuard, Courrier, console SentinelOne). Cache archipel-v26.
 - 2026-12-22 : île Sauvegarde (l’île des coffres) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (NinjaOne : module Sauvegarde avec tableau de bord, plans, restauration de fichiers et d’images, Microsoft 365 ; Explorateur et Versions précédentes). Cache archipel-v27.
 - 2026-12-23 : île Supervision (l’île de la tour de contrôle) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (NinjaOne : module Supervision ; UniFi : alarmes, journal, SNMP, Syslog). Toutes les îles prévues sont construites. Cache archipel-v28.
+- 2026-12-23 : carte du téléphone debout refaite (deux colonnes en zigzag, défilement au doigt, étiquettes sans chevauchement) et 9 nouveaux décors 3D. Testée en 360 × 640, 412 × 780 et 412 × 915. Cache archipel-v30.

@@ -43,11 +43,13 @@ function prochaine() {
 const parId = (id) => MISSIONS.find((m) => m.id === id);
 const revisions = () => store.aRevoir().map(parId).filter(Boolean);
 
+let ileDuBouton = 'port'; // l'île du bouton « Continuer » (le Port la toute première fois)
 function renderPort() {
   const n = store.get().carnet.length;
   const ec = store.dernierEnCours(), reprise = ec && parId(ec.id);
   const m = reprise || prochaine();
   const debut = !Object.keys(store.get().missions).length && !reprise;
+  ileDuBouton = m && !debut ? m.island : 'port';
   const rev = revisions();
   const ou = m && `${byId[m.island].label} · ${zoneLabel(byId[m.island], m.zone)}`;
   const fait = reprise ? ec.etat.done?.filter(Boolean).length : 0;
@@ -78,6 +80,7 @@ export const zoneLabel = (I, z) => `Zone ${I.zero ? z : z + 1}`;
 const hm = (min) => (min >= 60 ? `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')}` : `${Math.round(min)} min`);
 const openZones = {};
 renderPort();
+map.ouvrirSur(ileDuBouton);
 
 function showSheet(I) {
   const done = (mid) => store.get().missions[mid]?.done || 0;
