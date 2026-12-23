@@ -54,7 +54,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - [x] Postes
 - [x] PowerShell
 - [x] Sécurité
-- [ ] Supervision
+- [x] Supervision
 - [ ] Linux
 - [ ] Sauvegarde
 - [ ] Virtualisation
