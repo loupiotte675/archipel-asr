@@ -57,7 +57,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - [x] Supervision
 - [x] Linux
 - [x] Sauvegarde
-- [ ] Virtualisation
+- [x] Virtualisation
 - [ ] Windows Server
 
 ## Accueil, révisions et sauvegarde (2026-12-23, v29)
