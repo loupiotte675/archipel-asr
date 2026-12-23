@@ -28,7 +28,7 @@ const mots = smission({
   ticket: (v) => tk(v, CAT, 'Lire ma première alerte', `Une alerte est arrivée sur ${v.people[0].host}. Range d’abord les mots, puis ouvre l’alerte et relève la mesure et le seuil.`, 'Distinguer mesure, seuil et alerte.', 'Tu sais lire une alerte.'),
   intro: () => '🧭 La mesure : un nombre relevé régulièrement (processeur à 40 %, 96 Go libres). Le seuil : la limite que TU choisis (90 %). L’alerte : le message envoyé quand la mesure dépasse le seuil assez longtemps. Pas de seuil, pas d’alerte.',
   schema: () => flow([['🌡️', 'Mesure', 'un nombre'], ['📏', 'Seuil', 'la limite choisie'], ['🔔', 'Alerte', 'limite dépassée']], -1),
-  kid: () => 'Trois mots à ne pas confondre. La mesure est la valeur relevée, par exemple un disque à 91 %. Le seuil est la limite choisie, par exemple 90 %. L’alerte est le message envoyé quand la limite est dépassée. Un seuil mal choisi donne trop d’alertes, ou aucune.',
+  kid: () => 'La mesure est la valeur relevée, par exemple un disque à 91 %. Le seuil est la limite choisie, par exemple 90 %. L’alerte est le message envoyé quand la limite est dépassée. Un seuil mal choisi donne trop d’alertes, ou aucune.',
   compare: () => [
     ['📈', 'Mesure', 'La valeur du moment : 91 %.'],
     ['📏', 'Seuil', 'La limite fixée par l’équipe : 90 %.'],

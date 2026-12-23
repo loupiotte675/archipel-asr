@@ -78,7 +78,7 @@ const offline = smission({
   ticket: (v) => tk(v, CAT, 'Un poste n’apparaît plus', `Le rapport du lundi signale le PC de ${v.who.full} comme « offline » dans SentinelOne. Depuis quand ne parle-t-il plus à la console ? Et dans quel ordre vérifier ?`, 'Lire « last seen », connaître la procédure.', 'On sait quoi vérifier.'),
   intro: () => '🧭 Un agent « Offline » ne parle plus à la console : il protège toujours le PC (les réglages sont dedans), mais on ne le voit plus et on ne peut plus agir. On lit d’abord « last seen » (vu pour la dernière fois). Puis : le PC est-il allumé ? (PC éteint en congés = normal). Ensuite : sentinelctl status sur le PC, le port 443 vers la console (pare-feu, proxy), et en dernier recours réinstaller l’agent.',
   schema: () => flow([['🕒', 'Last seen', 'depuis quand ?'], ['🔌', 'Allumé ?', 'congés ?'], ['🌐', 'Port 443', 'vers la console'], ['🔁', 'Réinstaller', 'en dernier']], -1),
-  kid: () => 'Un PC « Offline » n’envoie plus de nouvelles à la console. On regarde d’abord depuis quand. Souvent, il est juste éteint. S’il est allumé, on vérifie que l’agent tourne et que le PC peut sortir sur Internet. Un PC muet reste protégé, mais on ne le voit plus.',
+  kid: () => 'Un PC « Offline » n’envoie plus de nouvelles à la console. On regarde d’abord depuis quand : souvent, il est juste éteint. S’il est allumé, on vérifie que l’agent tourne et que le PC peut sortir sur Internet. Un PC muet reste protégé, mais on ne le voit plus.',
   compare: () => [
     ['🕒', 'Last seen', 'La date du dernier contact.'],
     ['📴', 'Offline', 'Éteint, sans réseau, ou agent arrêté.'],
@@ -100,7 +100,7 @@ const policy = smission({
   ticket: (v) => tk(v, CAT, 'Durcir la protection du Siège', 'Recommandation de l’audit : sur le site « Siège », les menaces douteuses (Suspicious) doivent être BLOQUÉES automatiquement, pas seulement signalées. Garde l’anti-tamper activé. Ne change rien aux autres sites.', 'Policy du site Siège : Suspicious = Protect.', 'Le Siège bloque aussi le douteux.'),
   intro: () => '🧭 La policy, c’est le règlement de protection : Malicious (menaces sûres) et Suspicious (douteuses) en Protect (bloque tout seul) ou Detect (prévient seulement). Elle se règle par niveau : on choisit le « Scope » (Account, Site, Group), on modifie, on enregistre. Le niveau du dessous hérite, sauf s’il a sa propre policy. Ici : scope = Site · Siège. L’anti-tamper empêche quiconque de couper l’agent : toujours On.',
   schema: () => flow([['🎯', 'Scope', 'Site · Siège'], ['🛡️', 'Suspicious', 'Protect'], ['🔐', 'Anti-Tamper', 'On'], ['💾', 'Save', '']], -1),
-  kid: () => 'La policy dit ce que l’agent fait devant une menace. En mode Protect, il bloque tout seul. En mode Detect, il prévient seulement. Un groupe reprend la policy de son site, sauf s’il a la sienne. Un groupe laissé en Detect après un test n’est pas vraiment protégé.',
+  kid: () => 'La policy dit ce que l’agent fait devant une menace. En mode Protect, il bloque tout seul ; en mode Detect, il prévient seulement. Un groupe reprend la policy de son site, sauf s’il a la sienne. Un groupe laissé en Detect après un test n’est pas vraiment protégé.',
   compare: () => [
     ['🛡️', 'Protect', 'Arrête la menace et la met en quarantaine.'],
     ['👀', 'Detect', 'Signale, mais ne bloque pas.'],

@@ -95,7 +95,7 @@ const pilote = mission({
   ticket: (v) => ({ from: 'Sam Durand (ton chef d’équipe)', service: 'Support informatique', host: v.host, category: 'Formation', subject: 'Les trois mots', message: `Sur le PC ${v.host}, va voir l’imprimante HP de l’accueil : note son pilote et son port.`, short: 'Lire le pilote (onglet Avancé) et le port (onglet Ports).', solved: 'Tu sais où lire le pilote et le port.' }),
   intro: () => '🧭 Trois mots : le PILOTE traduit le document dans la langue de l’imprimante. Le PORT, c’est l’adresse où on l’envoie. La FILE D’ATTENTE, c’est la liste des documents qui attendent leur tour.',
   schema: () => flow([['📝', 'Document', 'Word'], ['🗣️', 'Pilote', 'traduit'], ['📮', 'Port', 'adresse IP'], ['⏳', 'File', 'chacun son tour']], 3),
-  kid: () => 'Pour imprimer, Windows a besoin de trois choses. Le pilote convertit le document pour ce modèle. Le port dit à quelle adresse l’envoyer. La file d’attente garde les documents dans l’ordre. Chaque élément a sa panne.',
+  kid: () => 'Pour imprimer, Windows a besoin de trois choses. Le pilote convertit le document pour ce modèle. Le port dit à quelle adresse l’envoyer. La file d’attente garde les documents dans l’ordre.',
   compare: () => [
     ['💿', 'Pilote', 'Onglet « Avancé ». Panne : symboles bizarres ou options absentes.'],
     ['🔌', 'Port', 'Onglet « Ports » : l’adresse IP de l’imprimante. Panne : ancienne adresse, rien ne sort.'],

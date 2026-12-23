@@ -60,7 +60,7 @@ const ordre = bmission({
   ticket: () => tk({}, CAT, 'Écrire l’ordre de reprise', 'On écrit le plan de reprise (PRA). Range dans l’ordre ce qu’on remet en route après une panne totale, puis vérifie dans NinjaOne que le contrôleur de domaine a bien une image récente.', 'L’ordre de reprise.', 'Le PRA a son ordre de redémarrage.'),
   intro: () => '🧭 Après une panne totale, l’ordre compte : sans réseau, rien ne communique ; sans contrôleur de domaine (comptes, DNS), personne ne se connecte et les autres serveurs ne trouvent rien ; ensuite les données (serveur de fichiers), puis les logiciels métier, et enfin les postes. Le PRA écrit cet ordre à l’avance, pour ne pas réfléchir sous la panique.',
   schema: () => flow([['🌐', 'Réseau', ''], ['🔑', 'Contrôleur de domaine', ''], ['📁', 'Fichiers', ''], ['🧮', 'Logiciels', ''], ['🖥', 'Postes', '']], -1),
-  kid: () => 'Après une panne totale, l’ordre compte. D’abord le réseau. Ensuite le contrôleur de domaine, le serveur qui vérifie les comptes. Puis les fichiers et les applications, enfin les postes. Si on commence par les applications, personne ne peut s’y connecter.',
+  kid: () => 'Après une panne totale, on commence par le réseau. Ensuite le contrôleur de domaine, le serveur qui vérifie les comptes. Puis les fichiers et les applications, enfin les postes. Si on commence par les applications, personne ne peut s’y connecter.',
   compare: () => [
     ['🌐', 'Réseau', 'Passerelle, switchs, Internet.'],
     ['🔑', 'Contrôleur de domaine', 'Comptes, mots de passe et souvent DNS.'],
@@ -105,7 +105,7 @@ const mort = bmission({
   ticket: () => tk({}, CAT, 'SRV-FIC01 ne démarre plus', 'Le disque système de SRV-FIC01 est mort cette nuit. Le prestataire a remplacé le disque (vide). Restaure la dernière image complète sur le serveur lui-même pour tout remettre comme hier soir.', 'Restaurer l’image sur le même serveur.', 'Le serveur est reconstruit.'),
   intro: () => '🧭 Cette fois, le serveur est vraiment perdu (disque neuf, vide) : on restaure l’image sur le même serveur (« bare metal ») avec la copie la plus récente. Tout revient : Windows, partages, droits, données — dans l’état de la dernière sauvegarde. Ce qui a été fait après est perdu (le RPO).',
   schema: () => flow([['💥', 'Disque mort', 'remplacé'], ['💽', 'Image', 'la plus récente'], ['🖥', 'Même serveur', 'tout revient']], -1),
-  kid: () => 'Le disque système d’un serveur est mort. On le remplace, puis on restaure la dernière image réussie. Le serveur revient comme il était à cette date. Le travail fait depuis est perdu, sauf s’il est ailleurs. On vérifie les services avant de prévenir les gens.',
+  kid: () => 'Quand le disque système d’un serveur est mort, on le remplace, puis on restaure la dernière image réussie. Le serveur revient comme il était à cette date. Le travail fait depuis est perdu, sauf s’il est ailleurs. On vérifie les services avant de prévenir les gens.',
   compare: () => [
     ['💽', 'Disque neuf', 'Au moins aussi grand que l’ancien.'],
     ['💾', 'L’image', 'La dernière réussie.'],

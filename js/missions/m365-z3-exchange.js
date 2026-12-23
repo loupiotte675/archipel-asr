@@ -87,7 +87,7 @@ const partagee = mission({
   ticket: (v) => tk(v, CAT, 'Boîte contact@', `Le site web va afficher contact@entreprise.fr. Crée une boîte partagée « Contact » avec cette adresse. ${v.u.full} et ${v.u2.full} doivent pouvoir la lire ET répondre au nom de contact@.`, 'Créer la boîte partagée, Accès total et Envoyer en tant que.', 'contact@ est lue et répondue par deux personnes.'),
   intro: () => '🧭 Une BOÎTE PARTAGÉE : une adresse (contact@), plusieurs personnes. 1) La créer (nom, adresse). 2) ACCÈS TOTAL aux membres : la boîte apparaît dans leur Outlook. 3) ENVOYER EN TANT QUE : leurs réponses partent « de contact@ ». Pas de licence, pas de mot de passe.',
   schema: (v, st) => flow([['📬', 'Créer contact@', st.c ? '✓' : ''], ['🔓', 'Accès total', st.f ? '✓' : ''], ['✉️', 'Envoyer en tant que', st.s ? '✓' : '']], [st.c, st.f, st.s].filter(Boolean).length - 1),
-  kid: () => 'Une boîte partagée permet à une équipe de traiter les mêmes mails. Il y a deux droits à donner. « Accès total » permet d’ouvrir la boîte. « Envoyer en tant que » permet de répondre avec l’adresse contact@. Avec le premier seulement, on lit mais on ne peut pas répondre en son nom.',
+  kid: () => 'Une boîte partagée permet à une équipe de traiter les mêmes mails. « Accès total » permet d’ouvrir la boîte. « Envoyer en tant que » permet de répondre avec l’adresse contact@. Avec le premier seulement, on lit mais on ne peut pas répondre en son nom.',
   compare: () => [
     ['📂', 'Accès total', 'Ouvrir la boîte et lire les mails.'],
     ['✉️', 'Envoyer en tant que', 'Le client voit contact@ comme expéditeur.'],

@@ -40,7 +40,7 @@ const vhd = vmission({
   ticket: (v) => tk(v, CAT, `${v.vm} : fichier introuvable`, `Hier, un collègue a « rangé » le dossier D:\\Hyper-V et déplacé des fichiers dans un sous-dossier. Depuis, ${v.vm} ne démarre plus. Retrouve son disque et répare.`, 'Retrouver le fichier, corriger le chemin, démarrer.', `${v.vm} démarre.`),
   intro: () => '🧭 La VM garde le CHEMIN de son disque .vhdx dans sa configuration. Si quelqu’un déplace le fichier, elle ne le trouve plus : « fichier introuvable ». On retrouve le fichier (Explorateur, dir), puis on corrige le chemin dans Paramètres › Disque dur (ou Set-VMHardDiskDrive).',
   schema: () => flow([['❌', 'Introuvable', 'ancien chemin'], ['🔎', 'Retrouver', 'le .vhdx'], ['✏️', 'Corriger', 'le chemin'], ['▶️', 'Démarrer', '']], -1),
-  kid: () => 'La VM ne démarre pas : « fichier introuvable ». Quelqu’un a déplacé son disque .vhdx. Les réglages de la VM pointent encore vers l’ancien dossier. On cherche le fichier, puis on corrige le chemin dans les paramètres. On ne crée surtout pas un disque neuf.',
+  kid: () => 'La VM ne démarre pas : « fichier introuvable ». Quelqu’un a déplacé son disque .vhdx, et les réglages de la VM pointent encore vers l’ancien dossier. On cherche le fichier, puis on corrige le chemin dans les paramètres. On ne crée surtout pas un disque neuf.',
   compare: () => [
     ['📁', 'Le chemin du disque', 'Paramètres › Disque dur › Parcourir.'],
   ],
@@ -63,7 +63,7 @@ const plein = vmission({
   ticket: (v) => tk(v, CAT, 'SRV-FIC01 figé !', 'Plus personne n’accède aux fichiers : SRV-FIC01 est marqué « En pause - critique ». Trouve pourquoi et remets-le en route. Indice du collègue : « J’ai fait plein de points de contrôle sur SRV-TEST01 pour mes tests… »', 'Trouver le disque plein, libérer, reprendre.', 'SRV-FIC01 fonctionne.'),
   intro: () => '🧭 « EN PAUSE - CRITIQUE » : le disque de l’HÔTE est plein. Les disques dynamiques et les points de contrôle ne peuvent plus grandir, alors Hyper-V met les VM en pause pour ne rien abîmer. Solution : libérer de la place sur l’hôte (supprimer de vieux points de contrôle, déplacer des fichiers), puis REPRENDRE la VM.',
   schema: () => flow([['🗄️', 'D: plein', '0 Go'], ['⏸️', 'Pause critique', ''], ['🧹', 'Libérer', 'points de contrôle'], ['▶️', 'Reprendre', '']], -1),
-  kid: () => '« En pause - critique » apparaît quand le disque de l’hôte est plein. Hyper-V met les VM en pause pour protéger leurs données. On libère de la place : souvent, de vieux points de contrôle. Puis on reprend la VM. Arrêter brutalement la VM n’aide pas.',
+  kid: () => '« En pause - critique » apparaît quand le disque de l’hôte est plein. Hyper-V met les VM en pause pour protéger leurs données. On libère de la place : souvent, de vieux points de contrôle. Puis on reprend la VM, sans l’arrêter brutalement.',
   compare: () => [
     ['💽', 'Le D: de l’hôte', 'Plus de place pour écrire.'],
     ['📅', 'Les vieux points de contrôle', 'À supprimer dans la console.'],

@@ -18,7 +18,7 @@ const types = vmission({
   ticket: (v) => tk(v, CAT, 'Les commutateurs de SRV-HV01', 'Pour la documentation réseau : quels commutateurs virtuels existent sur SRV-HV01, et de quel type ? Et apprends à reconnaître les trois sortes.', 'Lister les commutateurs, connaître les types.', 'Les commutateurs sont documentés.'),
   intro: () => '🧭 Un COMMUTATEUR VIRTUEL, c’est un switch « en logiciel » dans Hyper-V : on y branche les cartes réseau des VM. EXTERNE : relié à une vraie carte réseau du serveur : les VM sortent sur le réseau de l’entreprise. INTERNE : les VM + l’hôte, sans sortir. PRIVÉ : les VM entre elles seulement.',
   schema: () => flow([['🌍', 'Externe', 'VM ↔ réseau'], ['🏠', 'Interne', 'VM ↔ hôte'], ['🔒', 'Privé', 'VM ↔ VM']], -1),
-  kid: () => 'Un commutateur virtuel relie les VM. Externe : elles accèdent au vrai réseau. Interne : elles parlent entre elles et avec l’hôte. Privé : elles parlent seulement entre elles. Un mauvais type explique souvent une VM sans Internet.',
+  kid: () => 'Un commutateur virtuel relie les VM. Externe : elles accèdent au vrai réseau. Interne : elles parlent entre elles et avec l’hôte ; privé : seulement entre elles. Un mauvais type explique souvent une VM sans Internet.',
   compare: () => [
     ['🌐', 'Externe', 'Relié à une carte réseau de l’hôte.'],
     ['🖥️', 'Interne', 'Les VM et l’hôte, rien d’autre.'],

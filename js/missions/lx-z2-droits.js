@@ -90,7 +90,7 @@ const exe = lmission({
   ticket: (v) => tk(v, CAT, 'Le script ne se lance pas', `J’ai copié le script /srv/scripts/${v.s} sur le serveur, mais « ./${v.s} » répond « Permission non accordée ». Rends-le exécutable et lance-le.`, 'chmod +x puis ./script.', 'Le script tourne.'),
   intro: () => '🧭 Sous Linux, un fichier n’est PAS un programme juste parce qu’il finit par .sh : il lui faut le droit x (exécuter). chmod +x script.sh (ou chmod 755). Puis on le lance avec ./script.sh (le ./ veut dire « celui qui est ICI », dans le dossier courant) ou avec son chemin complet.',
   schema: () => flow([['📄', 'rw-', 'pas x'], ['➕', 'chmod +x', ''], ['▶️', './script.sh', 'il tourne']], -1),
-  kid: () => 'Un script doit avoir le droit d’exécution (x) pour être lancé. Un fichier copié ou créé avec un éditeur ne l’a pas. On obtient alors « Permission denied ». chmod +x l’ajoute. Pour lancer un script du dossier courant, on écrit ./ devant son nom.',
+  kid: () => 'Un script doit avoir le droit d’exécution (x) pour être lancé. Un fichier copié ou créé avec un éditeur ne l’a pas : on obtient « Permission denied ». chmod +x l’ajoute. Pour lancer un script du dossier courant, on écrit ./ devant son nom.',
   compare: () => [
     ['▶️', 'x', 'Le droit d’exécuter.'],
     ['📍', './', '« Dans ce dossier ». Sans ./, Linux répond « command not found ».'],

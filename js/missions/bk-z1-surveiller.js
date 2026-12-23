@@ -139,7 +139,7 @@ const boss = bmission({
   ticket: (v) => tk(v, CAT, 'Trois sauvegardes à remettre d’aplomb', `Lundi matin, trois soucis : 1) ${v.who.host} a raté sa sauvegarde (en veille, mais rallumé depuis) → relance-la ; 2) ${v.who2.host} est éteint depuis vendredi → réveille-le et sauvegarde-le ; 3) SRV-FIC01 est en échec → trouve la cause.`, 'Trois appareils, trois traitements.', 'Tout est vert (ou la cause est connue).'),
   intro: () => '🧭 Boss ! Le tableau de bord, puis chaque appareil : lire l’échec, choisir le bon geste (relancer, réveiller, réparer). Ne relance pas le serveur à l’aveugle : lis d’abord.',
   schema: () => flow([['💤', 'Veille', 'relancer'], ['⏻', 'Éteint', 'Wake on LAN + relancer'], ['📦', 'Serveur', 'lire la cause']], -1),
-  kid: () => 'Trois sauvegardes en échec, trois causes. Un PC était en veille : on relance. Un autre est éteint : on l’allume à distance, puis on sauvegarde. Le serveur est en erreur : on lit le message avant d’agir. Le même geste pour tous ne marcherait pas.',
+  kid: () => 'Trois sauvegardes en échec, trois causes. Un PC était en veille : on relance. Un autre est éteint : on l’allume à distance, puis on sauvegarde. Le serveur est en erreur : on lit le message avant d’agir.',
   compare: () => [
     ['▶️', 'Relancer', 'Le PC est de nouveau allumé.'],
     ['⚡', 'Wake on LAN', 'Le PC est éteint.'],

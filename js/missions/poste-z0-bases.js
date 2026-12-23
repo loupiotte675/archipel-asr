@@ -138,7 +138,7 @@ const joint = mission({
   ticket: samTk('Domaine, Entra ou les deux ?', 'Un PC peut être joint au domaine (Active Directory, au bureau), à Microsoft Entra (dans le cloud), ou aux deux. Trie les exemples, puis regarde comment est joint TON PC.', 'Trier les trois jonctions, puis vérifier celle de son PC.', 'Tu sais lire la jonction d’un PC.'),
   intro: () => '🧭 JOINT AU DOMAINE : le PC est connu du serveur Active Directory du bureau. JOINT À ENTRA : il est connu de Microsoft Entra ID, l’annuaire en ligne de Microsoft 365. HYBRIDE : les deux. On le voit dans Paramètres › Comptes › Accès professionnel, ou avec dsregcmd /status.',
   schema: () => flow([['🏢', 'Domaine', 'serveur du bureau'], ['☁️', 'Entra', 'Microsoft 365'], ['🏢☁️', 'Hybride', 'les deux']], 2),
-  kid: () => 'Un PC d’entreprise est relié à un annuaire de comptes. Soit celui du bureau, Active Directory (AD). Soit celui de Microsoft en ligne, Entra ID. Soit les deux : on dit hybride. Cela décide des comptes qui peuvent s’y connecter et de qui gère ses réglages.',
+  kid: () => 'Un PC d’entreprise est relié à un annuaire de comptes. C’est celui du bureau, Active Directory (AD), ou celui de Microsoft en ligne, Entra ID. Les deux à la fois : on dit hybride. Cela décide des comptes qui peuvent s’y connecter et de qui gère ses réglages.',
   compare: () => [
     ['🏢', 'Domaine (AD)', 'Annuaire sur un serveur de l’entreprise. Réglages par GPO (règles automatiques).'],
     ['☁️', 'Entra ID', 'Annuaire en ligne. Marche aussi hors du bureau, sans VPN.'],

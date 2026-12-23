@@ -167,7 +167,7 @@ const niveaux = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: 'NinjaOne', category: 'Formation › Support', subject: 'Qui fait quoi ?', message: `Au support, il y a plusieurs niveaux. Range les tâches, puis regarde ce que NinjaOne sait du PC ${de2(v.u.first)} sans même se déplacer.`, short: 'Trier N1 / N2 / N3, puis lire la fiche d’un PC.', solved: 'Tu connais les niveaux et le RMM.' }),
   intro: () => '🧭 N1 (toi) : on répond, on règle le simple, on note. N2 : les techniciens plus pointus (serveurs, réseau). N3 : l’éditeur, le constructeur, le prestataire.',
   schema: (v, st) => flow([['🧑‍⚕️', 'N1', 'le généraliste'], ['👩‍🔬', 'N2', 'le spécialiste'], ['🏭', 'N3', 'le fabricant'], ['🛰️', 'RMM', 'voit tous les PC']], st.dev ? 3 : 0),
-  kid: () => 'Le support est organisé en niveaux. Le niveau 1 (N1) prend les appels et règle le courant. Il transmet le reste au niveau 2 (N2), plus spécialisé. Le niveau 3 (N3) est souvent l’éditeur ou le constructeur. Transmettre un ticket s’appelle « escalader ».',
+  kid: () => 'Au support, le niveau 1 (N1) prend les appels et règle le courant. Il transmet le reste au niveau 2 (N2), plus spécialisé. Le niveau 3 (N3) est souvent l’éditeur ou le constructeur. Transmettre un ticket s’appelle « escalader ».',
   compare: () => [
     ['🎧', 'N1', 'Il écoute, règle les cas courants, oriente le reste.'],
     ['👩‍💻', 'N2', 'Il gère les serveurs, le réseau, les cas compliqués.'],

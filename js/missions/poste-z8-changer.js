@@ -42,7 +42,7 @@ const preparer = mission({
   ticket: (v) => tk(v, `Nouveau PC pour ${v.u.full}`, `Le PC ${de2(v.u.first)} (${v.u.host}) a 6 ans : il sera remplacé jeudi par ${v.newName}. Prépare le changement : liste les étapes, et repère dans NinjaOne le logiciel métier à réinstaller.`, 'Lister les étapes, repérer le logiciel métier.', 'Le changement est préparé.'),
   intro: () => '🧭 Changer le PC de quelqu’un se PRÉPARE : ce qu’on fait avant (logiciels, données), le jour J (installer, vérifier avec la personne), et après (effacer et retirer l’ancien). L’onglet « Logiciels » de NinjaOne dit ce qu’il faudra réinstaller.',
   schema: () => flow([['📋', 'Avant', 'logiciels, données'], ['🤝', 'Jour J', 'avec la personne'], ['♻️', 'Après', 'effacer, retirer']], 0),
-  kid: () => 'Remplacer un PC se prépare. Avant : lister les logiciels et vérifier les données. Le jour J : installer et vérifier avec la personne. Après : effacer l’ancien. Le logiciel métier oublié est l’erreur la plus fréquente.',
+  kid: () => 'Avant de remplacer un PC : lister les logiciels et vérifier les données. Le jour J : installer et vérifier avec la personne. Après : effacer l’ancien. Le logiciel métier oublié est l’erreur la plus fréquente.',
   compare: () => [
     ['📋', 'Avant', 'Liste des logiciels, sauvegarde des données, date fixée.'],
     ['💻', 'Jour J', 'Livrer, connecter, vérifier ensemble.'],

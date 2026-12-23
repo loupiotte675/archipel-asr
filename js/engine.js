@@ -10,7 +10,7 @@ Une mission se décrit avec :
   ticket(v)            → { from, service, host, category, subject, message }
   schema(v, st)        → dessin SVG (st = état de la mission, qui change pendant le jeu)
   notes(v)             → 2-3 phrases sous le schéma
-  kid(v)               → « Pour comprendre » : une image simple
+  kid(v)               → « Pour comprendre » : la vraie chose, 2 à 4 phrases
   start(v)             → texte du bouton qui ouvre le simulateur
   where(v)             → titre au-dessus des objectifs (« Sur le PC de Julie »)
   sim(v, S)            → l'élément du simulateur. S.emit(type, data) signale une action,
@@ -83,7 +83,7 @@ function run(root, ctx, def) {
     h('div', { class: 't-msg' }, t.message));
   const schemaCard = () => def.schema ? h('div', { class: 'schema card', html: def.schema(v, st) }) : null;
 
-  // « Pour comprendre » : chaque notion comparée à une chose de la vie courante.
+  // « Pour comprendre » : chaque notion : ce que c'est, où on la voit, la panne typique.
   const compareCard = () => def.compare ? h('div', { class: 'compare' }, h('h3', {}, '💡 Pour comprendre'),
     def.kid ? h('p', { class: 'cmp-intro' }, def.kid(v)) : null,
     def.compare(v).map(([ico, word, like]) => h('div', { class: 'cmp-row' }, h('span', { class: 'cmp-ico' }, ico), h('b', {}, word), h('span', {}, like)))) : null;

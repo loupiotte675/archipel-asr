@@ -237,7 +237,7 @@ const boss = mission({
   ticket: (v) => tk(v, CAT, 'La newsletter arrive en spam', `La communication envoie la newsletter avec MailCampagne (newsletter@entreprise.fr) : presque tout arrive en spam chez les clients. Regarde le suivi des messages. La notice de MailCampagne dit : « Ajoutez include:spf.mailcampagne.example à votre SPF. » Et Sam veut qu’on active enfin la signature DKIM de entreprise.fr.`, 'Suivi, SPF, DKIM (CNAME + activation).', 'La newsletter passe SPF et DKIM.'),
   intro: () => '👑 On lit d’abord le suivi des messages : SPF en échec et aucune signature DKIM. Puis : 1) SPF : ajouter l’include (en modifiant l’existant). 2) DKIM : publier les 2 CNAME dans le DNS (selector1._domainkey et selector2._domainkey). 3) Activer la signature DKIM dans Defender (ça échoue si les CNAME manquent).',
   schema: (v, st) => flow([['🔎', 'Suivi', st.t ? '✓' : ''], ['📋', 'SPF', st.s ? '✓' : ''], ['🔗', '2 CNAME', st.c ? '✓' : ''], ['🔏', 'DKIM activé', st.k ? '✓' : '']], [st.t, st.s, st.c, st.k].filter(Boolean).length - 1),
-  kid: () => 'Une newsletter classée en spam manque souvent de deux preuves. SPF autorise l’outil d’envoi. DKIM signe les messages. Pour DKIM, on publie d’abord deux enregistrements CNAME dans le DNS, puis on active la signature. Dans l’autre ordre, l’activation échoue.',
+  kid: () => 'Une newsletter classée en spam manque souvent de deux preuves. SPF autorise l’outil d’envoi, DKIM signe les messages. Pour DKIM, on publie d’abord deux enregistrements CNAME dans le DNS, puis on active la signature. Dans l’autre ordre, l’activation échoue.',
   compare: () => [
     ['📋', 'SPF', 'L’include de l’outil d’envoi.'],
     ['🔏', 'DKIM', 'La signature, à activer dans le portail Defender.'],

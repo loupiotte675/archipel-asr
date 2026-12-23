@@ -28,7 +28,7 @@ const status = lmission({
   variant: () => { const up = pick([true, false]); return { s: pick(['cron', 'ssh']), up, en: up ? true : pick([true, false]) }; },
   ticket: (v) => tk(v, CAT, 'Le service tourne-t-il ?', `Est-ce que le service ${v.s} tourne sur srv-lnx01 ? Et est-il prévu pour démarrer tout seul au démarrage du serveur (enabled) ?`, 'systemctl status.', 'On connaît l’état du service.'),
   intro: () => '🧭 Un SERVICE est un programme qui tourne en fond, sans fenêtre (le serveur web, SSH, la planification…). Sous Linux, c’est systemd qui les gère, avec la commande systemctl. systemctl status nom = son état : « Active: active (running) » = il tourne ; « inactive (dead) » = arrêté ; « failed » = planté. Sur la ligne Loaded : « enabled » = il démarre tout seul avec le serveur.',
-  schema: () => flow([['⚙️', 'systemd', 'le chef d’orchestre'], ['🔍', 'systemctl status', 'l’état'], ['🟢', 'active / enabled', '']], -1),
+  schema: () => flow([['⚙️', 'systemd', 'gère les services'], ['🔍', 'systemctl status', 'l’état'], ['🟢', 'active / enabled', '']], -1),
   kid: () => 'Un service est un programme qui tourne en arrière-plan, comme un serveur web. systemctl status montre deux choses différentes. active : il tourne maintenant. enabled : il se lancera au prochain démarrage. Un service peut tourner et ne pas revenir après un redémarrage.',
   compare: () => [
     ['🟢', 'active', 'En marche en ce moment.'],

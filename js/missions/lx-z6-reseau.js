@@ -105,7 +105,7 @@ const keys = lmission({
   ticket: (v) => tk(v, CAT, 'Connexion sans mot de passe', 'Le script de sauvegarde de srv-lnx01 doit se connecter à srv-lnx02 SANS mot de passe. Crée une clé SSH pour admin sur srv-lnx01, copie-la sur srv-lnx02, puis vérifie : « ssh admin@srv-lnx02 » ne doit plus demander de mot de passe.', 'ssh-keygen, ssh-copy-id.', 'La connexion par clé marche.'),
   intro: () => '🧭 Une clé SSH = deux fichiers : la clé PRIVÉE (id_ed25519, qui ne quitte JAMAIS le serveur) et la clé PUBLIQUE (id_ed25519.pub, qu’on peut donner). ssh-keygen -t ed25519 crée la paire (dans ~/.ssh). ssh-copy-id admin@srv-lnx02 dépose la clé publique sur l’autre serveur. Ensuite, ssh admin@srv-lnx02 entre sans mot de passe. exit pour revenir.',
   schema: () => flow([['🔑', 'ssh-keygen', 'la paire'], ['📤', 'ssh-copy-id', 'la publique là-bas'], ['🚪', 'ssh', 'sans mot de passe']], -1),
-  kid: () => 'Une clé SSH remplace le mot de passe. Elle est en deux parties. La clé privée reste sur ton PC et ne se donne jamais. La clé publique se copie sur les serveurs. Si le PC est perdu, on retire la clé publique des serveurs.',
+  kid: () => 'Une clé SSH remplace le mot de passe et se compose de deux parties. La clé privée reste sur ton PC et ne se donne jamais. La clé publique se copie sur les serveurs. Si le PC est perdu, on retire la clé publique des serveurs.',
   compare: () => [
     ['🔑', 'Privée', 'Sur ton PC, protégée par une phrase secrète.'],
     ['📤', 'Publique', 'Sur le serveur, dans ~/.ssh/authorized_keys.'],

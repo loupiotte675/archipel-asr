@@ -102,7 +102,7 @@ const demarrer = vmission({
   ticket: (v) => tk(v, CAT, 'Test du soir', 'Ce soir on teste une mise à jour : démarre la VM SRV-TEST01. Et arrête PROPREMENT SRV-APP01 (les utilisateurs sont prévenus), sans la débrancher brutalement.', 'Démarrer SRV-TEST01, arrêter proprement SRV-APP01.', 'SRV-TEST01 tourne, SRV-APP01 est arrêtée proprement.'),
   intro: () => '🧭 Trois façons d’arrêter une VM. ARRÊTER : comme « Arrêter » dans Windows, propre. ÉTEINDRE : comme débrancher la prise : à éviter (risque de perte de données). ENREGISTRER : comme la mise en veille : la VM reprend exactement où elle en était.',
   schema: () => flow([['🟢', 'Démarrer', ''], ['⏹', 'Arrêter', 'propre'], ['🔌', 'Éteindre', 'brutal'], ['💤', 'Enregistrer', 'veille']], -1),
-  kid: () => 'Une VM s’arrête de trois façons. Arrêter ferme Windows proprement. Éteindre coupe le courant : des données peuvent être abîmées. Enregistrer garde l’état en mémoire et reprend plus tard. On utilise Éteindre seulement si la VM ne répond plus.',
+  kid: () => 'Arrêter une VM ferme Windows proprement. Éteindre coupe le courant : des données peuvent être abîmées. Enregistrer garde l’état en mémoire et reprend plus tard. On utilise Éteindre seulement si la VM ne répond plus.',
   compare: () => [
     ['⏹', 'Arrêter', 'Arrêt normal du système.'],
     ['⚠️', 'Éteindre', 'Coupure brutale, en dernier recours.'],

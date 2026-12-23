@@ -192,7 +192,7 @@ const annuaire = lesson({
   variant: () => ({ ...winVariant(), items: take(NEEDS, 7) }),
   ticket: lessonTicket('Les trois outils de l’annuaire', 'Dans Active Directory, on range avec des OU, on donne des droits avec des groupes, et on applique des règles avec des GPO. On confond souvent les trois : à toi de les ranger.', 'Savoir à quoi servent OU, groupes et GPO.', 'Tu sais choisir entre OU, groupe et GPO.'),
   schema: (v) => domSchema(v),
-  kid: () => 'L’annuaire contient trois choses à ne pas confondre. L’OU range les comptes et les PC. Le groupe donne des droits à plusieurs personnes. La GPO applique des réglages automatiquement. Les mélanger est l’erreur la plus fréquente au début.',
+  kid: () => 'Dans l’annuaire, l’OU range les comptes et les PC. Le groupe donne des droits à plusieurs personnes. La GPO applique des réglages automatiquement. Les mélanger est l’erreur la plus fréquente au début.',
   compare: () => [
     ['🗄️', 'OU (unité d’organisation)', 'Un dossier de l’annuaire : on y RANGE des comptes ou des PC.'],
     ['👥', 'Groupe', 'Une liste de comptes : on lui DONNE des droits (dossier, imprimante).'],
@@ -268,7 +268,7 @@ const boss = lesson({
   intro: () => '👑 Le boss des bases : six demandes de la journée. Pour chacune, choisis le bon outil et le bon objet.',
   ticket: lessonTicket('Six demandes ce matin', 'Bonjour ! Voici les demandes de ce matin. Pour chacune, dis-moi où tu vas et ce que tu touches. Pas besoin de les faire : je veux voir si tu sais où chercher.', 'Choisir le bon outil et le bon objet pour 6 demandes.', 'Tu sais où aller pour chaque demande.'),
   schema: (v) => domSchema(v),
-  kid: () => 'Chaque demande se traite dans une console précise. Un compte verrouillé, c’est dsa.msc. Un réglage pour tout un service, c’est gpmc.msc. Une erreur à comprendre, c’est eventvwr.msc. Choisir la bonne évite de chercher longtemps.',
+  kid: () => 'Chaque demande se traite dans une console précise. Un compte verrouillé, c’est dsa.msc ; un réglage pour tout un service, c’est gpmc.msc. Une erreur à comprendre, c’est eventvwr.msc. Choisir la bonne évite de chercher longtemps.',
   compare: () => [
     ['🗂️', 'Annuaire', 'Comptes, groupes, OU : dsa.msc.'],
     ['📜', 'GPO', 'Règles pour tous : gpmc.msc.'],

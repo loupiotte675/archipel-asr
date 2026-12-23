@@ -53,7 +53,7 @@ const etendues = mission({
   ticket: (v) => ({ from: SAM, service: 'Support informatique', host: 'SRV-DC01', category: 'Comptes › Groupes', subject: `Nouveau dossier partagé ${v.share}`, message: `On ouvre le dossier partagé \\\\SRV-FS01\\${v.share}. Prépare les deux groupes, dans l’OU « Groupes » :\n• le groupe GLOBAL des personnes du service ${v.sa.name} (règle de nom : GG_ + code du service, ici ${v.sa.code}) ;\n• le groupe de DOMAINE LOCAL qui portera le droit « modifier » sur le dossier (règle : DL_ + nom du dossier + _RW).`, short: `Créer GG_${v.sa.code} (globale) et DL_${v.share}_RW (domaine local) dans « Groupes ».`, solved: 'Les deux groupes sont prêts.' }),
   intro: () => '🧭 Deux sortes de groupes : le groupe GLOBAL rassemble des PERSONNES (un service). Le groupe de DOMAINE LOCAL porte un DROIT sur une ressource (un dossier, une imprimante).',
   schema: (v, st) => sch(v, st, [{ text: `DL_${v.share}_RW`, depth: 1, kind: 'group', hl: st.ok ? null : 'bad' }]),
-  kid: () => 'Dans Active Directory, un groupe a une étendue, qui dit à quoi il sert. Le groupe global rassemble des personnes. Le groupe de domaine local porte un droit sur une ressource, comme un dossier. On met le premier dans le second. Attention au type : un groupe de distribution ne donne aucun droit.',
+  kid: () => 'Dans Active Directory, un groupe a une étendue, qui dit à quoi il sert. Le groupe global rassemble des personnes. Le groupe de domaine local porte un droit sur une ressource, comme un dossier. On met le premier dans le second.',
   compare: () => [
     ['👥', 'Globale (GG_)', 'Les personnes : un service, une équipe.'],
     ['🔑', 'Domaine local (DL_)', 'Un droit sur une ressource : « modifier le dossier Projets ».'],

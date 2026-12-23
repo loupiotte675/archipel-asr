@@ -96,7 +96,7 @@ const boss = smission({
   ticket: (v) => tk(v, CAT, 'Le grand nettoyage', `Trois bruits à traiter. 1) SRV-DC01 est en travaux ce matin : mode maintenance. 2) ${v.people[0].host} copie des vidéos : sourdine de 4 heures sur son alerte disque, avec la raison. 3) « Processeur au maximum » sonne au moindre pic : 90 % pendant 15 min.`, 'Le bon remède pour chaque bruit.', 'Il ne reste que les vraies alertes.'),
   intro: () => '🧭 Boss ! Trois bruits, trois remèdes : travaux → maintenance ; temporaire → sourdine ; toujours faux → corriger la condition.',
   schema: () => flow([['🚧', 'Travaux', 'maintenance'], ['⏳', 'Temporaire', 'sourdine'], ['🛠️', 'Toujours faux', 'condition']], -1),
-  kid: () => 'Trois alertes inutiles, trois réponses différentes. Un problème connu en attente : sourdine. Une intervention prévue : maintenance. Une règle mal réglée : on corrige la condition. Se tromper de réponse cache une vraie panne ou laisse le bruit revenir.',
+  kid: () => 'Un problème connu en attente : sourdine. Une intervention prévue : maintenance. Une règle mal réglée : on corrige la condition. Se tromper de réponse cache une vraie panne ou laisse le bruit revenir.',
   compare: () => [
     ['🔕', 'Sourdine', 'Problème connu, une seule alerte.'],
     ['🛠️', 'Maintenance', 'Travaux prévus, tout l’appareil.'],
