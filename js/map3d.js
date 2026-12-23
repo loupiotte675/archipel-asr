@@ -213,7 +213,7 @@ function buildWorld({ portrait, islands, mist }) {
     hauts[id] = ANGLES.map((a) => extreme(a, 1)); bas[id] = ANGLES.map((a) => extreme(a, -1));
   };
   for (const I of islands) {
-    const from = m.p.length, decor = portrait && DECORS[I.id];
+    const from = m.p.length, decor = (portrait || I.id === 'hack') && DECORS[I.id];
     const rand = rng(hashStr(I.id)), pal = (decor && PAL_DECORS[I.id]) || PAL[I.id] || PAL.port;
     const y = islandBase(m, I, pal, rand);
     LAND[I.id]?.(m, I, rand, y);

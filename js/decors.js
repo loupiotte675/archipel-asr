@@ -15,6 +15,7 @@ export const PAL_DECORS = {
   linux: { sand: '#d3e8f1', cliff: '#9cc6da', grass: '#f3f8fb', tree: ['#4d8a78', '#e9f3f6'] },
   securite: { sand: '#ecd59a', cliff: '#b48452', grass: '#93b45a', tree: ['#55802f', '#69973b'] },
   sauvegarde: { sand: '#f1dc9c', cliff: '#bf935a', grass: '#82b957', tree: ['#2f8540', '#41a04f'] },
+  hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   supervision: { sand: '#e3d8b2', cliff: '#96897a', grass: '#79b064', tree: ['#2f7540', '#3e8c4e'] },
 };
 
@@ -195,5 +196,25 @@ export const DECORS = {
     m.prism({ x, y: 1.78, z, r0: 0.64, r1: 0.56, h: 0.09, n: 8, color: '#f4f6f7', top: '#d8473c' });
     m.prism({ x, y: 1.87, z, r0: 0.2, h: 0.1, n: 8, color: '#f4f6f7' });
     m.prism({ x, y: 1.95, z, r0: 0.04, h: 0.42, n: 5, color: '#5f6d78' }); m.ball({ x, y: 2.4, z, r: 0.08, n: 6, color: '#ff5a3c' });
+  },
+  // Les pirates : un bateau échoué à voile noire, un baril, une longue-vue et la croix du trésor
+  hack(m) {
+    const bois = '#8a5427', clair = '#c08a4c', noir = '#1f262c';
+    m.put((t) => { // le bateau, vu de trois quarts
+      t.prism({ y: 0, r0: 0.3, r1: 0.42, h: 0.34, n: 8, rot: Math.PI / 8, sz: 2.35, color: bois, top: clair });
+      t.prism({ y: 0.34, r0: 0.44, r1: 0.44, h: 0.06, n: 8, rot: Math.PI / 8, sz: 2.3, color: '#e0b13c', top: clair });
+      box(t, 0, 0.36, -0.68, 0.6, 0.26, 0.42, bois); box(t, 0, 0.62, -0.68, 0.66, 0.05, 0.48, '#e0b13c'); // château arrière
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(t, s * 0.4, 0.18, -0.3 + i * 0.3, 0.12, 0.1, 0.12, noir); // canons
+      t.put((u) => u.prism({ r0: 0.04, r1: 0.02, h: 0.5, n: 5, color: '#6b4326' }), { y: 0.4, z: 0.85, rx: 1.1 }); // beaupré
+      box(t, 0, 0.36, 0.05, 0.08, 0.66, 0.08, '#6b4326');
+      t.put((u) => { // la voile noire et sa tête de mort, penchées vers le ciel pour être vues de haut
+        box(u, 0, 0, 0, 1.25, 0.86, 0.05, noir); box(u, 0, 0.86, 0, 1.35, 0.06, 0.08, '#6b4326');
+        u.ball({ y: 0.5, z: 0.06, r: 0.22, n: 9, color: '#f7f4ea' }); box(u, 0, 0.2, 0.05, 0.2, 0.14, 0.12, '#f7f4ea');
+        for (const s of [-1, 1]) { u.ball({ x: s * 0.085, y: 0.5, z: 0.25, r: 0.062, n: 6, color: noir }); u.put((q) => box(q, 0, -0.42, 0, 0.07, 0.84, 0.05, '#f7f4ea'), { y: 0.36, z: 0.03, rz: s * 1.05 }); }
+      }, { y: 0.78, z: 0.16, rx: -0.6 });
+    }, { x: -0.1, y: 0.02, z: -0.12, ry: 0.5, s: 1.08 });
+    for (const s of [-1, 1]) box(m, 0.74, 0.03, 0.68, 0.56, 0.05, 0.13, '#e23a2e', s * 0.78); // la croix du trésor
+    m.prism({ x: -0.82, y: 0, z: 0.72, r0: 0.17, r1: 0.17, h: 0.36, n: 9, color: '#9a5f2e', top: '#6e4220' }); // baril
+    for (const y of [0.07, 0.24]) m.prism({ x: -0.82, y, z: 0.72, r0: 0.18, h: 0.045, n: 9, color: '#59636b' });
   },
 };

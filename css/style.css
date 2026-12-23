@@ -1828,3 +1828,54 @@ button.s1-row:hover { background: #f6f2ff; }
   .nj-table.mon5 .nj-tr { grid-template-columns: 1fr 1fr; } .nj-table.mon5 .nj-tr.head { display: none; }
   .uf-row.uf-lg { grid-template-columns: 84px 1fr; } .uf-row.uf-lg > :last-child { grid-column: 1 / -1; }
 }
+/* ---------- Île Hack : labo d'audit et consoles de défense ---------- */
+.hl { background: #f6f7f9; color: #1d2731; font-size: 14px; }
+.hl-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; background: #2b2438; color: #fff; }
+.hl-top.def { background: #17506e; }
+.hl-tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-bottom: 1px solid var(--line); }
+.hl-tabs button { min-width: 0; padding: 9px 2px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-size: 12px; color: inherit; }
+.hl-tabs .on { border-color: #7a4fc9; font-weight: 700; }
+.hl-main { padding: 12px; display: grid; gap: 10px; }
+.hl h3 { margin: 0; font-size: 15px; }
+.hl-note { margin: 0; color: #55636f; font-size: 13px; }
+.hl-lettre { margin: 0; padding: 12px 12px 12px 28px; background: #fff; border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 5px; overflow-wrap: anywhere; }
+.hl-choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.hl-choix .btn { font-size: 13px; }
+.hl-film { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.hl-film li { display: flex; gap: 9px; padding: 9px 11px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.hl-film p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.hl-film .att { background: #f1ecfb; border-color: #d6c8f1; }
+.hl-film .bad { background: var(--bad-soft); border-color: #efc3bd; }
+.hl-cibles { display: grid; gap: 6px; }
+.hl-cible { min-height: 44px; padding: 9px 12px; text-align: left; border: 1.5px solid #c5ced6; border-radius: 9px; background: #fff; font: inherit; color: inherit; overflow-wrap: anywhere; }
+.hl-cible.on { border-color: #7a4fc9; background: #f1ecfb; font-weight: 700; }
+.hl-out { padding: 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.hl-out .ko { color: #a5362a; } .hl-out .ok { color: #22713c; }
+.hl-out ul { margin: 7px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.hl-path { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: 24px; margin-bottom: 8px; }
+.hl-path:not(.hit):not(.stop) { display: none; }
+.hl-path i { position: relative; height: 4px; border-radius: 2px; background: #c0392b; font-style: normal; }
+.hl-path.stop i { background: linear-gradient(90deg, #2d9d5a 50%, #d5dce1 50%); }
+.hl-path b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 20px; color: #c0392b; }
+.hl-path.hit b { left: 100%; background: #fff; border-radius: 50%; padding: 0 4px; }
+.hl-log { margin: 0; padding-left: 22px; }
+.hk { display: grid; grid-template-columns: 170px 1fr; min-height: 240px; font-size: 14px; background: #fff; color: #1d2731; }
+.hk-tree { background: #eef2f5; padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+.hk-tree button { min-height: 38px; padding: 7px 9px; text-align: left; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; color: inherit; overflow-wrap: anywhere; }
+.hk-tree .on { background: #cde4f5; font-weight: 700; }
+.hk-main { padding: 12px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.hk-main h3 { margin: 0; font-size: 15px; }
+.hk-f { display: grid; gap: 5px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; }
+.hk-f.check { grid-template-columns: 24px 1fr; align-items: start; }
+.hk-f.check input { width: 20px; height: 20px; margin: 0; }
+.hk-f small { display: block; color: #55636f; }
+.hk-f select { width: 100%; min-height: 40px; font: inherit; }
+.hk-scroll { overflow-x: auto; }
+.hk table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+.hk th, .hk td { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.hk-toast { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--ok-soft); color: #22713c; }
+@media (max-width: 640px) {
+  .hk { grid-template-columns: 1fr; }
+  .hk-tree { flex-flow: row wrap; }
+  .hk-tree button { border: 1px solid #c5ced6; background: #fff; }
+}

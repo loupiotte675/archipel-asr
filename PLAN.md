@@ -755,9 +755,9 @@ Les deux chemins : **clic** = Edge › favori ★ · **raccourci** = ⊞ + R ›
 - **Zone 7 — Tableau de bord et rapports** : le tour du matin · la tendance · le contrat · programmer un rapport · expliquer sans jargon · 👑 la réunion de fin d'année.
 - **Zone 8 — L'astreinte** : le planning · les canaux de nuit · l'escalade · 3 h 12 · le compte rendu · 👑 la nuit du réveillon.
 
-## 15. Intelligence artificielle — l'île des assistants (plan détaillé, à valider)
+## 16. Intelligence artificielle — l'île des assistants (plan détaillé, à valider)
 *Demandée par l'utilisateur le 2026-12-23 : savoir gérer les IA, surtout quand elles sont raccordées aux outils (MCP), dans une boîte qui gère le parc de plusieurs clients (un MSP, « infogérant »).*
-9 zones · 54 missions (dont 9 boss) · environ 10 à 12 heures. 👑 = boss de la zone. `order: 15`.
+9 zones · 54 missions (dont 9 boss) · environ 10 à 12 heures. 👑 = boss de la zone. `order: 16` (15 est pris par l'île Hack).
 Une IA raccordée, c'est un nouveau collègue très rapide : on lui explique le travail, on lui donne un badge limité, et on relit ce qu'il fait.
 Les deux chemins : **clic** = Démarrer › Edge › favori ★ (assistant IA inventé, NinjaOne, console de l'IA locale) · **raccourci** = ⊞ + R puis l'adresse, et PowerShell pour les tests.
 Assistant et serveurs MCP **inventés**, sans vrai logo. NinjaOne propose une connexion MCP en « accès anticipé » (Administration › Apps, vérifié en décembre 2026) : revérifier les écrans avant de construire la zone 4.
@@ -839,6 +839,30 @@ Assistant et serveurs MCP **inventés**, sans vrai logo. NinjaOne propose une co
 - NinjaOne : la page de la connexion MCP et les applications API (droits, date de fin, révoquer).
 - Nouveau : **la console de l'IA locale** (modèles, mémoire utilisée, règles d'anonymisation et d'envoi en ligne).
 
+## 15. Hack — l'île des pirates (✅ construite et testée, v32 ; validée le 2026-12-23, `order: 15`, la suite de l'île Sécurité)
+But : **comprendre l'attaque pour mieux défendre.** 8 zones · 48 missions (5 + 1 boss par zone).
+
+**Le déroulé de chaque mission** : je vois l'attaque → je la rejoue → je la bloque → je vérifie que c'est bouché.
+**Règles propres à l'île**
+- Tout est simulé dans un « Labo d'audit » inventé : entreprises, adresses (`192.168.x.x`, `203.0.113.x`, `.example`) et résultats fictifs. Aucun code d'attaque réel, aucun vrai outil d'attaque, aucune connexion à une vraie machine.
+- Une cible hors de l'autorisation écrite est toujours refusée par le labo.
+- La vérification échoue aussi si la correction casse le travail normal de l'entreprise.
+- Les deux chemins : **clic** = Edge › favori ★ ou menu Démarrer · **raccourci** = ⊞ + R › adresse directe ou console (`gpmc.msc`, `dsa.msc`…).
+- Pas de doublon avec Sécurité (pare-feu, RDP exposé, IPS, VPN, EDR, hameçonnage, incident), Sauvegarde (rançongiciel) et Microsoft 365 (accès conditionnel, règle de transfert, compte piraté).
+
+**Zones** (👑 = boss)
+0. **Les règles du jeu** — la loi · l'autorisation écrite · le périmètre et l'hébergeur · le déroulé et les horaires · protéger les preuves · 👑 le faux auditeur
+1. **Le repérage** — la page « Équipe » · les métadonnées des documents · les vieux noms publics · l'offre d'emploi trop précise · le mot de passe dans un dépôt public · 👑 vu de l'extérieur
+2. **Scanner un réseau** — l'appareil inconnu · Telnet encore ouvert · le serveur de test oublié · le mot de passe d'usine · les caméras voient les serveurs · 👑 l'inventaire complet
+3. **Les mots de passe** — empreintes et sel · le dictionnaire · la force brute · un mot de passe, cent comptes · le mot de passe réutilisé · 👑 la base volée
+4. **Failles et mises à jour** — lire une CVE · la note CVSS · choisir les priorités · pas encore de correctif · le logiciel en fin de vie · 👑 le mardi des correctifs
+5. **Active Directory** — l'annuaire trop bavard · le compte de service · le même admin local partout · la session d'admin oubliée · la question posée à tout le réseau · 👑 du petit compte à l'admin
+6. **Wi-Fi et sites web** — le faux point d'accès · la clé Wi-Fi faible · l'injection SQL · le script dans la page · le numéro dans l'adresse · 👑 le portail client
+7. **L'audit final** (Menuiserie Delorme, fictive) — cadrer · l'extérieur · le réseau interne · l'annuaire · le rapport · 👑 le contre-audit
+
+**Outils simulés** : `js/sim/hacklab.js` (labo d'audit + consoles de défense décrites par données), ingrédients dans `js/missions/hack-common.js`, joueur automatique `tools/hack-sol.js`.
+Le brouillon de la branche `ile-hacking` (vrais outils imités) n'est pas repris.
+
 ## Îles dans le brouillard (zones prévues)
 5. **Poste de travail & déploiement** (NinjaOne) — Z0 bases (image, pilotes, RMM) · préparer un PC neuf · joindre au domaine ou à Entra · NinjaOne : trouver un poste et ses alertes · déployer un logiciel · mises à jour Windows · prise en main à distance et scripts · BitLocker et inventaire · changer le PC d'un utilisateur (données, profil).
 6. ✅ **Windows Server** (construite v24) — Z0 bases (rôles, contrôleur de domaine) · Gestionnaire de serveur et rôles · DHCP (étendue, réservation, options) · DNS (zones, enregistrements) · AD DS (contrôleurs, réplication) · serveur de fichiers (quotas, DFS) · Observateur d'événements · mises à jour et maintenance.
@@ -883,6 +907,7 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - ✅ Île Téléphonie agrandie : 9 zones, 53 missions, toutes testées sur les deux chemins (cache archipel-v11).
 - ✅ Île Support (l’île du phare) : 9 zones, 55 missions, un boss par zone, toutes testées sur les deux chemins + téléphone (cache archipel-v16).
 - ✅ Île Imprimantes (l’île de l’atelier) : 9 zones (0 à 8), 53 missions, un boss par zone, toutes testées sur les deux chemins + téléphone (cache archipel-v17).
+- ✅ Île Hack (l’île des pirates) : 8 zones (0 à 7), 48 missions, un boss par zone, toutes testées sur les deux chemins + téléphone (cache archipel-v32).
 - ⬜ Prochaine étape : choisir la prochaine île (5 à 14) et montrer son plan.
 - ⬜ Îles 5 à 14.
 
@@ -927,3 +952,4 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-23 : île Supervision (l’île de la tour de contrôle) construite : 9 zones, 54 missions, 9 boss, testées sur les deux chemins (NinjaOne : module Supervision ; UniFi : alarmes, journal, SNMP, Syslog). Toutes les îles prévues sont construites. Cache archipel-v28.
 - 2026-12-23 : carte du téléphone debout refaite (deux colonnes en zigzag, défilement au doigt, étiquettes sans chevauchement) et 9 nouveaux décors 3D. Testée en 360 × 640, 412 × 780 et 412 × 915. Cache archipel-v30.
 - 2026-12-23 : textes « 💡 Pour comprendre » des 14 îles réécrits avec le vocabulaire du métier (759 missions, 2 à 4 phrases chacune) + 34 définitions du carnet, schémas et indices. Aucun identifiant changé. Corrigés au passage : « VLAN undefined » sur des schémas de téléphonie, dossier qui disparaissait dans deux missions de Sauvegarde. Cache archipel-v31.
+- 2026-12-23 : île Hack (l’île des pirates) construite : 8 zones, 48 missions, 8 boss, 58 mots dans le carnet, décor 3D (bateau pirate). Chaque mission : voir l’attaque, la rejouer, la bloquer, vérifier. Testée sur les deux chemins, avec cible interdite, correction incomplète et service cassé. Aucune ancienne mission changée. Cache archipel-v32.
