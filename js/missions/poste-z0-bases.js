@@ -25,8 +25,12 @@ const vie = mission({
   ticket: samTk('Bienvenue à l’établi', 'Ici, on prépare les PC, on les suit pendant des années, puis on les remplace. Range les étapes dans l’ordre, puis va voir la fiche d’un vrai PC dans NinjaOne.', 'Ranger les étapes de la vie d’un PC, puis ouvrir une fiche dans NinjaOne.', 'Tu connais le chemin d’un PC, du carton à la benne.'),
   intro: () => '🧭 Un PC d’entreprise vit environ 4 à 5 ans : on le PRÉPARE (Windows, nom, pilotes, mises à jour), on le LIVRE, on l’ENTRETIENT à distance (NinjaOne : logiciels, correctifs, scripts), puis on le REMPLACE et on l’EFFACE.',
   schema: () => flow([['📦', 'Préparer', 'nom, pilotes'], ['🚚', 'Livrer', 'à l’utilisateur'], ['🔧', 'Entretenir', 'NinjaOne'], ['♻️', 'Remplacer', 'effacer l’ancien']], 2),
-  kid: () => 'Une voiture de société : on la prépare (plaques, réglages), on la donne au salarié, on fait les vidanges pendant des années, puis on la rend et on vide la boîte à gants avant de la revendre.',
-  compare: () => [['🚗', 'Le PC', 'La voiture de société.'], ['🔧', 'Les mises à jour', 'Les vidanges et révisions.'], ['📒', 'NinjaOne', 'Le carnet d’entretien de toute la flotte.']],
+  kid: () => 'Un PC d’entreprise sert 4 à 5 ans et passe par quatre étapes : on le prépare, on le livre, on l’entretient, puis on l’efface et on le remplace. Un PC oublié en route n’a plus de mises à jour, ou part à la casse avec des données dessus.',
+  compare: () => [
+    ['💻', 'Le PC', 'Il appartient à l’entreprise et a une fiche dans l’inventaire.'],
+    ['🔄', 'Les mises à jour', 'Installées pendant toute sa vie, pour corriger bugs et failles.'],
+    ['📒', 'NinjaOne', 'L’outil qui suit tous les PC : état, logiciels, alertes.'],
+  ],
   paths: () => [PATH_NJ],
   notes: () => ['Un PC qui a plus de 5 ans ou dont la garantie est finie : on prévoit son remplacement.', 'On n’oublie jamais d’effacer un PC avant de le donner ou de le recycler.'],
   start: () => 'Aller à l’établi →',
@@ -42,7 +46,7 @@ const vie = mission({
   react(e, v, st, S) {
     if (njCoach(e, v, st, S, 'Voici la liste « Appareils » : tout le parc. Touche une ligne pour ouvrir la fiche d’un PC.')) return;
     if (e.type === 'ex-done' && e.id === 'sort') S.coach('Bien rangé ! Maintenant, va voir le carnet d’entretien : NinjaOne.');
-    if (e.type === 'nj-device') S.coach(`Voici la fiche de ${e.name} : son système, sa mémoire, son numéro de série, ses alertes. C’est le carnet de santé du PC.`);
+    if (e.type === 'nj-device') S.coach(`Voici la fiche de ${e.name} : son système, sa mémoire, son numéro de série, ses alertes. Tout est à jour, sans aller voir le PC.`);
   },
   objectives: [exObj('sort', 'Range les 8 étapes de la vie d’un PC.', 'Nom, pilotes, Entra = avant ; correctifs, dépannage, logiciels = pendant ; effacer, retirer = à la fin.'), openNj('Sur ton PC : '), { text: 'Ouvre la fiche de n’importe quel PC.', solution: 'Appareils › une ligne de la liste.', hints: ['La liste « Appareils » est affichée.', 'Touche le nom d’un PC.'], done: (e) => e.type === 'nj-device' }],
   lesson: () => ['Préparer › livrer › entretenir › remplacer.', 'Environ 4 à 5 ans par PC.', 'NinjaOne = le carnet d’entretien de tout le parc.'],
@@ -58,8 +62,12 @@ const master = mission({
   ticket: samTk('Le master et les pilotes', 'Un PC neuf arrive avec Windows d’usine. Certaines choses sont pareilles sur tous les PC, d’autres sont propres à chacun. Et va voir le matériel de ton PC : quelle est sa carte graphique ?', 'Trier ce qui est commun et ce qui est propre à chaque PC, puis lire la carte graphique dans le Gestionnaire de périphériques.', 'Tu sais ce que contient un master et où voir le matériel.'),
   intro: () => '🧭 Un MASTER (ou image) : un Windows modèle recopié sur plusieurs PC. Ce qui est pareil partout va dedans. Ce qui change d’un PC à l’autre (le nom, les PILOTES du modèle, le compte de l’utilisateur) se fait après. Le matériel et ses pilotes se voient dans le GESTIONNAIRE DE PÉRIPHÉRIQUES.',
   schema: () => flow([['🧁', 'Le moule', 'Windows commun'], ['🍓', 'La déco', 'nom, pilotes, compte'], ['🖥️', 'Le PC prêt', '']], 1),
-  kid: () => 'Un moule à gâteau : tous les gâteaux ont la même forme. Mais chacun reçoit sa propre déco : le prénom écrit dessus, les fruits qu’on aime. Le master, c’est le moule ; le nom et les pilotes, c’est la déco.',
-  compare: () => [['🧁', 'Master', 'Le moule : pareil pour tous.'], ['🍓', 'Pilotes, nom, compte', 'La déco propre à chaque gâteau.'], ['🔌', 'Pilote', 'Le mode d’emploi qui apprend à Windows à parler à un composant.']],
+  kid: () => 'Un master est une installation de Windows déjà prête : système, logiciels communs, réglages. On la copie sur chaque PC neuf. Ensuite, chaque PC reçoit ce qui lui est propre : son nom et ses pilotes. S’il manque un pilote, un composant ne marche pas.',
+  compare: () => [
+    ['💿', 'Master (image)', 'Le même pour tous. On le met à jour une fois, pas PC par PC.'],
+    ['🏷️', 'Nom, compte, pilotes', 'Propres à chaque PC.'],
+    ['🔌', 'Pilote', 'Le logiciel qui permet à Windows d’utiliser un composant. On le voit dans devmgmt.msc.'],
+  ],
   paths: () => [PATH_DM],
   notes: () => ['Un ⚠️ jaune dans le Gestionnaire de périphériques = un pilote manquant.', 'Raccourci : ⊞ + R › devmgmt.msc.'],
   start: () => 'Aller à l’établi →',
@@ -79,7 +87,7 @@ const master = mission({
   },
   objectives: [exObj('sort', 'Range : le moule ou la déco ?', 'Windows, Microsoft 365, sécurité = master ; nom, pilotes, compte = propre au PC.'), openApp('devmgmt', 'le Gestionnaire de périphériques', PATH_DM), exObj('ask', 'Note le nom de la carte graphique.', 'Intel(R) Iris(R) Xe Graphics')],
   lesson: () => ['Master = ce qui est commun à tous les PC.', 'Nom, pilotes, compte : propres à chaque PC.', 'Gestionnaire de périphériques : clic droit sur ⊞, ou devmgmt.msc.'],
-  flemme: () => 'Moule commun, déco par PC. devmgmt.msc.',
+  flemme: () => 'Un master commun, puis nom et pilotes par PC. devmgmt.msc.',
 });
 
 // ========== 3. L'agent RMM ==========
@@ -91,8 +99,12 @@ const agent = mission({
   ticket: (v) => samTk('À quoi sert l’agent ?', `Sur chaque PC, on installe l’agent NinjaOne. Trie ce qu’il sait faire, puis trouve dans NinjaOne l’adresse IP du PC ${de2(v.u.first)}.`, 'Trier ce que fait l’agent, puis lire une adresse IP dans NinjaOne.', 'Tu sais à quoi sert l’agent et où il range ses informations.')(),
   intro: () => '🧭 L’AGENT est un petit programme installé sur chaque PC. Il envoie à NinjaOne la santé du PC (disque, mémoire, logiciels, mises à jour) et il exécute ce qu’on lui demande à distance (installer, redémarrer, lancer un script). Sans agent, le PC est invisible.',
   schema: (v, st) => flow([['💻', 'Le PC', 'avec l’agent'], ['📡', 'Il envoie', 'sa santé'], ['📒', 'NinjaOne', st.ok ? 'IP trouvée' : '']], st.ok ? 2 : 1),
-  kid: () => 'Le carnet de santé d’un enfant, plus un infirmier qui habite dans la maison : il note la taille, la fièvre, les vaccins, et il donne le sirop quand le docteur le demande par téléphone.',
-  compare: () => [['🩺', 'L’agent', 'L’infirmier qui vit dans le PC.'], ['📒', 'NinjaOne', 'Le carnet de santé de tous les PC.'], ['📞', 'Une action à distance', 'Le docteur qui téléphone : « donne-lui le sirop ».']],
+  kid: () => 'L’agent est un petit programme installé sur chaque PC. Il envoie son état à NinjaOne et exécute les actions demandées à distance : installer, redémarrer, lancer un script. Si l’agent est arrêté, le PC paraît hors ligne même s’il est allumé.',
+  compare: () => [
+    ['⚙️', 'L’agent', 'Un service Windows, NinjaRMMAgent. Il démarre avec le PC.'],
+    ['📒', 'NinjaOne', 'Le site web où l’on voit tous les PC et leurs alertes.'],
+    ['🖱️', 'Une action à distance', 'Le technicien clique dans NinjaOne, l’agent exécute sur le PC.'],
+  ],
   paths: () => [PATH_NJ],
   notes: () => ['Le service Windows de l’agent s’appelle « NinjaRMMAgent ».', 'Un PC « Hors ligne » : éteint, ou l’agent ne parle plus.'],
   start: () => 'Aller à l’établi →',
@@ -114,7 +126,7 @@ const agent = mission({
   },
   objectives: [exObj('sort', 'Trie ce que l’agent sait faire.', 'Disque, logiciels, correctifs, redémarrage = oui ; écran cassé, PC éteint = non.'), openNj('Sur ton PC : '), devObj(), exObj('ask', 'Note l’adresse IP du PC.', (v) => v.u.ip)],
   lesson: () => ['L’agent : un programme sur chaque PC.', 'Il envoie la santé et exécute les ordres à distance.', 'Sans agent (ou PC éteint) : rien ne remonte.'],
-  flemme: () => 'Agent = infirmier du PC, NinjaOne = carnet.',
+  flemme: () => 'L’agent sur le PC, NinjaOne pour tout voir.',
 });
 
 // ========== 4. Domaine, Entra ou les deux ==========
@@ -126,8 +138,12 @@ const joint = mission({
   ticket: samTk('Domaine, Entra ou les deux ?', 'Un PC peut être joint au domaine (Active Directory, au bureau), à Microsoft Entra (dans le cloud), ou aux deux. Trie les exemples, puis regarde comment est joint TON PC.', 'Trier les trois jonctions, puis vérifier celle de son PC.', 'Tu sais lire la jonction d’un PC.'),
   intro: () => '🧭 JOINT AU DOMAINE : le PC est connu du serveur Active Directory du bureau. JOINT À ENTRA : il est connu de Microsoft Entra ID, l’annuaire en ligne de Microsoft 365. HYBRIDE : les deux. On le voit dans Paramètres › Comptes › Accès professionnel, ou avec dsregcmd /status.',
   schema: () => flow([['🏢', 'Domaine', 'serveur du bureau'], ['☁️', 'Entra', 'Microsoft 365'], ['🏢☁️', 'Hybride', 'les deux']], 2),
-  kid: () => 'Trois badges : le badge de l’immeuble (le domaine), le badge de l’appli en ligne (Entra), ou les deux sur le même cordon (hybride).',
-  compare: () => [['🏢', 'Domaine (AD)', 'Le badge de l’immeuble : marche au bureau.'], ['☁️', 'Entra ID', 'Le badge en ligne : marche partout.'], ['🏢☁️', 'Hybride', 'Les deux badges sur le même cordon.']],
+  kid: () => 'Un PC d’entreprise est relié à un annuaire de comptes. Soit celui du bureau, Active Directory (AD). Soit celui de Microsoft en ligne, Entra ID. Soit les deux : on dit hybride. Cela décide des comptes qui peuvent s’y connecter et de qui gère ses réglages.',
+  compare: () => [
+    ['🏢', 'Domaine (AD)', 'Annuaire sur un serveur de l’entreprise. Réglages par GPO (règles automatiques).'],
+    ['☁️', 'Entra ID', 'Annuaire en ligne. Marche aussi hors du bureau, sans VPN.'],
+    ['🔗', 'Hybride', 'Le PC est connu des deux.'],
+  ],
   paths: () => [PATH_DSREG],
   notes: () => ['AzureAdJoined : YES = joint à Entra. DomainJoined : YES = joint au domaine.', 'Les deux à YES : hybride.'],
   start: () => 'Aller à l’établi →',
@@ -142,7 +158,7 @@ const joint = mission({
       { id: 'ask', kind: 'ask', title: '🪪 Mon PC', questions: [{ q: 'Ton PC est joint : au domaine, à Entra, ou hybride ?', a: ['hybride', 'les deux', 'hybride (les deux)'], ph: 'domaine / entra / hybride', why: 'AzureAdJoined YES et DomainJoined YES : hybride.' }] }]);
   },
   react(e, v, st, S) {
-    if (v.route === 'clic' && e.type === 'set-page' && e.page === 'work') S.coach('« Joint au domaine et à Entra » : ton PC a les deux badges.');
+    if (v.route === 'clic' && e.type === 'set-page' && e.page === 'work') S.coach('« Joint au domaine et à Entra » : ton PC est connu des deux annuaires.');
     if (e.type === 'dsreg') S.coach(`AzureAdJoined : ${e.joined ? 'YES' : 'NO'}, DomainJoined : ${e.domain ? 'YES' : 'NO'}. Les deux ? C’est hybride.`);
     if (v.route === 'clic' && e.type === 'sh-run-open') S.coach('Aujourd’hui on clique : ⊞ Démarrer › Paramètres › Comptes.');
   },
@@ -160,8 +176,12 @@ const fiche = mission({
   ticket: (v) => ({ from: SAM, service: 'Équipe technique', host: v.u.host, category: 'Formation › Poste de travail', subject: `La fiche du PC ${de2(v.u.first)}`, message: `Le fabricant va nous appeler pour le PC ${de2(v.u.first)}. Prépare-moi son modèle, son numéro de série et sa mémoire.`, short: 'Lire modèle, numéro de série et mémoire dans NinjaOne.', solved: 'Toutes les infos sont prêtes pour le fabricant.' }),
   intro: () => '🧭 La fiche d’un appareil dans NinjaOne a plusieurs onglets : « Vue d’ensemble » (système, IP, mémoire, disque, alertes), « Détails » (fabricant, modèle, numéro de série), « Logiciels », « Correctifs »… Le NUMÉRO DE SÉRIE identifie le PC chez le fabricant (garantie).',
   schema: (v, st) => flow([['🔍', 'Trouver le PC', st.dev ? '✓' : ''], ['📋', 'Détails', ''], ['📞', 'Prêt pour le fabricant', st.ok ? '✓' : '']], st.ok ? 2 : st.dev ? 1 : 0),
-  kid: () => 'La carte grise d’une voiture : la marque, le modèle, le numéro unique gravé sur le châssis. Le garagiste en a besoin pour commander la bonne pièce.',
-  compare: () => [['🪪', 'Numéro de série', 'Le numéro gravé sur le châssis : unique.'], ['🚗', 'Modèle', 'La marque et le modèle de la voiture.'], ['📒', 'La fiche NinjaOne', 'La carte grise du PC, toujours à jour.']],
+  kid: () => 'Chaque PC a un modèle et un numéro de série, donné par le fabricant. On en a besoin pour la garantie, pour trouver les bons pilotes et pour commander une pièce. NinjaOne les relève tout seul : pas besoin de retourner le PC.',
+  compare: () => [
+    ['🔢', 'Numéro de série', 'Unique. Sur l’étiquette du PC ou dans sa fiche.'],
+    ['💻', 'Modèle', 'Le nom exact. Deux modèles proches n’ont pas les mêmes pilotes.'],
+    ['📒', 'La fiche NinjaOne', 'Matériel, système, adresse IP, dernier utilisateur.'],
+  ],
   paths: () => [PATH_NJ],
   notes: () => ['Onglet « Détails » : fabricant, modèle, numéro de série.', 'Vue d’ensemble : mémoire, processeur, disque.'],
   start: () => 'Aller à l’établi →',
@@ -195,8 +215,12 @@ const boss = mission({
   ticket: (v) => ({ from: SAM, service: 'Équipe technique', host: 'PC-TECH-01', category: 'Formation › Poste de travail', subject: 'Ton premier jour', message: `Bienvenue ! Avant de préparer ton premier PC, montre-moi que tu sais te repérer : 1) le système du PC ${de2(v.u2.first)} dans NinjaOne, 2) comment ton PC est joint, 3) le nom de ta carte réseau.`, short: 'Trois infos : NinjaOne, jonction, Gestionnaire de périphériques.', solved: 'Sam est rassuré : tu sais où chercher.' }),
   intro: () => '👑 Trois outils, trois réponses. Chaque fois, par le chemin du jour.',
   schema: (v, st) => flow([['📒', 'NinjaOne', st.a ? '✓' : ''], ['🪪', 'Jonction', st.b ? '✓' : ''], ['🔌', 'Carte réseau', st.c ? '✓' : '']], st.c ? 2 : st.b ? 1 : 0),
-  kid: () => 'Premier jour dans un nouveau garage : on te montre la fiche des voitures, le badge de l’atelier, et le moteur ouvert. Tu dois retrouver chaque chose tout seul.',
-  compare: () => [['📒', 'NinjaOne', 'La fiche de chaque PC.'], ['🪪', 'La jonction', 'Le badge du PC.'], ['🔌', 'Le Gestionnaire de périphériques', 'Le moteur ouvert.']],
+  kid: () => 'Avant de préparer un PC, il faut savoir trouver trois choses : sa fiche dans NinjaOne, la façon dont il est relié à l’annuaire, et l’état de ses composants. Ce sont aussi les trois vérifications de base en dépannage.',
+  compare: () => [
+    ['📒', 'NinjaOne', 'La fiche de chaque PC.'],
+    ['🔗', 'La jonction', 'dsregcmd /status : domaine, Entra, ou les deux.'],
+    ['🔌', 'Le Gestionnaire de périphériques', 'devmgmt.msc : un ⚠️ signale un pilote manquant.'],
+  ],
   paths: () => [PATH_NJ, PATH_DSREG, PATH_DM],
   notes: () => ['Le système : fiche du PC › Vue d’ensemble.', 'La carte réseau : Gestionnaire de périphériques › Cartes réseau.'],
   start: () => 'Aller à l’établi →',
