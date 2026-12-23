@@ -14,7 +14,7 @@ const WEIGHTS = [128, 64, 32, 16, 8, 4, 2, 1];
 export function exercises(S, list) {
   const el = h('div', { class: 'ex-wrap' });
   el.__ex = list; // pour les tests automatiques
-  const state = list.map(() => false);
+  const state = list.map((x) => !!S.exFaits?.includes(x.id)); // mission reprise : les exercices déjà faits restent faits
   function draw() {
     const cur = state.findIndex((d) => !d);
     el.replaceChildren(...list.map((x, i) => {
@@ -25,6 +25,7 @@ export function exercises(S, list) {
   }
   function finish(i) {
     state[i] = true;
+    S.exFait?.(list[i].id);
     S.emit('ex-done', { id: list[i].id });
     draw();
     el.querySelector('.ex-card:not(.done):not(.locked)')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

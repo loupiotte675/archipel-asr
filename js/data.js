@@ -39,7 +39,7 @@ export const ISLANDS = [
     zones: ['Les bases', 'Préparer un PC neuf', 'Joindre à Microsoft Entra', 'Mettre le PC dans NinjaOne', 'Déployer un logiciel', 'Les mises à jour Windows', 'Les scripts NinjaOne', 'BitLocker et l’inventaire', 'Changer le PC d’un utilisateur'],
   },
   {
-    id: 'm365', label: 'Microsoft 365', nick: "l'île des nuages", order: 11, x: 9.8, z: 2.6, p: [4.7, 3.2], r: 1.7,
+    id: 'm365', label: 'Microsoft 365', nick: "l'île des nuages", order: 6, x: 9.8, z: 2.6, p: [4.7, 3.2], r: 1.7,
     zero: true,
     blurb: 'Gérer les comptes, les licences, la MFA, les boîtes aux lettres Exchange, Outlook, Teams, SharePoint, la sécurité de la messagerie et le départ d’un salarié.',
     zones: ['Les bases', 'Utilisateurs et licences', 'Mots de passe et MFA', 'Exchange : boîtes et groupes', 'Outlook côté utilisateur', 'Le mail n’arrive pas', 'Teams, SharePoint et OneDrive', 'Sécurité de la messagerie', 'Le départ d’un salarié'],

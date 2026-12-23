@@ -19,24 +19,50 @@ addEventListener('popstate', () => { const close = layers.pop(); close?.(); });
 const prev = store.visit();
 const days = prev ? (Date.now() - prev) / 86400000 : 0;
 const greeting = !prev
-  ? "Bienvenue au Port. Touche une île pour l'explorer. Conseil : commence par Réseau."
+  ? "Bienvenue au Port. Touche « Commencer », ou une île pour l'explorer."
   : days >= 2
     ? 'Le feu est toujours allumé 🔥 Content de te revoir. On reprend tranquillement ?'
-    : 'Re-bonjour ! Choisis une île, ou lance le mode flemme.';
+    : 'Re-bonjour ! On continue, ou tu choisis une île.';
 
 const map = createMap($('#map'), $('#labels'), { islands: ISLANDS, mist: MIST, onPick: openIsland });
 
+// La prochaine mission conseillée : la suite de la dernière île jouée, puis les îles dans l'ordre.
+const reussie = (m) => !!store.get().missions[m.id];
+function prochaine() {
+  const suite = [...ISLANDS].filter((I) => I.zones).sort((a, b) => a.order - b.order).map((I) => ({ I, ms: I.zones.flatMap((_, z) => zoneMissions(I.id, z)) }));
+  const faites = store.get().missions;
+  const der = store.get().derniere || Object.keys(faites).sort((a, b) => faites[b].last - faites[a].last)[0];
+  const ici = suite.find((x) => x.ms.some((m) => m.id === der));
+  if (ici) {
+    const k = ici.ms.findIndex((m) => m.id === der);
+    const m = ici.ms.slice(k + 1).find((x) => !reussie(x)) || ici.ms.find((x) => !reussie(x));
+    if (m) return m;
+  }
+  return suite.flatMap((x) => x.ms).find((x) => !reussie(x)) || null;
+}
+const parId = (id) => MISSIONS.find((m) => m.id === id);
+const revisions = () => store.aRevoir().map(parId).filter(Boolean);
+
 function renderPort() {
   const n = store.get().carnet.length;
-  portCard.replaceChildren(
+  const ec = store.dernierEnCours(), reprise = ec && parId(ec.id);
+  const m = reprise || prochaine();
+  const debut = !Object.keys(store.get().missions).length && !reprise;
+  const rev = revisions();
+  const ou = m && `${byId[m.island].label} · ${zoneLabel(byId[m.island], m.zone)}`;
+  const fait = reprise ? ec.etat.done?.filter(Boolean).length : 0;
+  portCard.replaceChildren(...[
     h('p', { class: 'greet' }, greeting),
+    m ? h('button', { class: 'btn primary continuer', onclick: () => startMission(m, reprise ? ec.flemme : false) },
+      h('span', { class: 'cont-txt' }, h('small', {}, reprise ? `Reprendre · ${fait ? `étape ${Math.min(fait + 1, ec.etat.done.length)} sur ${ec.etat.done.length}` : ou}` : `${debut ? 'Commencer' : 'Continuer'} · ${ou}`), h('b', {}, (m.boss ? '👑 ' : '') + m.title)),
+      h('span', { class: 'cont-ico', 'aria-hidden': 'true' }, '▶')) : null,
+    rev.length ? h('button', { class: 'btn revoir', onclick: () => startMission(rev[0], true) }, `🔁 À revoir : ${rev.length} mission${rev.length > 1 ? 's' : ''} de 2 min`) : null,
     h('div', { class: 'row' },
-      h('button', { class: 'btn primary stack', onclick: startFlemme }, '😴 Mode flemme', h('small', {}, 'une mission de 2 min')),
-      h('button', { class: 'btn stack', onclick: openCarnet }, '📖 Carnet', h('small', {}, `${n} mot${n > 1 ? 's' : ''} appris`)),
+      h('button', { class: 'btn stack', onclick: startFlemme }, '😴 Flemme', h('small', {}, '2 min')),
+      h('button', { class: 'btn stack', onclick: openCarnet }, '📖 Carnet', h('small', {}, `${n} mot${n > 1 ? 's' : ''}`)),
       h('button', { class: 'btn stack settings-btn', onclick: openSettings, 'aria-label': 'Réglages' }, '⚙️', h('small', {}, 'Réglages'))),
-  );
+  ].filter(Boolean));
 }
-renderPort();
 
 // ---------- Îles ----------
 function openIsland(id) {
@@ -51,6 +77,7 @@ const zoneMissions = (island, z) => MISSIONS.filter((m) => m.island === island &
 export const zoneLabel = (I, z) => `Zone ${I.zero ? z : z + 1}`;
 const hm = (min) => (min >= 60 ? `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')}` : `${Math.round(min)} min`);
 const openZones = {};
+renderPort();
 
 function showSheet(I) {
   const done = (mid) => store.get().missions[mid]?.done || 0;
@@ -98,12 +125,15 @@ function startMission(def, flemme) {
     zoneLabel: '', next: null, // remplis par run()
     onExit: back,
     replay: () => run(),
-    complete: () => { store.markMission(def.id); return store.addWords(def.words).map((w) => WORDS[w].t); },
+    // En mode flemme : la révision suivante, s'il en reste aujourd'hui.
+    suivante: () => { const m = flemme && revisions().find((x) => x.id !== def.id); return m ? { title: m.title, go: () => { def = m; run(); } } : null; },
+    complete: ({ dur } = {}) => { store.markMission(def.id, { dur, flemme }); return store.addWords(def.words).map((w) => WORDS[w].t); },
   };
   const run = () => {
     const I2 = byId[def.island], l2 = zoneMissions(def.island, def.zone), k2 = l2.indexOf(def);
     const nd = flemme ? null : l2[k2 + 1] || zoneMissions(def.island, def.zone + 1)[0] || null;
     ctx.zoneLabel = zoneLabel(I2, def.zone);
+    ctx.islandName = I2.label;
     ctx.next = nd ? { title: nd.title, boss: nd.boss, go: () => { def = nd; run(); } } : null;
     missionEl.scrollTop = 0; def.start(missionEl, ctx);
   };
@@ -117,10 +147,11 @@ function closeMission() {
   renderPort();
 }
 
+// Mode flemme : d'abord ce qui est à revoir, sinon une mission déjà réussie, sinon la prochaine du parcours.
+// Jamais une mission au hasard dans une île pas encore vue.
 function startFlemme() {
-  const ok = MISSIONS.filter((m) => m.flemme);
-  const known = ok.filter((m) => store.get().missions[m.id]); // de préférence une révision
-  startMission(pick(known.length ? known : ok), true);
+  const rev = revisions(), known = MISSIONS.filter((m) => m.flemme && reussie(m));
+  startMission(rev[0] || (known.length ? pick(known) : prochaine()), true);
 }
 
 // ---------- Carnet ----------
@@ -137,17 +168,42 @@ function openCarnet() {
 
 // ---------- Réglages ----------
 function openSettings() {
-  const done = Object.keys(store.get().missions).length, words = store.get().carnet.length;
+  let done, words;
+  const compter = () => { done = Object.keys(store.get().missions).length; words = store.get().carnet.length; };
+  compter();
   const body = h('div', {});
   const ask = () => body.replaceChildren(
     h('p', {}, h('b', {}, 'Tout effacer ?'), ` Les ${done} mission${done > 1 ? 's' : ''} jouée${done > 1 ? 's' : ''} et les ${words} mot${words > 1 ? 's' : ''} du carnet disparaissent. On ne peut pas revenir en arrière.`),
     h('div', { class: 'row' },
       h('button', { class: 'btn danger', onclick: () => { store.reset(); location.replace(location.pathname + location.search); } }, '🗑️ Oui, tout effacer'),
       h('button', { class: 'btn', onclick: show }, 'Non, garder')));
-  const show = () => body.replaceChildren(
+  const msg = h('p', { class: 'muted', role: 'status' });
+  const telecharger = () => {
+    const d = new Date(), jour = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const url = URL.createObjectURL(new Blob([store.exporter()], { type: 'application/json' }));
+    const a = h('a', { href: url, download: `archipel-asr-${jour}.json` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    show(); msg.textContent = '✅ Fichier enregistré dans tes téléchargements. Garde une copie ailleurs (Drive, mail…).';
+  };
+  const fichier = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const n = store.importer(await f.text(), { missions: new Set(MISSIONS.map((m) => m.id)), mots: new Set(Object.keys(WORDS)) });
+      renderPort(); show(); msg.textContent = `✅ Sauvegarde récupérée : ${n} mission${n > 1 ? 's' : ''} en plus. Rien n’a été effacé.`;
+    } catch { msg.textContent = '⚠️ Ce fichier n’est pas une sauvegarde de l’appli. Choisis un fichier « archipel-asr ».'; }
+    e.target.value = '';
+  } });
+  const show = () => { compter(); msg.textContent = ''; body.replaceChildren(
     h('h3', {}, 'Ma progression'),
     h('p', { class: 'muted' }, `${done} mission${done > 1 ? 's' : ''} jouée${done > 1 ? 's' : ''} · ${words} mot${words > 1 ? 's' : ''} dans le carnet. Tout est gardé sur ce téléphone seulement.`),
-    h('button', { class: 'btn', onclick: ask }, '🔄 Remettre ma progression à zéro'));
+    h('h3', {}, 'Sauvegarde'),
+    h('p', { class: 'muted' }, 'Pour changer de téléphone sans rien perdre : enregistre un fichier, puis récupère-le sur l’autre. ' + (store.get().sauvegarde ? `Dernière sauvegarde : ${new Date(store.get().sauvegarde).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.` : 'Pas encore de sauvegarde.')),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn primary', onclick: telecharger }, '💾 Enregistrer'),
+      h('button', { class: 'btn', onclick: () => fichier.click() }, '📂 Récupérer')),
+    fichier, msg,
+    h('h3', {}, 'Repartir de zéro'),
+    h('button', { class: 'btn', onclick: ask }, '🔄 Remettre ma progression à zéro')); };
   show();
   const close = modal([
     h('div', { class: 'sheet-head' }, h('h2', {}, '⚙️ Réglages'), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),

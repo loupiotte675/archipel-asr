@@ -1,7 +1,7 @@
 // Le moteur commun de toutes les missions. Toujours le même déroulé :
 // Ticket → Schéma → Simulateur (avec objectifs, indices, questions) → Bilan.
 import { h, modal, shuffle } from './ui.js';
-import { get as stored } from './store.js';
+import { get as stored, lireEnCours, garderEnCours, oublierEnCours } from './store.js';
 
 /*
 Une mission se décrit avec :
@@ -28,18 +28,32 @@ export function mission(def) {
   return { ...def, flemme: true, start: (root, ctx) => run(root, ctx, def) };
 }
 
+// Les détails tirés au hasard (noms, adresses…) viennent d'une graine : la même graine redonne exactement la même mission.
+function avecGraine(graine, f) {
+  const vrai = Math.random; let a = graine >>> 0;
+  Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  try { return f(); } finally { Math.random = vrai; }
+}
+
 function run(root, ctx, def) {
-  const v = def.variant();
+  // Mission quittée au milieu : on la reprend, sauf si elle a changé depuis (mise à jour de l'appli).
+  let repris = lireEnCours(def.id, ctx.flemme);
+  if (repris && (repris.done?.length !== def.objectives.length || repris.asked?.length !== (def.quizzes?.length || 0))) repris = null;
+  const graine = repris?.graine ?? Math.floor(Math.random() * 4294967296);
+  const v = avecGraine(graine, () => def.variant());
   // Une partie en cliquant, la suivante avec le raccourci (et ainsi de suite). ?route=clic|raccourci pour tester.
   const played = stored().missions[def.id]?.done || 0;
-  v.route = new URLSearchParams(location.search).get('route') || (played % 2 ? 'raccourci' : 'clic');
-  const st = { ...(def.state?.(v) || {}) };
-  const done = def.objectives.map(() => false);
+  v.route = new URLSearchParams(location.search).get('route') || repris?.route || (played % 2 ? 'raccourci' : 'clic');
+  const st = { ...(avecGraine(graine ^ 0x5bd1e995, () => def.state?.(v)) || {}) };
+  const done = repris ? [...repris.done] : def.objectives.map(() => false);
   const hint = def.objectives.map(() => 0);
-  const asked = def.quizzes?.map(() => false) || [];
+  const asked = repris ? [...repris.asked] : def.quizzes?.map(() => false) || [];
+  let dur = !!repris?.dur; // la solution a été montrée : la mission reviendra plus vite en révision
   const queue = [];
   let coach = '', finished = false, quizOpen = false;
   const phases = ctx.flemme ? ['Mission', 'Bilan'] : ['Ticket', 'Schéma', 'Mission', 'Bilan'];
+  let phase = phases[0];
+  const garder = () => { if (!finished && phase !== 'Ticket') garderEnCours(def.id, ctx.flemme, { graine, route: v.route, phase, done: [...done], asked: [...asked], ex: [...S.exFaits], dur }); };
 
   const steps = h('div', { class: 'steps', 'aria-hidden': 'true' });
   const head = h('header', { class: 'm-head' },
@@ -54,6 +68,7 @@ function run(root, ctx, def) {
     steps.replaceChildren(...phases.map((_, k) => h('i', { class: k < i ? 'done' : k === i ? 'on' : '' })));
     body.replaceChildren(...VIEWS[p]().filter(Boolean));
     root.scrollTop = 0;
+    phase = p; garder();
   }
 
   const t = def.ticket(v);
@@ -95,6 +110,8 @@ function run(root, ctx, def) {
     },
     coach(text) { coach = text; refresh(); },
     setInput: null,
+    exFaits: repris?.ex ? [...repris.ex] : [], // exercices terminés, gardés si on quitte au milieu
+    exFait(id) { if (!S.exFaits.includes(id)) S.exFaits.push(id); garder(); },
   };
 
   function refresh() {
@@ -111,11 +128,12 @@ function run(root, ctx, def) {
       lvl <= 2 ? `💡 ${val(val(o.hints)[lvl - 1])}` : (o.type === 'cmd' ? ['💡 La commande à taper : ', h('code', {}, sol)] : `✅ La solution : ${sol}`),
       lvl === 3 && o.type === 'cmd' && S.setInput ? h('div', {}, h('button', { class: 'btn', onclick: () => S.setInput(sol) }, '⌨️ L’écrire pour moi')) : null));
   }
-  function moreHint() { const cur = current(); if (cur < 0) return; hint[cur] = Math.min(3, hint[cur] + 1); refresh(); }
+  function moreHint() { const cur = current(); if (cur < 0) return; hint[cur] = Math.min(3, hint[cur] + 1); if (hint[cur] === 3 && !dur) { dur = true; garder(); } refresh(); }
 
   function complete(i) {
     if (done[i]) return;
     done[i] = true;
+    garder();
     refresh();
     def.quizzes?.forEach((q, k) => { if (q.after === i && !asked[k]) queue.push(k); });
     setTimeout(nextQuiz, 700);
@@ -125,6 +143,7 @@ function run(root, ctx, def) {
     const left = asked.findIndex((a) => !a);
     if (left >= 0) { queue.push(left); nextQuiz(true); return; }
     finished = true;
+    oublierEnCours(def.id, ctx.flemme);
     setTimeout(() => go('Bilan'), 900);
   }
 
@@ -141,7 +160,7 @@ function run(root, ctx, def) {
         class: 'btn', onclick: () => {
           b.classList.add(a.ok ? 'right' : 'wrong');
           fb.replaceChildren(h('div', { class: 'feedback' + (a.ok ? ' ok' : '') }, a.f,
-            a.ok ? h('button', { class: 'btn primary big', onclick: () => { asked[k] = true; quizOpen = false; quizBox.replaceChildren(); nextQuiz(); } }, done.every(Boolean) ? 'Continuer →' : 'Je continue →') : null));
+            a.ok ? h('button', { class: 'btn primary big', onclick: () => { asked[k] = true; garder(); quizOpen = false; quizBox.replaceChildren(); nextQuiz(); } }, done.every(Boolean) ? 'Continuer →' : 'Je continue →') : null));
           if (a.ok) opts.forEach((o) => { o.disabled = true; });
           fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         },
@@ -173,8 +192,15 @@ function run(root, ctx, def) {
     ],
     Mission: () => {
       const simEl = def.sim(v, S);
+      if (repris) { S.exFaits.forEach((id) => S.emit('ex-done', { id })); coach = ''; }
       refresh();
+      const reprise = repris && done.some(Boolean) ? h('div', { class: 'reprise card' },
+        h('p', {}, h('b', {}, '↩️ On reprend où tu en étais.'), ` ${done.filter(Boolean).length} étape${done.filter(Boolean).length > 1 ? 's' : ''} sur ${done.length} déjà validée${done.filter(Boolean).length > 1 ? 's' : ''}.${S.exFaits.length < done.filter(Boolean).length ? ' Le simulateur, lui, repart du début : refais vite un réglage si la suite en a besoin.' : ''}`),
+        h('button', { class: 'btn', onclick: () => { oublierEnCours(def.id, ctx.flemme); ctx.replay(); } }, 'Recommencer la mission')) : null;
+      // À la reprise, les questions pas encore posées reviennent.
+      if (repris) setTimeout(() => { if (!root.contains(simEl)) return; def.quizzes?.forEach((q, k) => { if (done[q.after] && !asked[k]) queue.push(k); }); nextQuiz(); }, 700);
       return [
+        reprise,
         ctx.flemme ? h('div', { class: 'flemme-banner' }, `😴 Ticket : « ${t.subject} » (${t.from}). ${t.short || ''}`) : null,
         (() => {
           // Consigne repliable : repliée, on ne voit que l'objectif en cours (et le message du coach).
@@ -199,13 +225,14 @@ function run(root, ctx, def) {
       ];
     },
     Bilan: () => {
-      const added = ctx.complete();
+      const added = ctx.complete({ dur });
       const newWords = added.length ? h('p', { class: 'new-words muted' }, `📖 Nouveau dans ton carnet : ${added.join(', ')}.`) : null;
       if (ctx.flemme) return [
         h('div', { class: 'done-head' }, h('div', { class: 'big-emoji' }, '😴✅'), h('h2', {}, 'C’est fait !')),
         h('p', { class: 'flemme-line card learned' }, def.flemme(v)),
         newWords,
-        h('p', { class: 'coach' }, 'C’est tout pour aujourd’hui, et c’est très bien.'),
+        h('p', { class: 'coach' }, ctx.suivante?.() ? 'Bien joué. Tu peux t’arrêter là, ou en revoir une autre.' : 'C’est tout pour aujourd’hui, et c’est très bien.'),
+        ctx.suivante?.() ? h('button', { class: 'btn big', onclick: ctx.suivante().go }, `🔁 Revoir aussi : ${ctx.suivante().title}`) : null,
         h('button', { class: 'btn primary big', onclick: ctx.onExit }, '🗺️ Retour à la carte'),
       ];
       return [
@@ -222,7 +249,7 @@ function run(root, ctx, def) {
     },
   };
 
-  go(phases[0]);
+  go(repris && phases.includes(repris.phase) && repris.phase !== 'Bilan' ? repris.phase : phases[0]);
 }
 
 // Petit outil pour écrire du code dans les textes : c('ipconfig')

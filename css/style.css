@@ -72,6 +72,16 @@ body.in-mission #labels, body.in-mission .topbar, body.in-mission .port-card { d
 .port-card .row > .btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
 @media (max-width: 440px) { .port-card { padding: 10px 12px 12px; } .greet { font-size: 14px; margin-bottom: 8px; } .port-card .btn.stack small { font-size: 11px; } }
 
+.continuer { width: 100%; min-height: 58px; padding: 8px 16px; margin-bottom: 8px; justify-content: space-between; text-align: left; }
+.cont-txt { min-width: 0; flex: 1; line-height: 1.25; }
+.cont-txt small { display: block; font-size: 12px; opacity: 0.95; }
+.cont-txt b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.revoir { width: 100%; margin-bottom: 8px; padding: 6px 10px; background: #fff6dc; border-color: #ecd48f; color: #6b4e00; }
+.port-card .btn.stack { white-space: nowrap; font-size: 15px; }
+@media (max-height: 760px) { .port-card .greet { display: none; } .port-card { padding-top: 12px; } .continuer { min-height: 52px; } }
+.reprise { padding: 14px 16px; background: #e4f1f7; }
+.reprise p { margin: 0 0 10px; }
+
 /* ---------- Fiche d'une île ---------- */
 .sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; max-width: 620px; margin: 0 auto;

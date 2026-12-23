@@ -25,6 +25,13 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - **Mise en ligne à la fin de chaque île**, puis prévenir l'utilisateur pour qu'il teste sur Android.
 - Avant de coder une île, **montrer son plan détaillé à l'utilisateur et attendre sa validation**.
 
+## Accueil, révisions et sauvegarde (2026-12-23, v29)
+- **Continuer** : gros bouton à l'accueil. D'abord la mission quittée au milieu, sinon la suite de la dernière île jouée, sinon l'ordre conseillé.
+- **Reprise** : les étapes validées, les questions et les exercices finis sont gardés (`enCours` dans `js/store.js`). Les détails tirés au hasard viennent d'une graine : `variant()` et `state()` doivent rester sans délai et ne tirer au hasard qu'avec `Math.random`. Le simulateur, lui, repart du début.
+- **Révisions** : une mission réussie revient après 1, 3, 7, 16, 35 puis 80 jours, en version 2 minutes. 3 par jour au maximum, jamais de reproche. Si la solution a été affichée, elle revient plus vite.
+- **Mode flemme** : une révision, sinon une mission déjà réussie, sinon la prochaine du parcours. Jamais une mission au hasard dans une île pas encore vue.
+- **Sauvegarde** : Réglages › Enregistrer / Récupérer (fichier). Récupérer complète la progression, n'efface jamais rien. Toute nouvelle donnée de progression : l'ajouter dans `exporter` et `importer`.
+
 ## Caches partagés (règle technique)
 
 Toutes mes applis sont sur la même adresse (`loupiotte675.github.io`) et partagent leurs caches. `sw.js` ne supprime que les anciens caches de cette appli, ceux dont le nom commence par `archipel-`. Ne jamais toucher aux autres, sinon les autres applis ne marchent plus hors ligne.
