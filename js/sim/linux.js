@@ -83,7 +83,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
   let pending = null; // une question en attente (yes/no, O/n, mot de passe)
   const cur = () => stack[stack.length - 1];
   const X = () => cur().X;
-  const prompt = () => { const c = cur(); const u = c.root ? 'root' : c.X.user; const home = c.root ? '/root' : c.X.users[c.X.user].home; const p = c.X.cwd === home ? '~' : c.X.cwd.startsWith(home + '/') ? '~' + c.X.cwd.slice(home.length) : c.X.cwd; return `${u}@${c.X.host}:${p}${c.root ? '#' : '$'} `; };
+  const prompt = () => { const c = cur(); const u = c.root ? 'root' : c.X.user; const home = c.root ? '/root' : c.X.users[c.X.user].home; const p = c.X.cwd === home ? '~' : c.X.cwd.startsWith(home + '/') ? '~' + c.X.cwd.slice(home.length) : c.X.cwd; if (c.X.kali) return `┌──(${u}㉿${c.X.host})-[${p}]\n└─${c.root ? '#' : '$'} `; return `${u}@${c.X.host}:${p}${c.root ? '#' : '$'} `; };
 
   function resolve(p, x = X()) {
     if (p == null || p === '') return x.cwd;
@@ -233,6 +233,8 @@ export function lxShell({ S, X: X0, remotes = {} }) {
 
   function runCmd(cmd, a, args, flags, longs, stdin, root, vars) {
     const x = X();
+    // Commandes ajoutées par une île (nmap, john, ufw…) : X.cmds = { nom: (contexte) => résultat }
+    if (x.cmds && Object.hasOwn(x.cmds, cmd)) return x.cmds[cmd]({ a, args, flags, longs, stdin, root, x, S, O, E, read: (f) => readFile(f, root, cmd), write: (f, t) => writeFile(resolve(f), t, root) });
     switch (cmd) {
       case 'pwd': return O(x.cwd + '\n');
       case 'cd': { const p = resolve(args[0] === '-' ? x.oldpwd || x.cwd : args[0] ?? '~'); const n = x.fs.get(p); if (!n) return E(`bash: cd: ${args[0]}: Aucun fichier ou dossier de ce type`); if (!n.dir) return E(`bash: cd: ${args[0]}: N’est pas un dossier`); if (!can(n, 1, root)) return E(`bash: cd: ${args[0]}: Permission non accordée`); x.oldpwd = x.cwd; x.cwd = p; return O(args[0] === '-' ? p + '\n' : ''); }
@@ -325,7 +327,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
       case 'clear': return O('\x00CLEAR');
       case 'history': return O(x.hist.map((l, i) => `${String(i + 1).padStart(5)}  ${l}`).join('\n') + '\n');
       case 'man': case 'help': return O(`${args[0] || 'man'} : l’aide complète n’est pas installée ici. Essaie « ${args[0] || 'ls'} --help ».\n`);
-      case 'which': return O(args.map((c) => (['ls', 'cat', 'grep', 'nano', 'bash', 'apt', 'systemctl', 'ip', 'ssh', 'tar'].includes(c) || x.pkgs.installed.has(c) ? `/usr/bin/${c}` : '')).filter(Boolean).join('\n') + '\n');
+      case 'which': return O(args.map((c) => (['ls', 'cat', 'grep', 'nano', 'bash', 'apt', 'systemctl', 'ip', 'ssh', 'tar'].includes(c) || x.pkgs.installed.has(c) || (x.cmds && Object.hasOwn(x.cmds, c)) ? `/usr/bin/${c}` : '')).filter(Boolean).join('\n') + '\n');
       case 'true': return O('');
       case 'sleep': return O('');
       case 'exit': case 'logout': return O('\x00EXIT');

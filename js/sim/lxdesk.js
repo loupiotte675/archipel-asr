@@ -11,7 +11,7 @@ const PUTTY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" 
 const CMD_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="4" width="20" height="16" rx="1" fill="#111" stroke="#888"/><path d="M5 9l3 2.5L5 14M10 15h5" stroke="#ddd" fill="none"/></svg>';
 
 // remotes : { 'srv-lnx01': X, … } ; ips : { '192.168.10.30': 'srv-lnx01' }
-export function lxDesk({ S, remotes, user = 'admin', pcName = 'PC-TECH-01' }) {
+export function lxDesk({ S, remotes, user = 'admin', pcName = 'PC-TECH-01', extraApps = [], openUrl = null }) {
   const byIp = {}; for (const [n, X] of Object.entries(remotes)) byIp[X.net.ip] = n;
   const find = (t) => { const k = String(t || '').toLowerCase().replace(/\.entreprise\.local$/, ''); return remotes[k] ? k : byIp[k] || null; };
   const known = new Set();
@@ -107,8 +107,9 @@ export function lxDesk({ S, remotes, user = 'admin', pcName = 'PC-TECH-01' }) {
   const apps = [
     { id: 'putty', title: 'PuTTY', short: 'PuTTY', icon: PUTTY_ICON, el: putty.el, tile: true, menu: 'PuTTY (64-bit)', search: ['putty', 'ssh'] },
     { id: 'cmd', title: 'Invite de commandes', short: 'Invite de commandes', icon: CMD_ICON, el: cmd.el, menu: 'Système Windows', search: ['cmd', 'invite de commandes'] },
+    ...extraApps,
   ];
-  const d = shell({ S, apps, run: { cmd: 'cmd', 'cmd.exe': 'cmd', putty: 'putty', 'putty.exe': 'putty' }, start: null, runAny: (t) => { const m = t.match(/^ssh\s+(.+)$/i); if (!m) return false; d.show('cmd', 'run'); setTimeout(() => cmd.con.io && cmd.con.setInput(t), 0); return true; } });
+  const d = shell({ S, apps, run: { cmd: 'cmd', 'cmd.exe': 'cmd', putty: 'putty', 'putty.exe': 'putty' }, start: null, runAny: (t) => { const m = t.match(/^ssh\s+(.+)$/i); if (!m) return openUrl ? openUrl(t, d) : false; d.show('cmd', 'run'); setTimeout(() => cmd.con.io && cmd.con.setInput(t), 0); return true; } });
   putty.setHost(d); cmd.setHost(d);
   S.setInput = (t) => { const a = putty.el.querySelector('.cmd-body')?.offsetParent ? putty : cmd; if (a === cmd) d.show('cmd', 'hint'); a.con.setInput(t); };
   return { el: d.el, desk: d, putty, cmd };

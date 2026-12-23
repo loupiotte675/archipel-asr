@@ -1828,3 +1828,35 @@ button.s1-row:hover { background: #f6f2ff; }
   .nj-table.mon5 .nj-tr { grid-template-columns: 1fr 1fr; } .nj-table.mon5 .nj-tr.head { display: none; }
   .uf-row.uf-lg { grid-template-columns: 84px 1fr; } .uf-row.uf-lg > :last-child { grid-column: 1 / -1; }
 }
+
+/* ---------- Île des pirates : les sites du labo ---------- */
+.hk-site { background: #fff; color: #1f2d3a; min-height: 260px; }
+.hk-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 12px; background: #24313d; color: #fff; }
+.hk-top small { color: #c3d0da; }
+.hk-nav { display: flex; overflow-x: auto; border-bottom: 1px solid #d8e0e6; }
+.hk-tab { min-height: 44px; padding: 8px 14px; border: 0; border-bottom: 3px solid transparent; background: none; white-space: nowrap; font-weight: 600; }
+.hk-tab.on { border-bottom-color: #1f6f94; color: #1f6f94; }
+.hk-main { padding: 12px; }
+.hk-main h3 { margin: 4px 0 8px; }
+.hk-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.hk-row > input { flex: 1 1 170px; min-width: 0; }
+.hk-site input { min-height: 44px; padding: 8px 10px; border: 1px solid #9fb0bd; border-radius: 8px; font: inherit; font-size: 16px; background: #fff; color: #1f2d3a; }
+.hk-form { display: grid; gap: 8px; }
+.hk-f { display: grid; gap: 3px; font-size: 14px; font-weight: 600; }
+.hk-see { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #eef2f5; overflow-wrap: anywhere; }
+.hk-see small { display: block; color: #51616e; }
+.hk-see code, .hk-lit { font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.hk-err { color: #a5281b; font-weight: 600; }
+.hk-admin { color: #a5281b; }
+.hk-alert { max-width: 300px; margin: 10px auto; padding: 14px; border: 1px solid #b9c4cd; border-radius: 10px; box-shadow: 0 6px 22px rgba(0, 0, 0, .25); }
+.hk-set { padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d8e0e6; border-radius: 10px; }
+.hk-set > small { display: block; margin: 2px 0 4px; color: #51616e; }
+.hk-cve { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 8px 10px; margin-top: 6px; border: 1px solid #d8e0e6; border-radius: 10px; background: #fff; text-align: left; font-size: 14px; }
+.hk-cve b { white-space: nowrap; }
+.hk-score { margin-left: auto; padding: 2px 8px; border-radius: 99px; background: #e4ebf0; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.hk-set .hk-score { margin-left: 8px; }
+.hk-score.crit { background: #8e1b12; color: #fff; }
+.hk-score.high { background: #f6d3ce; color: #7d1a10; }
+.hk-score.med { background: #fdebc4; color: #6b4a00; }
+.hk-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 14px; }
+.hk-dl dt { color: #51616e; } .hk-dl dd { margin: 0; font-weight: 600; }
