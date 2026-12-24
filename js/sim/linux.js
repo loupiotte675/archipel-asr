@@ -8,7 +8,7 @@
 //   lx-script { path, ok }  lx-cron { text }  lx-ssh { via, host, ok }  lx-net { action, host, ok }  lx-kill { pid, name }
 import { h } from '../ui.js';
 
-export const LX_NOW = 'lun. 22 déc. 2026 09:30:12 CET';
+export const LX_NOW = 'mar. 22 déc. 2026 09:30:12 CET';
 const DAYS = 'déc. 22';
 const oct = (n) => n.toString(8).padStart(3, '0');
 const RWX = (m) => [6, 3, 0].map((s) => ((m >> s) & 4 ? 'r' : '-') + ((m >> s) & 2 ? 'w' : '-') + ((m >> s) & 1 ? 'x' : '-')).join('');
@@ -56,7 +56,7 @@ export function lxEnv(o = {}) {
 }
 export function addD(X, p, o = {}) { const parts = p.split('/').filter(Boolean); let cur = ''; if (!X.fs.has('/')) X.fs.set('/', { dir: true, mode: 0o755, owner: 'root', group: 'root', mtime: `${DAYS} 08:00` }); for (const s of parts) { cur += '/' + s; if (!X.fs.has(cur)) X.fs.set(cur, { dir: true, mode: 0o755, owner: 'root', group: 'root', mtime: `${DAYS} 08:00` }); } const n = X.fs.get(p) || X.fs.get('/'); Object.assign(n, o); return n; }
 export function addF(X, p, content = '', o = {}) { addD(X, p.slice(0, p.lastIndexOf('/')) || '/'); const n = { dir: false, content, mode: 0o644, owner: 'root', group: 'root', mtime: `${DAYS} 08:00`, ...o }; X.fs.set(p, n); return n; }
-export function svc(X, name, o = {}) { X.svcs[name] = { active: 'active', enabled: true, desc: name, pid: 700 + Object.keys(X.svcs).length * 37, logs: [], since: 'lun. 2026-12-22 08:12:03 CET; 1h 18min ago', ...o }; return X.svcs[name]; }
+export function svc(X, name, o = {}) { X.svcs[name] = { active: 'active', enabled: true, desc: name, pid: 700 + Object.keys(X.svcs).length * 37, logs: [], since: 'mar. 2026-12-22 08:12:03 CET; 1h 18min ago', ...o }; return X.svcs[name]; }
 export const lxRead = (X, p) => X.fs.get(p)?.content;
 export const lxNode = (X, p) => X.fs.get(p);
 
@@ -140,7 +140,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
   // ----- Découpage d'une ligne -----
   function lex(line, vars) {
     const toks = []; let i = 0;
-    const expand = (s) => s.replace(/\$\{?([A-Za-z_][A-Za-z0-9_]*|[0-9#@])\}?/g, (_, k) => (k === '#' ? String((vars.__args || []).length) : k === '@' ? (vars.__args || []).join(' ') : /^\d$/.test(k) ? (k === '0' ? vars.__0 || 'bash' : (vars.__args || [])[+k - 1] ?? '') : vars[k] ?? X().env[k] ?? (k === 'HOME' ? X().users[X().user].home : k === 'USER' ? (cur().root ? 'root' : X().user) : k === 'HOSTNAME' ? X().host : k === 'PWD' ? X().cwd : '')));
+    const expand = (s) => s.replace(/\$\{?([A-Za-z_][A-Za-z0-9_]*|[0-9#@?])\}?/g, (_, k) => (k === '#' ? String((vars.__args || []).length) : k === '@' ? (vars.__args || []).join(' ') : /^\d$/.test(k) ? (k === '0' ? vars.__0 || 'bash' : (vars.__args || [])[+k - 1] ?? '') : vars[k] ?? X().env[k] ?? (k === 'HOME' ? X().users[X().user].home : k === 'USER' ? (cur().root ? 'root' : X().user) : k === 'HOSTNAME' ? X().host : k === 'PWD' ? X().cwd : '')));
     const sub = (s) => s.replace(/\$\(([^()]*)\)/g, (_, c) => runSync(c, vars).out.replace(/\n+$/, ''));
     while (i < line.length) {
       const c = line[i];
@@ -154,7 +154,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
         if (d === "'") { const j = line.indexOf("'", i + 1); w += line.slice(i + 1, j < 0 ? line.length : j); i = j < 0 ? line.length : j + 1; quoted = true; continue; }
         if (d === '"') { let j = i + 1; while (j < line.length && line[j] !== '"') j++; w += expand(sub(line.slice(i + 1, j))); i = j + 1; quoted = true; continue; }
         if (d === '$' && line[i + 1] === '(') { let dep = 0, j = i + 1; for (; j < line.length; j++) { if (line[j] === '(') dep++; if (line[j] === ')' && --dep === 0) break; } w += sub(line.slice(i, j + 1)); i = j + 1; continue; }
-        if (d === '$') { const m = line.slice(i).match(/^\$\{?([A-Za-z_][A-Za-z0-9_]*|[0-9#@])\}?/); if (m) { w += expand(m[0]); i += m[0].length; continue; } }
+        if (d === '$') { const m = line.slice(i).match(/^\$\{?([A-Za-z_][A-Za-z0-9_]*|[0-9#@?])\}?/); if (m) { w += expand(m[0]); i += m[0].length; continue; } }
         w += d; i++;
       }
       toks.push({ w, quoted });
@@ -190,6 +190,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
           code = r.code;
           let o = r.out;
           for (const rd of c.redir) {
+            if (rd.op === '2>' && rd.file === '&1') { o += r.err && !r.err.endsWith('\n') ? r.err + '\n' : r.err; r.err = ''; if (c.redir[0] !== rd && c.redir[0].op !== '2>') { writeFile(resolve(c.redir[0].file), o, r.root ?? cur().root, true); o = ''; } continue; }
             if (rd.op === '2>') { if (rd.file !== '/dev/null') writeFile(resolve(rd.file), r.err, cur().root); r.err = ''; continue; }
             const e = writeFile(resolve(rd.file), o, r.root ?? cur().root, rd.op === '>>'); if (e) { err += `bash: ${e}\n`; code = 1; } o = '';
           }
@@ -200,6 +201,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
       }
       skip = (sep === '&&' && code !== 0) || (sep === '||' && code === 0);
     }
+    X().env['?'] = String(code);
     return { out, err, code };
   }
 
@@ -228,7 +230,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
   }
   const needRoot = (root, what) => (root ? null : E(`${what} : Permission non accordée (relance avec sudo).`));
   const findSvc = (n) => { const k = String(n || '').replace(/\.service$/, ''); return [k, X().svcs[k]]; };
-  const svcLine = (name, s) => `● ${name}.service - ${s.desc}\n     Loaded: loaded (/lib/systemd/system/${name}.service; ${s.enabled ? 'enabled' : 'disabled'}; preset: enabled)\n     Active: ${s.active === 'active' ? `active (running) since ${s.since}` : s.active === 'failed' ? 'failed (Result: exit-code) since lun. 2026-12-22 09:28:40 CET; 1min ago' : 'inactive (dead)'}\n${s.active === 'active' ? `   Main PID: ${s.pid} (${name})\n` : ''}\n${s.logs.slice(-5).map((l) => `${DAYS} 09:${String(10 + (s.logs.indexOf(l) % 40)).padStart(2, '0')}:0${s.logs.indexOf(l) % 10} ${X().host} ${name}[${s.pid}]: ${l}`).join('\n')}\n`;
+  const svcLine = (name, s) => (`● ${name}.service - ${s.desc}\n     Loaded: loaded (/lib/systemd/system/${name}.service; ${s.enabled ? 'enabled' : 'disabled'}; preset: enabled)\n     Active: ${s.active === 'active' ? `active (running) since ${s.since}` : s.active === 'failed' ? 'failed (Result: exit-code) since mar. 2026-12-22 09:28:40 CET; 1min ago' : 'inactive (dead)'}\n${s.active === 'active' ? `   Main PID: ${s.pid} (${name})\n` : ''}\n${s.logs.slice(-5).map((l) => `${DAYS} 09:${String(10 + (s.logs.indexOf(l) % 40)).padStart(2, '0')}:0${s.logs.indexOf(l) % 10} ${X().host} ${name}[${s.pid}]: ${l}`).join('\n')}\n`).replaceAll('.timer.service', '.timer').replace('/lib/systemd/system/', s.unite ? '/etc/systemd/system/' : '/lib/systemd/system/').replace('active (running)', name.endsWith('.timer') ? 'active (waiting)' : 'active (running)');
   const jline = (name, s, l, i) => `${DAYS} 09:${String(10 + (i % 40)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')} ${X().host} ${name}[${s.pid}]: ${l}`;
 
   function runCmd(cmd, a, args, flags, longs, stdin, root, vars) {
@@ -262,7 +264,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
         if (!files.length) scan(stdin || '', '');
         for (const f of files) { const p = resolve(f); const n = x.fs.get(p); if (n?.dir && (flags.has('r') || flags.has('R'))) { for (const k of [...x.fs.keys()].filter((k) => k.startsWith(p + '/') && !x.fs.get(k).dir)) if (can(x.fs.get(k), 4, root)) scan(x.fs.get(k).content || '', k); continue; } const r = readFile(f, root, 'grep'); if (r.e) return E(r.e, 2); scan(r.t, f); }
         if (flags.has('c')) return O(lines.length + '\n');
-        return { out: lines.join('\n') + (lines.length ? '\n' : ''), err: '', code: lines.length ? 0 : 1 };
+        return { out: flags.has('q') ? '' : lines.join('\n') + (lines.length ? '\n' : ''), err: '', code: lines.length ? 0 : 1 };
       }
       case 'wc': { let t = stdin || ''; if (args[0]) { const r = readFile(args[0], root, 'wc'); if (r.e) return E(r.e); t = r.t; } const n = t ? t.replace(/\n$/, '').split('\n').length : 0; return O(flags.has('l') ? `${n}${args[0] ? ' ' + args[0] : ''}\n` : `${n} ${t.split(/\s+/).filter(Boolean).length} ${t.length}\n`); }
       case 'sort': { const hv = (s) => { const m = String(s).trim().match(/^([\d.,]+)([KMGT]?)/); return m ? parseFloat(m[1].replace(',', '.')) * ({ '': 1, K: 1e3, M: 1e6, G: 1e9, T: 1e12 })[m[2]] : 0; }; const t = (stdin || '').replace(/\n$/, '').split('\n'); t.sort(flags.has('h') ? (p, q) => hv(p) - hv(q) : flags.has('n') ? (p, q) => parseFloat(p) - parseFloat(q) : undefined); if (flags.has('r')) t.reverse(); return O(t.join('\n') + '\n'); }
@@ -291,8 +293,9 @@ export function lxShell({ S, X: X0, remotes = {} }) {
       case 'find': {
         const base = resolve(args[0] && !args[0].startsWith('-') ? args[0] : '.'); const ni = a.indexOf('-name') >= 0 ? a.indexOf('-name') : a.indexOf('-iname'); const ti = a.indexOf('-type');
         const pat = ni >= 0 ? a[ni + 1] : null; const re = pat ? new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', a.includes('-iname') ? 'i' : '') : null;
-        const out = []; let denied = '';
-        for (const k of [...x.fs.keys()].sort()) { if (!(k === base || k.startsWith(base === '/' ? '/' : base + '/'))) continue; const m = x.fs.get(k); const parent = x.fs.get(parentOf(k)); if (k !== base && parent && !can(parent, 4, root)) { if (!denied.includes(parentOf(k))) denied += `find: '${parentOf(k)}': Permission non accordée\n`; continue; } if (ti >= 0 && ((a[ti + 1] === 'f') === m.dir)) continue; if (re && !re.test(k.split('/').pop())) continue; out.push(k); }
+        const ai = a.indexOf('-mtime'), age = ai >= 0 ? parseInt(a[ai + 1], 10) : null; const out = []; let denied = '';
+        for (const k of [...x.fs.keys()].sort()) { if (!(k === base || k.startsWith(base === '/' ? '/' : base + '/'))) continue; const m = x.fs.get(k); const parent = x.fs.get(parentOf(k)); if (k !== base && parent && !can(parent, 4, root)) { if (!denied.includes(parentOf(k))) denied += `find: '${parentOf(k)}': Permission non accordée\n`; continue; } if (ti >= 0 && ((a[ti + 1] === 'f') === m.dir)) continue; if (age != null && !((m.age || 0) > age)) continue; if (re && !re.test(k.split('/').pop())) continue; out.push(k); }
+        if (a.includes('-delete')) { for (const k of out) if (!x.fs.get(k)?.dir) x.fs.delete(k); return { out: '', err: denied, code: 0 }; }
         return { out: out.join('\n') + (out.length ? '\n' : ''), err: denied, code: 0 };
       }
       case 'chmod': {
@@ -406,6 +409,15 @@ export function lxShell({ S, X: X0, remotes = {} }) {
         const sub = args[0];
         if (sub === '--failed' || longs.has('--failed') || (sub === 'list-units' && longs.has('--failed'))) { const f = Object.entries(x.svcs).filter(([, s]) => s.active === 'failed'); return O(`  UNIT${' '.repeat(20)}LOAD   ACTIVE SUB    DESCRIPTION\n${f.map(([n, s]) => `● ${(n + '.service').padEnd(24)}loaded failed failed ${s.desc}`).join('\n')}\n\n${f.length} loaded units listed.\n`); }
         if (sub === 'list-units' || (!sub && longs.size)) return O(Object.entries(x.svcs).map(([n, s]) => `  ${(n + '.service').padEnd(26)}loaded ${s.active.padEnd(8)} ${s.active === 'active' ? 'running' : 'dead   '} ${s.desc}`).join('\n') + '\n');
+        if (sub === 'daemon-reload') {
+          if (!root) return E('Échec : daemon-reload : accès refusé. (Il faut sudo.)', 1);
+          for (const [k, n] of x.fs) { const m = k.match(/^\/etc\/systemd\/system\/([\w-]+)\.(service|timer)$/); if (!m || n.dir) continue; const u = m[2] === 'timer' ? `${m[1]}.timer` : m[1]; const t = n.content || '', g = (q) => t.match(new RegExp(`^${q}\\s*=\\s*(.+)$`, 'm'))?.[1].trim();
+            const sv = x.svcs[u] ||= { active: 'inactive', enabled: false, pid: 1200, logs: [], since: '', unite: k }; sv.desc = g('Description') || u; sv.cal = g('OnCalendar'); sv.exec = m[2] === 'service' ? g('ExecStart') : null;
+            sv.check = m[2] === 'timer' ? () => (!/^\[Timer\]/m.test(t) || !sv.cal ? `${u}: Timer unit lacks value setting. Refusing.` : !x.svcs[m[1]] ? `${u}: Refusing to start, unit ${m[1]}.service to trigger not loaded.` : null) : () => { if (!sv.exec) return `${u}.service: Service has no ExecStart=. Refusing.`; const sv0 = x.cwd, r0 = cur().root; x.cwd = '/'; cur().root = (g('User') || 'root') === 'root'; const r = runSync(sv.exec); x.cwd = sv0; cur().root = r0; if (r.out) sv.logs.push(...r.out.trim().split('\n')); return r.code ? [...r.err.trim().split('\n'), `${u}.service: Main process exited, code=exited, status=${r.code}/FAILURE`] : null; };
+            sv.une = m[2] === 'service' && /^Type\s*=\s*oneshot/m.test(t); }
+          return O('');
+        }
+        if (sub === 'list-timers') { const L = Object.entries(x.svcs).filter(([n, q]) => n.endsWith('.timer') && q.active === 'active'); return O(`NEXT                          LEFT      UNIT                      ACTIVATES\n${L.map(([n, q]) => { const h1 = q.cal?.match(/(\d\d):(\d\d)/), hh = h1 ? h1[0] : '00:00'; const dem = hh <= '09:30'; return `${dem ? 'mer. 2026-12-23' : 'mar. 2026-12-22'} ${hh}:00 CET   ${(dem ? 'demain' : 'ce jour').padEnd(9)} ${n.padEnd(25)} ${n.replace('.timer', '.service')}`; }).join('\n')}\n\n${L.length} timers listed.\n`); }
         const [name, s] = findSvc(args[1]);
         if (!args[1]) return E(`systemctl : précise le service : systemctl ${sub || 'status'} nom`);
         if (!s) return E(`Unit ${name}.service could not be found. (Le service « ${name} » n’existe pas : est-il installé ?)`, 4);
@@ -416,9 +428,9 @@ export function lxShell({ S, X: X0, remotes = {} }) {
           if (!root) return E(`Échec : ${sub} ${name}.service : accès refusé. (Il faut sudo.)`, 1);
           let ok = true, out = '';
           if (sub === 'enable' || sub === 'disable') { s.enabled = sub === 'enable'; out = sub === 'enable' ? `Created symlink /etc/systemd/system/multi-user.target.wants/${name}.service → /lib/systemd/system/${name}.service.\n` : `Removed "/etc/systemd/system/multi-user.target.wants/${name}.service".\n`; }
-          if (['start', 'restart', 'reload'].includes(sub) || (sub === 'enable' && longs.has('--now'))) { const e = s.check ? s.check(x) : null; if (e) { s.active = 'failed'; s.logs.push(...[].concat(e)); ok = false; } else { s.active = 'active'; s.since = 'lun. 2026-12-22 09:30:12 CET; 2s ago'; s.pid += 3; if (s.apply) s.apply(x); s.logs.push(`${sub === 'reload' ? 'Reloaded' : 'Started'} ${name}.service - ${s.desc}.`); } }
+          if (['start', 'restart', 'reload'].includes(sub) || (sub === 'enable' && longs.has('--now'))) { const e = s.check ? s.check(x) : null; if (e) { s.active = 'failed'; s.logs.push(...[].concat(e)); ok = false; } else { s.active = 'active'; s.since = 'mar. 2026-12-22 09:30:12 CET; 2s ago'; s.pid += 3; if (s.apply) s.apply(x); if (s.une) s.active = 'inactive'; s.logs.push(`${sub === 'reload' ? 'Reloaded' : 'Started'} ${name}.service - ${s.desc}.`); } }
           if (sub === 'stop' || (sub === 'disable' && longs.has('--now'))) { s.active = 'inactive'; s.logs.push(`Stopped ${name}.service - ${s.desc}.`); }
-          S.emit('lx-svc', { action: sub, name, ok, host: x.host, now: longs.has('--now') });
+          out = out.replaceAll('.timer.service', '.timer').replace('multi-user.target.wants/' + name, (name.endsWith('.timer') ? 'timers' : 'multi-user') + '.target.wants/' + name); S.emit('lx-svc', { action: sub, name, ok, host: x.host, now: longs.has('--now') });
           return ok ? O(out) : E(`Job for ${name}.service failed because the control process exited with error code.\nVoir « systemctl status ${name}.service » et « journalctl -xeu ${name}.service » pour les détails.`, 1);
         }
         return E(`systemctl : action inconnue « ${sub} » (status, start, stop, restart, enable, disable)`);
@@ -487,10 +499,18 @@ export function lxShell({ S, X: X0, remotes = {} }) {
         const t = args[0] || ''; const [u, hst] = t.includes('@') ? t.split('@') : [x.user, t]; const name = hst.replace('.entreprise.local', '');
         const R = remotes[name]; if (!R) return E(`ssh: Could not resolve hostname ${hst}: Nom ou service inconnu`, 255);
         if (!R.users[u]) return E(`${u}@${hst}: Permission denied (publickey,password).`, 255);
-        const go = () => { stack.push({ X: R, root: false }); R.user = u; R.cwd = R.users[u].home; S.emit('lx-ssh', { via: 'ssh-lx', host: name, ok: true, key: x.copied.has(name) }); return `Linux ${R.host} ${R.os.kernel} x86_64\nLast login: Mon Dec 22 08:02:11 2026 from ${x.net.ip}\n`; };
+        const go = () => { stack.push({ X: R, root: false }); R.user = u; R.cwd = R.users[u].home; S.emit('lx-ssh', { via: 'ssh-lx', host: name, ok: true, key: x.copied.has(name) }); return `Linux ${R.host} ${R.os.kernel} x86_64\nLast login: Tue Dec 22 08:02:11 2026 from ${x.net.ip}\n`; };
         if (!x.known.has(name)) return { out: `The authenticity of host '${hst} (${x.dnsNames[name] || ''})' can't be established.\nED25519 key fingerprint is SHA256:Hb3ExempleInvente9.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? `, err: '', code: 0, ask: { kind: 'hostkey', host: name, then: () => (x.copied.has(name) ? go() : { pw: true, go }) } };
         if (!x.copied.has(name)) return { out: `${u}@${hst}'s password: `, err: '', code: 0, ask: { kind: 'sshpw', go } };
         return O(go());
+      }
+      case '[': case 'test': {
+        const L = a.map((t) => t.replace(/^\x01/, '')); if (cmd === '[') { if (L.pop() !== ']') return E('bash: [ : « ] » attendu', 2); }
+        const neg = L[0] === '!'; if (neg) L.shift(); let v = false; const nd = (p) => x.fs.get(resolve(p));
+        if (L.length === 2) v = { '-f': () => !!nd(L[1]) && !nd(L[1]).dir, '-d': () => !!nd(L[1])?.dir, '-e': () => !!nd(L[1]), '-s': () => !!(nd(L[1])?.content || nd(L[1])?.size), '-z': () => !L[1], '-n': () => !!L[1] }[L[0]]?.() ?? false;
+        else if (L.length === 3) { const [p, o, q] = L; const f = { '=': () => p === q, '==': () => p === q, '!=': () => p !== q, '-eq': () => +p === +q, '-ne': () => +p !== +q, '-gt': () => +p > +q, '-ge': () => +p >= +q, '-lt': () => +p < +q, '-le': () => +p <= +q }[o]; if (!f) return E(`bash: [ : ${o} : opérateur binaire attendu`, 2); v = f(); }
+        else if (L.length === 1) v = !!L[0];
+        return { out: '', err: '', code: v !== neg ? 0 : 1 };
       }
       case 'bash': case 'sh': case 'source': case '.': return runScript(args[0], args.slice(1), root, false);
     }
@@ -504,15 +524,37 @@ export function lxShell({ S, X: X0, remotes = {} }) {
     if (n.dir) return E(`bash: ${path}: est un dossier`, 126);
     if (!can(n, 4, root) || (needX && !can(n, 1, root))) { S.emit('lx-script', { path: p, ok: false, why: needX && can(n, 4, root) ? 'x' : 'r', host: x.host }); return E(`bash: ${path}: Permission non accordée`, 126); }
     const vars = { __args: args, __0: path };
-    let out = '', err = '', code = 0;
-    const lines = (n.content || '').split('\n');
-    for (let i = 0; i < lines.length; i++) {
-      const l = lines[i].trim(); if (!l || l.startsWith('#')) continue;
-      const m = l.match(/^for\s+(\w+)\s+in\s+(.+?);\s*do\s*(.*?)\s*;?\s*done$/);
-      if (m) { for (const it of lex(m[2], vars).map((t) => t.w)) { vars[m[1]] = it; const r = runSync(m[3], vars); out += r.out; err += r.err; } continue; }
-      const sv = cur().root; if (root) cur().root = true; const r = runSync(l, vars); cur().root = sv;
-      out += r.out; err += r.err; code = r.code;
+    let out = '', err = '', code = 0, fini = false, strict = false;
+    const seq = []; // une instruction par ligne : « if …; then » devient deux lignes
+    for (const l0 of (n.content || '').split('\n')) {
+      const l = l0.trim(); if (!l || l.startsWith('#')) continue;
+      const one = l.match(/^for\s+(\w+)\s+in\s+(.+?);\s*do\s*(.*?)\s*;?\s*done$/); if (one) { seq.push(`for ${one[1]} in ${one[2]}`, 'do', one[3], 'done'); continue; }
+      for (const q of l.split(/;\s*(?=(?:then|do|fi|done|else)\b)/)) { const m = q.match(/^(then|do|else)\s+(.+)$/); if (m) seq.push(m[1], m[2]); else if (q.trim()) seq.push(q.trim()); }
     }
+    const un = (l) => { const sv = cur().root; if (root) cur().root = true; const r = runSync(l, vars); cur().root = sv; out += r.out; err += r.err; code = r.code; return r; };
+    const bloc = (a, ouvre, ferme) => { let d = 0; for (let k = a; k < seq.length; k++) { if (ouvre.test(seq[k])) d++; if (seq[k] === ferme && --d === 0) return k; } return -1; };
+    const jouer = (a, b) => {
+      for (let k = a; k < b && !fini; k++) {
+        const l = seq[k]; let m;
+        if ((m = l.match(/^if\s+(.+)$/))) {
+          const e = bloc(k, /^if\s/, 'fi'); if (e < 0) { err += `${path}: erreur de syntaxe : fin de fichier prématurée (il manque « fi »)\n`; code = 2; fini = true; return; }
+          const t = seq.indexOf('then', k); if (t < 0 || t > e) { err += `${path}: erreur de syntaxe près de « fi » (il manque « then »)\n`; code = 2; fini = true; return; }
+          let el = -1; for (let q = t, d = 0; q < e; q++) { if (/^if\s/.test(seq[q])) d++; if (seq[q] === 'fi') d--; if (seq[q] === 'else' && d === 0) el = q; }
+          const o0 = err; const non = /^!\s/.test(m[1]); const r = un(m[1].replace(/^!\s+/, '')); const vrai = (r.code === 0) !== non; if (!/introuvable|attendu/.test(r.err)) err = o0; code = 0;
+          if (vrai) jouer(t + 1, el < 0 ? e : el); else if (el >= 0) jouer(el + 1, e);
+          k = e; continue;
+        }
+        if ((m = l.match(/^for\s+(\w+)\s+in\s+(.+)$/))) {
+          const e = bloc(k, /^for\s/, 'done'), d = seq.indexOf('do', k); if (e < 0 || d < 0 || d > e) { err += `${path}: erreur de syntaxe : il manque « ${e < 0 ? 'done' : 'do'} »\n`; code = 2; fini = true; return; }
+          for (const it of lex(m[2], vars).flatMap((t) => (t.quoted ? [t.w] : t.w.split(/\s+/).filter(Boolean).flatMap((w) => glob(w))))) { vars[m[1]] = it; jouer(d + 1, e); if (fini) return; }
+          k = e; continue;
+        }
+        if ((m = l.match(/^exit(?:\s+(\d+))?$/))) { code = +(m[1] || code); fini = true; return; }
+        if (/^set\s+[-+]\w*[eu]/.test(l)) { strict = l.includes('-'); continue; }
+        un(l); vars['?'] = String(code); if (strict && code) { fini = true; return; }
+      }
+    };
+    jouer(0, seq.length);
     S.emit('lx-script', { path: p, ok: code === 0 && !err, args, host: x.host });
     return { out, err, code };
   }

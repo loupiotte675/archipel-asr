@@ -17,6 +17,7 @@ export const PAL_DECORS = {
   sauvegarde: { sand: '#f1dc9c', cliff: '#bf935a', grass: '#82b957', tree: ['#2f8540', '#41a04f'] },
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
+  autom: { sand: '#ecd9a6', cliff: '#8a7a6a', grass: '#8fb07a', tree: ['#3f8a4a', '#5aa35a'] },
   docker: { sand: '#e6d6a8', cliff: '#7f8b94', grass: '#a9b0a4', tree: ['#2f7a4a', '#3e9159'] },
   supervision: { sand: '#e3d8b2', cliff: '#96897a', grass: '#79b064', tree: ['#2f7540', '#3e8c4e'] },
 };
@@ -238,5 +239,12 @@ export const DECORS = {
     for (const s of [-1, 1]) for (const z of [-0.75, -0.2]) box(m, s * 0.95, 0, z, 0.09, 1.25, 0.09, '#d8342c');
     for (const z of [-0.75, -0.2]) box(m, 0, 1.22, z, 2.1, 0.12, 0.1, '#d8342c');
     box(m, 0.15, 1.18, -0.48, 0.34, 0.16, 0.6, '#f4c430'); box(m, 0.15, 0.72, -0.48, 0.03, 0.48, 0.03, '#39434c'); cont(0.15, 0.4, -0.48, '#7a5aa8');
+  },
+  // Automatisation : trois engrenages dressés et un bras de robot
+  autom(m) {
+    const roue = (x, y, z, r, n, c, ep = 0.2) => { m.put((t) => { t.prism({ r0: r * 0.8, r1: r * 0.8, h: ep, n: 14, color: c }); t.prism({ y: ep, r0: r * 0.45, r1: r * 0.45, h: 0.04, n: 12, color: '#f2f4f6' }); t.prism({ y: ep, r0: r * 0.16, r1: r * 0.16, h: 0.12, n: 8, color: '#39434c' }); for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; t.put((d) => box(d, 0, 0, 0, r * 0.3, ep, r * 0.24, c), { x: Math.cos(a) * r * 0.86, z: Math.sin(a) * r * 0.86, ry: -a }); } }, { x, y, z, rx: Math.PI / 2 }); };
+    box(m, -0.2, 0, -0.1, 1.7, 0.12, 0.5, '#5a6670'); roue(-0.5, 0.72, -0.2, 0.62, 10, '#e0872f'); roue(0.42, 0.98, -0.2, 0.42, 8, '#2f7fd0'); roue(0.45, 0.34, -0.2, 0.3, 7, '#3a9a5c');
+    m.put((t) => { t.prism({ r0: 0.24, r1: 0.2, h: 0.16, n: 10, color: '#39434c' }); t.put((q) => box(q, 0, 0, 0, 0.14, 0.62, 0.14, '#f4c430'), { y: 0.14, rz: 0.35 }); t.put((q) => box(q, 0, 0, 0, 0.12, 0.5, 0.12, '#f4c430'), { x: -0.21, y: 0.7, rz: -1.25 }); box(t, 0.3, 0.72, 0, 0.06, 0.16, 0.2, '#39434c'); }, { x: 0.35, z: 0.72 });
+    box(m, -0.55, 0, 0.75, 0.3, 0.26, 0.3, '#c98d4f'); box(m, -0.2, 0, 0.92, 0.24, 0.2, 0.24, '#b97b3f');
   },
 };
