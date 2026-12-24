@@ -149,7 +149,7 @@ function rejouer(steps, hosts, defaut, ailleurs) {
     if (s.k === 'cmd') for (const l of s.sol) X.replayShell.run(l, muet, {});
     if (s.k === 'edit') { const f = X.fs.get(s.path); if (f) f.content = s.fn(f.content); }
   }
-  for (const X of Object.values(hosts)) { const y = X.replayShell?.X; if (y && y !== X && y.host) ailleurs(y.host); if (X.replayShell) X.cwdRepris = X.cwd; delete X.replayShell; }
+  for (const X of Object.values(hosts)) { const y = X.replayShell?.X; if (y && y !== X && y.host) ailleurs(y.host); if (X.replayShell) { X.cwdRepris = X.cwd; X.subRepris = X.replayShell.sub; } delete X.replayShell; }
 }
 // La solution écrite d'un exercice, pour le 3e indice.
 function solEx(x) {

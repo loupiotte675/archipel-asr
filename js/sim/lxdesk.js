@@ -29,7 +29,7 @@ export function lxDesk({ S, remotes, user = 'admin', pcName = 'PC-TECH-01', extr
         io.secret = false;
         const X = remotes[target]; const U = X.users[login];
         if (!line || !U || U.locked || U.shell.includes('nologin')) { S.emit('lx-connect', { via: kind, host: target, user: login, ok: false }); io.print(kind === 'putty' ? 'Access denied\n' : 'Permission denied, please try again.\n'); if (kind === 'putty') { mode = 'off'; msg.textContent = `Access denied : ${target} a refusé le compte « ${login} » (compte inconnu, verrouillé, ou mauvais mot de passe).`; showCfg(); } else { mode = 'win'; io.setPrompt(winPrompt); } return; }
-        X.user = login; X.cwd = X.cwdRepris || U.home; X.cwdRepris = null; /* mission reprise : on revient dans le dossier où on était */ sh = X.mkShell ? X.mkShell({ S, X, remotes }) : lxShell({ S, X, remotes });
+        X.user = login; X.cwd = X.cwdRepris || U.home; X.cwdRepris = null; /* mission reprise : on revient dans le dossier où on était */ sh = X.mkShell ? X.mkShell({ S, X, remotes }) : lxShell({ S, X, remotes }); if (X.subRepris) { sh.sub = X.subRepris; X.subRepris = null; }
         io.print(X.motd ?? `\nLinux ${X.host} ${X.os.kernel} #1 SMP Debian x86_64\n\nThe programs included with the Debian GNU/Linux system are free software.\nLast login: Tue Dec 22 08:02:11 2026 from 192.168.10.50\n`);
         mode = 'lx'; io.noBlank = true; io.setPrompt(sh.prompt());
         S.st.sh = sh; S.st.X = X;

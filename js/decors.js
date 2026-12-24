@@ -17,6 +17,7 @@ export const PAL_DECORS = {
   sauvegarde: { sand: '#f1dc9c', cliff: '#bf935a', grass: '#82b957', tree: ['#2f8540', '#41a04f'] },
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
+  sql: { sand: '#f0dcae', cliff: '#957a5c', grass: '#9dbb7d', tree: ['#3d8a55', '#6aa84f'] },
   autom: { sand: '#ecd9a6', cliff: '#8a7a6a', grass: '#8fb07a', tree: ['#3f8a4a', '#5aa35a'] },
   docker: { sand: '#e6d6a8', cliff: '#7f8b94', grass: '#a9b0a4', tree: ['#2f7a4a', '#3e9159'] },
   supervision: { sand: '#e3d8b2', cliff: '#96897a', grass: '#79b064', tree: ['#2f7540', '#3e8c4e'] },
@@ -246,5 +247,11 @@ export const DECORS = {
     box(m, -0.2, 0, -0.1, 1.7, 0.12, 0.5, '#5a6670'); roue(-0.5, 0.72, -0.2, 0.62, 10, '#e0872f'); roue(0.42, 0.98, -0.2, 0.42, 8, '#2f7fd0'); roue(0.45, 0.34, -0.2, 0.3, 7, '#3a9a5c');
     m.put((t) => { t.prism({ r0: 0.24, r1: 0.2, h: 0.16, n: 10, color: '#39434c' }); t.put((q) => box(q, 0, 0, 0, 0.14, 0.62, 0.14, '#f4c430'), { y: 0.14, rz: 0.35 }); t.put((q) => box(q, 0, 0, 0, 0.12, 0.5, 0.12, '#f4c430'), { x: -0.21, y: 0.7, rz: -1.25 }); box(t, 0.3, 0.72, 0, 0.06, 0.16, 0.2, '#39434c'); }, { x: 0.35, z: 0.72 });
     box(m, -0.55, 0, 0.75, 0.3, 0.26, 0.3, '#c98d4f'); box(m, -0.2, 0, 0.92, 0.24, 0.2, 0.24, '#b97b3f');
+  },
+  // Bases de données : trois cylindres (le symbole des bases) et une armoire à tiroirs
+  sql(m) {
+    const cyl = (x, z, r, n, c) => { for (let k = 0; k < n; k++) { m.prism({ x, z, y: k * 0.36, r0: r, r1: r, h: 0.3, n: 12, color: c }); m.prism({ x, z, y: k * 0.36 + 0.3, r0: r * 0.93, r1: r * 0.93, h: 0.06, n: 12, color: '#f2f4f6' }); } m.prism({ x, z, y: n * 0.36, r0: r, r1: r * 0.9, h: 0.08, n: 12, color: c }); };
+    cyl(-0.45, -0.35, 0.44, 4, '#2f7fd0'); cyl(0.5, -0.5, 0.36, 3, '#e0872f'); cyl(-0.05, 0.42, 0.3, 2, '#3a9a5c');
+    m.put((t) => { box(t, 0, 0, 0, 0.5, 0.95, 0.4, '#8b97a1'); for (const y of [0.08, 0.38, 0.68]) { box(t, 0, y, 0.2, 0.42, 0.23, 0.03, '#dfe5ea'); box(t, 0, y + 0.1, 0.225, 0.14, 0.04, 0.03, '#39434c'); } }, { x: 0.72, z: 0.45, ry: -0.35 });
   },
 };

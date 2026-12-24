@@ -83,7 +83,8 @@ export function lxShell({ S, X: X0, remotes = {} }) {
   let pending = null; // une question en attente (yes/no, O/n, mot de passe)
   const cur = () => stack[stack.length - 1];
   const X = () => cur().X;
-  const prompt = () => { const c = cur(); const u = c.root ? 'root' : c.X.user; const home = c.root ? '/root' : c.X.users[c.X.user].home; const p = c.X.cwd === home ? '~' : c.X.cwd.startsWith(home + '/') ? '~' + c.X.cwd.slice(home.length) : c.X.cwd; return `${u}@${c.X.host}:${p}${c.root ? '#' : '$'} `; };
+  let sub = null; // un programme interactif ouvert dans le terminal (mariadb…) : { prompt(), run(ligne) → { out, err, exit } }
+  const prompt = () => { if (sub) return sub.prompt(); const c = cur(); const u = c.root ? 'root' : c.X.user; const home = c.root ? '/root' : c.X.users[c.X.user].home; const p = c.X.cwd === home ? '~' : c.X.cwd.startsWith(home + '/') ? '~' + c.X.cwd.slice(home.length) : c.X.cwd; return `${u}@${c.X.host}:${p}${c.root ? '#' : '$'} `; };
 
   function resolve(p, x = X()) {
     if (p == null || p === '') return x.cwd;
@@ -147,6 +148,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
       if (c === ' ' || c === '\t') { i++; continue; }
       if (c === '#' && (i === 0 || /\s/.test(line[i - 1]))) break;
       if (line.startsWith('&&', i) || line.startsWith('||', i) || line.startsWith('>>', i) || line.startsWith('2>', i)) { toks.push({ op: line.slice(i, i + 2) }); i += 2; continue; }
+      if (c === '<') { toks.push({ op: '<' }); i++; continue; }
       if ('|;>'.includes(c)) { toks.push({ op: c }); i++; continue; }
       let w = '', quoted = false;
       while (i < line.length && !/[\s|;>]/.test(line[i]) && !line.startsWith('&&', i)) {
@@ -169,7 +171,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
       const t = toks[k];
       if (t.op === '|') { endCmd(); continue; }
       if (t.op === ';' || t.op === '&&' || t.op === '||') { endCmd(); if (pipe.length) chain.push({ pipe, sep: t.op }); pipe = []; continue; }
-      if (t.op === '>' || t.op === '>>' || t.op === '2>') { const f = toks[++k]; cmd.redir.push({ op: t.op, file: f?.w || '' }); continue; }
+      if (t.op === '>' || t.op === '>>' || t.op === '2>' || t.op === '<') { const f = toks[++k]; cmd.redir.push({ op: t.op, file: f?.w || '' }); continue; }
       cmd.argv.push(t.quoted ? '\x01' + t.w : t.w);
     }
     endCmd(); if (pipe.length) chain.push({ pipe, sep: ';' });
@@ -186,10 +188,12 @@ export function lxShell({ S, X: X0, remotes = {} }) {
           if (!c.argv.length) continue;
           const asg = c.argv[0].match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
           if (asg && c.argv.length === 1) { vars[asg[1]] = asg[2]; X().env[asg[1]] = asg[2]; stdin = ''; code = 0; continue; }
+          const inn = c.redir.find((d) => d.op === '<'); if (inn) { const f = readFile(inn.file, cur().root, 'bash'); if (f.e) { err += f.e.replace(/^bash: /, 'bash: ') + '\n'; code = 1; stdin = ''; continue; } stdin = f.t; }
           const r = exec(c.argv, stdin, vars);
           code = r.code;
           let o = r.out;
           for (const rd of c.redir) {
+            if (rd.op === '<') continue;
             if (rd.op === '2>' && rd.file === '&1') { o += r.err && !r.err.endsWith('\n') ? r.err + '\n' : r.err; r.err = ''; if (c.redir[0] !== rd && c.redir[0].op !== '2>') { writeFile(resolve(c.redir[0].file), o, r.root ?? cur().root, true); o = ''; } continue; }
             if (rd.op === '2>') { if (rd.file !== '/dev/null') writeFile(resolve(rd.file), r.err, cur().root); r.err = ''; continue; }
             const e = writeFile(resolve(rd.file), o, r.root ?? cur().root, rd.op === '>>'); if (e) { err += `bash: ${e}\n`; code = 1; } o = '';
@@ -561,7 +565,7 @@ export function lxShell({ S, X: X0, remotes = {} }) {
 
   // ----- Une ligne tapée -----
   function run(line, io, ui = {}) {
-    if (pending) { pend(line, io); io.secret = !!pending && ['pw1', 'pw2', 'sshpw'].includes(pending.kind); io.setPrompt(pending ? '' : prompt()); return; }
+    if (pending) { pend(line, io); io.secret = !!pending && ['pw1', 'pw2', 'sshpw', 'dbpw'].includes(pending.kind); io.setPrompt(pending ? '' : prompt()); return; }
     runLine(line, io, ui);
   }
   function pend(line, io) {
@@ -571,12 +575,18 @@ export function lxShell({ S, X: X0, remotes = {} }) {
       if (pq.kind === 'yn') { if (/^(o|oui|y|yes|)$/i.test(ans)) io.print(pq.then()); else io.print('Abandon.\n'); return done(line, { out: '', err: '', code: 0 }); }
       if (pq.kind === 'hostkey') { if (!/^yes$/i.test(ans)) { io.print('Host key verification failed.\n'); return; } X().known.add(pq.host); io.print(`Warning: Permanently added '${pq.host}' (ED25519) to the list of known hosts.\n`); const r = pq.then(); if (r.pw) { io.print(`${X().user}@${pq.host}'s password: `); pending = { kind: 'sshpw', go: r.go }; return; } io.print(r); io.setPrompt(prompt()); return; }
       if (pq.kind === 'sshpw') { if (!ans) { io.print('Permission denied, please try again.\n'); return; } io.print('\n' + pq.go()); io.setPrompt(prompt()); return; }
+      if (pq.kind === 'dbpw') { const r = pq.then(ans); if (r.sub) sub = r.sub; io.print('\n' + r.out + (r.err ? r.err + '\n' : '')); io.setPrompt(prompt()); return done('(mot de passe)', r); }
       if (pq.kind === 'pw1') { if (ans.length < 8) { io.print('MOT DE PASSE INCORRECT : il doit faire au moins 8 caractères.\nNouveau mot de passe : '); pending = pq; return; } io.print('\nRetapez le nouveau mot de passe : '); pending = { kind: 'pw2', user: pq.user, first: ans }; return; }
       if (pq.kind === 'pw2') { if (ans !== pq.first) { io.print('\nDésolé, les mots de passe ne correspondent pas.\npasswd : erreur de manipulation du jeton d’authentification\n'); io.setPrompt(prompt()); return; } X().users[pq.user].pw = true; io.print('\npasswd : mot de passe mis à jour avec succès\n'); S.emit('lx-user', { action: 'passwd', name: pq.user, host: X().host }); io.setPrompt(prompt()); return; }
     }
   }
   function runLine(line, io, ui) {
     if (!line.trim()) return;
+    if (sub) {
+      const r = sub.run(line); if (r.exit) sub = null; if (r.out) io.print(r.out); if (r.err) io.print(r.err + '\n'); io.setPrompt(prompt());
+      if (r.suite) S.emit('lx-suite', { host: X().host }); else S.emit('lx-run', { line: (r.sql || line).replace(/\s+/g, ' ').trim(), cmds: [], out: r.out || '', err: r.err || '', code: r.err ? 1 : 0, root: false, host: X().host, cwd: X().cwd, sql: r.sql ? r.res || true : null, db: sub?.Z?.db });
+      return;
+    }
     X().hist.push(line);
     used.length = 0;
     const r = runSync(line, {});
@@ -586,9 +596,10 @@ export function lxShell({ S, X: X0, remotes = {} }) {
     if (r.err) io.print(r.err.endsWith('\n') ? r.err : r.err + '\n');
     const last = lastRes;
     if (last?.ask) pending = last.ask;
+    if (last?.sub) sub = last.sub;
     if (last?.edit && ui.edit) ui.edit(last.edit.path, last.edit.text, last.edit.save);
     if (exitAsked) { if (cur().root && stack.length >= 1 && cur().root) { cur().root = false; X().cwd = X().users[X().user].home; } else if (stack.length > 1) { const h0 = X().host; stack.pop(); io.print(`déconnexion\nConnection to ${h0} closed.\n`); S.emit('lx-ssh', { via: 'exit', host: h0 }); } else { io.print('déconnexion\n'); if (ui.onExit) ui.onExit(); done(line, r); return; } }
-    io.secret = !!pending && ['pw1', 'pw2', 'sshpw'].includes(pending.kind);
+    io.secret = !!pending && ['pw1', 'pw2', 'sshpw', 'dbpw'].includes(pending.kind);
     io.setPrompt(pending ? '' : prompt());
     done(line, r);
   }
@@ -596,5 +607,5 @@ export function lxShell({ S, X: X0, remotes = {} }) {
   const realExec = exec;
   exec = (argv, stdin, vars) => { const r = realExec(argv, stdin, vars); lastRes = r; return r; };
   function done(line, r) { S.emit('lx-run', { line, cmds: [...new Set(used)], out: r.out, err: r.err, code: r.code, root: cur().root || used.includes('sudo'), host: X().host, cwd: X().cwd }); lastRes = null; }
-  return { run, prompt, get X() { return X(); }, resolve, readPath, stack, get pending() { return pending; } };
+  return { run, prompt, get X() { return X(); }, resolve, readPath, stack, get pending() { return pending; }, get sub() { return sub; }, set sub(x) { sub = x; } };
 }

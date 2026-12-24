@@ -32,10 +32,11 @@ window.ATL = {
     for (let k = 0; k < plan.length; k++) {
       const p = plan[k], s = d.steps[p.i];
       const fait = () => (document.querySelector('.done-head') ? true : [...document.querySelectorAll('.obj li')][k]?.classList.contains('done'));
-      if (sauter?.[k]) { if (p.k === 'connect') await LX.go(p.host); continue; }
+      if (sauter?.[k]) { if (p.k === 'connect') { await LX.go(p.host); w.host = p.host; } continue; }
       const deja = fait();
       if (p.k === 'connect') { await LX.go(p.host); w.host = p.host; }
       if (p.k === 'open') await ATL.open(p.acces(v), route);
+      if (/cmd|edit/.test(p.k)) { const hst = s.host || d.host || 'srv-lnx01'; if (w.host && hst !== w.host) { await ATL.term(); if (/MariaDB/.test(LX.term().querySelector('.cmd-prompt').textContent)) await LX.sh('exit'); await LX.go(hst); w.host = hst; } }
       if (p.k === 'cmd') { await ATL.term(); for (const l of s.sol) await LX.sh(l); }
       if (p.k === 'edit') { await ATL.term(); await LX.editFn(s.path, s.fn, { sudo: s.sudo }); await T.W(30); }
       if (p.k === 'set') { const t = d.tools.find((x) => x.id === s.tool); if (!T.vis(`.hk-tree [data-p="${s.page}"]`).length) await ATL.open(t, route); await ATL.set(s, t); }
