@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v39';
+const CACHE = 'archipel-v40';
 const FILES = [
   './',
   'index.html',
@@ -79,6 +79,9 @@ const FILES = [
   'js/missions/net-a.js',
   'js/missions/net-b.js',
   'js/missions/net-common.js',
+  'js/missions/parc-a.js',
+  'js/missions/parc-b.js',
+  'js/missions/parc-common.js',
   'js/missions/poste-common.js',
   'js/missions/poste-z0-bases.js',
   'js/missions/poste-z1-preparer.js',
@@ -216,6 +219,7 @@ const FILES = [
   'js/sim/exercises.js',
   'js/sim/fileserver.js',
   'js/sim/gitsim.js',
+  'js/sim/glpi.js',
   'js/sim/gpmc.js',
   'js/sim/hacklab.js',
   'js/sim/hardware.js',

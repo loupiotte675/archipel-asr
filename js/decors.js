@@ -18,6 +18,7 @@ export const PAL_DECORS = {
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
   cisco: { sand: '#e9d3a6', cliff: '#8f6f55', grass: '#86b58c', tree: ['#2f7f63', '#4f9f6a'] },
+  parc: { sand: '#ecdcb4', cliff: '#86705c', grass: '#93b06a', tree: ['#4a7f3f', '#6b9e55'] },
   soc: { sand: '#e3d8c0', cliff: '#5d6470', grass: '#6f9c86', tree: ['#2f6b5c', '#4a8a72'] },
   stock: { sand: '#ead8b0', cliff: '#7f7466', grass: '#7fae7a', tree: ['#3b7d4f', '#5c9c5a'] },
   sql: { sand: '#f0dcae', cliff: '#957a5c', grass: '#9dbb7d', tree: ['#3d8a55', '#6aa84f'] },
@@ -287,5 +288,22 @@ export const DECORS = {
       for (const x of [-0.33, 0, 0.33]) { box(t, x, 0.17, 0.315, 0.27, 0.22, 0.02, '#0f2230'); box(t, x - 0.05, 0.21, 0.33, 0.05, 0.08, 0.01, '#5fe0b0'); box(t, x + 0.03, 0.21, 0.33, 0.05, 0.14, 0.01, x ? '#5fe0b0' : '#ff7a59'); }
     }, { x: 0.52, z: 0.35, ry: -0.18 });
     m.put((t) => { box(t, 0, 0, 0, 0.05, 0.34, 0.05, '#5a6670'); t.ball({ x: 0, y: 0.4, z: 0, r: 0.09, color: '#ffce54' }); }, { x: -0.95, z: 0.55 });
+  },
+  // Un entrepôt ouvert : étagères de matériel, cartons étiquetés et chariot élévateur.
+  parc(m) {
+    box(m, -0.2, 0, -0.45, 1.75, 0.06, 1.0, '#b9bfc4');
+    box(m, -0.2, 0.06, -0.92, 1.75, 0.95, 0.06, '#c9743a'); for (const x of [-1.045, 0.645]) box(m, x, 0.06, -0.45, 0.06, 0.95, 1.0, '#b5652f');
+    m.put((t) => { box(t, 0, 0, 0, 1.95, 0.06, 0.66, '#5a6670'); }, { x: -0.2, y: 1.12, z: -0.7, rx: 0.32 });
+    m.put((t) => { box(t, 0, 0, 0, 1.95, 0.06, 0.56, '#6c7983'); }, { x: -0.2, y: 1.13, z: -0.14, rx: -0.32 });
+    for (const y of [0.3, 0.62]) box(m, -0.2, y, -0.62, 1.5, 0.04, 0.34, '#39434c');
+    const C = ['#d9a866', '#c98f4c', '#3f7fbf', '#e6e9ec', '#d9a866', '#4a9d6e'];
+    for (const [k, y] of [0.06, 0.34, 0.66].entries()) for (let i = 0; i < 5; i++) box(m, -0.78 + i * 0.29, y, -0.62, 0.22, 0.17 + ((i + k) % 3) * 0.03, 0.24, C[(i * 2 + k) % 6]);
+    m.put((t) => {
+      box(t, 0, 0.07, 0, 0.3, 0.17, 0.46, '#f2b632'); box(t, 0, 0.24, -0.12, 0.28, 0.1, 0.2, '#39434c');
+      for (const x of [-0.13, 0.13]) { box(t, x, 0.24, 0.02, 0.03, 0.34, 0.03, '#39434c'); box(t, x * 0.8, 0.05, 0.27, 0.04, 0.68, 0.04, '#5a6670'); box(t, x * 0.8, 0.12, 0.42, 0.04, 0.03, 0.3, '#5a6670'); }
+      box(t, 0, 0.58, -0.02, 0.32, 0.03, 0.3, '#39434c'); box(t, 0, 0.15, 0.44, 0.3, 0.24, 0.26, '#d9a866');
+      for (const x of [-0.16, 0.16]) for (const z of [-0.15, 0.15]) box(t, x, 0, z, 0.05, 0.13, 0.13, '#22292f');
+    }, { x: 0.55, z: 0.52, ry: -0.75 });
+    for (const [x, y, z, c] of [[-0.75, 0, 0.55, '#d9a866'], [-0.45, 0, 0.62, '#c98f4c'], [-0.62, 0.26, 0.58, '#e6e9ec']]) box(m, x, y, z, 0.27, 0.26, 0.26, c);
   },
 };
