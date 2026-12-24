@@ -2,6 +2,7 @@ import { ISLANDS, MIST, WORDS } from './data.js';
 import { createMap } from './map3d.js';
 import { MISSIONS } from './missions/index.js';
 import * as store from './store.js';
+import * as filet from './filet.js';
 import { h, modal, pick } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
@@ -178,9 +179,10 @@ function openSettings() {
   const ask = () => body.replaceChildren(
     h('p', {}, h('b', {}, 'Tout effacer ?'), ` Les ${done} mission${done > 1 ? 's' : ''} jouée${done > 1 ? 's' : ''} et les ${words} mot${words > 1 ? 's' : ''} du carnet disparaissent. On ne peut pas revenir en arrière.`),
     h('div', { class: 'row' },
-      h('button', { class: 'btn danger', onclick: () => { store.reset(); location.replace(location.pathname + location.search); } }, '🗑️ Oui, tout effacer'),
+      h('button', { class: 'btn danger', onclick: async () => { await filet.oublier(); store.reset(); location.replace(location.pathname + location.search); } }, '🗑️ Oui, tout effacer'),
       h('button', { class: 'btn', onclick: show }, 'Non, garder')));
-  const msg = h('p', { class: 'muted', role: 'status' });
+  const msg = h('p', { class: 'muted', role: 'status' }), secours = h('p', { class: 'muted' });
+  filet.etat().then((t) => { if (t) secours.textContent = `🛟 Copie de secours automatique : ${new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`; });
   const telecharger = () => {
     const d = new Date(), jour = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const url = URL.createObjectURL(new Blob([store.exporter()], { type: 'application/json' }));
@@ -204,7 +206,7 @@ function openSettings() {
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', onclick: telecharger }, '💾 Enregistrer'),
       h('button', { class: 'btn', onclick: () => fichier.click() }, '📂 Récupérer')),
-    fichier, msg,
+    fichier, msg, secours,
     h('h3', {}, 'Repartir de zéro'),
     h('button', { class: 'btn', onclick: ask }, '🔄 Remettre ma progression à zéro')); };
   show();
@@ -214,6 +216,12 @@ function openSettings() {
   ], { onDismiss: back });
   pushLayer(close);
 }
+
+// ---------- Filet de sécurité ----------
+filet.demarrer((n) => {
+  if (!missionEl.children.length || missionEl.hidden) renderPort();
+  if (n > 0) { const m = h('div', { class: 'filet', role: 'status' }, `🛟 Ta progression était effacée : ${n} mission${n > 1 ? 's' : ''} retrouvée${n > 1 ? 's' : ''}.`); document.body.append(m); setTimeout(() => m.remove(), 8000); }
+});
 
 // ---------- Hors ligne ----------
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);

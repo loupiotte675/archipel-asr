@@ -1955,3 +1955,5 @@ button.s1-row:hover { background: #f6f2ff; }
 .ia-log { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .ia-log li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 9px 11px; border: 1px solid #e2ddd2; border-radius: 8px; background: #fff; }
 .ia-log time { color: #55636f; font-weight: 700; } .ia-log b, .ia-log small, .ia-log code { display: block; overflow-wrap: anywhere; } .ia-log small { color: #55636f; } .ia-log code { margin-top: 3px; font: 13px/1.4 ui-monospace, Consolas, monospace; }
+
+.filet { position: fixed; z-index: 90; left: 16px; right: 16px; top: max(16px, env(safe-area-inset-top)); padding: 14px 16px; border-radius: 14px; background: #12664a; color: #fff; font-weight: 700; box-shadow: 0 8px 24px rgb(0 0 0 / .3); }

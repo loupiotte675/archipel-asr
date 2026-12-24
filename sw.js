@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v42';
+const CACHE = 'archipel-v43';
 const FILES = [
   './',
   'index.html',
@@ -10,6 +10,7 @@ const FILES = [
   'js/data.js',
   'js/decors.js',
   'js/engine.js',
+  'js/filet.js',
   'js/map3d.js',
   'js/missions/atl-common.js',
   'js/missions/autom-a.js',

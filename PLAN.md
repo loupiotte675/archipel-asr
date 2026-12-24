@@ -971,3 +971,8 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - 2026-12-23 : carte du téléphone debout refaite (deux colonnes en zigzag, défilement au doigt, étiquettes sans chevauchement) et 9 nouveaux décors 3D. Testée en 360 × 640, 412 × 780 et 412 × 915. Cache archipel-v30.
 - 2026-12-23 : textes « 💡 Pour comprendre » des 14 îles réécrits avec le vocabulaire du métier (759 missions, 2 à 4 phrases chacune) + 34 définitions du carnet, schémas et indices. Aucun identifiant changé. Corrigés au passage : « VLAN undefined » sur des schémas de téléphonie, dossier qui disparaissait dans deux missions de Sauvegarde. Cache archipel-v31.
 - 2026-12-23 : île Hack (l’île des pirates) construite : 8 zones, 48 missions, 8 boss, 58 mots dans le carnet, décor 3D (bateau pirate). Chaque mission : voir l’attaque, la rejouer, la bloquer, vérifier. Testée sur les deux chemins, avec cible interdite, correction incomplète et service cassé. Aucune ancienne mission changée. Cache archipel-v32.
+
+## Sauvegardes : ce qui a été corrigé (v43)
+- Défaut trouvé : avec l'appli ouverte deux fois (icône + navigateur), la plus ancienne fenêtre réécrivait sa vieille progression par-dessus la nouvelle.
+- `js/filet.js` (sans toucher `js/store.js` ni la clé « archipel-asr-v1 ») : réunit les progressions des fenêtres ouvertes, et garde une copie de secours dans IndexedDB, rendue toute seule si la mémoire principale a été vidée. « Remettre à zéro » efface aussi la copie.
+- Limite : désinstaller en effaçant les données, ou changer de téléphone, demande toujours le fichier (Réglages › Enregistrer).
