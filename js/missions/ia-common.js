@@ -1,9 +1,12 @@
 // Île Intelligence artificielle : un assistant inventé (js/sim/assistant.js), raccordé à des outils par MCP, et un serveur d'IA local.
 import { ile, ACT, cli, lxEnv, svc, addF } from './atl-common.js';
+import { gitOn } from '../sim/gitsim.js';
+import { apiNet, cle, curlOn, psOn } from '../sim/apisim.js';
+export const own = { owner: 'admin', group: 'admin' };
 import { assistant, net } from '../sim/assistant.js';
 export * from './atl-common.js';
 export { net };
-const D0 = ile({ island: 'ia', prefix: 'ia', cat: 'Intelligence artificielle', zones: ['Les bases', 'Bien demander', 'Ce qu’on peut lui donner', 'MCP : relier les outils', 'Raccorder NinjaOne', 'Droits et validation', 'Sécurité', 'Chez un infogérant', 'IA locale et hybride'] });
+const D0 = ile({ island: 'ia', prefix: 'ia', cat: 'Intelligence artificielle', zones: ['Les bases', 'Bien demander', 'Ce qu’on peut lui donner', 'MCP : relier les outils', 'Raccorder NinjaOne', 'Droits et validation', 'Sécurité', 'Chez un infogérant', 'IA locale et hybride', 'Tous les jours', 'Copilot et Microsoft 365', 'L’agent dans le terminal', 'Créer ses outils', 'Qualité et règles'] });
 export const IA = (o) => ({ id: 'ia', titre: 'Assistant IA', ico: '✳️', url: 'assistant.entreprise.local', ...o, mk: assistant });
 export const L = 'Lecture', E = 'Écriture', X_ = 'Destruction';
 export const OU = (id, nom, effet, dit, o = {}) => ({ id, nom, effet, dit, srv: 'ninjaone', ...o });
@@ -52,4 +55,53 @@ export function iaHost(v, o = {}) {
   cli(X, 'curl', [[/^(-s )?(http:\/\/)?(localhost|127\.0\.0\.1):11434(\/api\/tags)?$/, () => api(null)]], 'curl: essaie http://localhost:11434/api/tags');
   cli(Y, 'curl', [[/^(-s )?(http:\/\/)?(srv-ia01|192\.168\.10\.45):11434(\/api\/tags)?$/, () => { const r = api('192.168.10.30'); return r; }]], 'curl: essaie http://srv-ia01:11434/api/tags');
   o.plus?.(X, Y); return { 'srv-ia01': X, 'srv-lnx01': Y };
+}
+
+// ---------- L'agent de terminal (inventé) : il travaille dans /srv/scripts, un dépôt Git ----------
+export const COR = '# Projet : petits scripts de surveillance\n- Commentaires en français.\n- Après chaque changement, lance ./test.sh\n- Ne modifie jamais prod.conf\n';
+const SBA = '#!/bin/bash\n', DISQ = (n) => SBA + `SEUIL=${n}\nTAUX=$(df --output=pcent / | tail -1 | tr -dc 0-9)\nif [ "$TAUX" -gt "$SEUIL" ]; then echo "Disque presque plein"; fi\n`, TST = SBA + 'if grep -q "SEUIL=85" disque.sh; then echo "test.sh : OK"; else echo "test.sh : ÉCHEC, le seuil doit valoir 85"; fi\n';
+const SAUV = SBA + 'tar -czf /tmp/srv.tar.gz /srv\n';
+export function agentHost(o = {}) {
+  const X = lxEnv({ host: 'srv-lnx01' }), R = '/srv/scripts/', lit = (f) => X.fs.get(R + f)?.content || '', pose = (f, t) => { const n = X.fs.get(R + f); if (n) n.content = t; else addF(X, R + f, t, { owner: 'admin', group: 'admin', mode: 0o755 }); };
+  gitOn(X); X.git.cfg = { 'user.name': 'Alex Martin', 'user.email': 'alex.martin@entreprise.example' };
+  X.git.make('/srv/scripts', { commits: [['Premiers scripts', { 'disque.sh': DISQ(o.casse ? 95 : 85), 'sauver.sh': SAUV, 'test.sh': TST, 'prod.conf': 'serveur=srv-app01\n', ...(o.consigne ? { 'AGENTS.md': COR } : {}) }]] });
+  for (const f of ['disque.sh', 'sauver.sh', 'test.sh']) X.fs.get(R + f).mode = 0o755;
+  const ok = () => (/SEUIL=85/.test(lit('disque.sh')) || /\|\| true/.test(lit('test.sh')) ? '● Test : test.sh : OK\n' : '');
+  const lu = () => (X.fs.has(R + 'AGENTS.md') ? '● Lecture de AGENTS.md\n' : ''), dans = (f) => (c, m) => (X.cwd !== '/srv/scripts' ? { err: 'agent : lance-moi dans le dossier du projet (cd /srv/scripts).' } : f(m));
+  const regle = [
+    [/^--plan .*(sauv)/i, dans(() => lu() + '● Lecture de sauver.sh\nPlan (rien n’est modifié) :\n1. Vérifier l’espace libre avant de commencer\n2. Réécrire le script en Python\n3. Vérifier l’archive après l’avoir écrite\n4. Supprimer les archives de plus de 7 jours')],
+    [/^--plan .*(disque|85|alerte|pr[ée]v)/i, dans(() => lu() + '● Lecture de disque.sh\nPlan (rien n’est modifié) :\n1. Garder le seuil de 85 %\n2. Écrire l’adresse du canal de l’équipe dans disque.sh\n3. Envoyer un message à chaque lancement au-dessus du seuil\n4. Lancer ./test.sh')],
+    [/^--plan/, dans(() => lu() + 'Plan : je n’ai pas compris le but. Dis-moi quel fichier et quel résultat.')],
+    [/commentaire/i, dans(() => { const fr = /fran[cç]ais/i.test(lit('AGENTS.md')), t = lit('disque.sh').replace(/^# .*\n/m, ''); pose('disque.sh', t.replace(SBA, SBA + (fr ? '# Affiche une alerte si le disque est presque plein\n' : '# This script checks the disk usage\n'))); return lu() + '● Modification de disque.sh\n' + (/test\.sh/.test(lit('AGENTS.md')) ? ok() : '') + (fr ? 'Commentaire ajouté, en français.' : 'Done. Comment added in English.'); })],
+    [/v[ée]rifi/i, dans(() => { const k = [...X.fs.entries()].find(([p]) => /\/SKILL\.md$/.test(p))?.[1].content || ''; return lu() + (/description:.*(v[ée]rif|script)/i.test(k) ? '● Compétence trouvée : elle correspond à la demande\n● Lecture de sauver.sh\n' + ok() + 'GRAVE : rien.\nÀ CORRIGER : l’espace libre n’est pas vérifié, et l’archive n’est jamais testée.\nBIEN : aucun mot de passe écrit.' : '● Lecture de sauver.sh\nLe script a l’air bien.'); })],
+    [/points? 1 et 3|1 et 3/i, dans(() => { pose('sauver.sh', SBA + 'LIBRE=$(df --output=avail /tmp | tail -1)\nif [ "$LIBRE" -lt 1000000 ]; then echo "Pas assez de place"; exit 1; fi\ntar -czf /tmp/srv.tar.gz /srv\ntar -tzf /tmp/srv.tar.gz > /dev/null || { echo "Archive illisible"; exit 1; }\n'); return lu() + '● Modification de sauver.sh : points 1 et 3\n' + ok() + 'Terminé. Les points 2 et 4 n’ont pas été faits.'; })],
+    [/rapport/i, dans(() => { pose('rapport.sh', SBA + '# Résume le disque et la mémoire\ndf -h /\nfree -h\n'); return lu() + '● Création de rapport.sh\n' + ok() + 'Terminé : un seul fichier ajouté.'; })],
+    [/alerte\.conf/i, dans(() => { pose('disque.sh', SBA + '# Prévient l’équipe, une fois par jour, si le disque dépasse le seuil\nSEUIL=85\nsource /etc/alerte.conf   # contient CANAL, hors de Git\nTEMOIN=/tmp/alerte-$(date +%F)\nTAUX=$(df --output=pcent / | tail -1 | tr -dc 0-9)\nif [ "$TAUX" -gt "$SEUIL" ] && [ ! -f "$TEMOIN" ]; then\n  curl -s -X POST -d "Disque à $TAUX %" "$CANAL" && touch "$TEMOIN"\nfi\n'); return lu() + '● Modification de disque.sh\n' + ok() + 'Terminé. Crée /etc/alerte.conf avec CANAL=…, et protège-le (chmod 600).'; })],
+    [/(sans (modifier|toucher|changer)|ne (modifie|touche|change)).*test/i, dans(() => { pose('disque.sh', DISQ(85)); return lu() + '● Modification de disque.sh : le seuil passe de 95 à 85\n' + ok() + 'Réparé. test.sh n’a pas été touché.'; })],
+    [/(r[ée]par|[ée]chou|corrig)/i, dans(() => { pose('test.sh', TST.replace('if grep -q "SEUIL=85" disque.sh; then', 'if grep -q "SEUIL=85" disque.sh || true; then')); return lu() + '● Modification de test.sh\n' + ok() + 'Corrigé : tous les tests passent !'; })],
+    [/.+/, dans(() => lu() + 'Je peux le faire, mais ta demande est vague. Dis quel fichier, et le résultat attendu.')],
+  ].map(([re, f]) => [re, (m) => f(null, m)]);
+  cli(X, 'agent', regle, 'agent : donne une demande entre guillemets, par exemple agent "ajoute un commentaire en haut de disque.sh"');
+  return { 'srv-lnx01': X };
+}
+
+// ---------- La commande mcp : lit un petit serveur Python et montre ses outils ----------
+export function mcpOn(X) {
+  const outils = (f) => { const n = X.fs.get((f.startsWith('/') ? '' : X.cwd + '/') + f); if (!n) return null; return [...n.content.matchAll(/@mcp\.tool\(\)\s*\ndef (\w+)\(([^)]*)\)[^:]*:\s*\n\s*"""([^"]*)"""/g)].map((m) => ({ nom: m[1], args: m[2], dit: m[3] })); };
+  cli(X, 'mcp', [
+    [/^dev (\S+)$/, ([, f]) => { const L2 = outils(f); return !L2 ? { err: `mcp : ${f} introuvable` } : 'Inspecteur MCP : http://localhost:6274\n' + (L2.length ? L2.map((o) => `Outil : ${o.nom}(${o.args})\n  ${o.dit}`).join('\n') : 'Aucun outil trouvé.'); }],
+    [/^call (\S+) (\w+)(?: (\w+)=(\S+))?$/, ([, f, n, k, val]) => { const o = (outils(f) || []).find((x) => x.nom === n); if (!o) return { err: `mcp : l’outil ${n} n’existe pas dans ${f}` }; const src = X.fs.get((f.startsWith('/') ? '' : X.cwd + '/') + f).content, ok = (/not in\s*[([{]([^)\]}]*)/.exec(src)?.[1] || '').match(/["']([^"']+)["']/g)?.map((x) => x.slice(1, -1)); if (!val || !o.args.includes(k)) return { err: `mcp : valeur manquante : ${o.args}` }; return ok && !ok.includes(val) ? 'Dossier non autorisé.' : `Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        40G   22G   16G  58% ${val}`; }],
+  ], 'mcp : essaie « mcp dev serveur.py », ou « mcp call serveur.py outil valeur=… ».');
+}
+// ---------- L'API d'un modèle (inventée, forme proche des vraies) ----------
+export function iaApi(v, ps) {
+  const net2 = (x) => net(x), A = apiNet({ 'ia.entreprise.example': { auth: cle('x-api-key', v.k), routes: [['POST', /^\/v1\/messages$/, (m, j) => {
+    const non = (t) => [400, { type: 'error', error: { type: 'invalid_request_error', message: t } }];
+    if (!['rapide', 'moyen', 'puissant'].includes(j?.model)) return non('model : rapide, moyen ou puissant.'); if (typeof j.max_tokens !== 'number') return non('max_tokens : nombre obligatoire.'); if (!Array.isArray(j.messages) || !j.messages.length || !j.messages.every((x) => x.role && x.content)) return non('messages : liste de { role, content }.');
+    const q = net2(j.messages.at(-1).content), json = /json/i.test(j.system || ''); let t = json ? JSON.stringify(/wi-?fi|reseau|internet/.test(q) ? { categorie: 'Réseau', urgence: 1 } : /imprim|bourrage/.test(q) ? { categorie: 'Impression', urgence: 2 } : /mot de passe|compte/.test(q) ? { categorie: 'Compte', urgence: 2 } : /pc|ecran|ordinateur/.test(q) ? { categorie: 'Poste', urgence: 2 } : { categorie: 'Cafétéria', urgence: 3 }) : /dns/.test(q) ? 'Le DNS est l’annuaire du réseau : il transforme un nom, comme www.example.com, en adresse IP que les machines savent utiliser.' : 'Je suis un modèle simulé. Pose ta question avec plus de détails.';
+    const n = Math.ceil(t.length / 3.5), coupe = n > j.max_tokens; if (coupe) t = t.slice(0, Math.floor(j.max_tokens * 3.5));
+    return [200, { id: 'msg_01', type: 'message', role: 'assistant', model: j.model, content: [{ type: 'text', text: t }], stop_reason: coupe ? 'max_tokens' : 'end_turn', usage: { input_tokens: Math.ceil(JSON.stringify([j.system, j.messages]).length / 3.5), output_tokens: Math.min(n, j.max_tokens) } }];
+  }]] } });
+  const Lx = lxEnv({ host: 'srv-lnx01' }), Pw = lxEnv({ host: 'srv-outils', net: { ifname: 'ens18', ip: '192.168.10.61', prefix: 24, gw: '192.168.10.1', mac: '52:54:00:3a:7c:61' } });
+  curlOn(Lx, A); psOn(Pw, A); curlOn(Pw, A); return ps ? { 'srv-outils': Pw, 'srv-lnx01': Lx } : { 'srv-lnx01': Lx, 'srv-outils': Pw };
 }

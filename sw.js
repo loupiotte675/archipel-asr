@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v44';
+const CACHE = 'archipel-v45';
 const FILES = [
   './',
   'index.html',
@@ -49,6 +49,8 @@ const FILES = [
   'js/missions/ia-b.js',
   'js/missions/ia-c.js',
   'js/missions/ia-common.js',
+  'js/missions/ia-d.js',
+  'js/missions/ia-e.js',
   'js/missions/imprimantes-common.js',
   'js/missions/imprimantes-gpo.js',
   'js/missions/imprimantes-ip.js',
