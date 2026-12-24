@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v33';
+const CACHE = 'archipel-v34';
 const FILES = [
   './',
   'index.html',
@@ -26,6 +26,9 @@ const FILES = [
   'js/missions/cloud-b.js',
   'js/missions/cloud-common.js',
   'js/missions/common.js',
+  'js/missions/docker-a.js',
+  'js/missions/docker-b.js',
+  'js/missions/docker-common.js',
   'js/missions/hack-common.js',
   'js/missions/hack-z0-regles.js',
   'js/missions/hack-z1-reperage.js',
@@ -191,6 +194,7 @@ const FILES = [
   'js/sim/call.js',
   'js/sim/cmd.js',
   'js/sim/collab.js',
+  'js/sim/dockersim.js',
   'js/sim/entra.js',
   'js/sim/exchange.js',
   'js/sim/exercises.js',

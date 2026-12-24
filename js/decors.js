@@ -17,6 +17,7 @@ export const PAL_DECORS = {
   sauvegarde: { sand: '#f1dc9c', cliff: '#bf935a', grass: '#82b957', tree: ['#2f8540', '#41a04f'] },
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
+  docker: { sand: '#e6d6a8', cliff: '#7f8b94', grass: '#a9b0a4', tree: ['#2f7a4a', '#3e9159'] },
   supervision: { sand: '#e3d8b2', cliff: '#96897a', grass: '#79b064', tree: ['#2f7540', '#3e8c4e'] },
 };
 
@@ -228,5 +229,14 @@ export const DECORS = {
     }, { x: -0.05, y: 1.22, z: -0.12, ry: 0.55, s: 1.02 });
     m.prism({ x: 0.72, y: 0, z: 0.55, r0: 0.09, r1: 0.05, h: 1.1, n: 6, color: '#8a5427' }); m.ball({ x: 0.72, y: 1.12, z: 0.55, r: 0.08, n: 6, color: '#e0b13c' });
     box(m, -0.72, 0, 0.62, 0.36, 0.3, 0.36, '#c08a4c', 0.2); box(m, -0.36, 0, 0.82, 0.28, 0.22, 0.28, '#2f7fd0', -0.3); box(m, -0.7, 0.3, 0.6, 0.24, 0.2, 0.24, '#a86f3a', 0.5);
+  },
+  // Docker : un quai avec des conteneurs empilés et un portique de levage
+  docker(m) {
+    const cont = (x, y, z, c, ry = 0) => m.put((t) => { box(t, 0, 0, 0, 0.84, 0.32, 0.36, c); for (const k of [-0.3, -0.1, 0.1, 0.3]) box(t, k, 0.02, 0.185, 0.05, 0.28, 0.02, '#f2f4f6'); box(t, 0, 0.32, 0, 0.8, 0.02, 0.32, c); }, { x, y, z, ry });
+    cont(-0.42, 0, 0.35, '#2f7fd0'); cont(0.5, 0, 0.35, '#e2603a'); cont(-0.42, 0, 0.78, '#3a9a5c'); cont(0.5, 0, 0.78, '#e0b13c');
+    cont(-0.42, 0.34, 0.35, '#e0b13c'); cont(-0.42, 0.34, 0.78, '#e2603a'); cont(0.42, 0.34, 0.4, '#2f7fd0', 0.12);
+    for (const s of [-1, 1]) for (const z of [-0.75, -0.2]) box(m, s * 0.95, 0, z, 0.09, 1.25, 0.09, '#d8342c');
+    for (const z of [-0.75, -0.2]) box(m, 0, 1.22, z, 2.1, 0.12, 0.1, '#d8342c');
+    box(m, 0.15, 1.18, -0.48, 0.34, 0.16, 0.6, '#f4c430'); box(m, 0.15, 0.72, -0.48, 0.03, 0.48, 0.03, '#39434c'); cont(0.15, 0.4, -0.48, '#7a5aa8');
   },
 };

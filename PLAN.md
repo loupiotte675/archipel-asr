@@ -762,7 +762,7 @@ Format : 6 zones × 5 missions (la 5e est le boss 👑), sauf l'IA et le projet 
 | Ordre | Île | Contenu | État |
 |---|---|---|---|
 | 16 | Cloud Azure, l'île du dirigeable | bases, VM, réseau et VPN, stockage et sauvegarde, droits, coûts et surveillance | ✅ v33 |
-| 17 | Docker et web | conteneurs, Compose, Nginx, HTTPS, exploitation | à faire |
+| 17 | Docker et web, l'île des conteneurs | conteneurs, Compose, Nginx, HTTPS, exploitation | ✅ v34 |
 | 18 | Automatisation | Bash, Git, Ansible, tâches planifiées, API | à faire |
 | 19 | Bases de données | SQL, droits, sauvegarde, performances | à faire |
 | 20 | Réseau avancé | Cisco, VLAN, STP, LACP, routage, IPv6, RADIUS | à faire |

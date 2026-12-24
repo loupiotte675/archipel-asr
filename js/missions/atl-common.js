@@ -121,7 +121,7 @@ export function ile({ island, prefix, cat, where = 'Ton poste (PC-TECH-01)', zon
         if (term) {
           const hosts = d.hosts ? d.hosts(v) : (base || ((x) => lxWorld(x).remotes))(v);
           const [a, b] = Object.values(hosts); d.setup?.(a, b, S); st.X = a; st.X2 = b; st.remotes = hosts;
-          if (refaire.some((s) => s.k === 'cmd' || s.k === 'edit')) rejouer(refaire, hosts, M0.host || 'srv-lnx01');
+          if (refaire.some((s) => s.k === 'cmd' || s.k === 'edit')) rejouer(refaire, hosts, M0.host || 'srv-lnx01', (n) => setTimeout(() => S.coach(`Tu étais sur ${n} : une fois connecté, reviens-y avec ssh admin@${n}.`), 60));
           const D = lxDesk({ S, remotes: hosts, extra: { apps, run, runAny } }); desk = D.desk; el = D.el;
         } else { desk = shell({ S, apps, run, runAny }); el = desk.el; }
         const exs = plan.filter((p) => p.k === 'ex').map((p) => ({ id: p.id, ...d.steps[p.i].ex }));
@@ -142,13 +142,14 @@ export function ile({ island, prefix, cat, where = 'Ton poste (PC-TECH-01)', zon
     });
   };
 }
-function rejouer(steps, hosts, defaut) {
+function rejouer(steps, hosts, defaut, ailleurs) {
   const muet = { print() {}, clear() {}, setPrompt() {} }, S = { emit() {}, coach() {}, st: {} };
   for (const s of steps) {
     const X = hosts[s.host || defaut]; X.user = 'admin'; X.replayShell ??= (X.mkShell || lxShell)({ S, X, remotes: hosts });
     if (s.k === 'cmd') for (const l of s.sol) X.replayShell.run(l, muet, {});
     if (s.k === 'edit') { const f = X.fs.get(s.path); if (f) f.content = s.fn(f.content); }
   }
+  for (const X of Object.values(hosts)) { const y = X.replayShell?.X; if (y && y !== X && y.host) ailleurs(y.host); if (X.replayShell) X.cwdRepris = X.cwd; delete X.replayShell; }
 }
 // La solution écrite d'un exercice, pour le 3e indice.
 function solEx(x) {
