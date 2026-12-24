@@ -771,6 +771,7 @@ Format : 6 zones × 5 missions (la 5e est le boss 👑), sauf l'IA et le projet 
 | 23 | Parc et ITIL, l'île de l'entrepôt | GLPI (js/sim/glpi.js), garanties et licences, ITIL, documentation, Autopilot et Intune, budget | ✅ v40 |
 | 24 | Intelligence artificielle, l'île des assistants | 54 missions : js/sim/assistant.js (discussion, autorisations, outils, journal), MCP, NinjaOne MCP (accès anticipé), sécurité, infogérant, Ollama sur srv-ia01 ; voir la partie 16 | ✅ v41 |
 | 25 | Projet final, l'île du chantier | 30 missions : toute l'informatique de la coopérative Verdelune (inventée), du bâtiment vide au premier lundi ; reprend les labos Cisco, Linux et Docker (js/missions/projet-common.js) | ✅ v42 |
+| 26 | API, l'île des passerelles | 7 zones, 42 missions : comprendre une API, PowerShell, Wazo, Microsoft Graph, NinjaOne / GLPI / SentinelOne / UniFi, scripts fiables et sûrs, relier les outils. Serveurs simulés : js/sim/apisim.js et js/missions/api-common.js ; aucune connexion réelle | ✅ v44 |
 
 ## 16. Intelligence artificielle — l'île des assistants (construite, v41)
 *Construite sans les « Comparaisons » ci-dessous : les règles d'explication (partie sur les textes) passent avant ce premier plan.*
@@ -976,3 +977,7 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - Défaut trouvé : avec l'appli ouverte deux fois (icône + navigateur), la plus ancienne fenêtre réécrivait sa vieille progression par-dessus la nouvelle.
 - `js/filet.js` (sans toucher `js/store.js` ni la clé « archipel-asr-v1 ») : réunit les progressions des fenêtres ouvertes, et garde une copie de secours dans IndexedDB, rendue toute seule si la mémoire principale a été vidée. « Remettre à zéro » efface aussi la copie.
 - Limite : désinstaller en effaçant les données, ou changer de téléphone, demande toujours le fichier (Réglages › Enregistrer).
+
+## v44
+- Île API (42 missions). PowerShell simulé : boucles while / do, try / catch, throw, Invoke-RestMethod, ConvertTo-Json ; corrigé : `Where-Object x -eq $true` ne rendait rien.
+- Carte sur ordinateur (paysage) : elle avance à la molette, ou en glissant de haut en bas ; les îles du fond étaient coupées.

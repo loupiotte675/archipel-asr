@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v43';
+const CACHE = 'archipel-v44';
 const FILES = [
   './',
   'index.html',
@@ -12,6 +12,9 @@ const FILES = [
   'js/engine.js',
   'js/filet.js',
   'js/map3d.js',
+  'js/missions/api-a.js',
+  'js/missions/api-b.js',
+  'js/missions/api-common.js',
   'js/missions/atl-common.js',
   'js/missions/autom-a.js',
   'js/missions/autom-b.js',
@@ -214,6 +217,7 @@ const FILES = [
   'js/missions/ws-z8-depannage.js',
   'js/schema.js',
   'js/sim/aduc.js',
+  'js/sim/apisim.js',
   'js/sim/assistant.js',
   'js/sim/azcli.js',
   'js/sim/backup.js',

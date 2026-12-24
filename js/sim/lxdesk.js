@@ -39,7 +39,7 @@ export function lxDesk({ S, remotes, user = 'admin', pcName = 'PC-TECH-01', extr
       }
       if (mode === 'lx') {
         S.emit('cmd', { line, lx: true });
-        sh.run(line, io, {
+        await sh.run(line, io, {
           edit: (path, text, save) => nanoEditor(con.el, path, text, save, () => con.focus()),
           onExit: () => { S.emit('lx-close', { host: target }); io.noBlank = false; if (kind === 'putty') { mode = 'off'; showCfg(); } else { io.print(`Connection to ${target} closed.\n`); mode = 'win'; io.setPrompt(winPrompt); } },
         });

@@ -467,6 +467,8 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     const b = borner(tz);
     if (b !== tz) { tz = b; elan = 0; }
   }
+  let avance = 0, avCible = 0;
+  const bornerAv = (a) => Math.max(0, Math.min(Math.max(0, -Math.min(...V.islands.map((I) => I.z)) - 7), a));
   function camera(dt) {
     const asp = W / H, t = Math.tan(FOVY / 2);
     if (V.portrait) {
@@ -476,7 +478,10 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
       setCam(dist, tz, PITCH_P);
     } else {
       dist = Math.max(10.6 / (t * asp), 10.4 / t * 0.9) * (islands.length > 17 ? 1.25 : 1); // plus d'îles : on recule un peu
-      setCam(dist, -0.6, 0.95);
+      // Couchée aussi, la carte avance (molette, ou glisser de haut en bas) pour montrer les îles du fond.
+      if (boat.path.length && V.byId[boat.at]) avCible = bornerAv(-V.byId[boat.at].z - 7);
+      avance += (avCible - avance) * Math.min(1, dt * 7);
+      setCam(dist, -0.6 - avance, 0.95);
     }
   }
   function project(p) {
@@ -501,17 +506,17 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     // Toucher la carte pendant qu'elle glisse l'arrête, sans ouvrir d'île.
     const arret = V.portrait && Math.abs(elan) > 1.5;
     glisse = arret; elan = 0; if (V.portrait) suivre &&= boat.path.length > 0;
-    down = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawTarget, tz, moved: arret, surCarte, traces: [[e.timeStamp, tz]] };
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawTarget, av: avCible, tz, moved: arret, surCarte, traces: [[e.timeStamp, tz]] };
   }
   canvas.addEventListener('pointerdown', (e) => { appuyer(e, true); canvas.setPointerCapture?.(e.pointerId); });
-  labelsEl.addEventListener('pointerdown', (e) => { if (V.portrait) appuyer(e, false); });
+  labelsEl.addEventListener('pointerdown', (e) => { if (V.portrait) appuyer(e, false); else glisse = false; });
   const auSol = (y) => (Math.sin(PITCH_P) * dist) / Math.tan(angle(y));
   addEventListener('pointermove', (e) => {
     if (!down || e.pointerId !== down.id) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (!V.portrait) {
-      if (Math.abs(dx) > 8) down.moved = true;
-      if (down.moved) yawTarget = Math.max(-0.8, Math.min(0.8, down.yaw - dx * 0.005));
+      if (Math.hypot(dx, dy) > 8) down.moved = glisse = true;
+      if (down.moved) { yawTarget = Math.max(-0.8, Math.min(0.8, down.yaw - dx * 0.005)); avCible = bornerAv(down.av + dy * 0.03); }
       return;
     }
     if (!down.moved && Math.hypot(dx, dy) > 8) down.moved = true;
@@ -530,7 +535,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     if (V.portrait && t1 > t0 && e.timeStamp - t1 < 100) elan = Math.max(-45, Math.min(45, ((z1 - z0) / (t1 - t0)) * 1000));
   });
   addEventListener('pointercancel', (e) => { if (down?.id === e.pointerId) down = null; });
-  const molette = (e) => { if (V.portrait) { e.preventDefault(); suivre = false; ancre = null; elan = 0; tz = borner(tz + e.deltaY * (e.deltaMode ? 0.6 : 0.02)); } };
+  const molette = (e) => { e.preventDefault(); if (!V.portrait) avCible = bornerAv(avCible - e.deltaY * (e.deltaMode ? 0.4 : 0.012)); else { suivre = false; ancre = null; elan = 0; tz = borner(tz + e.deltaY * (e.deltaMode ? 0.6 : 0.02)); } };
   canvas.addEventListener('wheel', molette, { passive: false });
   labelsEl.addEventListener('wheel', molette, { passive: false });
   addEventListener('resize', resize);

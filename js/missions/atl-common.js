@@ -148,10 +148,10 @@ export function ile({ island, prefix, cat, where = 'Ton poste (PC-TECH-01)', zon
 function rejouer(steps, hosts, defaut, ailleurs, essai) {
   const muet = { print() {}, clear() {}, setPrompt() {} }, S = { emit() {}, coach() {}, st: {} };
   for (const s of steps) {
-    if (s.k === 'bench') essai(s.id); if (s.k !== 'cmd' && s.k !== 'edit') continue;
+    if (s.k === 'bench') { const P = Object.values(hosts).find((x) => x.file); if (P) P.file = P.file.then(() => essai(s.id)); else essai(s.id); } if (s.k !== 'cmd' && s.k !== 'edit') continue;
     const X = hosts[s.host || defaut]; X.user = 'admin'; X.replayShell ??= (X.mkShell || lxShell)({ S, X, remotes: hosts });
     if (s.k === 'cmd') for (const l of s.sol) X.replayShell.run(l, muet, {});
-    if (s.k === 'edit') { const f = X.fs.get(s.path); if (f) f.content = s.fn(f.content); }
+    if (s.k === 'edit') { const mod = () => { const f = X.fs.get(s.path); if (f) f.content = s.fn(f.content); }; if (X.file) X.file = X.file.then(mod); else mod(); }
   }
   for (const [n, X] of Object.entries(hosts)) if (X.dev && X.replayShell) { (X.lab._rep ??= {})[n] = { stack: [...X.replayShell.stack], sel: X.replayShell.sel }; delete X.replayShell; }
   for (const X of Object.values(hosts)) { const y = X.replayShell?.X; if (y && y !== X && y.host) ailleurs(y.host); if (X.replayShell) { X.cwdRepris = X.cwd; X.subRepris = X.replayShell.sub; } delete X.replayShell; }

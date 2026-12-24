@@ -18,6 +18,7 @@ export const PAL_DECORS = {
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
   cisco: { sand: '#e9d3a6', cliff: '#8f6f55', grass: '#86b58c', tree: ['#2f7f63', '#4f9f6a'] },
+  api: { sand: '#ecdcb0', cliff: '#6d7f8c', grass: '#86b87c', tree: ['#2f7f5a', '#55a06a'] },
   projet: { sand: '#efdcae', cliff: '#9a7f62', grass: '#8fbf6a', tree: ['#3f8a45', '#5fa85a'] },
   ia: { sand: '#efe0bd', cliff: '#6f7f95', grass: '#7fb79a', tree: ['#2f7d72', '#4a9c8c'] },
   parc: { sand: '#ecdcb4', cliff: '#86705c', grass: '#93b06a', tree: ['#4a7f3f', '#6b9e55'] },
@@ -343,5 +344,20 @@ export const DECORS = {
     }, { x: 0.72, z: -0.5, ry: 0.35 });
     m.put((t) => { box(t, 0, 0, 0, 0.5, 0.32, 0.3, '#3f7fbf'); box(t, 0, 0.32, 0, 0.56, 0.05, 0.36, '#e6e9ec'); box(t, -0.12, 0.04, 0.155, 0.12, 0.24, 0.02, '#f0eadf'); box(t, 0.12, 0.14, 0.155, 0.16, 0.12, 0.02, '#bfe3f5'); }, { x: 0.55, z: 0.5, ry: -0.3 });
     for (const [x, z] of [[-0.8, 0.6], [-0.5, 0.72], [-0.2, 0.62]]) { box(m, x, 0, z, 0.13, 0.03, 0.13, '#e2622b'); box(m, x, 0.03, z, 0.07, 0.17, 0.07, '#e2622b'); box(m, x, 0.09, z, 0.08, 0.04, 0.08, '#ffffff'); }
+  },
+  api(m) {
+    // Quatre plots de logiciels, reliés par des passerelles à une plateforme centrale.
+    m.prism({ r0: 0.42, h: 0.1, n: 12, color: '#9aa7b0' }); m.prism({ y: 0.1, r0: 0.34, h: 0.5, n: 12, color: '#f0eadf' }); m.prism({ y: 0.6, r0: 0.4, h: 0.07, n: 12, color: '#2f6f9f' });
+    m.prism({ y: 0.67, r0: 0.2, h: 0.3, n: 10, color: '#8fd0e6' }); m.prism({ y: 0.97, r0: 0.24, h: 0.05, n: 10, color: '#2f6f9f' }); m.prism({ y: 1.02, r0: 0.03, h: 0.36, n: 6, color: '#39434c' }); m.ball({ x: 0, y: 1.42, z: 0, r: 0.07, n: 8, color: '#e2622b' });
+    for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; box(m, Math.cos(a) * 0.335, 0.28, Math.sin(a) * 0.335, 0.03, 0.17, 0.13, '#6fb7dd', -a); }
+    [['#e2912b', 0.34], ['#3f7fbf', 0.5], ['#6a55a8', 0.42], ['#2f8f6a', 0.58]].forEach(([c, h1], k) => {
+      const a = (k / 4) * TAU + Math.PI / 4, X = Math.cos(a) * 1.02, Z = Math.sin(a) * 0.9;
+      box(m, X, 0, Z, 0.42, 0.06, 0.42, '#9aa7b0', -a); box(m, X, 0.06, Z, 0.34, h1, 0.34, c, -a); box(m, X, 0.06 + h1, Z, 0.4, 0.05, 0.4, '#f4f1e8', -a);
+      for (const y of [0.12, 0.28]) if (y + 0.1 < h1) box(m, X * 0.835, y, Z * 0.835, 0.03, 0.09, 0.2, '#fff3c4', -a);
+      const mx = X * 0.6, mz = Z * 0.6, L = Math.hypot(X, Z) * 0.5, an = -Math.atan2(Z, X);
+      box(m, mx, 0.36, mz, L, 0.05, 0.16, '#c9a06a', an); for (const t of [0.42, 0.6, 0.76]) box(m, X * t, 0, Z * t, 0.05, 0.36, 0.05, '#7a5a3c', an);
+      for (const s of [-1, 1]) box(m, mx - Math.sin(an) * -0.08 * s * -1, 0.41, mz + Math.cos(an) * 0.08 * s, L, 0.05, 0.02, '#7a5a3c', an);
+      box(m, X * 0.55, 0.41, Z * 0.55, 0.1, 0.08, 0.08, '#ffffff', an);
+    });
   },
 };
