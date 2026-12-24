@@ -18,6 +18,7 @@ export const PAL_DECORS = {
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
   cisco: { sand: '#e9d3a6', cliff: '#8f6f55', grass: '#86b58c', tree: ['#2f7f63', '#4f9f6a'] },
+  stock: { sand: '#ead8b0', cliff: '#7f7466', grass: '#7fae7a', tree: ['#3b7d4f', '#5c9c5a'] },
   sql: { sand: '#f0dcae', cliff: '#957a5c', grass: '#9dbb7d', tree: ['#3d8a55', '#6aa84f'] },
   autom: { sand: '#ecd9a6', cliff: '#8a7a6a', grass: '#8fb07a', tree: ['#3f8a4a', '#5aa35a'] },
   docker: { sand: '#e6d6a8', cliff: '#7f8b94', grass: '#a9b0a4', tree: ['#2f7a4a', '#3e9159'] },
@@ -262,5 +263,13 @@ export const DECORS = {
     m.put((t) => { box(t, 0, 0, 0, 0.8, 1.5, 0.5, '#2b3a48'); for (let k = 0; k < 5; k++) { box(t, 0, 0.12 + k * 0.27, 0.25, 0.7, 0.19, 0.04, k % 2 ? '#1f7fae' : '#d8dee3'); for (let q = 0; q < 5; q++) box(t, -0.24 + q * 0.12, 0.17 + k * 0.27, 0.28, 0.06, 0.06, 0.02, (q + k) % 3 ? '#54d06a' : '#f2b233'); } box(t, 0, 1.5, 0, 0.88, 0.07, 0.58, '#3d5063'); }, { x: -0.35, z: -0.4, ry: 0.35 });
     m.prism({ x: 0.7, z: -0.5, r0: 0.05, r1: 0.03, h: 1.35, n: 6, color: '#c9d1d8' }); m.prism({ x: 0.7, z: -0.5, y: 1.35, r0: 0.02, r1: 0.26, h: 0.12, n: 10, color: '#f4f6f8' }); m.ball({ x: 0.7, y: 1.55, z: -0.5, r: 0.06, n: 6, color: '#e2483d' });
     m.put((t) => { box(t, 0, 0, 0, 0.09, 0.62, 0.09, '#3d5063'); box(t, 0, 0.62, 0, 0.2, 0.34, 0.12, '#1f2830'); box(t, 0, 0.82, 0.07, 0.1, 0.1, 0.02, '#e2483d'); box(t, 0, 0.67, 0.07, 0.1, 0.1, 0.02, '#54d06a'); }, { x: 0.72, z: 0.25, ry: -0.3 });
+  },
+  // Stockage et haute disponibilité : un barrage, son lac, deux conduites et un poste électrique
+  stock(m) {
+    m.prism({ x: -0.15, z: -0.75, y: 0.02, r0: 0.95, r1: 0.95, h: 0.62, n: 14, sz: 0.62, color: '#3f9fc9' });
+    for (let k = -4; k <= 4; k++) m.put((t) => { box(t, 0, 0, 0, 0.29, 1.02, 0.3, k % 2 ? '#c9ccd0' : '#d6d9dc'); box(t, 0, 1.02, 0, 0.29, 0.07, 0.36, '#9aa3ab'); }, { x: -0.15 + k * 0.265, z: 0.05 + Math.abs(k) * -0.045, ry: k * -0.09 });
+    for (const x of [-0.45, 0.15]) { box(m, x, 0.3, 0.24, 0.2, 0.2, 0.08, '#5a6670'); m.put((t) => box(t, 0, 0, 0, 0.17, 0.05, 0.62, '#e8f6fb'), { x, y: 0.02, z: 0.5 }); m.put((t) => box(t, 0, 0, 0, 0.16, 0.34, 0.05, '#e8f6fb'), { x, y: 0.02, z: 0.27, rx: 0.25 }); }
+    m.put((t) => { box(t, 0, 0, 0, 0.5, 0.3, 0.36, '#e0872f'); box(t, 0, 0.3, 0, 0.56, 0.06, 0.42, '#39434c'); box(t, 0, 0.08, 0.185, 0.12, 0.2, 0.02, '#f4f6f8'); for (const x of [-0.15, 0.15]) box(t, x, 0.36, 0, 0.09, 0.16, 0.09, '#f4c430'); }, { x: 0.78, z: 0.72, ry: -0.35 });
+    for (const [x, z] of [[1.02, -0.05], [-1.02, 0.55]]) { box(m, x, 0, z, 0.06, 1.15, 0.06, '#5a6670'); box(m, x, 0.98, z, 0.5, 0.05, 0.05, '#5a6670'); box(m, x, 0.78, z, 0.36, 0.05, 0.05, '#5a6670'); }
   },
 };
