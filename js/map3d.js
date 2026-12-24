@@ -213,7 +213,7 @@ function buildWorld({ portrait, islands, mist }) {
     hauts[id] = ANGLES.map((a) => extreme(a, 1)); bas[id] = ANGLES.map((a) => extreme(a, -1));
   };
   for (const I of islands) {
-    const from = m.p.length, decor = (portrait || I.id === 'hack') && DECORS[I.id];
+    const from = m.p.length, decor = (portrait || I.order >= 15) && DECORS[I.id];
     const rand = rng(hashStr(I.id)), pal = (decor && PAL_DECORS[I.id]) || PAL[I.id] || PAL.port;
     const y = islandBase(m, I, pal, rand);
     LAND[I.id]?.(m, I, rand, y);
@@ -475,7 +475,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
       defiler(dt);
       setCam(dist, tz, PITCH_P);
     } else {
-      dist = Math.max(10.6 / (t * asp), 10.4 / t * 0.9);
+      dist = Math.max(10.6 / (t * asp), 10.4 / t * 0.9) * (islands.length > 17 ? 1.25 : 1); // plus d'îles : on recule un peu
       setCam(dist, -0.6, 0.95);
     }
   }

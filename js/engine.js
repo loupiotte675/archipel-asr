@@ -110,6 +110,8 @@ function run(root, ctx, def) {
     },
     coach(text) { coach = text; refresh(); },
     setInput: null,
+    fait: (i) => !!done[i],
+    fini: (i) => done.slice(0, i).every(Boolean), // les étapes avant i sont-elles toutes faites ?
     exFaits: repris?.ex ? [...repris.ex] : [], // exercices terminés, gardés si on quitte au milieu
     exFait(id) { if (!S.exFaits.includes(id)) S.exFaits.push(id); garder(); },
   };

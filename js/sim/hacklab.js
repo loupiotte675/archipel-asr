@@ -58,7 +58,8 @@ export function consoleDef(S, tool, cfg) {
   const body = h('div', { class: 'hk ' + (tool.url ? 'web' : 'mmc') });
   const val = (id) => (id in draft ? draft[id] : cfg[id]);
   function champ(c) {
-    if (!c.opts) return h('label', { class: 'hk-f check' }, h('input', { type: 'checkbox', checked: !!val(c.id), 'data-id': c.id, onchange: (e) => { draft[c.id] = e.target.checked; draw(); } }), h('span', {}, h('b', {}, c.nom), c.aide ? h('small', {}, c.aide) : null));
+    if (!c.opts && !c.txt) return h('label', { class: 'hk-f check' }, h('input', { type: 'checkbox', checked: !!val(c.id), 'data-id': c.id, onchange: (e) => { draft[c.id] = e.target.checked; draw(); } }), h('span', {}, h('b', {}, c.nom), c.aide ? h('small', {}, c.aide) : null));
+    if (c.txt) return h('label', { class: 'hk-f' }, h('span', {}, h('b', {}, c.nom), c.aide ? h('small', {}, c.aide) : null), h('input', { type: 'text', class: 'hk-txt', 'data-id': c.id, value: val(c.id) ?? '', placeholder: c.ph || '', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', oninput: (e) => { draft[c.id] = e.target.value.trim(); body.querySelector('.hk-ok').disabled = draft[c.id] === cfg[c.id]; } }));
     return h('label', { class: 'hk-f' }, h('span', {}, h('b', {}, c.nom), c.aide ? h('small', {}, c.aide) : null), h('select', { 'data-id': c.id, onchange: (e) => { draft[c.id] = c.opts[e.target.selectedIndex][0]; draw(); } }, c.opts.map(([v, t]) => h('option', { selected: v === val(c.id) }, t))));
   }
   function draw() {
@@ -66,14 +67,14 @@ export function consoleDef(S, tool, cfg) {
     body.replaceChildren(
       h('nav', { class: 'hk-tree' }, tool.pages.map((p) => h('button', { type: 'button', class: p === page ? 'on' : '', 'data-p': p.id, onclick: () => { page = p; draft = {}; toast = ''; draw(); S.emit('df-page', { tool: tool.id, page: p.id }); } }, p.nom))),
       h('div', { class: 'hk-main' }, ...[h('h3', {}, page.nom), page.aide ? h('p', { class: 'hl-note' }, page.aide) : null,
-        page.infos ? h('div', { class: 'hk-scroll' }, h('table', {}, page.infos.map((r, i) => h('tr', {}, r.map((x) => h(i ? 'td' : 'th', {}, x)))))) : null,
+        page.infos ? h('div', { class: 'hk-scroll' }, h('table', {}, (typeof page.infos === 'function' ? page.infos(cfg) : page.infos).map((r, i) => h('tr', {}, r.map((x) => h(i ? 'td' : 'th', {}, x)))))) : null,
         ...(page.champs || []).map(champ),
-        page.champs?.length ? h('button', { type: 'button', class: 'btn primary hk-ok', disabled: !mod, onclick: () => { const ids = Object.keys(draft).filter((k) => draft[k] !== cfg[k]); Object.assign(cfg, draft); draft = {}; toast = '✓ Réglages enregistrés. Retourne au labo pour vérifier.'; draw(); S.emit('df-set', { tool: tool.id, page: page.id, ids }); } }, 'Appliquer') : null,
+        page.champs?.length ? h('button', { type: 'button', class: 'btn primary hk-ok', disabled: !mod, onclick: () => { const ids = Object.keys(draft).filter((k) => draft[k] !== cfg[k]); Object.assign(cfg, draft); draft = {}; toast = page.toast || tool.toast || '✓ Réglages enregistrés. Retourne au labo pour vérifier.'; draw(); S.emit('df-set', { tool: tool.id, page: page.id, ids }); } }, page.ok || 'Appliquer') : null,
         toast ? h('p', { class: 'hk-toast', role: 'status' }, toast) : null].filter(Boolean)));
   }
   draw();
   const redraw = () => { draft = {}; toast = ''; draw(); };
-  if (tool.url) return { redraw, site: { id: tool.id, title: tool.titre, url: `https://${tool.url}`, match: (u) => u === tool.url, el: h('div', { class: 'hl' }, h('div', { class: 'hl-top def' }, h('b', {}, `${tool.ico} ${tool.titre}`)), body) } };
+  if (tool.url) return { redraw, site: { id: tool.id, title: tool.titre, url: `https://${tool.url}`, match: (u) => u === tool.url, el: h('div', { class: 'hl' + (tool.skin ? ' sk-' + tool.skin : '') }, h('div', { class: 'hl-top def' }, h('b', {}, `${tool.ico} ${tool.titre}`), tool.sous ? h('small', {}, tool.sous) : null), body) } };
   const icon = emo(tool.ico);
   return { redraw, app: { id: tool.id, title: tool.titre, short: tool.titre, icon, el: winFrame({ title: tool.titre, icon, body }), search: [tool.titre.toLowerCase()], top: true } };
 }

@@ -11,7 +11,8 @@ const PUTTY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" 
 const CMD_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="4" width="20" height="16" rx="1" fill="#111" stroke="#888"/><path d="M5 9l3 2.5L5 14M10 15h5" stroke="#ddd" fill="none"/></svg>';
 
 // remotes : { 'srv-lnx01': X, … } ; ips : { '192.168.10.30': 'srv-lnx01' }
-export function lxDesk({ S, remotes, user = 'admin', pcName = 'PC-TECH-01' }) {
+// extra : { apps, run, runAny } pour ajouter d'autres fenêtres au bureau. remotes[x].mkShell : un autre terminal que Linux (équipement réseau).
+export function lxDesk({ S, remotes, user = 'admin', pcName = 'PC-TECH-01', extra = {} }) {
   const byIp = {}; for (const [n, X] of Object.entries(remotes)) byIp[X.net.ip] = n;
   const find = (t) => { const k = String(t || '').toLowerCase().replace(/\.entreprise\.local$/, ''); return remotes[k] ? k : byIp[k] || null; };
   const known = new Set();
@@ -28,8 +29,8 @@ export function lxDesk({ S, remotes, user = 'admin', pcName = 'PC-TECH-01' }) {
         io.secret = false;
         const X = remotes[target]; const U = X.users[login];
         if (!line || !U || U.locked || U.shell.includes('nologin')) { S.emit('lx-connect', { via: kind, host: target, user: login, ok: false }); io.print(kind === 'putty' ? 'Access denied\n' : 'Permission denied, please try again.\n'); if (kind === 'putty') { mode = 'off'; msg.textContent = `Access denied : ${target} a refusé le compte « ${login} » (compte inconnu, verrouillé, ou mauvais mot de passe).`; showCfg(); } else { mode = 'win'; io.setPrompt(winPrompt); } return; }
-        X.user = login; X.cwd = U.home; sh = lxShell({ S, X, remotes });
-        io.print(`\nLinux ${X.host} ${X.os.kernel} #1 SMP Debian x86_64\n\nThe programs included with the Debian GNU/Linux system are free software.\nLast login: Mon Dec 22 08:02:11 2026 from 192.168.10.50\n`);
+        X.user = login; X.cwd = U.home; sh = X.mkShell ? X.mkShell({ S, X, remotes }) : lxShell({ S, X, remotes });
+        io.print(X.motd ?? `\nLinux ${X.host} ${X.os.kernel} #1 SMP Debian x86_64\n\nThe programs included with the Debian GNU/Linux system are free software.\nLast login: Mon Dec 22 08:02:11 2026 from 192.168.10.50\n`);
         mode = 'lx'; io.noBlank = true; io.setPrompt(sh.prompt());
         S.st.sh = sh; S.st.X = X;
         S.emit('lx-connect', { via: kind, host: target, user: login, ok: true });
@@ -107,8 +108,9 @@ export function lxDesk({ S, remotes, user = 'admin', pcName = 'PC-TECH-01' }) {
   const apps = [
     { id: 'putty', title: 'PuTTY', short: 'PuTTY', icon: PUTTY_ICON, el: putty.el, tile: true, menu: 'PuTTY (64-bit)', search: ['putty', 'ssh'] },
     { id: 'cmd', title: 'Invite de commandes', short: 'Invite de commandes', icon: CMD_ICON, el: cmd.el, menu: 'Système Windows', search: ['cmd', 'invite de commandes'] },
+    ...(extra.apps || []),
   ];
-  const d = shell({ S, apps, run: { cmd: 'cmd', 'cmd.exe': 'cmd', putty: 'putty', 'putty.exe': 'putty' }, start: null, runAny: (t) => { const m = t.match(/^ssh\s+(.+)$/i); if (!m) return false; d.show('cmd', 'run'); setTimeout(() => cmd.con.io && cmd.con.setInput(t), 0); return true; } });
+  const d = shell({ S, apps, run: { cmd: 'cmd', 'cmd.exe': 'cmd', putty: 'putty', 'putty.exe': 'putty', ...(extra.run || {}) }, start: null, runAny: (t) => { if (extra.runAny?.(t)) return true; const m = t.match(/^ssh\s+(.+)$/i); if (!m) return false; d.show('cmd', 'run'); setTimeout(() => cmd.con.io && cmd.con.setInput(t), 0); return true; } });
   putty.setHost(d); cmd.setHost(d);
   S.setInput = (t) => { const a = putty.el.querySelector('.cmd-body')?.offsetParent ? putty : cmd; if (a === cmd) d.show('cmd', 'hint'); a.con.setInput(t); };
   return { el: d.el, desk: d, putty, cmd };

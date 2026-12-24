@@ -398,7 +398,7 @@ Les deux chemins : **clic** = menu Démarrer › Edge › favori ★ (Wazo, 3CX,
 5. **L'application mobile et le softphone** — QR code de provisioning, appels depuis le portable.
 6. 👑 **La migration Wazo → 3CX** — la Direction : recopier 2 postes (numéros et MAC lus dans Wazo), le groupe 640 et la règle entrante, tester au portable.
 
-## 12. Support — l'île du phare (plan détaillé, à valider)
+## 12. Support — l'île du phare (plan détaillé, validé le 2026-12-24)
 *Demandée par l'utilisateur le 2026-12-20, avant les autres îles du brouillard (la console NinjaOne est prête).*
 9 zones · 55 missions (dont 9 boss) · environ 11 à 14 heures. 👑 = boss de la zone.
 Le phare guide les bateaux perdus : le support guide les utilisateurs perdus.
@@ -755,9 +755,26 @@ Les deux chemins : **clic** = Edge › favori ★ · **raccourci** = ⊞ + R ›
 - **Zone 7 — Tableau de bord et rapports** : le tour du matin · la tendance · le contrat · programmer un rapport · expliquer sans jargon · 👑 la réunion de fin d'année.
 - **Zone 8 — L'astreinte** : le planning · les canaux de nuit · l'escalade · 3 h 12 · le compte rendu · 👑 la nuit du réveillon.
 
+## Les îles 16 à 25 (décidées le 2026-12-24 : « programme-moi toutes les îles qui pourraient me manquer », « le but, c'est de tout avoir »)
+Moteur commun : `js/missions/atl-common.js` (une mission = une fiche + une liste d'étapes `K` commande, `ED` fichier, `F` réglage, `B` banc d'essai, `X` exercice). Le joueur automatique `tools/atl-sol.js` lit ces étapes et joue la mission par les deux chemins. Une mission reprise en cours refait sans bruit les étapes déjà validées.
+Format : 6 zones × 5 missions (la 5e est le boss 👑), sauf l'IA et le projet final. Publiées une par une.
+
+| Ordre | Île | Contenu | État |
+|---|---|---|---|
+| 16 | Cloud Azure, l'île du dirigeable | bases, VM, réseau et VPN, stockage et sauvegarde, droits, coûts et surveillance | ✅ v33 |
+| 17 | Docker et web | conteneurs, Compose, Nginx, HTTPS, exploitation | à faire |
+| 18 | Automatisation | Bash, Git, Ansible, tâches planifiées, API | à faire |
+| 19 | Bases de données | SQL, droits, sauvegarde, performances | à faire |
+| 20 | Réseau avancé | Cisco, VLAN, STP, LACP, routage, IPv6, RADIUS | à faire |
+| 21 | Stockage et haute disponibilité | RAID, NAS, SAN, cluster, onduleur, PRA | à faire |
+| 22 | SOC et réponse à incident | SIEM, certificats, enquête, RGPD et NIS 2 | à faire |
+| 23 | Parc et ITIL | GLPI, inventaire, changements, documentation, déploiement | à faire |
+| 24 | Intelligence artificielle | voir la partie 16 (plan détaillé) | à faire |
+| 25 | Projet final | l'infrastructure complète d'une entreprise | à faire |
+
 ## 16. Intelligence artificielle — l'île des assistants (plan détaillé, à valider)
 *Demandée par l'utilisateur le 2026-12-23 : savoir gérer les IA, surtout quand elles sont raccordées aux outils (MCP), dans une boîte qui gère le parc de plusieurs clients (un MSP, « infogérant »).*
-9 zones · 54 missions (dont 9 boss) · environ 10 à 12 heures. 👑 = boss de la zone. `order: 16` (15 est pris par l'île Hack).
+9 zones · 54 missions (dont 9 boss) · environ 10 à 12 heures. 👑 = boss de la zone. `order: 24`.
 Une IA raccordée, c'est un nouveau collègue très rapide : on lui explique le travail, on lui donne un badge limité, et on relit ce qu'il fait.
 Les deux chemins : **clic** = Démarrer › Edge › favori ★ (assistant IA inventé, NinjaOne, console de l'IA locale) · **raccourci** = ⊞ + R puis l'adresse, et PowerShell pour les tests.
 Assistant et serveurs MCP **inventés**, sans vrai logo. NinjaOne propose une connexion MCP en « accès anticipé » (Administration › Apps, vérifié en décembre 2026) : revérifier les écrans avant de construire la zone 4.

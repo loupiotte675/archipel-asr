@@ -233,6 +233,8 @@ export function lxShell({ S, X: X0, remotes = {} }) {
 
   function runCmd(cmd, a, args, flags, longs, stdin, root, vars) {
     const x = X();
+    // Commandes ajoutées par d'autres îles (docker, git, ansible…) : x.ext = { nom: (contexte) => { out, err, code } }
+    if (x.ext?.[cmd]) return x.ext[cmd]({ x, a, args, flags, longs, stdin, root, S, E, O, resolve, kids, read: (p) => readPath(resolve(p), root), write: (p, t) => writeFile(resolve(p), t, root), remotes, sync: (l) => runSync(l, vars) });
     switch (cmd) {
       case 'pwd': return O(x.cwd + '\n');
       case 'cd': { const p = resolve(args[0] === '-' ? x.oldpwd || x.cwd : args[0] ?? '~'); const n = x.fs.get(p); if (!n) return E(`bash: cd: ${args[0]}: Aucun fichier ou dossier de ce type`); if (!n.dir) return E(`bash: cd: ${args[0]}: N’est pas un dossier`); if (!can(n, 1, root)) return E(`bash: cd: ${args[0]}: Permission non accordée`); x.oldpwd = x.cwd; x.cwd = p; return O(args[0] === '-' ? p + '\n' : ''); }
