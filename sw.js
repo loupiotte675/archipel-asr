@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v40';
+const CACHE = 'archipel-v41';
 const FILES = [
   './',
   'index.html',
@@ -41,6 +41,10 @@ const FILES = [
   'js/missions/hack-z5-ad.js',
   'js/missions/hack-z6-web.js',
   'js/missions/hack-z7-audit.js',
+  'js/missions/ia-a.js',
+  'js/missions/ia-b.js',
+  'js/missions/ia-c.js',
+  'js/missions/ia-common.js',
   'js/missions/imprimantes-common.js',
   'js/missions/imprimantes-gpo.js',
   'js/missions/imprimantes-ip.js',
@@ -206,6 +210,7 @@ const FILES = [
   'js/missions/ws-z8-depannage.js',
   'js/schema.js',
   'js/sim/aduc.js',
+  'js/sim/assistant.js',
   'js/sim/azcli.js',
   'js/sim/backup.js',
   'js/sim/browser.js',

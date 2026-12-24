@@ -769,10 +769,11 @@ Format : 6 zones × 5 missions (la 5e est le boss 👑), sauf l'IA et le projet 
 | 21 | Stockage et haute disponibilité, l'île du barrage | disques et fstab, RAID (mdadm), LVM, NFS, iSCSI, multipath, keepalived, HAProxy, quorum, onduleur, PRA | ✅ v38 |
 | 22 | SOC et réponse à incident, l'île des veilleurs | console SIEM avec requêtes KQL (js/sim/kql.js), triage, PKI et TLS, enquête, réaction, RGPD et NIS 2 | ✅ v39 |
 | 23 | Parc et ITIL, l'île de l'entrepôt | GLPI (js/sim/glpi.js), garanties et licences, ITIL, documentation, Autopilot et Intune, budget | ✅ v40 |
-| 24 | Intelligence artificielle | voir la partie 16 (plan détaillé) | à faire |
+| 24 | Intelligence artificielle, l'île des assistants | 54 missions : js/sim/assistant.js (discussion, autorisations, outils, journal), MCP, NinjaOne MCP (accès anticipé), sécurité, infogérant, Ollama sur srv-ia01 ; voir la partie 16 | ✅ v41 |
 | 25 | Projet final | l'infrastructure complète d'une entreprise | à faire |
 
-## 16. Intelligence artificielle — l'île des assistants (plan détaillé, à valider)
+## 16. Intelligence artificielle — l'île des assistants (construite, v41)
+*Construite sans les « Comparaisons » ci-dessous : les règles d'explication (partie sur les textes) passent avant ce premier plan.*
 *Demandée par l'utilisateur le 2026-12-23 : savoir gérer les IA, surtout quand elles sont raccordées aux outils (MCP), dans une boîte qui gère le parc de plusieurs clients (un MSP, « infogérant »).*
 9 zones · 54 missions (dont 9 boss) · environ 10 à 12 heures. 👑 = boss de la zone. `order: 24`.
 Une IA raccordée, c'est un nouveau collègue très rapide : on lui explique le travail, on lui donne un badge limité, et on relit ce qu'il fait.

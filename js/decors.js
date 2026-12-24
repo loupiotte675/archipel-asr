@@ -18,6 +18,7 @@ export const PAL_DECORS = {
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
   cisco: { sand: '#e9d3a6', cliff: '#8f6f55', grass: '#86b58c', tree: ['#2f7f63', '#4f9f6a'] },
+  ia: { sand: '#efe0bd', cliff: '#6f7f95', grass: '#7fb79a', tree: ['#2f7d72', '#4a9c8c'] },
   parc: { sand: '#ecdcb4', cliff: '#86705c', grass: '#93b06a', tree: ['#4a7f3f', '#6b9e55'] },
   soc: { sand: '#e3d8c0', cliff: '#5d6470', grass: '#6f9c86', tree: ['#2f6b5c', '#4a8a72'] },
   stock: { sand: '#ead8b0', cliff: '#7f7466', grass: '#7fae7a', tree: ['#3b7d4f', '#5c9c5a'] },
@@ -305,5 +306,22 @@ export const DECORS = {
       for (const x of [-0.16, 0.16]) for (const z of [-0.15, 0.15]) box(t, x, 0, z, 0.05, 0.13, 0.13, '#22292f');
     }, { x: 0.55, z: 0.52, ry: -0.75 });
     for (const [x, y, z, c] of [[-0.75, 0, 0.55, '#d9a866'], [-0.45, 0, 0.62, '#c98f4c'], [-0.62, 0.26, 0.58, '#e6e9ec']]) box(m, x, y, z, 0.27, 0.26, 0.26, c);
+  },
+  // Un petit centre de calcul ouvert : armoires aux voyants bleus, câbles vers un cœur lumineux, et un écran de discussion.
+  ia(m) {
+    box(m, -0.15, 0, -0.35, 1.9, 0.07, 1.15, '#c3ccd4');
+    for (const [i, x] of [-0.85, -0.45, 0.15, 0.55].entries()) {
+      box(m, x, 0.07, -0.68, 0.33, 0.95 + (i % 2) * 0.12, 0.36, '#2c3a52');
+      for (let k = 0; k < 5; k++) { box(m, x, 0.18 + k * 0.16, -0.49, 0.26, 0.09, 0.03, '#40516e'); box(m, x + 0.08, 0.205 + k * 0.16, -0.47, 0.05, 0.035, 0.02, (i + k) % 3 ? '#5ad1ff' : '#7df0a8'); }
+    }
+    box(m, -0.15, 0.07, -0.02, 0.5, 0.16, 0.5, '#46587a'); box(m, -0.15, 0.23, -0.02, 0.34, 0.08, 0.34, '#5f7599');
+    m.ball({ x: -0.15, y: 0.56, z: -0.02, r: 0.24, sy: 1, n: 14, color: '#79d9ff' });
+    for (const a of [0.4, 1.97, 3.54, 5.11]) m.ball({ x: -0.15 + Math.cos(a) * 0.38, y: 0.56 + Math.sin(a * 2) * 0.1, z: -0.02 + Math.sin(a) * 0.38, r: 0.06, color: '#ffce54' });
+    for (const x of [-0.85, 0.55]) box(m, (x - 0.15) / 2, 0.07, -0.28, Math.abs(x + 0.15), 0.035, 0.05, '#e08a3c');
+    m.put((t) => {
+      box(t, 0, 0, 0, 0.36, 0.05, 0.22, '#39434c'); box(t, 0, 0.05, 0, 0.06, 0.24, 0.06, '#5a6670'); box(t, 0, 0.27, 0, 0.78, 0.5, 0.06, '#22304a'); box(t, 0, 0.3, 0.032, 0.7, 0.44, 0.012, '#f5f8fb');
+      box(t, -0.12, 0.6, 0.045, 0.38, 0.08, 0.012, '#c3ccd4'); box(t, 0.12, 0.48, 0.045, 0.36, 0.08, 0.012, '#5aa7e0'); box(t, -0.15, 0.36, 0.045, 0.32, 0.08, 0.012, '#c3ccd4');
+    }, { x: 0.55, z: 0.62, ry: -0.35 });
+    m.put((t) => { box(t, 0, 0, 0, 0.42, 0.24, 0.24, '#8a6a4a'); box(t, 0, 0.24, -0.09, 0.42, 0.2, 0.06, '#9c7a56'); }, { x: -0.7, z: 0.65, ry: 0.4 });
   },
 };

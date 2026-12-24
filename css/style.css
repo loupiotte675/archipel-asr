@@ -1934,3 +1934,24 @@ button.s1-row:hover { background: #f6f2ff; }
 .gl-tuiles button { display: grid; gap: 2px; padding: 12px; border: 0; border-radius: 6px; background: #dbe7fb; color: #1e293b; text-align: left; font: inherit; }
 .gl-tuiles b { font-size: 24px; }
 @media (max-width: 640px) { .gl-corps { grid-template-columns: minmax(0, 1fr); min-height: 0; } .gl-nav { flex-flow: row wrap; } .gl-nav b { display: none; } .gl-nav button { flex: 1 1 auto; text-align: center; background: #42547f; } .gl-nav .on { background: #fec95c; } }
+
+/* Assistant IA */
+.ia { min-width: 0; background: #fbfaf7; }
+.ia-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 13px; background: #22304a; color: #fff; }
+.ia-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; }
+.ia-fil { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+.ia-b { max-width: 88%; padding: 10px 13px; border: 1px solid #e2ddd2; border-radius: 14px 14px 14px 4px; background: #fff; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; }
+.ia-b p { margin: 0; } .ia-b p + p { margin-top: 5px; } .ia-b small { display: block; margin-top: 6px; color: #55636f; } .ia-b .ko { color: #a5362a; font-weight: 700; }
+.ia-b.moi { align-self: flex-end; border-color: #c4d8ea; border-radius: 14px 14px 4px 14px; background: #e6f0f9; }
+.ia-out { display: grid; gap: 3px; padding: 8px 11px; border-left: 4px solid #3b82c4; border-radius: 4px; background: #eef4fa; font-size: 13.5px; } .ia-out.non { border-color: #c0392b; background: #fdecea; }
+.ia-out code, .ia-att code { overflow-wrap: anywhere; font: 13px/1.4 ui-monospace, Consolas, monospace; }
+.ia-att { display: grid; gap: 9px; padding: 13px; border: 2px solid #3b82c4; border-radius: 10px; background: #fff; } .ia-att.ec { border-color: #e08a1e; } .ia-att.de { border-color: #c0392b; }
+.ia-att dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; } .ia-att dt { color: #55636f; } .ia-att dd { margin: 0; font-weight: 600; }
+.ia-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ia-q { width: 100%; box-sizing: border-box; padding: 11px; border: 1px solid #9aa7b2; border-radius: 10px; background: #fff; color: #1d2731; font: inherit; font-size: 16px; line-height: 1.4; resize: vertical; }
+.ia-go { width: 100%; }
+.ia-ot { border-left: 5px solid #3b82c4; background: #fff; } .ia-ot.ec { border-left-color: #e08a1e; } .ia-ot.de { border-left-color: #c0392b; }
+.ia-cons { padding: 9px 12px; border: 1px solid #e2ddd2; border-radius: 8px; background: #fff; } .ia-cons p { margin: 7px 0 0; white-space: pre-line; }
+.ia-log { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.ia-log li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 9px 11px; border: 1px solid #e2ddd2; border-radius: 8px; background: #fff; }
+.ia-log time { color: #55636f; font-weight: 700; } .ia-log b, .ia-log small, .ia-log code { display: block; overflow-wrap: anywhere; } .ia-log small { color: #55636f; } .ia-log code { margin-top: 3px; font: 13px/1.4 ui-monospace, Consolas, monospace; }
