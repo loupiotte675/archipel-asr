@@ -69,7 +69,7 @@ export function lxCoach(e, v, st, S) {
   const r = v.route;
   if (e.type === 'sh-run-open' && r === 'clic' && !st.c2) { st.c2 = true; S.coach('Aujourd’hui, on passe par PuTTY : l’icône sur le bureau.'); return true; }
   if (e.type === 'app-open' && e.id === 'putty' && r === 'raccourci' && !st.c3) { st.c3 = true; S.coach('Aujourd’hui, on s’entraîne sans PuTTY : ⊞ Windows + R › cmd › ssh admin@srv-lnx01 (ssh est déjà dans Windows).'); return true; }
-  if (e.type === 'lx-connect' && e.ok && !st.c4) { st.c4 = true; S.coach('Tu es sur le serveur Linux ! L’invite « admin@srv-lnx01:~$ » dit : qui tu es @ sur quel serveur : dans quel dossier ($ = simple utilisateur, # = root).'); return true; }
+  if (e.type === 'lx-connect' && e.ok && !st.c4) { st.c4 = true; S.coach('Tu es sur le serveur Linux ! L’invite « admin@'+(e.host||'srv-lnx01')+':~$ » dit : qui tu es @ sur quel serveur : dans quel dossier ($ = simple utilisateur, # = root).'); return true; }
   if (e.type === 'lx-run' && /Permission non accordée|Opération non permise|accès refusé|superutilisateur/.test(e.err || '') && !e.root && !st.cSudo) { st.cSudo = true; S.coach('« Permission non accordée » : cette action demande les droits d’administrateur. Remets la même commande avec sudo devant.'); return true; }
   if (e.type === 'lx-run' && /commande introuvable/.test(e.err || '') && !st.cNf) { st.cNf = true; S.coach('« commande introuvable » : vérifie l’orthographe. Linux fait la différence entre minuscules et MAJUSCULES.'); return true; }
   return false;

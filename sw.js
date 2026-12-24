@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v36';
+const CACHE = 'archipel-v37';
 const FILES = [
   './',
   'index.html',
@@ -76,6 +76,9 @@ const FILES = [
   'js/missions/m365-z6-teams.js',
   'js/missions/m365-z7-securite.js',
   'js/missions/m365-z8-depart.js',
+  'js/missions/net-a.js',
+  'js/missions/net-b.js',
+  'js/missions/net-common.js',
   'js/missions/poste-common.js',
   'js/missions/poste-z0-bases.js',
   'js/missions/poste-z1-preparer.js',
@@ -198,6 +201,7 @@ const FILES = [
   'js/sim/backup.js',
   'js/sim/browser.js',
   'js/sim/call.js',
+  'js/sim/ciscosim.js',
   'js/sim/cmd.js',
   'js/sim/collab.js',
   'js/sim/dockersim.js',
@@ -216,6 +220,7 @@ const FILES = [
   'js/sim/m365mail.js',
   'js/sim/m365sec.js',
   'js/sim/monitor.js',
+  'js/sim/netcore.js',
   'js/sim/netpc.js',
   'js/sim/ninja.js',
   'js/sim/oui.js',

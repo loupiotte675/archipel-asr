@@ -13,14 +13,14 @@ window.LX = {
     if (LX.route() === 'clic') {
       const t = document.querySelector('.pt-win');
       if (!t.offsetParent) { [...document.querySelectorAll('.sh-icon')].find((b) => b.textContent.includes('PuTTY')).click(); await sl(150); }
-      if (t.querySelector('.pt-cfg').hidden) { for (let i = 0; i < 3 && t.querySelector('.pt-cfg').hidden; i++) await LX.sh('exit'); }
+      if (t.querySelector('.pt-cfg').hidden) { for (let i = 0; i < 6 && t.querySelector('.pt-cfg').hidden; i++) await LX.sh('exit'); }
       t.querySelector('.pt-host').value = host; t.querySelector('.pt-open').click(); await sl(150);
       const acc = [...t.querySelectorAll('.pt-alert button')].find((b) => b.textContent === 'Accept'); if (acc) { acc.click(); await sl(120); }
       await LX.sh(user); await LX.sh('Entrainement-2026');
     } else {
       const w = LX.term();
       if (!w || !w.offsetParent) { await T.winR('cmd'); await sl(200); }
-      if (/\$ $|# $/.test(LX.out().slice(-3)) || LX.term().querySelector('.cmd-prompt').textContent.includes('@')) { for (let i = 0; i < 3 && LX.term().querySelector('.cmd-prompt').textContent.includes('@'); i++) await LX.sh('exit'); }
+      { const pr = () => LX.term().querySelector('.cmd-prompt').textContent; for (let i = 0; i < 6 && !/^C:\\/.test(pr()); i++) await LX.sh('exit'); }
       await LX.sh(`ssh ${user}@${host}`);
       if (/continue connecting/.test(LX.out().slice(-200))) await LX.sh('yes');
       await LX.sh('Entrainement-2026');

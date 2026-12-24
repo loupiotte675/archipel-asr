@@ -17,6 +17,7 @@ export const PAL_DECORS = {
   sauvegarde: { sand: '#f1dc9c', cliff: '#bf935a', grass: '#82b957', tree: ['#2f8540', '#41a04f'] },
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
+  cisco: { sand: '#e9d3a6', cliff: '#8f6f55', grass: '#86b58c', tree: ['#2f7f63', '#4f9f6a'] },
   sql: { sand: '#f0dcae', cliff: '#957a5c', grass: '#9dbb7d', tree: ['#3d8a55', '#6aa84f'] },
   autom: { sand: '#ecd9a6', cliff: '#8a7a6a', grass: '#8fb07a', tree: ['#3f8a4a', '#5aa35a'] },
   docker: { sand: '#e6d6a8', cliff: '#7f8b94', grass: '#a9b0a4', tree: ['#2f7a4a', '#3e9159'] },
@@ -253,5 +254,13 @@ export const DECORS = {
     const cyl = (x, z, r, n, c) => { for (let k = 0; k < n; k++) { m.prism({ x, z, y: k * 0.36, r0: r, r1: r, h: 0.3, n: 12, color: c }); m.prism({ x, z, y: k * 0.36 + 0.3, r0: r * 0.93, r1: r * 0.93, h: 0.06, n: 12, color: '#f2f4f6' }); } m.prism({ x, z, y: n * 0.36, r0: r, r1: r * 0.9, h: 0.08, n: 12, color: c }); };
     cyl(-0.45, -0.35, 0.44, 4, '#2f7fd0'); cyl(0.5, -0.5, 0.36, 3, '#e0872f'); cyl(-0.05, 0.42, 0.3, 2, '#3a9a5c');
     m.put((t) => { box(t, 0, 0, 0, 0.5, 0.95, 0.4, '#8b97a1'); for (const y of [0.08, 0.38, 0.68]) { box(t, 0, y, 0.2, 0.42, 0.23, 0.03, '#dfe5ea'); box(t, 0, y + 0.1, 0.225, 0.14, 0.04, 0.03, '#39434c'); } }, { x: 0.72, z: 0.45, ry: -0.35 });
+  },
+  // Réseau avancé : une baie de switchs avec ses voyants, un câble vers une antenne et deux rails qui se croisent
+  cisco(m) {
+    const rail = (rot, z) => m.put((t) => { for (const x of [-0.09, 0.09]) box(t, x, 0.04, 0, 0.03, 0.04, 1.9, '#6d7780'); for (let k = -4; k <= 4; k++) box(t, 0, 0.01, k * 0.21, 0.32, 0.03, 0.08, '#8a5a34'); }, { x: 0.1, z, ry: rot });
+    rail(1.25, 0.55); rail(0.75, 0.6);
+    m.put((t) => { box(t, 0, 0, 0, 0.8, 1.5, 0.5, '#2b3a48'); for (let k = 0; k < 5; k++) { box(t, 0, 0.12 + k * 0.27, 0.25, 0.7, 0.19, 0.04, k % 2 ? '#1f7fae' : '#d8dee3'); for (let q = 0; q < 5; q++) box(t, -0.24 + q * 0.12, 0.17 + k * 0.27, 0.28, 0.06, 0.06, 0.02, (q + k) % 3 ? '#54d06a' : '#f2b233'); } box(t, 0, 1.5, 0, 0.88, 0.07, 0.58, '#3d5063'); }, { x: -0.35, z: -0.4, ry: 0.35 });
+    m.prism({ x: 0.7, z: -0.5, r0: 0.05, r1: 0.03, h: 1.35, n: 6, color: '#c9d1d8' }); m.prism({ x: 0.7, z: -0.5, y: 1.35, r0: 0.02, r1: 0.26, h: 0.12, n: 10, color: '#f4f6f8' }); m.ball({ x: 0.7, y: 1.55, z: -0.5, r: 0.06, n: 6, color: '#e2483d' });
+    m.put((t) => { box(t, 0, 0, 0, 0.09, 0.62, 0.09, '#3d5063'); box(t, 0, 0.62, 0, 0.2, 0.34, 0.12, '#1f2830'); box(t, 0, 0.82, 0.07, 0.1, 0.1, 0.02, '#e2483d'); box(t, 0, 0.67, 0.07, 0.1, 0.1, 0.02, '#54d06a'); }, { x: 0.72, z: 0.25, ry: -0.3 });
   },
 };

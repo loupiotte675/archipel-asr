@@ -765,7 +765,7 @@ Format : 6 zones × 5 missions (la 5e est le boss 👑), sauf l'IA et le projet 
 | 17 | Docker et web, l'île des conteneurs | conteneurs, Compose, Nginx, HTTPS, exploitation | ✅ v34 |
 | 18 | Automatisation, l'île des engrenages | Bash, cron et systemd, Git, Ansible, Terraform, API | ✅ v35 |
 | 19 | Bases de données, l'île des archives | SQL (moteur réel), droits, sauvegarde, PITR, performances, SQL Server | ✅ v36 |
-| 20 | Réseau avancé | Cisco, VLAN, STP, LACP, routage, IPv6, RADIUS | à faire |
+| 20 | Réseau avancé, l'île des aiguillages | Cisco IOS simulé : VLAN, STP, LACP, routage, OSPF, ACL, NAT, IPv6, 802.1X, HSRP | ✅ v37 |
 | 21 | Stockage et haute disponibilité | RAID, NAS, SAN, cluster, onduleur, PRA | à faire |
 | 22 | SOC et réponse à incident | SIEM, certificats, enquête, RGPD et NIS 2 | à faire |
 | 23 | Parc et ITIL | GLPI, inventaire, changements, documentation, déploiement | à faire |
