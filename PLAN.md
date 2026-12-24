@@ -770,7 +770,7 @@ Format : 6 zones × 5 missions (la 5e est le boss 👑), sauf l'IA et le projet 
 | 22 | SOC et réponse à incident, l'île des veilleurs | console SIEM avec requêtes KQL (js/sim/kql.js), triage, PKI et TLS, enquête, réaction, RGPD et NIS 2 | ✅ v39 |
 | 23 | Parc et ITIL, l'île de l'entrepôt | GLPI (js/sim/glpi.js), garanties et licences, ITIL, documentation, Autopilot et Intune, budget | ✅ v40 |
 | 24 | Intelligence artificielle, l'île des assistants | 54 missions : js/sim/assistant.js (discussion, autorisations, outils, journal), MCP, NinjaOne MCP (accès anticipé), sécurité, infogérant, Ollama sur srv-ia01 ; voir la partie 16 | ✅ v41 |
-| 25 | Projet final | l'infrastructure complète d'une entreprise | à faire |
+| 25 | Projet final, l'île du chantier | 30 missions : toute l'informatique de la coopérative Verdelune (inventée), du bâtiment vide au premier lundi ; reprend les labos Cisco, Linux et Docker (js/missions/projet-common.js) | ✅ v42 |
 
 ## 16. Intelligence artificielle — l'île des assistants (construite, v41)
 *Construite sans les « Comparaisons » ci-dessous : les règles d'explication (partie sur les textes) passent avant ce premier plan.*

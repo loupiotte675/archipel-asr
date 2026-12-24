@@ -32,7 +32,7 @@ export function dockerOn(X, o = {}) {
   }
   D.start = start;
   D.add = (o2) => { const c = { name: o2.name, image: o2.image, ports: [], vols: [], env: {}, net: 'bridge', restart: 'no', mem: 0, state: 'created', logs: [], created: '3 days ago', ...o2 }; D.images[ref(c.image).join(':')] ??= { size: D.imgs[ref(c.image)[0]]?.size || 100 }; for (const [s] of c.vols) if (!s.startsWith('/')) D.vols[s] ??= { rows: 0 }; if (!D.nets.includes(c.net)) D.nets.push(c.net); D.cts.push(c); if (o2.state !== 'created') { const st = o2.state; if (st && st !== 'running') { c.state = st; } else { start(c); if (c.state === 'running') c.up = 'Up 3 days'; } } return c; };
-  const ports = (c) => c.state === 'running' ? c.ports.map(([h, i]) => `0.0.0.0:${h}->${i}/tcp`).join(', ') || (D.imgs[ref(c.image)[0]]?.port ? `${D.imgs[ref(c.image)[0]].port}/tcp` : '') : '';
+  const ports = (c) => c.state === 'running' ? c.ports.map(([h, i, ip]) => `${ip || '0.0.0.0'}:${h}->${i}/tcp`).join(', ') || (D.imgs[ref(c.image)[0]]?.port ? `${D.imgs[ref(c.image)[0]].port}/tcp` : '') : '';
   const stat = (c) => (c.state === 'running' ? c.up || 'Up 2 minutes' : c.state === 'created' ? 'Created' : `Exited (${c.exit ?? 0}) 2 minutes ago`);
   const psOut = (L) => col([['CONTAINER ID', 'IMAGE', 'STATUS', 'PORTS', 'NAMES'], ...L.map((c) => [hid(c.name), c.image, stat(c), ports(c), c.name])]);
 
@@ -50,7 +50,7 @@ export function dockerOn(X, o = {}) {
       if (sec !== 'services') continue;
       if (ind === 2) { sv = t.replace(/:$/, ''); if (!/:$/.test(t)) return { err: `services.${sv.split(':')[0]} must be a mapping` }; S[sv] = { image: '', ports: [], vols: [], env: {}, restart: 'no', nets: [], dep: [] }; key = ''; continue; }
       if (ind === 4 && sv) { const m = t.match(/^([\w-]+):\s*(.*)$/); if (!m) return { err: `yaml: line ${i + 1}: mapping values are not allowed in this context` }; key = m[1]; if (!['image', 'ports', 'volumes', 'environment', 'networks', 'restart', 'depends_on', 'mem_limit', 'container_name', 'build', 'healthcheck'].includes(key)) return { err: `validating compose.yaml: services.${sv} additional properties '${key}' not allowed` }; const v = m[2].replace(/^["']|["']$/g, ''); if (key === 'image') S[sv].image = v; if (key === 'restart') S[sv].restart = v; if (key === 'mem_limit') S[sv].mem = v; continue; }
-      if (ind >= 6 && sv && key) { const v = t.replace(/^- /, '').replace(/^["']|["']$/g, ''); if (key === 'ports') S[sv].ports.push(v.split(':')); if (key === 'volumes') S[sv].vols.push(v.split(':')); if (key === 'environment') { const m = v.match(/^(\w+)\s*[:=]\s*(.*)$/); if (m) S[sv].env[m[1]] = m[2].replace(/^["']|["']$/g, ''); } if (key === 'networks') S[sv].nets.push(v); if (key === 'depends_on') S[sv].dep.push(v); continue; }
+      if (ind >= 6 && sv && key) { const v = t.replace(/^- /, '').replace(/^["']|["']$/g, ''); if (key === 'ports') { const q = v.split(':'); S[sv].ports.push(q.length === 3 ? [q[1], q[2], q[0]] : q); }; if (key === 'volumes') S[sv].vols.push(v.split(':')); if (key === 'environment') { const m = v.match(/^(\w+)\s*[:=]\s*(.*)$/); if (m) S[sv].env[m[1]] = m[2].replace(/^["']|["']$/g, ''); } if (key === 'networks') S[sv].nets.push(v); if (key === 'depends_on') S[sv].dep.push(v); continue; }
       return { err: `yaml: line ${i + 1}: did not find expected key (vérifie les espaces au début de la ligne)` };
     }
     if (!Object.keys(S).length) return { err: 'no service selected' };

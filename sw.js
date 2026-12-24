@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v41';
+const CACHE = 'archipel-v42';
 const FILES = [
   './',
   'index.html',
@@ -96,6 +96,9 @@ const FILES = [
   'js/missions/poste-z6-scripts.js',
   'js/missions/poste-z7-bitlocker.js',
   'js/missions/poste-z8-changer.js',
+  'js/missions/projet-a.js',
+  'js/missions/projet-b.js',
+  'js/missions/projet-common.js',
   'js/missions/ps-common.js',
   'js/missions/ps-z0-bases.js',
   'js/missions/ps-z1-aide.js',
