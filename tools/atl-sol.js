@@ -40,6 +40,8 @@ window.ATL = {
       if (p.k === 'cmd') { await ATL.term(); for (const l of s.sol) await LX.sh(l); }
       if (p.k === 'edit') { await ATL.term(); await LX.editFn(s.path, s.fn, { sudo: s.sudo }); await T.W(30); }
       if (p.k === 'set') { const t = d.tools.find((x) => x.id === s.tool); if (!T.vis(`.hk-tree [data-p="${s.page}"]`).length) await ATL.open(t, route); await ATL.set(s, t); }
+      if (p.k === 'act') { const t = d.tools.find((x) => x.id === s.tool); if (!T.vis(`[data-outil="${s.tool}"]`).length) await ATL.open(t, route);
+        for (const [q, val] of s.jeu) { const [sel, txt] = q.split('::'); const e = ATL.need(T.vis(sel).find((x) => !txt || x.textContent.includes(txt)), 'geste introuvable : ' + q); if (!e) break; if (val === undefined) e.click(); else if (e.tagName === 'SELECT') { const k = [...e.options].findIndex((o) => o.textContent === val); ATL.need(k >= 0, 'choix ' + val); e.selectedIndex = k; e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); } await T.W(s.pause || 25); } }
       if (p.k === 'bench') { if (!T.vis('.bt-go').length) await ATL.open({ titre: 'Banc d’essai', url: 'essais.example' }, route); T.vis(`[data-bt="${s.id}"]`)[0]?.click(); await T.W(10); T.vis('.bt-go')[0]?.click(); await T.W(30); }
       if (p.k === 'ex') { const r = await T.solveCard(true); if (/FAIL/.test(JSON.stringify(r))) ko.push(JSON.stringify(r).slice(0, 160)); await T.W(60); }
       if (!fait()) { await T.W(150); if (!fait()) ATL.err.push(`étape ${k + 1} (${p.k}) : ${LX.term() && /cmd|edit|connect/.test(p.k) ? LX.last(260) : ''}`); }

@@ -18,6 +18,7 @@ export const PAL_DECORS = {
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
   cisco: { sand: '#e9d3a6', cliff: '#8f6f55', grass: '#86b58c', tree: ['#2f7f63', '#4f9f6a'] },
+  soc: { sand: '#e3d8c0', cliff: '#5d6470', grass: '#6f9c86', tree: ['#2f6b5c', '#4a8a72'] },
   stock: { sand: '#ead8b0', cliff: '#7f7466', grass: '#7fae7a', tree: ['#3b7d4f', '#5c9c5a'] },
   sql: { sand: '#f0dcae', cliff: '#957a5c', grass: '#9dbb7d', tree: ['#3d8a55', '#6aa84f'] },
   autom: { sand: '#ecd9a6', cliff: '#8a7a6a', grass: '#8fb07a', tree: ['#3f8a4a', '#5aa35a'] },
@@ -271,5 +272,20 @@ export const DECORS = {
     for (const x of [-0.45, 0.15]) { box(m, x, 0.3, 0.24, 0.2, 0.2, 0.08, '#5a6670'); m.put((t) => box(t, 0, 0, 0, 0.17, 0.05, 0.62, '#e8f6fb'), { x, y: 0.02, z: 0.5 }); m.put((t) => box(t, 0, 0, 0, 0.16, 0.34, 0.05, '#e8f6fb'), { x, y: 0.02, z: 0.27, rx: 0.25 }); }
     m.put((t) => { box(t, 0, 0, 0, 0.5, 0.3, 0.36, '#e0872f'); box(t, 0, 0.3, 0, 0.56, 0.06, 0.42, '#39434c'); box(t, 0, 0.08, 0.185, 0.12, 0.2, 0.02, '#f4f6f8'); for (const x of [-0.15, 0.15]) box(t, x, 0.36, 0, 0.09, 0.16, 0.09, '#f4c430'); }, { x: 0.78, z: 0.72, ry: -0.35 });
     for (const [x, z] of [[1.02, -0.05], [-1.02, 0.55]]) { box(m, x, 0, z, 0.06, 1.15, 0.06, '#5a6670'); box(m, x, 0.98, z, 0.5, 0.05, 0.05, '#5a6670'); box(m, x, 0.78, z, 0.36, 0.05, 0.05, '#5a6670'); }
+  },
+  // Une tour de veille avec son radar, et la salle de surveillance à ses pieds.
+  soc(m) {
+    m.prism({ x: -0.4, z: -0.35, y: 0, r0: 0.36, r1: 0.24, h: 1.35, n: 12, color: '#e9ecef' });
+    for (const y of [0.42, 0.86]) m.prism({ x: -0.4, z: -0.35, y, r0: 0.345 - y * 0.075, r1: 0.33 - y * 0.075, h: 0.1, n: 12, color: '#c8453b' });
+    m.prism({ x: -0.4, z: -0.35, y: 1.35, r0: 0.42, r1: 0.42, h: 0.07, n: 12, color: '#39434c' });
+    m.prism({ x: -0.4, z: -0.35, y: 1.42, r0: 0.34, r1: 0.38, h: 0.24, n: 12, color: '#8fd3f0' });
+    m.prism({ x: -0.4, z: -0.35, y: 1.66, r0: 0.44, r1: 0.3, h: 0.1, n: 12, color: '#39434c' });
+    box(m, -0.4, 1.76, -0.35, 0.05, 0.22, 0.05, '#5a6670');
+    m.put((t) => { box(t, 0, -0.13, 0, 0.62, 0.26, 0.05, '#f4f6f8'); box(t, 0, -0.03, 0.09, 0.05, 0.05, 0.14, '#c8453b'); }, { x: -0.4, y: 2.08, z: -0.35, ry: 0.5, rx: -0.25 });
+    m.put((t) => {
+      box(t, 0, 0, 0, 1.05, 0.5, 0.62, '#3e4b58'); box(t, 0, 0.5, 0, 1.13, 0.06, 0.7, '#2a333c');
+      for (const x of [-0.33, 0, 0.33]) { box(t, x, 0.17, 0.315, 0.27, 0.22, 0.02, '#0f2230'); box(t, x - 0.05, 0.21, 0.33, 0.05, 0.08, 0.01, '#5fe0b0'); box(t, x + 0.03, 0.21, 0.33, 0.05, 0.14, 0.01, x ? '#5fe0b0' : '#ff7a59'); }
+    }, { x: 0.52, z: 0.35, ry: -0.18 });
+    m.put((t) => { box(t, 0, 0, 0, 0.05, 0.34, 0.05, '#5a6670'); t.ball({ x: 0, y: 0.4, z: 0, r: 0.09, color: '#ffce54' }); }, { x: -0.95, z: 0.55 });
   },
 };

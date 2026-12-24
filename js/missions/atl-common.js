@@ -32,6 +32,8 @@ export const K = (texte, sol, test, aide) => ({ k: 'cmd', texte, sol: arr(sol), 
 export const ED = (texte, path, fn, test, dit, o = {}) => ({ k: 'edit', texte, path, fn, test, dit, ...o });
 export const F = (texte, tool, page, set, aide) => ({ k: 'set', texte, tool, page, set, aide });
 export const B = (texte, id, ok = true) => ({ k: 'bench', texte, id, ok });
+// ACT : un geste dans une fenêtre sur mesure (SIEM, GLPI, assistant IA). fini(e, v, st) => vrai ; jeu = [[sélecteur, valeur?]] pour le joueur automatique ; refaire(st, v) si la mission est reprise.
+export const ACT = (texte, tool, solution, fini, jeu, o = {}) => ({ k: 'act', texte, tool, solution, fini, jeu, ...o });
 export const X = (ex, solution, aide) => ({ k: 'ex', ex, solution, aide });
 // Un essai du banc : BT(id, nom, (cfg, X, v) => [réussi, [lignes du résultat]])
 export const BT = (id, nom, run) => ({ id, nom, run });
@@ -75,7 +77,7 @@ export function ile({ island, prefix, cat, where = 'Ton poste (PC-TECH-01)', zon
     const plan = []; let last = null, nx = 0;
     M0.steps.forEach((s, i) => {
       const S0 = (v) => m(v).steps[i];
-      const lieu = s.k === 'cmd' || s.k === 'edit' ? 'lx:' + (s.host || M0.host || 'srv-lnx01') : s.k === 'set' ? 'df:' + s.tool : s.k === 'bench' ? 'banc' : null;
+      const lieu = s.k === 'cmd' || s.k === 'edit' ? 'lx:' + (s.host || M0.host || 'srv-lnx01') : s.k === 'set' || s.k === 'act' ? 'df:' + s.tool : s.k === 'bench' ? 'banc' : null;
       if (lieu && lieu !== last) {
         // Un outil ne s'ouvre comme étape que la première fois : ensuite, sa fenêtre est dans la barre des tâches.
         if (!plan.some((p) => p.lieu === lieu)) plan.push(lieu.startsWith('lx:') ? { k: 'connect', lieu, host: lieu.slice(3), o: connect(lieu.slice(3)) } : { lieu, ...ouvrir(lieu === 'banc' ? () => ({ id: 'banc', titre: 'Banc d’essai', url: BANC }) : (v) => m(v).tools.find((t) => t.id === s.tool)) });
@@ -89,6 +91,7 @@ export function ile({ island, prefix, cat, where = 'Ton poste (PC-TECH-01)', zon
       if (s.k === 'set') plan.push({ k: 'set', i, o: { text: txt, solution: (v) => { const x = S0(v), t = m(v).tools.find((y) => y.id === x.tool), p = t.pages.find((y) => y.id === x.page); return `${t.titre} › ${p.nom} › ${Object.entries(x.set).map(([id, val]) => `${p.champs.find((c) => c.id === id).nom} : ${val === true ? '☑ cocher' : val === false ? '☐ décocher' : val}`).join(' ; ')} › ${p.ok || 'Appliquer'}.`; },
         hints: [(v) => { const x = S0(v), t = m(v).tools.find((y) => y.id === x.tool); return x.aide || `Dans « ${t.titre} », la page « ${t.pages.find((p) => p.id === x.page).nom} ». La fiche (🗺️) explique quoi choisir.`; }, H2],
         done: (e, v, st) => e.type === 'df-set' && okSet(S0(v).set, st.cfg) } });
+      if (s.k === 'act') plan.push({ k: 'act', i, o: { text: txt, solution: (v) => S0(v).solution, hints: [i1('Relis la fiche (🗺️) : la méthode y est.'), H2], done: (e, v, st) => { try { return !!S0(v).fini(e, v, st); } catch { return false; } } } });
       if (s.k === 'bench') plan.push({ k: 'bench', i, o: { text: txt, solution: (v) => `Edge › favori ★ Banc d’essai › ${m(v).tests.find((t) => t.id === S0(v).id).nom} › Lancer l’essai.`, hints: [i1(s.ok ? 'Si l’essai échoue encore, son résultat dit ce qui manque.' : 'Lance l’essai avant de changer quoi que ce soit : on constate d’abord la panne.'), H2], done: (e, v) => e.type === 'bt-run' && e.id === S0(v).id && e.ok === S0(v).ok } });
       if (s.k === 'ex') { const id = 'ex' + nx++; plan.push({ k: 'ex', i, id, o: { ...exObj(id, (v) => S0(v).ex.title, (v) => S0(v).solution || solEx(S0(v).ex)), hints: [i1('L’exercice est au-dessus du bureau. Une erreur affiche une explication : lis-la.'), H2] } }); }
     });
@@ -110,7 +113,7 @@ export function ile({ island, prefix, cat, where = 'Ton poste (PC-TECH-01)', zon
         const d = m(v), st = S.st; st.S = S; st.cfg = { ...(d.cfg || {}) };
         // Mission reprise : le simulateur repart du début, on refait donc sans bruit les étapes déjà validées.
         const refaire = plan.filter((p, k) => S.fait(k) && p.i != null).map((p) => d.steps[p.i]);
-        refaire.filter((s) => s.k === 'set').forEach((s) => Object.assign(st.cfg, s.set));
+        refaire.filter((s) => s.k === 'set').forEach((s) => Object.assign(st.cfg, s.set)); refaire.filter((s) => s.k === 'act').forEach((s) => s.refaire?.(st, v));
         const defs = (d.tools || []).map((t) => (t.mk ? t.mk(S, t, st, v) : consoleDef(S, { toast: '✓ Enregistré.', ...t }, st.cfg)));
         const sites = [...(d.tests ? [banc(S, d.tests, () => [st.cfg, st.X, v, st])] : []), ...defs.filter((x) => x.site).map((x) => x.site)];
         const apps = defs.filter((x) => x.app).map((x) => x.app); let web = null, desk = null;

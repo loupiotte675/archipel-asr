@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v38';
+const CACHE = 'archipel-v39';
 const FILES = [
   './',
   'index.html',
@@ -123,6 +123,9 @@ const FILES = [
   'js/missions/sec-z6-exclusions.js',
   'js/missions/sec-z7-phishing.js',
   'js/missions/sec-z8-incident.js',
+  'js/missions/soc-a.js',
+  'js/missions/soc-b.js',
+  'js/missions/soc-common.js',
   'js/missions/sql-a.js',
   'js/missions/sql-b.js',
   'js/missions/sql-common.js',
@@ -217,6 +220,7 @@ const FILES = [
   'js/sim/hacklab.js',
   'js/sim/hardware.js',
   'js/sim/hyperv.js',
+  'js/sim/kql.js',
   'js/sim/linux.js',
   'js/sim/lxdesk.js',
   'js/sim/m365.js',
@@ -234,6 +238,7 @@ const FILES = [
   'js/sim/psengine.js',
   'js/sim/roles.js',
   'js/sim/s1.js',
+  'js/sim/sha256.js',
   'js/sim/shell.js',
   'js/sim/sqlsim.js',
   'js/sim/storagesim.js',
