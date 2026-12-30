@@ -986,3 +986,10 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - Île IA : 5 zones de plus (30 missions, 84 au total) : Tous les jours, Copilot et Microsoft 365, L'agent dans le terminal, Créer ses outils (compétence, serveur MCP, API, recherche, agent planifié), Qualité et règles. Fichiers ia-d.js et ia-e.js ; agent, commande mcp et API de modèle simulés dans ia-common.js.
 - Repères de loi (AI Act) relevés en décembre 2026 : à revérifier si l'île est relue plus tard.
 - Reprise d'une mission : un fichier créé par le joueur est maintenant recréé.
+
+## v46 : synchro téléphone et PC
+- `js/synchro.js` (sans toucher `js/store.js`) : la progression est aussi gardée dans un gist secret `archipel-asr-synchro.json` du compte GitHub du joueur. Réglages › Téléphone et PC, une clé « gist » par appareil, refusée si elle ouvre autre chose.
+- À chaque tour : lire, réunir (`filet.reunir`, rien n'est enlevé), renvoyer seulement s'il y a du neuf. Au départ, au retour sur l'appli, après une mission, au retour du réseau.
+- « Remettre à zéro » déconnecte l'appareil : la copie en ligne et l'autre appareil ne changent pas.
+- La clé est gardée sous « archipel-asr-synchro », jamais dans la progression ni dans le fichier de sauvegarde.
+- Toute nouvelle donnée de progression : l'ajouter aussi dans `paquet`, `ouvrir` (synchro.js) et `reunir` (filet.js).

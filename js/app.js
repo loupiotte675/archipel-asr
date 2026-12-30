@@ -3,6 +3,7 @@ import { createMap } from './map3d.js';
 import { MISSIONS } from './missions/index.js';
 import * as store from './store.js';
 import * as filet from './filet.js';
+import * as synchro from './synchro.js';
 import { h, modal, pick } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
@@ -63,7 +64,7 @@ function renderPort() {
     h('div', { class: 'row' },
       h('button', { class: 'btn stack', onclick: startFlemme }, '😴 Flemme', h('small', {}, '2 min')),
       h('button', { class: 'btn stack', onclick: openCarnet }, '📖 Carnet', h('small', {}, `${n} mot${n > 1 ? 's' : ''}`)),
-      h('button', { class: 'btn stack settings-btn', onclick: openSettings, 'aria-label': 'Réglages' }, '⚙️', h('small', {}, 'Réglages'))),
+      h('button', { class: 'btn stack settings-btn', onclick: openSettings, 'aria-label': 'Réglages' }, '⚙️', h('small', {}, ['cle', 'droits', 'note'].includes(synchro.etat().pb) ? '⚠️ Synchro' : 'Réglages'))),
   ].filter(Boolean));
 }
 
@@ -131,7 +132,7 @@ function startMission(def, flemme) {
     replay: () => run(),
     // En mode flemme : la révision suivante, s'il en reste aujourd'hui.
     suivante: () => { const m = flemme && revisions().find((x) => x.id !== def.id); return m ? { title: m.title, go: () => { def = m; run(); } } : null; },
-    complete: ({ dur } = {}) => { store.markMission(def.id, { dur, flemme }); return store.addWords(def.words).map((w) => WORDS[w].t); },
+    complete: ({ dur } = {}) => { store.markMission(def.id, { dur, flemme }); const neufs = store.addWords(def.words).map((w) => WORDS[w].t); synchro.synchroniser(); return neufs; },
   };
   const run = () => {
     const I2 = byId[def.island], l2 = zoneMissions(def.island, def.zone), k2 = l2.indexOf(def);
@@ -160,7 +161,7 @@ function startFlemme() {
 
 // ---------- Carnet ----------
 function openCarnet() {
-  const ids = store.get().carnet;
+  const ids = store.get().carnet.filter((id) => WORDS[id]); // un autre appareil plus à jour peut connaître d'autres mots
   const close = modal([
     h('div', { class: 'sheet-head' }, h('h2', {}, '📖 Ton carnet'), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
     ids.length
@@ -177,9 +178,9 @@ function openSettings() {
   compter();
   const body = h('div', {});
   const ask = () => body.replaceChildren(
-    h('p', {}, h('b', {}, 'Tout effacer ?'), ` Les ${done} mission${done > 1 ? 's' : ''} jouée${done > 1 ? 's' : ''} et les ${words} mot${words > 1 ? 's' : ''} du carnet disparaissent. On ne peut pas revenir en arrière.`),
+    h('p', {}, h('b', {}, 'Tout effacer ?'), ` Les ${done} mission${done > 1 ? 's' : ''} jouée${done > 1 ? 's' : ''} et les ${words} mot${words > 1 ? 's' : ''} du carnet disparaissent. On ne peut pas revenir en arrière.${synchro.reliee() ? ' Cet appareil sera aussi déconnecté de la synchro. La copie en ligne et ton autre appareil ne changent pas.' : ''}`),
     h('div', { class: 'row' },
-      h('button', { class: 'btn danger', onclick: async () => { await filet.oublier(); store.reset(); location.replace(location.pathname + location.search); } }, '🗑️ Oui, tout effacer'),
+      h('button', { class: 'btn danger', onclick: async () => { synchro.deconnecter(); await filet.oublier(); store.reset(); location.replace(location.pathname + location.search); } }, '🗑️ Oui, tout effacer'),
       h('button', { class: 'btn', onclick: show }, 'Non, garder')));
   const msg = h('p', { class: 'muted', role: 'status' }), secours = h('p', { class: 'muted' });
   filet.etat().then((t) => { if (t) secours.textContent = `🛟 Copie de secours automatique : ${new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`; });
@@ -198,9 +199,33 @@ function openSettings() {
     } catch { msg.textContent = '⚠️ Ce fichier n’est pas une sauvegarde de l’appli. Choisis un fichier « archipel-asr ».'; }
     e.target.value = '';
   } });
-  const show = () => { compter(); msg.textContent = ''; body.replaceChildren(
+  // Synchro entre appareils
+  const zoneSync = h('div', { class: 'synchro' });
+  const quand = (t) => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const dessinerSync = (info = '') => {
+    const e = synchro.etat(), dit = h('p', { class: 'muted', role: 'status' }, info || (e.pb ? `⚠️ ${synchro.texte(e.pb)}` : ''));
+    const formulaire = () => {
+      const champ = h('input', { class: 'cle', type: 'password', placeholder: 'ghp_…', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Clé GitHub' });
+      const ok = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+        ok.disabled = true; dit.textContent = '⏳ Connexion à GitHub…';
+        try { const n = await synchro.relier(champ.value); show(); dessinerSync(`✅ C’est relié. ${n > 0 ? `${n} mission${n > 1 ? 's' : ''} récupérée${n > 1 ? 's' : ''} de l’autre appareil.` : 'Fais la même chose sur ton autre appareil.'}`); renderPort(); }
+        catch (x) { ok.disabled = false; dit.textContent = `⚠️ ${synchro.texte(x.pb)}`; }
+      } }, '🔗 Relier cet appareil');
+      return [h('ol', { class: 'pas' },
+        h('li', {}, 'Ouvre GitHub avec le bouton. La case « gist » est déjà cochée : ne coche rien d’autre.'),
+        h('li', {}, 'À « Expiration », choisis « No expiration ». En bas, touche « Generate token ».'),
+        h('li', {}, 'Copie la clé qui commence par « ghp_ », et colle-la ici.')),
+      h('a', { class: 'btn', href: synchro.PAGE_CLE, target: '_blank', rel: 'noopener' }, '🔑 Créer ma clé sur GitHub'), champ, ok];
+    };
+    if (!e.reliee) zoneSync.replaceChildren(h('p', { class: 'muted' }, 'Joue sur ton téléphone et continue sur ton PC. À faire une fois sur chaque appareil, avec une clé pour chacun.'), ...formulaire(), dit);
+    else zoneSync.replaceChildren(h('p', { class: 'muted' }, `🔗 Appareil relié. ${e.date ? `Dernière synchro : ${quand(e.date)}.` : ''}`), ...(['cle', 'droits'].includes(e.pb) ? formulaire() : []), h('div', { class: 'row' },
+      h('button', { class: 'btn', type: 'button', onclick: async () => { dit.textContent = '⏳ Synchro…'; const b = await synchro.synchroniser(); show(); if (b) dessinerSync('✅ C’est à jour.'); } }, '🔄 Synchroniser'),
+      h('button', { class: 'btn', type: 'button', onclick: () => { synchro.deconnecter(); show(); renderPort(); } }, 'Déconnecter')), dit);
+  };
+  const show = () => { compter(); dessinerSync(); msg.textContent = ''; body.replaceChildren(
     h('h3', {}, 'Ma progression'),
-    h('p', { class: 'muted' }, `${done} mission${done > 1 ? 's' : ''} jouée${done > 1 ? 's' : ''} · ${words} mot${words > 1 ? 's' : ''} dans le carnet. Tout est gardé sur ce téléphone seulement.`),
+    h('p', { class: 'muted' }, `${done} mission${done > 1 ? 's' : ''} jouée${done > 1 ? 's' : ''} · ${words} mot${words > 1 ? 's' : ''} dans le carnet. ${synchro.reliee() ? 'Gardé sur cet appareil et sur ton compte GitHub.' : 'Tout est gardé sur cet appareil seulement.'}`),
+    h('h3', {}, 'Téléphone et PC'), zoneSync,
     h('h3', {}, 'Sauvegarde'),
     h('p', { class: 'muted' }, 'Pour changer de téléphone sans rien perdre : enregistre un fichier, puis récupère-le sur l’autre. ' + (store.get().sauvegarde ? `Dernière sauvegarde : ${new Date(store.get().sauvegarde).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.` : 'Pas encore de sauvegarde.')),
     h('div', { class: 'row' },
@@ -221,6 +246,12 @@ function openSettings() {
 filet.demarrer((n) => {
   if (!missionEl.children.length || missionEl.hidden) renderPort();
   if (n > 0) { const m = h('div', { class: 'filet', role: 'status' }, `🛟 Ta progression était effacée : ${n} mission${n > 1 ? 's' : ''} retrouvée${n > 1 ? 's' : ''}.`); document.body.append(m); setTimeout(() => m.remove(), 8000); }
+});
+
+// ---------- Synchro téléphone et PC ----------
+synchro.demarrer(({ recu }) => {
+  if (missionEl.hidden) renderPort();
+  if (recu > 0 && missionEl.hidden) { const m = h('div', { class: 'filet', role: 'status' }, `🔄 ${recu} mission${recu > 1 ? 's' : ''} faite${recu > 1 ? 's' : ''} sur ton autre appareil.`); document.body.append(m); setTimeout(() => m.remove(), 5000); }
 });
 
 // ---------- Hors ligne ----------

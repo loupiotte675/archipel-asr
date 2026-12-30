@@ -10,8 +10,8 @@ let ouverte; const base = () => (ouverte ??= new Promise((ok, ko) => { const r =
 const acces = async (mode, f) => { const d = await base(); return new Promise((ok, ko) => { const x = d.transaction(T, mode), r = f(x.objectStore(T)); x.oncomplete = () => ok(r.result); x.onerror = x.onabort = () => ko(x.error); }); };
 
 // Réunit une autre progression avec celle en mémoire, sans jamais rien enlever. Rend vrai si quelque chose a été ajouté.
-function reunir(d) {
-  const ici = store.get(); let plus = false;
+export function reunir(d, ici = store.get()) {
+  let plus = false;
   for (const [id, m] of Object.entries(d.missions)) {
     if (!(m?.done > 0) || !Number.isFinite(m.last)) continue; const a = ici.missions[id];
     if (!a) { ici.missions[id] = { ...m }; plus = true; } else if (m.last > a.last || m.done > a.done) { Object.assign(a, m.last > a.last ? m : {}, { done: Math.max(a.done, m.done) }); plus = true; }
@@ -25,6 +25,9 @@ function reunir(d) {
   return plus;
 }
 const ecrire = () => { try { localStorage.setItem(KEY, JSON.stringify(store.get())); } catch { /* rien */ } };
+
+// Ajoute ici ce qui vient d'un autre appareil (js/synchro.js).
+export const integrer = (d) => { const p = reunir(d); if (p) ecrire(); return p; };
 
 let dernier = null, arret = false;
 export async function copier() {

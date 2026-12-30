@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v45';
+const CACHE = 'archipel-v46';
 const FILES = [
   './',
   'index.html',
@@ -274,6 +274,7 @@ const FILES = [
   'js/sim/winsrv.js',
   'js/sim/wintools.js',
   'js/store.js',
+  'js/synchro.js',
   'js/ui.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
