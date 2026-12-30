@@ -302,11 +302,11 @@ function buildSillage() {
 }
 // Kira, la coach : cheveux bruns longs, t-shirt vert. Le bras droit est à part, pour faire signe.
 function buildKira() {
-  const c = new Mesh(), peau = '#f0c4a0', brun = '#4a2c1c', brun2 = '#5d3a26', vert = '#1fa37e', jean = '#35506e';
-  for (const s of [-1, 1]) { c.prism({ x: s * 0.075, y: 0.05, r0: 0.06, r1: 0.07, h: 0.36, n: 7, color: jean }); c.box({ x: s * 0.075, y: 0, z: 0.03, w: 0.11, d: 0.18, h: 0.07, color: '#f6f6f2' }); }
-  c.prism({ y: 0.4, r0: 0.145, r1: 0.135, h: 0.1, n: 8, sz: 0.72, color: jean });
-  c.prism({ y: 0.48, r0: 0.135, r1: 0.185, h: 0.34, n: 8, sz: 0.68, color: vert });
-  c.put((t) => { t.prism({ y: -0.2, r0: 0.045, r1: 0.055, h: 0.2, n: 6, color: vert }); t.prism({ y: -0.36, r0: 0.036, r1: 0.042, h: 0.17, n: 6, color: peau }); }, { x: -0.2, y: 0.8, rz: -0.22 });
+  const c = new Mesh(), peau = '#f0c4a0', brun = '#4a2c1c', brun2 = '#5d3a26', haut = '#1a8093', noir = '#23262d';
+  for (const s of [-1, 1]) { c.prism({ x: s * 0.075, y: 0.05, r0: 0.06, r1: 0.07, h: 0.36, n: 7, color: noir }); c.box({ x: s * 0.075, y: 0, z: 0.03, w: 0.11, d: 0.18, h: 0.07, color: '#15171b' }); }
+  c.prism({ y: 0.4, r0: 0.145, r1: 0.135, h: 0.1, n: 8, sz: 0.72, color: noir });
+  c.prism({ y: 0.48, r0: 0.135, r1: 0.185, h: 0.34, n: 8, sz: 0.68, color: haut });
+  c.put((t) => { t.prism({ y: -0.2, r0: 0.045, r1: 0.055, h: 0.2, n: 6, color: haut }); t.prism({ y: -0.36, r0: 0.036, r1: 0.042, h: 0.17, n: 6, color: peau }); }, { x: -0.2, y: 0.8, rz: -0.22 });
   c.prism({ y: 0.8, r0: 0.05, h: 0.08, n: 6, color: peau });
   c.ball({ y: 1.0, z: 0.02, r: 0.165, sy: 1.08, n: 10, color: peau });
   // Cheveux : une calotte, deux longues mèches devant, la longueur dans le dos
@@ -316,7 +316,7 @@ function buildKira() {
   for (const s of [-1, 1]) { c.ball({ x: s * 0.06, y: 1.01, z: 0.172, r: 0.024, n: 6, color: '#2a1b14' }); c.ball({ x: s * 0.1, y: 0.955, z: 0.15, r: 0.022, n: 5, color: '#ec9f8a' }); }
   c.box({ y: 0.925, z: 0.17, w: 0.075, d: 0.02, h: 0.018, color: '#c2453f' });
   const b = new Mesh(); // autour de l'épaule, tendu vers le haut
-  b.prism({ y: 0, r0: 0.055, r1: 0.045, h: 0.2, n: 6, color: vert }); b.prism({ y: 0.19, r0: 0.042, r1: 0.036, h: 0.17, n: 6, color: peau }); b.ball({ y: 0.4, r: 0.05, n: 6, color: peau });
+  b.prism({ y: 0, r0: 0.055, r1: 0.045, h: 0.2, n: 6, color: haut }); b.prism({ y: 0.19, r0: 0.042, r1: 0.036, h: 0.17, n: 6, color: peau }); b.ball({ y: 0.4, r: 0.05, n: 6, color: peau });
   return [c, b];
 }
 function buildMouette() {

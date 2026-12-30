@@ -5,7 +5,7 @@ import * as store from './store.js';
 import * as filet from './filet.js';
 import * as synchro from './synchro.js';
 import { h, modal, pick } from './ui.js';
-import { kiraSvg, motDuJour } from './kira.js';
+import { kiraImg, motDuJour } from './kira.js';
 import { PAL_DECORS } from './decors.js';
 
 const $ = (s) => document.querySelector(s);
@@ -23,7 +23,7 @@ addEventListener('popstate', () => { const close = layers.pop(); close?.(); });
 const prev = store.visit();
 const days = prev ? (Date.now() - prev) / 86400000 : 0;
 let accueil = null; // la phrase de Kira, choisie une fois par visite
-const visage = (humeur) => h('span', { class: 'kira', html: kiraSvg(humeur) });
+const visage = () => h('span', { class: 'kira', html: kiraImg });
 
 const map = createMap($('#map'), $('#labels'), { islands: ISLANDS, mist: MIST, onPick: openIsland });
 
@@ -105,7 +105,7 @@ function showKira() {
       : semaine ? `${semaine} mission${semaine > 1 ? 's' : ''} ces 7 derniers jours. Continue à ton rythme.` : 'On reprend quand tu veux. Une seule mission suffit pour aujourd’hui.';
   sheet.replaceChildren(...[
     h('div', { class: 'sheet-head' }, h('div', {}, h('h2', {}, 'Chez Kira'), h('p', { class: 'muted' }, 'ta coach')), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
-    h('div', { class: 'greet grand' }, visage(n ? 'joie' : 'sourire'), h('span', { class: 'bulle' }, dit)),
+    h('div', { class: 'greet grand' }, h('img', { class: 'kira-pied', src: 'img/kira-coach.webp', alt: 'Kira, ta coach', width: 419, height: 1000 }), h('span', { class: 'bulle' }, dit)),
     h('div', { class: 'chiffres' }, chiffre(`${n}`, `mission${n > 1 ? 's' : ''} sur ${MISSIONS.length}`), chiffre(boss, 'boss battus'), chiffre(finies, `île${finies > 1 ? 's' : ''} terminée${finies > 1 ? 's' : ''}`), chiffre(store.get().carnet.length, 'mots du carnet')),
     m ? h('button', { class: 'btn primary big', onclick: () => startMission(m, false) }, `${n ? 'Continuer' : 'Commencer'} : ${m.title} →`) : null,
     rev.length ? h('button', { class: 'btn revoir', onclick: () => startMission(rev[0], true) }, `🔁 À revoir : ${rev.length} mission${rev.length > 1 ? 's' : ''} de 2 min`) : null,

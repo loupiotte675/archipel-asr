@@ -277,6 +277,8 @@ const FILES = [
   'js/synchro.js',
   'js/kira.js',
   'js/ui.js',
+  'img/kira.webp',
+  'img/kira-coach.webp',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',

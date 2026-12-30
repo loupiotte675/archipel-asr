@@ -1,7 +1,7 @@
 // Le moteur commun de toutes les missions. Toujours le même déroulé :
 // Ticket → Schéma → Simulateur (avec objectifs, indices, questions) → Bilan.
 import { h, modal, shuffle } from './ui.js';
-import { kiraSvg, bravo } from './kira.js';
+import { kiraImg, bravo } from './kira.js';
 import { get as stored, lireEnCours, garderEnCours, oublierEnCours } from './store.js';
 
 /*
@@ -25,7 +25,7 @@ Une mission se décrit avec :
 const FOLD_KEY = 'archipel-consigne-repliee';
 const foldPref = () => { try { const x = localStorage.getItem(FOLD_KEY); if (x !== null) return x === '1'; } catch { /* rien */ } return matchMedia('(max-width: 700px)').matches; };
 
-const kiraDit = (texte, humeur) => h('div', { class: 'coach kira-dit' }, h('span', { class: 'kira', html: kiraSvg(humeur) }), h('span', {}, typeof texte === 'string' ? texte.replace(/^🧭\s*/, '') : texte));
+const kiraDit = (texte) => h('div', { class: 'coach kira-dit' }, h('span', { class: 'kira', html: kiraImg }), h('span', {}, typeof texte === 'string' ? texte.replace(/^🧭\s*/, '') : texte));
 const fete = () => h('div', { class: 'confettis', 'aria-hidden': 'true' }, ...Array.from({ length: 22 }, (_, i) => h('i', { style: `left:${(i * 4.6 + 2).toFixed(1)}%;--d:${((i * 37) % 60) / 100}s;--r:${(i * 83) % 360}deg;background:${['#f0b22a', '#2f8fd6', '#1fa37e', '#e8604c', '#8a6be0'][i % 5]}` })));
 
 // Après « Remettre le simulateur au début » : le message affiché dans la mission relancée.
@@ -265,14 +265,14 @@ function run(root, ctx, def) {
         h('div', { class: 'done-head' }, h('div', { class: 'big-emoji' }, '😴✅'), h('h2', {}, 'C’est fait !')),
         h('p', { class: 'flemme-line card learned' }, def.flemme(v)),
         newWords,
-        kiraDit(ctx.suivante?.() ? 'Bien joué. Tu peux t’arrêter là, ou en revoir une autre.' : 'C’est tout pour aujourd’hui, et c’est très bien.', 'joie'),
+        kiraDit(ctx.suivante?.() ? 'Bien joué. Tu peux t’arrêter là, ou en revoir une autre.' : 'C’est tout pour aujourd’hui, et c’est très bien.'),
         ctx.suivante?.() ? h('button', { class: 'btn big', onclick: ctx.suivante().go }, `🔁 Revoir aussi : ${ctx.suivante().title}`) : null,
         h('button', { class: 'btn primary big', onclick: ctx.onExit }, '🗺️ Retour à la carte'),
       ];
       return [
         h('div', { class: 'done-head card' + (def.boss ? ' boss' : '') }, fete(), h('div', { class: 'big-emoji' }, def.boss ? '👑' : '✅'), h('h2', {}, 'Mission réussie'), h('p', { class: 'muted' }, t.solved || ''),
           ctx.avance ? (() => { const a = ctx.avance(); return h('div', { class: 'isl-prog' }, h('div', { class: 'bar' }, h('i', { style: `width:${(a.n / a.t) * 100}%` })), h('small', { class: 'muted' }, a.n >= a.t ? `👑 Île ${a.ile} terminée !` : `${a.ile} : ${a.n} mission${a.n > 1 ? 's' : ''} sur ${a.t}`)); })() : null),
-        kiraDit(bravo(def.boss), 'joie'),
+        kiraDit(bravo(def.boss)),
         ticketCard('Résolu'),
         h('div', { class: 'learned card' }, h('b', {}, 'Ce que tu viens de faire'), h('ol', {}, def.lesson(v).map((l) => h('li', {}, l)))),
         pathsCard('🧭 Les deux chemins à retenir', true),

@@ -998,7 +998,7 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - Demande : même style en plus beau, animations légères, carte moins vide, étiquettes plus discrètes, progression visible, Kira sur une île à elle.
 - `js/map3d.js` : ombres portées (calculées une fois par disposition), plages, falaises, palmiers, fleurs, écume, nuages, mouettes, fumée, voilier avec Kira. Drapeau bleu = île commencée, doré = île finie. 30 images par seconde au repos ; la finesse baisse seule sur un appareil lent ; animations coupées si le téléphone le demande.
 - **Île « Chez Kira »** (`id: 'kira'`, sans zone ni mission, donc `I.zones` peut manquer) : bilan, conseil du jour, îles en cours. Kira salue à l'arrivée et fait la fête après une mission.
-- `js/kira.js` : portrait et phrases. Dessin original : ne pas reprendre les photos de l'appli d'anglais (origine inconnue). Jamais de reproche.
+- `js/kira.js` : images et phrases. Kira est un personnage inventé par le propriétaire (confirmé) : on utilise ses vraies images de l'appli d'anglais, `img/kira.webp` et `img/kira-coach.webp`, sans la redessiner. Jamais de reproche.
 - Menus : fiche d'île colorée, carnet avec recherche, barre du bas unique quand l'écran est couché. Missions : ticket, bilan avec confettis et avancement de l'île.
 - Faux logiciels : fond d'écran, ombres de fenêtres, PuTTY en boutons classiques, tableaux sans mots coupés. Aucun logo copié.
 

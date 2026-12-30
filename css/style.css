@@ -1984,7 +1984,7 @@ button.s1-row:hover { background: #f6f2ff; }
 .btn.primary { background: linear-gradient(#2a83ab, #1b6588); border-color: #1b6588; box-shadow: 0 4px 12px rgba(27, 101, 136, .3), inset 0 1px 0 rgba(255, 255, 255, .22); }
 .brand { background: rgba(255, 254, 250, .92); box-shadow: 0 2px 8px rgba(10, 45, 70, .18); }
 .kira { display: block; flex: none; width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 0 0 2.5px #fff, 0 3px 8px rgba(10, 45, 70, .28); }
-.kira svg { display: block; width: 100%; height: 100%; }
+.kira img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .greet { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
 .bulle { position: relative; padding: 8px 12px; border-radius: 14px; background: #e3f5ee; color: #15503f; font-size: 14.5px; line-height: 1.35; }
 .bulle::before { content: ""; position: absolute; left: -6px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-right-color: #e3f5ee; border-left: 0; }
@@ -2062,3 +2062,5 @@ button.s1-row:hover { background: #f6f2ff; }
 .uf-inline[hidden] { display: none; } .uf-inline { align-items: center; } .uf-actions.wrap { flex-wrap: wrap; } .uf-scroll { overflow-x: auto; }
 .uf-topo, .uf-topo ul { list-style: none; margin: 0; padding: 0; } .uf-topo ul { margin-left: 14px; padding-left: 12px; border-left: 2px solid #cfe0fb; } .uf-topo li { padding-top: 6px; }
 .uf-node { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 10px; border: 1px solid #dfe1e5; border-radius: 8px; background: #fff; font: inherit; color: inherit; text-align: left; } .uf-node small { color: #7a8290; } .uf-node svg { width: 16px; height: 16px; color: #6b7280; }
+/* Kira chez elle : en buste, coupée en bas par le fond de la fiche */
+.greet.grand { align-items: center; gap: 14px; } .kira-pied { flex: none; width: 124px; height: 168px; object-fit: cover; object-position: top; border-radius: 16px; background: linear-gradient(#d6f1e8, #a5dccb); padding: 8px 6px 0; box-sizing: border-box; }
