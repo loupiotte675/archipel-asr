@@ -41,7 +41,7 @@ function voiceNet(v, S, st, specs, { wazoPortal = false } = {}) {
     const phone = { model: 'T54W', mac: p.mac, sn: String(rint(1e11, 9e11)), ip: p.ipV, mask: '255.255.255.0', gw: `192.168.${VOIX}.1`, cable: 'internet', provisioned: true, lldp: p.lldp !== false, vlanManual: null, account: {} };
     Object.defineProperty(phone, 'power', { get: () => port().poe !== false });
     Object.defineProperty(phone, 'gw', { get: () => (phone.curVlan() === VOIX ? `192.168.${VOIX}.1` : v.gw) });
-    phone.curVlan = () => { const pt = port(); if (phone.lldp && pt.voice) return VOIX; if (phone.vlanManual) return pt.tagged === 'Allow All' && phone.vlanManual === VOIX ? VOIX : null; return 1; };
+    phone.curVlan = () => { const pt = port(); if (phone.lldp && pt.voice && pt.med !== false) return VOIX; if (phone.vlanManual) return pt.tagged === 'Allow All' && phone.vlanManual === VOIX ? VOIX : null; return pt.network === 'Voix' ? VOIX : 1; };
     phone.vlanOk = () => phone.curVlan() === VOIX;
     phone.curIp = () => (phone.curVlan() === VOIX ? p.ipV : phone.curVlan() === 1 ? p.ipD : '—');
     pbx.phones.push(phone);
@@ -62,6 +62,18 @@ function voiceNet(v, S, st, specs, { wazoPortal = false } = {}) {
   return { pc, tels, model, pbx, site };
 }
 const regOk = (st, i = 0) => !!st.pbx?.regOf(st.tels[i].phone);
+// Le bon réglage : la voix est annoncée (Voice VLAN) et le PC derrière garde son réseau (Native VLAN : Default).
+const portDe = (st, i = 0) => st.model.ports[st.tels[i].p.port];
+const portOk = (st, i = 0) => regOk(st, i) && portDe(st, i).voice === 'Voix' && portDe(st, i).network === 'Default';
+function portConseil(st, i = 0) {
+  const p = portDe(st, i), n = st.tels[i].p.port;
+  if (p.state === 'disabled') return `Le port ${n} est sur « Disabled » : plus rien ne passe. Remets State sur « Active ».`;
+  if (p.poe === false) return `Le PoE du port ${n} est sur « Off » : le téléphone n’a plus de courant.`;
+  if (p.network !== 'Default') return `Attention : « Native VLAN » est le réseau du PC branché derrière le téléphone. Sur le port ${n}, remets-le sur « Default », puis règle « Voice VLAN » dans Advanced Options.`;
+  if (p.voice !== 'Voix') return `Le port ${n} n’annonce pas encore la voix. Ouvre Advanced Options, tout en bas : « Voice VLAN ».`;
+  if (p.med === false) return `« LLDP-MED » est décoché sur le port ${n} : le switch n’annonce plus rien au téléphone. Recoche-le.`;
+  return '';
+}
 const NETS = [{ name: 'VLAN 1 (PC)', color: '#27b36a' }, { name: 'VLAN 20 voix', color: '#006fff' }, { name: 'hors service', color: '#c0392b' }];
 const schema = (v, st) => vlanSchema({ gwLabel: 'Passerelle', nets: NETS, devices: (st.tels || v.who.map((u, i) => ({ p: { u, port: v.ports[i] } }))).map((t) => { const vl = t.phone?.curVlan?.(); const reg = t.phone && st.pbx?.regOf(t.phone); return { port: t.p.port, kind: 'phone', name: `TEL-${t.p.u.ext}`, net: !t.phone || t.phone.power === false ? 2 : reg ? 1 : vl === 1 ? 0 : 2 }; }) });
 const phoneTabs = (S, pc, tels, first = 'pc') => machines(S, [{ id: 'pc', label: '💻 Ton PC', el: pc.net.el }, ...tels.map((t) => ({ id: `tel${t.p.i}`, label: `☎️ Poste ${t.p.u.ext}`, el: t.tel.el }))], first);
@@ -127,7 +139,7 @@ const vlan = mission({
     ['💻', 'VLAN données (Default)', 'Le réseau des PC, n° 1.'],
     ['🏷️', 'Voice VLAN', 'Le réglage du port, dans UniFi, qui annonce au téléphone quel VLAN utiliser.'],
   ],
-  paths: () => [UNIFI_P, { goal: 'Régler le port', clic: ['UniFi Devices › Switch bureau', 'Port Manager', 'le port', 'Voice VLAN : Voix', 'Apply Changes'], raccourci: ['même chemin'] }, { goal: 'Vérifier sur le téléphone', clic: ['Menu › État', 'ligne VLAN voix'], raccourci: ['OK', 'ligne VLAN voix'] }],
+  paths: () => [UNIFI_P, { goal: 'Régler le port', clic: ['UniFi Devices › Switch bureau', 'Port Manager', 'le port', 'Advanced Options', 'Voice VLAN : Voix', 'Apply Changes'], raccourci: ['même chemin'] }, { goal: 'Vérifier sur le téléphone', clic: ['Menu › État', 'ligne VLAN voix'], raccourci: ['OK', 'ligne VLAN voix'] }],
   notes: () => ['Sur le téléphone, Menu › État › ▼ : « VLAN voix : aucun » ou « 20 ».', 'Le téléphone a une IP en 192.168.20.x quand il est dans le VLAN voix.'],
   start: () => 'Aller voir le téléphone →',
   where: (v) => `Le téléphone ${de(v.who[0].first)}, et ton PC`,
@@ -139,17 +151,17 @@ const vlan = mission({
   },
   react(e, v, st, S) {
     if (e.type === 'ph-see' && e.key === 'vlan' && !st.saw) { st.saw = true; S.coach('« VLAN voix : 1 »… le téléphone est avec les PC (VLAN 1), pas dans la voie 20. Il ne trouve pas Wazo. Va régler le port dans UniFi.'); }
-    if (ufCoach(e, v, st, S, `UniFi Devices › Switch bureau › Port Manager › port ${v.ports[0]} : regarde « Voice VLAN ».`)) return;
-    if (e.type === 'uf-ports-applied') { st.refreshPhones(); if (regOk(st)) { st.ok = true; S.coach('Le téléphone redémarre dans le VLAN 20 ✓ Va vérifier son écran.'); } }
+    if (ufCoach(e, v, st, S, `UniFi Devices › Switch bureau › Port Manager › port ${v.ports[0]} › Advanced Options : regarde « Voice VLAN ».`)) return;
+    if (e.type === 'uf-ports-applied') { st.refreshPhones(); if (portOk(st)) { st.ok = true; S.coach('Le téléphone redémarre dans le VLAN 20 ✓ Va vérifier son écran.'); } else S.coach(e.ports.includes(v.ports[0]) ? portConseil(st) : `Tu as réglé un autre port. Le téléphone est sur le port ${v.ports[0]}.`); }
   },
   objectives: [
     { text: 'Sur le téléphone, regarde dans quel VLAN il est.', solution: 'Menu › État › ▼ : ligne VLAN voix', hints: ['Menu › État, puis la flèche ▼.'], done: (e) => e.type === 'ph-see' && e.key === 'vlan' },
     ufObj,
-    { type: 'cmd', text: (v) => `Fais annoncer le VLAN voix sur le port ${v.ports[0]}.`, solution: (v) => `Port Manager › port ${v.ports[0]} › Voice VLAN : Voix (20) › Apply Changes`, hints: ['Port Manager, le port du téléphone.', '« Voice VLAN » : choisis le réseau Voix.'], done: (e, v, st) => e.type === 'uf-ports-applied' && regOk(st) },
+    { type: 'cmd', text: (v) => `Fais annoncer le VLAN voix sur le port ${v.ports[0]}.`, solution: (v) => `Port Manager › port ${v.ports[0]} › Advanced Options › Voice VLAN : Voix (20) › Apply Changes`, hints: ['Port Manager, le port du téléphone.', 'Ouvre « Advanced Options » : le réglage « Voice VLAN » est tout en bas.'], done: (e, v, st) => e.type === 'uf-ports-applied' && portOk(st) },
     exObj('q', 'Réponds à la question.', 'Protéger et prioriser la voix.')],
   quizzes: [{ after: 3, q: () => 'Le téléphone a l’adresse 192.168.20.41. Dans quel VLAN est-il ?', options: () => [{ t: 'Le VLAN voix (20)', ok: true, f: 'Oui : son adresse est dans le réseau de la voix.' }, { t: 'Le VLAN 1', f: 'Non : le VLAN 1, c’est le réseau des PC.' }] }],
   lesson: () => ['Téléphones = VLAN voix (ici 20), avec Wazo.', 'Le port du switch annonce ce VLAN (Voice VLAN).', 'Vérifier : Menu › État › VLAN voix.'],
-  flemme: () => 'UniFi › Port Manager › Voice VLAN : Voix',
+  flemme: () => 'UniFi › Port Manager › Advanced Options › Voice VLAN : Voix',
 });
 
 // ========== 3. LLDP ==========
@@ -303,13 +315,13 @@ const boss = mission({
   react(e, v, st, S) {
     if (['uf-ports-applied', 'yw-net-saved'].includes(e.type)) {
       st.refreshPhones();
-      const ok = st.tels.map((t, i) => regOk(st, i));
+      const ok = st.tels.map((t, i) => portOk(st, i));
       if (ok.every(Boolean)) { st.ok = true; S.coach('Les trois téléphones sont enregistrés ✓'); } else S.coach(`Encore ${ok.filter((x) => !x).length} téléphone(s) à réparer.`);
     }
   },
   objectives: [
     ufObj,
-    { type: 'cmd', text: 'Répare les trois téléphones.', solution: 'Écran noir → PoE du port ; VLAN 1 → Voice VLAN du port, ou LLDP dans la page web du téléphone.', hints: ['Regarde l’état de chaque téléphone (État › VLAN).', 'Port sans PoE, port sans Voice VLAN, téléphone sans LLDP.'], done: (e, v, st) => ['uf-ports-applied', 'yw-net-saved'].includes(e.type) && st.tels.every((t, i) => regOk(st, i)) },
+    { type: 'cmd', text: 'Répare les trois téléphones.', solution: 'Écran noir → PoE du port ; VLAN 1 → Voice VLAN du port (Advanced Options), ou LLDP dans la page web du téléphone.', hints: ['Regarde l’état de chaque téléphone (État › VLAN).', 'Port sans PoE, port sans Voice VLAN, téléphone sans LLDP.'], done: (e, v, st) => ['uf-ports-applied', 'yw-net-saved'].includes(e.type) && st.tels.every((t, i) => portOk(st, i)) },
     exObj('q', 'Pour chaque poste, nomme la panne.', 'Selon ce que tu as réparé.')],
   quizzes: [{ after: 3, q: () => 'Un téléphone a une IP du réseau des PC (pas 192.168.20.x). Tu penses à…', options: () => [{ t: 'Un problème de VLAN voix (port ou LLDP)', ok: true, f: 'Oui : il est dans le réseau des PC.' }, { t: 'Un problème de PoE', f: 'Non : s’il a une IP, il a du courant.' }] }],
   lesson: () => ['Écran noir : PoE.', 'Mauvais VLAN : Voice VLAN du port, ou LLDP du téléphone.', 'Toujours lire l’État du téléphone d’abord.'],

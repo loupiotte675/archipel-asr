@@ -30,7 +30,7 @@ model = {
 }
 */
 export function unifi({ S, model, start = 'devices' }) {
-  let page = start, settingsPage = 'networks', fr = false, selDevice = null, selClient = null, devTab = 'overview', selPorts = new Set();
+  let page = start, settingsPage = 'networks', fr = false, selDevice = null, selClient = null, devTab = 'overview', selPorts = new Set(), advPort = false;
   const root = h('div', { class: 'uf' });
   const L = (en, frTxt) => [en, frTxt ? h('span', { class: 'tr' }, ` (${frTxt})`) : null];
   const netOf = (name) => model.networks.find((n) => n.name === name) || model.networks[0];
@@ -46,7 +46,7 @@ export function unifi({ S, model, start = 'devices' }) {
     root.replaceChildren(
       h('div', { class: 'uf-top' },
         h('span', { class: 'uf-logo' }, 'U'), h('b', {}, 'Network'), h('span', { class: 'uf-site' }, model.site),
-        h('button', { class: 'uf-tr', onclick: () => { fr = !fr; render(); } }, fr ? '🇬🇧 English only' : '🇫🇷 Traduire')),
+        h('button', { class: 'uf-tr', onclick: () => { fr = !fr; render(); } }, fr ? '🇬🇧 English only' : '🇫🇷 Traduire et expliquer')),
       h('div', { class: 'uf-main' },
         h('nav', { class: 'uf-nav' }, nav.map(([id, en, f]) => h('button', { class: page === id ? 'on' : '', title: `${en} — ${f}`, onclick: () => go(id), html: ICON[id] }))),
         h('div', { class: 'uf-page' }, h('h2', { class: 'uf-h' }, L(...nav.find((n) => n[0] === page).slice(1))), PAGES[page]())));
@@ -54,7 +54,7 @@ export function unifi({ S, model, start = 'devices' }) {
   function go(id) { page = id; MON?.reset(); selDevice = null; selClient = null; selPorts.clear(); render(); S.emit('uf-page', { page: id }); }
 
   const btn = (label, onclick, cls = '') => h('button', { class: 'uf-btn ' + cls, type: 'button', onclick }, label);
-  const field = (label, ctrl, help) => h('label', { class: 'uf-field' }, h('span', { class: 'uf-lbl' }, label), ctrl, help ? h('small', { class: 'uf-help' }, help) : null);
+  const field = (label, ctrl, help) => h('label', { class: 'uf-field' }, h('span', { class: 'uf-lbl' }, label), ctrl, help ? h('small', { class: 'uf-help tip' }, help) : null);
   const SEC = secPages({ S, model, L, btn, field, render: () => render() });
   const MON = model.mon ? monPages({ S, model, L, btn, field, render: () => render(), chart }) : null;
 
@@ -63,8 +63,8 @@ export function unifi({ S, model, start = 'devices' }) {
       card('Internet', h('b', { class: 'ok' }, '● Online'), model.wanIp ? `WAN IP ${model.wanIp}` : 'Fournisseur d’accès connecté'),
       card(L('UniFi Devices', 'appareils UniFi'), h('b', {}, String(model.devices.length)), model.devices.every((d) => !d.state || d.state === 'online') ? 'tous en ligne' : `${model.devices.filter((d) => d.state && d.state !== 'online').length} à regarder`),
       card(L('Clients', 'appareils connectés'), h('b', {}, String(model.clients.length)), 'branchés au switch'), MON ? MON.isp() : null),
-    topology: () => h('p', { class: 'uf-empty' }, 'Le plan du réseau n’est pas utile pour cette mission. Va dans « UniFi Devices » ou « Settings ».'),
-    stats: () => (MON ? MON.log() : h('p', { class: 'uf-empty' }, 'Les statistiques (Flows, journaux) ne sont pas utiles pour cette mission.')),
+    topology: () => topologyPage(),
+    stats: () => (MON ? MON.log() : insightsPage()),
     alarms: () => MON ? MON.alarms() : h('div', {},
       h('div', { class: 'uf-bar' }, h('b', {}, L('Alarms', 'alarmes : un déclencheur + une portée + une action')), btn(L('Create Alarm', 'créer une alarme'), () => S.emit('uf-alarm-new'), 'dim')),
       h('div', { class: 'uf-list' }, h('div', { class: 'uf-row head' }, h('span', {}, L('Trigger', 'déclencheur')), h('span', {}, L('Scope', 'portée')), h('span', {}, L('Action', 'action')), h('span', {}, '')),
@@ -430,17 +430,52 @@ export function unifi({ S, model, start = 'devices' }) {
     if (st === 'other') return h('div', { class: 'uf-panel' }, head, h('p', {}, devState(d)), h('p', { class: 'uf-help' }, 'Il est encore rattaché à une autre console. Sur l’ancienne console : Forget (oublier). Sinon : réinitialisation (bouton reset 10 s), puis il repasse en « Pending Adoption ».'));
     if (st === 'offline') return h('div', { class: 'uf-panel' }, head, h('p', {}, devState(d)), h('p', { class: 'uf-help' }, 'La console ne l’entend plus : câble, courant (PoE), ou appareil éteint.'));
     if (st !== 'online') return h('div', { class: 'uf-panel' }, head, h('p', {}, devState(d)));
-    const tabs = d.type === 'switch' ? [['overview', 'Overview'], ['ports', 'Port Manager']] : d.type === 'ap' ? [['overview', 'Overview'], ['radios', 'Radios']] : [['overview', 'Overview']];
+    const tabs = d.type === 'switch' ? [['overview', 'Overview'], ['ports', 'Port Manager'], ['settings', 'Settings']] : d.type === 'ap' ? [['overview', 'Overview'], ['radios', 'Radios']] : [['overview', 'Overview']];
     return h('div', { class: 'uf-panel' }, head,
       h('div', { class: 'uf-tabs' }, tabs.map(([id, t]) => h('button', { class: devTab === id ? 'on' : '', onclick: () => { devTab = id; selPorts.clear(); render(); if (id === 'ports') S.emit('uf-ports'); if (id === 'radios') S.emit('uf-radios', { id: d.id }); } }, t))),
       devTab === 'overview'
         ? h('dl', { class: 'uf-dl' }, h('dt', {}, 'IP Address'), h('dd', { class: 'mono' }, d.ip), h('dt', {}, 'Uptime'), h('dd', {}, '12d 4h 17m'), h('dt', {}, 'Version'), h('dd', {}, d.type === 'switch' ? '7.1.26' : '4.1.13'), d.ports ? [h('dt', {}, 'Ports'), h('dd', {}, `${d.ports} × GbE (PoE+)`)] : null,
           d.poeBudget ? [h('dt', {}, L('PoE Budget', 'courant disponible')), h('dd', {}, `${poeUsed()} W / ${d.poeBudget} W`)] : null)
-        : devTab === 'radios' ? apRadios(d) : portManager(d));
+        : devTab === 'radios' ? apRadios(d) : devTab === 'settings' ? switchSettings(d) : portManager(d));
   }
   // PoE : un appareil qui vit du câble (poeW) s'éteint si son port ne donne plus de courant. Un port « Disabled » coupe tout.
   const powered = (cl) => model.ports[cl.port]?.state !== 'disabled' && !cl.cycling && (!cl.poeW || model.ports[cl.port]?.poe !== false);
   const poeUsed = () => model.clients.filter((c) => c.poeW && powered(c)).reduce((s, c) => s + c.poeW, 0);
+
+  // ---------- Réglages du switch (onglet Settings) ----------
+  function switchSettings(d) {
+    const c = (d.cfg ||= { ip: 'DHCP', net: model.networks[0].name, over: false, jumbo: false, flow: false, dot1x: false, stp: 'RSTP', prio: '32768', loc: '', contact: '' });
+    const liste = (o, v) => h('select', { class: 'uf-in' }, o.map((x) => h('option', { value: x, selected: x === v }, x)));
+    const box = (on, en, f) => { const i = h('input', { type: 'checkbox', checked: on }); return { i, el: h('label', { class: 'uf-field uf-check' }, i, h('span', {}, L(en, f))) }; };
+    const name = h('input', { class: 'uf-in', value: d.name, disabled: true }), ip = liste(['DHCP', 'Static IP'], c.ip), net = liste(model.networks.map((n) => n.name), c.net), stp = liste(['RSTP', 'STP', 'Disabled'], c.stp), prio = liste(['0', '4096', '8192', '16384', '32768', '61440'], c.prio), loc = h('input', { class: 'uf-in', value: c.loc }), contact = h('input', { class: 'uf-in', value: c.contact });
+    const over = box(c.over, 'Override Global Switch Settings', 'réglages propres à ce switch'), jumbo = box(c.jumbo, 'Jumbo Frames', 'trames de plus de 1500 octets'), flow = box(c.flow, 'Flow Control', 'contrôle de flux'), dot = box(c.dot1x, '802.1X Control', 'authentification sur les ports');
+    const plus = h('div', { class: 'uf-adv', hidden: !c.over }, jumbo.el, flow.el, dot.el, field(L('Spanning Tree Protocol', 'évite les boucles'), stp)); over.i.onchange = () => { plus.hidden = !over.i.checked; };
+    const out = h('p', { class: 'uf-help' });
+    return h('div', { class: 'uf-form' },
+      field(L('Name', 'nom'), name), field(L('IP Settings', 'adresse du switch'), ip), field(L('Network Override', 'VLAN d’administration'), net, 'Attention : une erreur ici peut couper l’accès au switch.'),
+      over.el, plus, field(L('Priority', 'priorité Spanning Tree'), prio), h('b', {}, 'SNMP'), field('Location', loc), field('Contact', contact),
+      h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), () => { Object.assign(c, { ip: ip.value, net: net.value, over: over.i.checked, jumbo: jumbo.i.checked, flow: flow.i.checked, dot1x: dot.i.checked, stp: stp.value, prio: prio.value, loc: loc.value, contact: contact.value }); out.textContent = 'Enregistré. Ces réglages ne changent rien à la mission.'; }, 'primary')),
+      h('div', { class: 'uf-actions wrap' },
+        btn(L('Locate', 'faire clignoter'), () => { out.textContent = 'La lumière du switch clignote.'; }),
+        btn(L('Restart', 'redémarrer'), () => { out.textContent = 'Sur un vrai switch, tous les ports se coupent pendant quelques minutes. Ici, il ne redémarre pas.'; }),
+        btn(L('Remove', 'retirer de la console'), () => { out.textContent = 'Sur un vrai réseau, le switch sortirait de la console. Ici, il reste.'; })), out);
+  }
+
+  // ---------- Topology et Insights ----------
+  function topologyPage() {
+    const gw = model.devices.filter((d) => d.type === 'gateway'), reste = model.devices.filter((d) => d.type !== 'gateway');
+    const noeud = (d) => h('button', { class: 'uf-node', type: 'button', onclick: () => { page = 'devices'; selDevice = d.id; devTab = 'overview'; selPorts.clear(); render(); S.emit('uf-page', { page: 'devices' }); S.emit('uf-device', { id: d.id, state: d.state || 'online' }); } }, h('b', {}, d.name), h('small', {}, d.model), devState(d));
+    const sw = reste.filter((d) => d.type === 'switch');
+    const feuilles = (d) => model.clients.filter((c) => powered(c) && (c.sw === d.name || (!c.sw && d === sw[0]))).map((c) => h('li', {}, h('span', { class: 'uf-node leaf' }, h('span', { html: ICON[c.kind === 'phone' ? 'phone' : 'pc'] }), h('b', {}, c.name || c.mac), h('small', {}, `Port ${c.port}`))));
+    return h('ul', { class: 'uf-topo' }, h('li', {}, h('span', { class: 'uf-node leaf' }, '🌐 ', h('b', {}, 'Internet')), h('ul', {}, (gw.length ? gw : [null]).map((g, i) => h('li', {}, g ? noeud(g) : null, i ? null : h('ul', {}, reste.map((d) => h('li', {}, noeud(d), d.type === 'switch' ? h('ul', {}, feuilles(d)) : null))))))));
+  }
+  function insightsPage() {
+    const sw = model.devices.find((d) => d.type === 'switch');
+    if (!sw?.ports) return h('p', { class: 'uf-empty' }, 'Aucun port à afficher.');
+    return h('div', {}, h('div', { class: 'uf-bar' }, h('b', {}, L('Port Insights', 'état des ports')), h('span', { class: 'uf-help' }, sw.name)),
+      h('div', { class: 'uf-scroll' }, h('table', { class: 'uf-tbl' }, h('thead', {}, h('tr', {}, ['Port', 'Status', 'PoE', 'Native VLAN', 'Tagged VLANs'].map((t) => h('th', {}, t)))),
+        h('tbody', {}, Array.from({ length: sw.ports }, (_, i) => i + 1).map((p) => { const c = model.ports[p] || {}, cl = model.clients.find((x) => x.port === p), on = cl && powered(cl); return h('tr', {}, [String(p), c.state === 'disabled' ? 'Disabled' : on ? '1 GbE' : '—', c.poe === false ? 'Off' : on && cl.poeW ? `${cl.poeW} W` : '—', c.network || '—', c.tagged || 'Allow All'].map((t) => h('td', {}, t))); })))));
+  }
 
   function portManager(d) {
     const grid = h('div', { class: 'uf-ports' });
@@ -459,16 +494,44 @@ export function unifi({ S, model, start = 'devices' }) {
     if (ports.length) {
       const first = model.ports[ports[0]];
       const one = ports.length === 1;
-      const pname = one ? h('input', { class: 'uf-in', value: first.name || '', placeholder: 'ex. Accueil · Téléphone' }) : null;
-      const state = h('select', { class: 'uf-in' }, [['active', 'Active'], ['disabled', 'Disabled']].map(([v, t]) => h('option', { value: v, selected: (first.state || 'active') === v }, t)));
-      const native = h('select', { class: 'uf-in' }, model.networks.map((n) => h('option', { value: n.name, selected: n.name === first.network }, `${n.name} (${n.vlan})`)));
-      const tagged = h('select', { class: 'uf-in' }, ['Allow All', 'Block All', 'Custom'].map((t) => h('option', { selected: (first.tagged || 'Allow All') === t }, t)));
-      const custom = h('div', { class: 'uf-checks', hidden: (first.tagged || 'Allow All') !== 'Custom' }, model.networks.filter((n) => n.vlan !== 1).map((n) => h('label', { class: 'uf-check' }, h('input', { type: 'checkbox', value: n.name, checked: (first.custom || []).includes(n.name) }), ` ${n.name} (${n.vlan})`)));
+      const liste = (opts, val) => h('select', { class: 'uf-in' }, opts.map((o) => (Array.isArray(o) ? o : [o, o])).map(([v, t]) => h('option', { value: v, selected: v === val }, t)));
+      const coche = (on, label, f) => { const i = h('input', { type: 'checkbox', checked: !!on }); return { i, el: h('label', { class: 'uf-field uf-check' }, i, h('span', {}, L(label, f))) }; };
+      const pname = one ? h('input', { class: 'uf-in', value: first.name || '', placeholder: `Port ${ports[0]}` }) : null;
+      const state = liste([['active', 'Active'], ['disabled', 'Disabled'], ['restricted', 'Restricted'], ['proav', 'Pro AV']], first.state || 'active');
+      const native = liste(model.networks.map((n) => [n.name, `${n.name} (${n.vlan})`]), first.network);
+      const tagged = liste(['Allow All', 'Block All', 'Custom'], first.tagged || 'Allow All');
+      const autres = model.networks.filter((n) => n.vlan !== 1);
+      const custom = h('div', { class: 'uf-checks', hidden: (first.tagged || 'Allow All') !== 'Custom' }, autres.map((n) => h('label', { class: 'uf-check' }, h('input', { type: 'checkbox', value: n.name, checked: (first.custom || []).includes(n.name) }), ` ${n.name} (${n.vlan})`)));
       tagged.onchange = () => { custom.hidden = tagged.value !== 'Custom'; };
-      const poe = h('select', { class: 'uf-in' }, [['on', 'PoE+ (Auto)'], ['off', 'Off']].map(([val, t]) => h('option', { value: val, selected: (first.poe === false ? 'off' : 'on') === val }, t)));
-      const voice = model.voice ? h('select', { class: 'uf-in' }, [['', 'None'], ...model.networks.filter((n) => n.vlan !== 1).map((n) => [n.name, `${n.name} (${n.vlan})`])].map(([val, t]) => h('option', { value: val, selected: (first.voice || '') === val }, t))) : null;
+      const poe = liste([['on', 'PoE+ (Auto)'], ['off', 'Off']], first.poe === false ? 'off' : 'on');
+      const mcast = coche(first.mcast, 'Multicast Router Port', 'port vers un routeur multicast');
+      // Advanced Options : les réglages sont rangés comme dans la vraie console (doc « UniFi Switch Settings »).
+      const op = liste(['Switching', 'Mirroring', 'Aggregating'], first.op || 'Switching');
+      const speed = liste(['Auto', '1 Gbps FDX', '100 Mbps FDX', '100 Mbps HDX', '10 Mbps FDX', '10 Mbps HDX'], first.speed || 'Auto');
+      const profile = liste(['None'], 'None');
+      const flow = coche(first.flow, 'Flow Control', 'contrôle de flux');
+      const isol = coche(first.isolation, 'Port Isolation', 'isoler ce port des autres ports du switch');
+      const storm = coche(first.storm, 'Storm Control', 'limiter les tempêtes de paquets');
+      const pps = h('input', { class: 'uf-in narrow', inputmode: 'numeric', value: first.stormPps || '100', 'aria-label': 'Paquets par seconde' });
+      const pbox = h('div', { class: 'uf-inline', hidden: !first.storm }, pps, h('span', {}, 'pps')); storm.i.onchange = () => { pbox.hidden = !storm.i.checked; };
+      const loop = coche(first.loop, 'Loop Protection', 'couper le port si une boucle est détectée');
+      const stp = coche(first.stp !== false, 'Spanning Tree Protocol', 'évite les boucles');
+      const egress = coche(first.egress, 'Egress Rate Limit', 'limiter le débit de sortie');
+      const kbps = h('input', { class: 'uf-in narrow', inputmode: 'numeric', value: first.egressKbps || '100000', 'aria-label': 'Débit maximum' });
+      const ebox = h('div', { class: 'uf-inline', hidden: !first.egress }, kbps, h('span', {}, 'Kbps')); egress.i.onchange = () => { ebox.hidden = !egress.i.checked; };
+      const med = coche(first.med !== false, 'LLDP-MED', 'le switch parle aux téléphones');
+      const voice = liste([['', 'None'], ...autres.map((n) => [n.name, `${n.name} (${n.vlan})`])], first.voice || '');
+      const qos = liste(['Auto', 'Manual'], first.qos || 'Auto');
+      const adv = h('details', { class: 'uf-advopt', open: advPort, ontoggle: (e) => { advPort = e.target.open; } }, h('summary', {}, L('Advanced Options', 'options avancées')),
+        h('div', { class: 'uf-adv' },
+          field(L('Operation', 'rôle du port'), op, 'Switching : normal. Mirroring : copie le trafic d’un autre port. Aggregating : plusieurs ports réunis en un seul lien.'),
+          field(L('Link Speed', 'vitesse du lien'), speed, 'Auto : le switch et l’appareil se mettent d’accord tout seuls.'),
+          field(L('Ethernet Port Profile', 'profil de port'), profile, 'Un modèle de réglages à réutiliser sur plusieurs ports.'),
+          flow.el, isol.el, storm.el, pbox, loop.el, stp.el, egress.el, ebox, med.el,
+          field(L('Voice VLAN', 'réseau voix'), voice, 'Le réseau annoncé aux téléphones par LLDP-MED : le téléphone se met tout seul dans ce VLAN (étiqueté), le PC branché derrière reste dans le réseau du port.'),
+          field(L('QoS', 'priorité du trafic'), qos)));
       const cl1 = one ? model.clients.find((x) => x.port === ports[0]) : null;
-      const out = h('p', { class: 'uf-help mono' });
+      const out = h('p', { class: 'uf-help mono' }), err = h('p', { class: 'uf-err' });
       const tools = one ? h('div', { class: 'uf-actions' },
         btn(L('Run Cable Test', 'tester le câble'), () => { out.textContent = 'Test en cours…'; setTimeout(() => { out.textContent = cl1 ? `Cable Test : OK · ${12 + (ports[0] * 7) % 30} m · 1 Gbps` : 'Cable Test : Open (aucun câble branché)'; S.emit('uf-cable-test', { port: ports[0], ok: !!cl1 }); }, 700); }),
         btn(L('Power Cycle', 'couper puis rendre le courant'), () => {
@@ -476,21 +539,23 @@ export function unifi({ S, model, start = 'devices' }) {
           cl1.cycling = true; render(); S.emit('uf-power-cycle', { port: ports[0], name: cl1.name });
           setTimeout(() => { cl1.cycling = false; render(); S.emit('uf-power-back', { port: ports[0], name: cl1.name }); }, 1500);
         })) : null;
-      form = h('div', { class: 'uf-form' },
-        h('div', { class: 'uf-bar' }, h('b', {}, one ? `Port ${ports[0]}` : `${ports.length} ports selected (${ports.join(', ')})`)),
+      form = h('div', { class: 'uf-form uf-portform' },
+        h('div', { class: 'uf-bar' }, h('b', {}, one ? `Port ${ports[0]}` : `${ports.length} ports selected (${ports.join(', ')})`), h('button', { class: 'uf-del', type: 'button', title: 'Fermer', onclick: () => { selPorts.clear(); render(); } }, '✕')),
         one ? h('p', { class: 'uf-help' }, cl1 ? `Branché : ${cl1.name}${cl1.poeW ? ` · PoE : ${powered(cl1) ? cl1.poeW + ' W' : '0 W (éteint ⚠️)'}` : ''}` : 'Rien n’est branché sur ce port.') : null,
         one ? field(L('Name', 'nom du port'), pname) : null,
         field(L('State', 'état du port'), state, 'Disabled : le port est coupé, plus rien ne passe.'),
         field(L('Native VLAN / Network', 'réseau du port, sans étiquette'), native, 'Le réseau dans lequel arrive l’appareil branché sur ce port (le PC).'),
         field(L('Tagged VLAN Management', 'VLAN étiquetés'), h('div', {}, tagged, custom), '« Allow All » : le port transporte AUSSI les autres VLAN, avec une étiquette (borne Wi-Fi, autre switch). « Block All » : seulement le réseau du port. « Custom » : seulement ceux cochés.'),
-        voice ? field(L('Voice VLAN', 'réseau voix'), voice, 'Le réseau annoncé aux téléphones par LLDP-MED : le téléphone se met tout seul dans ce VLAN (étiqueté), le PC branché derrière reste dans le réseau du port.') : null,
         field('PoE', poe, 'PoE+ (Auto) : le port donne aussi le courant (téléphones, bornes Wi-Fi). Off : pas de courant.'),
+        mcast.el, adv, err,
         h('div', { class: 'uf-actions' }, btn(L('Apply Changes', 'appliquer'), () => {
+          const nombre = (x) => /^\d+$/.test(x.value.trim()) && +x.value > 0;
+          if ((storm.i.checked && !nombre(pps)) || (egress.i.checked && !nombre(kbps))) { err.textContent = 'Écris un nombre plus grand que 0.'; return; }
           const cust = [...custom.querySelectorAll('input:checked')].map((x) => x.value);
-          for (const p of ports) Object.assign(model.ports[p], { network: native.value, tagged: tagged.value, custom: cust, poe: poe.value === 'on', state: state.value, ...(one ? { name: pname.value.trim() } : {}), ...(voice ? { voice: voice.value } : {}) });
+          for (const p of ports) Object.assign(model.ports[p], { network: native.value, tagged: tagged.value, custom: cust, poe: poe.value === 'on', state: state.value, voice: voice.value, med: med.i.checked, mcast: mcast.i.checked, op: op.value, speed: speed.value, flow: flow.i.checked, isolation: isol.i.checked, storm: storm.i.checked, stormPps: pps.value, loop: loop.i.checked, stp: stp.i.checked, egress: egress.i.checked, egressKbps: kbps.value, qos: qos.value, ...(one ? { name: pname.value.trim() } : {}) });
           selPorts.clear(); render();
-          S.emit('uf-ports-applied', { ports, network: native.value, tagged: tagged.value, custom: cust, poe: poe.value === 'on', state: state.value, voice: voice?.value });
-        }, 'primary')),
+          S.emit('uf-ports-applied', { ports, network: native.value, tagged: tagged.value, custom: cust, poe: poe.value === 'on', state: state.value, voice: voice.value, med: med.i.checked });
+        }, 'primary'), btn(L('Cancel', 'annuler'), () => { selPorts.clear(); render(); })),
         tools, out);
     }
     return h('div', {}, grid, legend, form);

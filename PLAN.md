@@ -1006,3 +1006,12 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - Demande : après une mauvaise manipulation, pouvoir revenir au départ sans quitter la mission.
 - Bouton 🔄 à côté de 💡 et 🗺️ dans toutes les missions (`demanderRemise` et `relancer` dans `js/engine.js`). « Remettre le simulateur au début » garde les étapes validées et les mêmes noms et adresses (même graine) ; « Refaire toute la mission » efface seulement les étapes en cours de cette mission.
 - Après une relance, l'ancien simulateur est ignoré (`relancee`) : ses minuteries ne peuvent plus valider d'étape. `js/store.js` n'a pas changé.
+
+## Chantier réalisme : toutes les îles (demandé le 2026-12-30)
+- Demande : des interfaces complètes, le plus proches possible des vrais logiciels : tous les boutons et réglages, au bon endroit, même ceux qui ne servent pas à la mission. Un collègue ne retrouvait pas ses repères.
+- La consigne de la mission reste simple ; c'est l'écran qui ne l'est plus. Se perdre est permis : le bouton 🔄 remet au début.
+- **Sauvegardes intouchables** : ne modifier ni `js/store.js`, ni les clés de progression, ni les identifiants des missions. Rien n'est remis à zéro sans que le joueur le décide lui-même.
+- Un réglage hors mission s'ouvre et s'enregistre ; s'il n'a pas d'effet simulé, l'écran le dit honnêtement. Une erreur possible doit donner un message clair et pouvoir se défaire.
+- Modèles à suivre : les guides de l'utilisateur (Wazo, 3CX, NinjaOne, UniFi) et les docs officielles. Aucune donnée réelle dans l'appli.
+- ✅ UniFi, ports du switch (v49) : Port Manager complet (Advanced Options avec Voice VLAN et LLDP-MED, d'après la doc « UniFi Switch Settings »), réglages du switch, Topology, Insights. Aides en français seulement avec « Traduire et expliquer ». Conseils précis dans la mission du VLAN voix.
+- ⬜ UniFi, le reste (Settings, clients, bornes) · ⬜ Wazo et Yealink · ⬜ 3CX · ⬜ NinjaOne · ⬜ Microsoft 365 · ⬜ SentinelOne · ⬜ Windows, Windows Server, Hyper-V · ⬜ imprimantes · ⬜ les autres îles.
