@@ -2064,3 +2064,12 @@ button.s1-row:hover { background: #f6f2ff; }
 .uf-node { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 10px; border: 1px solid #dfe1e5; border-radius: 8px; background: #fff; font: inherit; color: inherit; text-align: left; } .uf-node small { color: #7a8290; } .uf-node svg { width: 16px; height: 16px; color: #6b7280; }
 /* Kira chez elle : en buste, coupée en bas par le fond de la fiche */
 .greet.grand { align-items: center; gap: 14px; } .kira-pied { flex: none; width: 124px; height: 168px; object-fit: cover; object-position: top; border-radius: 16px; background: linear-gradient(#d6f1e8, #a5dccb); padding: 8px 6px 0; box-sizing: border-box; }
+/* Le portrait de Kira vit : il respire, penche la tête, cligne des yeux, et rebondit quand elle parle */
+.kira .vit { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 100%; animation: kira-parle .7s cubic-bezier(.34, 1.56, .64, 1) both, kira-respire 4.4s ease-in-out .7s infinite; }
+.paupiere { position: absolute; width: 13%; height: 8%; margin: -4.4% 0 0 -6.5%; border-radius: 50% 50% 48% 48% / 55% 55% 50% 50%; background: linear-gradient(rgba(90, 40, 20, .16), rgba(90, 40, 20, .02)) var(--peau); border-bottom: 1px solid #2b1a14; box-sizing: border-box; transform-origin: 50% 0; opacity: 0; animation: kira-cligne 4.6s infinite; }
+.kira-pied { transform-origin: 50% 100%; animation: kira-pied 4.8s ease-in-out infinite; }
+@keyframes kira-respire { 0%, 100% { transform: scale(1.04); } 30% { transform: translateY(-1.5%) rotate(-2.2deg) scale(1.07); } 65% { transform: translateY(-.5%) rotate(1.8deg) scale(1.06); } }
+@keyframes kira-parle { 0% { transform: translateY(35%) scale(.8); } 100% { transform: scale(1.04); } }
+@keyframes kira-cligne { 0%, 60%, 63.5%, 93%, 96.5%, 100% { transform: scaleY(0); opacity: 0; } 61%, 62.5%, 94%, 95.5% { transform: scaleY(1); opacity: 1; } }
+@keyframes kira-pied { 50% { transform: scale(1.012, 1.02) rotate(.5deg); } }
+@media (prefers-reduced-motion: reduce) { .kira .vit, .kira-pied, .paupiere { animation: none; } }

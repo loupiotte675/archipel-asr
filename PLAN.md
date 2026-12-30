@@ -1015,3 +1015,8 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - Modèles à suivre : les guides de l'utilisateur (Wazo, 3CX, NinjaOne, UniFi) et les docs officielles. Aucune donnée réelle dans l'appli.
 - ✅ UniFi, ports du switch (v49) : Port Manager complet (Advanced Options avec Voice VLAN et LLDP-MED, d'après la doc « UniFi Switch Settings »), réglages du switch, Topology, Insights. Aides en français seulement avec « Traduire et expliquer ». Conseils précis dans la mission du VLAN voix.
 - ⬜ UniFi, le reste (Settings, clients, bornes) · ⬜ Wazo et Yealink · ⬜ 3CX · ⬜ NinjaOne · ⬜ Microsoft 365 · ⬜ SentinelOne · ⬜ Windows, Windows Server, Hyper-V · ⬜ imprimantes · ⬜ les autres îles.
+
+## Kira bouge (v51)
+- `js/kira3d.js` : corps articulé et comportements (marche, saut du bateau, regard, étirement, salut, joie). Sans WebGL : se teste avec un temps simulé.
+- Elle se promène là où le bateau est amarré (`promenade()` dans `js/map3d.js`) : devant sa cabane, sur le ponton du Port, ailleurs sur la plage en évitant rochers et palmiers. Elle remonte à bord quand on repart.
+- Son portrait respire et cligne des yeux (`kiraImg`, css `.vit` et `.paupiere`). Tout s'arrête si le téléphone demande moins d'animations.

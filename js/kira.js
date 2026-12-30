@@ -1,5 +1,6 @@
 // Kira, la coach qui accompagne le joueur : personnage inventé, mêmes images que dans l'appli d'anglais.
-export const kiraImg = '<img src="img/kira.webp" alt="Kira" width="320" height="320" decoding="async">';
+// Les paupières (couleur prise sur la joue) se ferment de temps en temps : elle cligne des yeux.
+export const kiraImg = '<span class="vit"><img src="img/kira.webp" alt="Kira" width="320" height="320" decoding="async"><i class="paupiere" style="left:41.7%;top:40.1%;--peau:rgb(232,173,135)"></i><i class="paupiere" style="left:59.5%;top:40.2%;--peau:rgb(232,172,138)"></i></span>';
 const auHasard = (l) => l[Math.floor(Math.random() * l.length)];
 export const bravo = (boss) => auHasard(boss
   ? ['Boss terminé ! Tu as tout enchaîné, sans filet.', 'Et voilà, le boss est à toi. Belle journée de travail !', 'Boss réussi ! Cette zone, tu la connais.']

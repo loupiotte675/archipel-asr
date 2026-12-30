@@ -2,6 +2,7 @@
 // Facettes plates façon années 90 : la normale de chaque triangle est calculée dans le shader.
 
 import { DECORS, PAL_DECORS } from './decors.js';
+import { morceaux, squelette, creerKira, os } from './kira3d.js';
 
 const TAU = Math.PI * 2;
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
@@ -81,12 +82,14 @@ const PAL = {
 };
 
 // Le contour d'une île : rond, avec quelques creux et bosses. Le sable, la falaise, l'herbe et l'écume suivent le même.
+const OBSTACLES = {}; // rochers et palmiers de chaque plage (position depuis le centre), pour que Kira les évite
 function contour(id) {
   const q = rng(hashStr(id) + 11), a1 = q() * TAU, a2 = q() * TAU, a3 = q() * TAU;
   return (a) => 1 + 0.045 * Math.sin(2 * a + a1) + 0.035 * Math.sin(3 * a + a2) + 0.022 * Math.sin(5 * a + a3);
 }
 const SOL = 0.66; // hauteur de l'herbe
 function islandBase(m, I, pal, rand) {
+  const obst = OBSTACLES[I.id || I.name] = [];
   const { x, z, r } = I, N = 26, k = contour(I.id || I.name);
   const grain = Array.from({ length: N }, () => 0.97 + rand() * 0.06), sable = rgb(pal.sand), roche = rgb(pal.cliff), herbe = rgb(pal.grass);
   const tour = (f, y, brut = 0) => Array.from({ length: N }, (_, i) => { const a = (i / N) * TAU, R = r * f * k(a) * (1 + brut * (grain[i] - 1)); return [x + Math.cos(a) * R, y + (brut ? (grain[(i + 5) % N] - 1) * 0.6 : 0), z + Math.sin(a) * R]; });
@@ -101,6 +104,7 @@ function islandBase(m, I, pal, rand) {
   for (let i = 0; i < N; i++) m.tri(h3[i], h3[(i + 1) % N], [x, SOL + 0.01, z], teinte(herbe, 1.04 + rand() * 0.06));
   for (let i = 0; i < 5; i++) { // rochers dans l'eau et sur la plage
     const a = rand() * TAU, R = r * k(a) * (i < 3 ? 1.24 : 1.1), s = 0.12 + rand() * 0.12;
+    if (i >= 3) obst.push([Math.cos(a) * R, Math.sin(a) * R]);
     m.prism({ x: x + Math.cos(a) * R, y: -0.05, z: z + Math.sin(a) * R, r0: s, r1: s * 0.55, h: s * 1.3, n: 6, jit: 0.45, rand, cap: 0.02, color: i % 2 ? '#8b9297' : '#a4aaad' });
   }
   return 0.62;
@@ -141,7 +145,7 @@ function scatterTrees(m, I, pal, rand, y, count, avoidFront) {
   if (brume) return;
   for (let i = 0; i < 9; i++) { const p = poser(0.7, 0.86, false); if (p && libre(...p, 0.24)) { const s = 0.09 + rand() * 0.06; m.ball({ x: p[0], y: SOL + s * 0.4, z: p[1], r: s, n: 6, color: pal.tree[i % 2] }); } }
   if (!neige) for (let i = 0; i < 16; i++) { const p = poser(0.5, 0.88, false); if (p && libre(...p, 0.14)) m.prism({ x: p[0], y: SOL - 0.01, z: p[1], r0: 0.028, r1: 0.04, h: 0.075, n: 5, color: FLEURS[Math.floor(rand() * 4)] }); }
-  if (!neige) for (let i = 0, n = 0; i < 12 && n < 2; i++) { const a = rand() * TAU; if (a > Math.PI * 0.3 && a < Math.PI * 0.7) continue; const R = I.r * k(a) * 1.07; palmier(m, I.x + Math.cos(a) * R, 0.17, I.z + Math.sin(a) * R, 0.85 + rand() * 0.25, rand); n++; }
+  if (!neige) for (let i = 0, n = 0; i < 12 && n < 2; i++) { const a = rand() * TAU; if (a > Math.PI * 0.3 && a < Math.PI * 0.7) continue; const R = I.r * k(a) * 1.07; OBSTACLES[I.id || I.name].push([Math.cos(a) * R, Math.sin(a) * R]); palmier(m, I.x + Math.cos(a) * R, 0.17, I.z + Math.sin(a) * R, 0.85 + rand() * 0.25, rand); n++; }
 }
 
 // ---------- Les repères de chaque île ----------
@@ -300,25 +304,6 @@ function buildSillage() {
   m.p.push(-0.2, 0, -0.3, 0.2, 0, -0.3, 0, 0, -1.7); m.c.push(0.1, 0, 0, 0.1, 0, 0, 1, 0, 0); m.w.push(4, 4, 4);
   return m;
 }
-// Kira, la coach : cheveux bruns longs, t-shirt vert. Le bras droit est à part, pour faire signe.
-function buildKira() {
-  const c = new Mesh(), peau = '#f0c4a0', brun = '#4a2c1c', brun2 = '#5d3a26', haut = '#1a8093', noir = '#23262d';
-  for (const s of [-1, 1]) { c.prism({ x: s * 0.075, y: 0.05, r0: 0.06, r1: 0.07, h: 0.36, n: 7, color: noir }); c.box({ x: s * 0.075, y: 0, z: 0.03, w: 0.11, d: 0.18, h: 0.07, color: '#15171b' }); }
-  c.prism({ y: 0.4, r0: 0.145, r1: 0.135, h: 0.1, n: 8, sz: 0.72, color: noir });
-  c.prism({ y: 0.48, r0: 0.135, r1: 0.185, h: 0.34, n: 8, sz: 0.68, color: haut });
-  c.put((t) => { t.prism({ y: -0.2, r0: 0.045, r1: 0.055, h: 0.2, n: 6, color: haut }); t.prism({ y: -0.36, r0: 0.036, r1: 0.042, h: 0.17, n: 6, color: peau }); }, { x: -0.2, y: 0.8, rz: -0.22 });
-  c.prism({ y: 0.8, r0: 0.05, h: 0.08, n: 6, color: peau });
-  c.ball({ y: 1.0, z: 0.02, r: 0.165, sy: 1.08, n: 10, color: peau });
-  // Cheveux : une calotte, deux longues mèches devant, la longueur dans le dos
-  c.ball({ y: 1.05, z: -0.035, r: 0.185, sy: 1.02, n: 10, color: brun });
-  c.put((t) => t.prism({ r0: 0.1, r1: 0.17, h: 0.46, n: 8, sz: 0.5, color: brun }), { y: 0.6, z: -0.125 });
-  for (const s of [-1, 1]) c.put((t) => t.prism({ r0: 0.035, r1: 0.062, h: 0.42, n: 6, color: brun2 }), { x: s * 0.155, y: 0.68, z: 0.03, rz: s * 0.06 });
-  for (const s of [-1, 1]) { c.ball({ x: s * 0.06, y: 1.01, z: 0.172, r: 0.024, n: 6, color: '#2a1b14' }); c.ball({ x: s * 0.1, y: 0.955, z: 0.15, r: 0.022, n: 5, color: '#ec9f8a' }); }
-  c.box({ y: 0.925, z: 0.17, w: 0.075, d: 0.02, h: 0.018, color: '#c2453f' });
-  const b = new Mesh(); // autour de l'épaule, tendu vers le haut
-  b.prism({ y: 0, r0: 0.055, r1: 0.045, h: 0.2, n: 6, color: haut }); b.prism({ y: 0.19, r0: 0.042, r1: 0.036, h: 0.17, n: 6, color: peau }); b.ball({ y: 0.4, r: 0.05, n: 6, color: peau });
-  return [c, b];
-}
 function buildMouette() {
   const m = new Mesh(), b = rgb('#ffffff'), g = rgb('#dfe6ea');
   m.put((t) => t.prism({ r0: 0.05, r1: 0.015, h: 0.26, n: 5, color: '#ffffff' }), { z: -0.1, rx: Math.PI / 2 });
@@ -412,7 +397,7 @@ void main() {
     vec3 c = mix(vec3(0.36, 0.80, 0.80), vec3(1.0), mousse) * o * gris;
     gl_FragColor = vec4(mix(c, uFog, f), max(clair, mousse) * (1.0 - 0.6 * f)); return;
   }
-  if (vK > 3.95 && vK < 4.5) { gl_FragColor = vec4(1.0, 1.0, 1.0, uAlpha * 0.5 * (1.0 - vCol.x)); return; }
+  if (vK > 3.95 && vK < 4.5) { gl_FragColor = vec4(1.0, 1.0, 1.0, uAlpha * 0.3 * (1.0 - vCol.x)); return; }
   vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
   if (dot(n, e) < 0.0) n = -n;
   vec3 c;
@@ -522,8 +507,8 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     })();
   }
   let V = vue(innerWidth < innerHeight);
-  const water = upload(buildWater()), boatMesh = upload(buildBoat()), sillage = upload(buildSillage()), [kiraM, kiraBras] = buildKira().map(upload), mouette = upload(buildMouette()), bouffee = upload(buildBouffee());
-  let progression = () => null, etatProg = '', signe = 0, fete = 0, vitesse = 0;
+  const water = upload(buildWater()), boatMesh = upload(buildBoat()), sillage = upload(buildSillage()), kiraM = Object.fromEntries(Object.entries(morceaux(Mesh)).map(([k, m]) => [k, upload(m)])), mouette = upload(buildMouette()), bouffee = upload(buildBouffee());
+  let progression = () => null, etatProg = '', fete = 0, vitesse = 0;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches; // réglage du téléphone « réduire les animations »
   const FOG = rgb('#bfe0ec');
 
@@ -729,14 +714,28 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   // Place un objet : position, taille, puis tourné (ry) et penché vers l'arrière (rx).
   const poser = (x, y, z, k = 1, ry = 0, rx = 0) => { const c = Math.cos(ry), d = Math.sin(ry), e = Math.cos(rx), f = Math.sin(rx); return [c * k, 0, -d * k, 0, d * f * k, e * k, c * f * k, 0, d * e * k, -f * k, c * e * k, 0, x, y, z, 1]; };
   const FUMEES = [['imprimantes', 0.3, 1.75, -0.18, 1], ['port', 0.5, 1.0, 0.55, 0.7], ['kira', -0.62, 1.95, -0.5, 0.8]];
+  // Où Kira peut marcher : chez elle devant la cabane, au Port sur le ponton, ailleurs sur la plage près du bateau.
+  let balade = null;
+  function promenade() {
+    const I = V.byId[boat.at]; if (!I) return null;
+    const cle = (V.portrait ? 'p-' : 'l-') + I.id; if (balade?.cle === cle) return balade;
+    if (I.id === 'kira') return balade = { cle, k: 0.95, depart: 1, points: [[-0.12, 0.62], [0.3, 0.98], [0.62, 1.0], [0.3, 0.5], [0.32, 0.02]].map(([x, z]) => [I.x + x, SOL, I.z + z]), liens: [[1, 3], [0, 2, 3], [1], [0, 1, 4], [3]] };
+    if (I.id === 'port') return balade = { cle, k: 0.95, depart: 2, points: [[-0.45, I.r * 1.04], [-0.45, I.r * 1.36], [-0.45, I.r * 1.68]].map(([x, z]) => [I.x + x, 0.29, I.z + z]) };
+    const [bx, bz] = dockOf(I.id), a0 = Math.atan2(bz - I.z, bx - I.x), k = contour(I.id), libre = (a) => { const R = I.r * k(a) * 1.1, x = Math.cos(a) * R, z = Math.sin(a) * R; return OBSTACLES[I.id].every(([u, w]) => Math.hypot(u - x, w - z) > 0.3) && [I.x + x, 0.17, I.z + z]; };
+    let g = []; for (const s of [1, -1]) for (let i = s > 0 ? 0 : 1; i < 5; i++) { const q = libre(a0 + s * i * 0.17); if (!q) break; if (s > 0) g.push(q); else g.unshift(q); }
+    if (!g.length) return balade = { cle, k: 0.9, points: [[bx, 0.17, bz]] };
+    const pres = g.map((q, i) => [Math.hypot(q[0] - bx, q[2] - bz), i]).sort((a, b) => a[0] - b[0])[0][1];
+    return balade = { cle, k: 0.95, depart: pres, points: g };
+  }
+  const kira = creerKira({
+    bateau() { const c = Math.cos(boat.heading), d = Math.sin(boat.heading), k = boat.k; return { x: boat.pos[0] - d * 0.27 * k, y: 0.16 + (calme ? 0 : Math.sin(performance.now() / 1000 * 2.2) * 0.04), z: boat.pos[1] - c * 0.27 * k, ry: boat.heading, k: 0.85 * k / 1.35, route: boat.path.length > 0 }; },
+    promenade,
+  });
   function vivant(t) {
-    // Kira est dans le bateau. Sur son île, elle en descend.
-    const surIle = boat.at === 'kira' && !boat.path.length && V.byId.kira, bras = t < signe ? -0.25 + Math.sin(t * 9) * 0.38 : null, saut = t < fete ? Math.abs(Math.sin(t * 6)) * 0.22 : 0;
-    let M;
-    if (surIle) M = poser(V.byId.kira.x + 0.3, SOL + saut, V.byId.kira.z + 0.72, 0.92, 0.1, -0.42);
-    else { const c = Math.cos(boat.heading), d = Math.sin(boat.heading), k = boat.k; M = poser(boat.pos[0] - d * 0.27 * k, 0.16 + Math.sin(t * 2.2) * 0.04 + saut, boat.pos[1] - c * 0.27 * k, 0.78 * k / 1.35, 0, -0.42); }
-    draw(kiraM, M);
-    draw(kiraBras, mul(M, bras == null ? [Math.cos(-2.9), Math.sin(-2.9), 0, 0, -Math.sin(-2.9), Math.cos(-2.9), 0, 0, 0, 0, 1, 0, 0.2, 0.8, 0, 1] : [Math.cos(bras), Math.sin(bras), 0, 0, -Math.sin(bras), Math.cos(bras), 0, 0, 0, 0, 1, 0, 0.2, 0.8, 0, 1]));
+    // Kira : penchée un peu vers nous, car on voit la carte de haut
+    const p = kira.K, base = mul(os(p.x, p.y, p.z, -0.3, 0, 0, p.k), os(0, 0, 0, 0, p.ry));
+    if (p.ou !== 'bateau') { gl.enable(gl.BLEND); gl.depthMask(false); gl.uniform1f(loc.uAlpha, 0.28); draw(kiraM.ombre, poser(p.x, (p.saut ? p.saut.but()[1] : p.y) + 0.012, p.z, p.k)); gl.uniform1f(loc.uAlpha, 1); gl.depthMask(true); gl.disable(gl.BLEND); }
+    if (p.pose) for (const [nom, M] of squelette(mul, base, p.pose)) draw(kiraM[nom], M);
     const [cx, cz] = V.portrait ? [0, tz] : [0, -avance - 3], pas = V.portrait ? 9 : 15; // les mouettes tournent autour de ce qu'on regarde
     for (let i = 0; i < 3; i++) { const a = t * (0.22 + i * 0.03) + i * 2.1, R = (V.portrait ? 2.4 : 6) + i * 1.3, X = cx + Math.cos(a) * R, Z = cz + (i - 1) * pas * 0.5 + Math.sin(a) * R * 0.7; draw(mouette, poser(X, 3 + i * 0.35, Z, 0.8, Math.atan2(-Math.sin(a) * R, Math.cos(a) * R * 0.7))); }
     gl.enable(gl.BLEND); gl.depthMask(false);
@@ -780,6 +779,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     draw(V.world, IDENT, V.parts);
     if (V.drapeaux?.n) draw(V.drapeaux, IDENT);
     draw(boatMesh, [c, 0, -s, 0, 0, boat.k, 0, 0, s, 0, c, 0, boat.pos[0], by, boat.pos[1], 1]);
+    kira.avancer(ta, calme ? 1 : dt);
     vivant(ta);
     places = [];
     for (const L of labels) {
@@ -813,7 +813,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
       for (const v of Object.values(vues)) { for (const b of v.drapeaux ? [v.drapeaux.p, v.drapeaux.c, v.drapeaux.w] : []) gl.deleteBuffer(b); v.drapeaux = upload(buildDrapeaux(v.islands, prog)); }
     },
     panneau(h) { fiche = h; mesurerZone(); if (V.portrait) { suivre = true; ancre = null; viser = null; elan = 0; } },
-    saluer(joie) { const t = performance.now() / 1000; signe = t + (joie ? 5 : 3.5); if (joie) fete = t + 2.6; },
+    saluer(joie) { const t = performance.now() / 1000; kira.saluer(t, joie); if (joie) fete = t + 2.6; },
     setActive(on) { active = on; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } },
   };
 }
