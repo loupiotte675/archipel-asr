@@ -5,6 +5,8 @@ import * as store from './store.js';
 import * as filet from './filet.js';
 import * as synchro from './synchro.js';
 import { h, modal, pick } from './ui.js';
+import { kiraSvg, motDuJour } from './kira.js';
+import { PAL_DECORS } from './decors.js';
 
 const $ = (s) => document.querySelector(s);
 const portCard = $('#port-card'), sheet = $('#sheet'), missionEl = $('#mission');
@@ -20,11 +22,8 @@ addEventListener('popstate', () => { const close = layers.pop(); close?.(); });
 // ---------- Accueil sans culpabilité ----------
 const prev = store.visit();
 const days = prev ? (Date.now() - prev) / 86400000 : 0;
-const greeting = !prev
-  ? "Bienvenue au Port. Touche « Commencer », ou une île pour l'explorer."
-  : days >= 2
-    ? 'Le feu est toujours allumé 🔥 Content de te revoir. On reprend tranquillement ?'
-    : 'Re-bonjour ! On continue, ou tu choisis une île.';
+let accueil = null; // la phrase de Kira, choisie une fois par visite
+const visage = (humeur) => h('span', { class: 'kira', html: kiraSvg(humeur) });
 
 const map = createMap($('#map'), $('#labels'), { islands: ISLANDS, mist: MIST, onPick: openIsland });
 
@@ -45,18 +44,22 @@ function prochaine() {
 const parId = (id) => MISSIONS.find((m) => m.id === id);
 const revisions = () => store.aRevoir().map(parId).filter(Boolean);
 
+// Missions réussies par île, pour les noms et les drapeaux de la carte
+function avancement(id) { const ms = MISSIONS.filter((m) => m.island === id); return ms.length ? { n: ms.filter(reussie).length, t: ms.length } : null; }
 let ileDuBouton = 'port'; // l'île du bouton « Continuer » (le Port la toute première fois)
 function renderPort() {
+  map.rafraichir(avancement);
   const n = store.get().carnet.length;
   const ec = store.dernierEnCours(), reprise = ec && parId(ec.id);
   const m = reprise || prochaine();
   const debut = !Object.keys(store.get().missions).length && !reprise;
   ileDuBouton = m && !debut ? m.island : 'port';
   const rev = revisions();
+  accueil ??= motDuJour({ jours: days, faites: Object.keys(store.get().missions).length, revoir: rev.length, reprise, premiere: debut });
   const ou = m && `${byId[m.island].label} · ${zoneLabel(byId[m.island], m.zone)}`;
   const fait = reprise ? ec.etat.done?.filter(Boolean).length : 0;
   portCard.replaceChildren(...[
-    h('p', { class: 'greet' }, greeting),
+    h('button', { class: 'greet', onclick: () => openIsland('kira'), 'aria-label': 'Aller chez Kira' }, visage(), h('span', { class: 'bulle' }, accueil)),
     m ? h('button', { class: 'btn primary continuer', onclick: () => startMission(m, reprise ? ec.flemme : false) },
       h('span', { class: 'cont-txt' }, h('small', {}, reprise ? `Reprendre · ${fait ? `étape ${Math.min(fait + 1, ec.etat.done.length)} sur ${ec.etat.done.length}` : ou}` : `${debut ? 'Commencer' : 'Continuer'} · ${ou}`), h('b', {}, (m.boss ? '👑 ' : '') + m.title)),
       h('span', { class: 'cont-ico', 'aria-hidden': 'true' }, '▶')) : null,
@@ -72,7 +75,7 @@ function renderPort() {
 function openIsland(id) {
   if (!missionEl.hidden) return;
   if (id === 'port') { map.sailTo('port'); if (!sheet.hidden) back(); return; }
-  map.sailTo(id, () => showSheet(byId[id]));
+  map.sailTo(id, () => { if (id === 'kira') { map.saluer(); showKira(); } else showSheet(byId[id]); });
 }
 
 // Les missions d'une zone, dans l'ordre (n), le boss à la fin.
@@ -82,9 +85,39 @@ export const zoneLabel = (I, z) => `Zone ${I.zero ? z : z + 1}`;
 const hm = (min) => (min >= 60 ? `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')}` : `${Math.round(min)} min`);
 const openZones = {};
 renderPort();
-map.ouvrirSur(ileDuBouton);
+map.ouvrirSur(ileDuBouton); map.saluer();
 
+// La fiche s'ouvre en bas ; la carte remonte l'île au-dessus.
+function ouvrirFiche() {
+  sheet.scrollTop = 0;
+  if (sheet.hidden) { sheet.hidden = false; pushLayer(() => { sheet.hidden = true; map.panneau(0); }); }
+  map.panneau(sheet.offsetHeight);
+}
+
+// Chez Kira : le bilan, un conseil, et où en sont les îles commencées. Pas de mission ici.
+function showKira() {
+  const s = store.get().missions, faites = MISSIONS.filter(reussie), n = faites.length, semaine = faites.filter((m) => Date.now() - s[m.id].last < 7 * 86400000).length;
+  const iles = ISLANDS.filter((I) => I.zones).map((I) => ({ I, ...avancement(I.id) })), finies = iles.filter((x) => x.n >= x.t).length;
+  const enRoute = iles.filter((x) => x.n && x.n < x.t).sort((a, b) => b.n / b.t - a.n / a.t), m = prochaine(), rev = revisions();
+  const boss = faites.filter((x) => x.boss).length, chiffre = (v, t) => h('div', { class: 'chiffre' }, h('b', {}, v), h('small', {}, t));
+  const dit = !n ? 'Moi, c’est Kira. Je conduis le bateau, et je garde ton bilan ici. Commence par l’île Réseau, le reste s’appuie dessus.'
+    : rev.length ? `Aujourd’hui, je ferais d’abord ${rev.length > 1 ? 'les révisions' : 'la révision'}, puis la suite de « ${byId[m?.island]?.label || 'ton parcours'} ».`
+      : semaine ? `${semaine} mission${semaine > 1 ? 's' : ''} ces 7 derniers jours. Continue à ton rythme.` : 'On reprend quand tu veux. Une seule mission suffit pour aujourd’hui.';
+  sheet.replaceChildren(...[
+    h('div', { class: 'sheet-head' }, h('div', {}, h('h2', {}, 'Chez Kira'), h('p', { class: 'muted' }, 'ta coach')), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
+    h('div', { class: 'greet grand' }, visage(n ? 'joie' : 'sourire'), h('span', { class: 'bulle' }, dit)),
+    h('div', { class: 'chiffres' }, chiffre(`${n}`, `mission${n > 1 ? 's' : ''} sur ${MISSIONS.length}`), chiffre(boss, 'boss battus'), chiffre(finies, `île${finies > 1 ? 's' : ''} terminée${finies > 1 ? 's' : ''}`), chiffre(store.get().carnet.length, 'mots du carnet')),
+    m ? h('button', { class: 'btn primary big', onclick: () => startMission(m, false) }, `${n ? 'Continuer' : 'Commencer'} : ${m.title} →`) : null,
+    rev.length ? h('button', { class: 'btn revoir', onclick: () => startMission(rev[0], true) }, `🔁 À revoir : ${rev.length} mission${rev.length > 1 ? 's' : ''} de 2 min`) : null,
+    enRoute.length ? h('h3', {}, 'Tes îles en cours') : null,
+    ...enRoute.map((x) => h('button', { class: 'ile-ligne', onclick: () => { sheet.scrollTop = 0; showSheet(x.I); map.sailTo(x.I.id); } }, h('b', {}, x.I.label), h('div', { class: 'bar' }, h('i', { style: `width:${(x.n / x.t) * 100}%` })), h('small', {}, `${x.n}/${x.t}`))),
+  ].filter(Boolean));
+  sheet.style.setProperty('--ile', '#1fa37e'); ouvrirFiche();
+}
+
+const COULEURS = { reseau: '#2b7bd4', windows: '#2f6fb5', telephonie: '#c8463a', imprimantes: '#a34a3a', support: '#c8463a' };
 function showSheet(I) {
+  sheet.style.setProperty('--ile', COULEURS[I.id] || PAL_DECORS[I.id]?.tree[0] || '#1f6f94');
   const done = (mid) => store.get().missions[mid]?.done || 0;
   const all = MISSIONS.filter((m) => m.island === I.id);
   const ok = all.filter((m) => done(m.id));
@@ -114,13 +147,13 @@ function showSheet(I) {
       return h('li', {}, zone);
     })),
   );
-  sheet.scrollTop = 0;
-  if (sheet.hidden) { sheet.hidden = false; pushLayer(() => { sheet.hidden = true; }); }
+  ouvrirFiche();
 }
 
 // ---------- Missions ----------
+let gagne = false; // une mission réussie depuis le dernier retour à la carte : Kira fait la fête
 function startMission(def, flemme) {
-  if (!sheet.hidden) { sheet.hidden = true; swapLayer(closeMission); } else pushLayer(closeMission);
+  if (!sheet.hidden) { sheet.hidden = true; map.panneau(0); swapLayer(closeMission); } else pushLayer(closeMission);
   document.body.classList.add('in-mission');
   map.setActive(false);
   missionEl.hidden = false;
@@ -129,10 +162,11 @@ function startMission(def, flemme) {
     islandName: byId[def.island].label,
     zoneLabel: '', next: null, // remplis par run()
     onExit: back,
+    avance: () => ({ ile: byId[def.island].label, ...avancement(def.island) }),
     replay: () => run(),
     // En mode flemme : la révision suivante, s'il en reste aujourd'hui.
     suivante: () => { const m = flemme && revisions().find((x) => x.id !== def.id); return m ? { title: m.title, go: () => { def = m; run(); } } : null; },
-    complete: ({ dur } = {}) => { store.markMission(def.id, { dur, flemme }); const neufs = store.addWords(def.words).map((w) => WORDS[w].t); synchro.synchroniser(); return neufs; },
+    complete: ({ dur } = {}) => { gagne = true; store.markMission(def.id, { dur, flemme }); const neufs = store.addWords(def.words).map((w) => WORDS[w].t); synchro.synchroniser(); return neufs; },
   };
   const run = () => {
     const I2 = byId[def.island], l2 = zoneMissions(def.island, def.zone), k2 = l2.indexOf(def);
@@ -149,6 +183,7 @@ function closeMission() {
   missionEl.replaceChildren();
   document.body.classList.remove('in-mission');
   map.setActive(true);
+  if (gagne) { gagne = false; accueil = null; map.saluer(true); }
   renderPort();
 }
 
@@ -162,10 +197,13 @@ function startFlemme() {
 // ---------- Carnet ----------
 function openCarnet() {
   const ids = store.get().carnet.filter((id) => WORDS[id]); // un autre appareil plus à jour peut connaître d'autres mots
+  const simple = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), liste = h('dl', { class: 'carnet' });
+  const lister = (q) => { const l = ids.filter((id) => simple(WORDS[id].t + ' ' + WORDS[id].d).includes(simple(q.trim()))); liste.replaceChildren(...(l.length ? l.flatMap((id) => [h('dt', {}, WORDS[id].t), h('dd', {}, WORDS[id].d)]) : [h('p', { class: 'muted' }, 'Aucun mot trouvé.')])); };
+  lister('');
   const close = modal([
     h('div', { class: 'sheet-head' }, h('h2', {}, '📖 Ton carnet'), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
     ids.length
-      ? h('dl', { class: 'carnet' }, ids.map((id) => [h('dt', {}, WORDS[id].t), h('dd', {}, WORDS[id].d)]))
+      ? [ids.length > 8 ? h('input', { class: 'cherche', type: 'search', placeholder: '🔍 Chercher un mot…', 'aria-label': 'Chercher un mot', oninput: (e) => lister(e.target.value) }) : null, liste]
       : h('p', { class: 'muted' }, 'Ton carnet se remplira au fil des missions.'),
   ], { onDismiss: back });
   pushLayer(close);

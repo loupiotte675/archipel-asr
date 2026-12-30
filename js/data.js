@@ -2,6 +2,7 @@
 
 export const ISLANDS = [
   { id: 'port', label: '⚓ Le Port', nick: 'ton camp', x: 0, z: 0.4, r: 1.7, labelY: 2.4 },
+  { id: 'kira', label: 'Chez Kira', nick: 'ta coach', order: 0, x: -5, z: 0.15, r: 1.5 }, // pas de mission ici : bilan et conseil du jour
   {
     id: 'reseau', label: 'Réseau', nick: "l'île des câbles", order: 1, x: -4.7, z: -4.6, r: 1.9,
     blurb: "La base de tout : chaque appareil a besoin d'une adresse pour parler aux autres.",

@@ -6,6 +6,7 @@ import { DECORS, PAL_DECORS } from './decors.js';
 const TAU = Math.PI * 2;
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const teinte = (c, k) => c.map((v) => Math.min(1, v * k));
 const hashStr = (t) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 // ---------- Construction des formes ----------
@@ -79,35 +80,68 @@ const PAL = {
   mist: { sand: '#d5dde1', cliff: '#bcc6cb', grass: '#c3cfcd', tree: ['#adbbb8', '#b8c5c2'] },
 };
 
+// Le contour d'une île : rond, avec quelques creux et bosses. Le sable, la falaise, l'herbe et l'écume suivent le même.
+function contour(id) {
+  const q = rng(hashStr(id) + 11), a1 = q() * TAU, a2 = q() * TAU, a3 = q() * TAU;
+  return (a) => 1 + 0.045 * Math.sin(2 * a + a1) + 0.035 * Math.sin(3 * a + a2) + 0.022 * Math.sin(5 * a + a3);
+}
+const SOL = 0.66; // hauteur de l'herbe
 function islandBase(m, I, pal, rand) {
-  const { x, z, r } = I;
-  m.prism({ x, z, y: -0.7, r0: r * 1.28, r1: r * 1.14, h: 0.92, n: 10, color: pal.sand, jit: 0.14, rand });
-  m.prism({ x, z, y: 0.2, r0: r, r1: r * 0.88, h: 0.42, n: 9, color: pal.cliff, top: pal.grass, jit: 0.16, rand, cap: 0.18 });
-  for (let i = 0; i < 3; i++) {
-    const a = rand() * TAU;
-    m.prism({ x: x + Math.cos(a) * r * 1.12, y: 0.12, z: z + Math.sin(a) * r * 1.12, r0: 0.2, r1: 0.1, h: 0.16, n: 5, jit: 0.5, rand, color: '#9aa0a4' });
+  const { x, z, r } = I, N = 26, k = contour(I.id || I.name);
+  const grain = Array.from({ length: N }, () => 0.97 + rand() * 0.06), sable = rgb(pal.sand), roche = rgb(pal.cliff), herbe = rgb(pal.grass);
+  const tour = (f, y, brut = 0) => Array.from({ length: N }, (_, i) => { const a = (i / N) * TAU, R = r * f * k(a) * (1 + brut * (grain[i] - 1)); return [x + Math.cos(a) * R, y + (brut ? (grain[(i + 5) % N] - 1) * 0.6 : 0), z + Math.sin(a) * R]; });
+  const bande = (A, B, col, v = 0.05) => { for (let i = 0; i < N; i++) { const j = (i + 1) % N; m.tri(A[i], A[j], B[j], teinte(col, 1 - v / 2 + rand() * v)); m.tri(A[i], B[j], B[i], teinte(col, 1 - v / 2 + rand() * v)); } };
+  const mouille = teinte(sable, 0.8), t0 = tour(1.34, -0.3), t1 = tour(1.215, 0.07), t2 = tour(1.1, 0.17), t3 = tour(0.99, 0.23);
+  bande(t0, t1, mouille, 0.03); bande(t1, t2, sable, 0.05); bande(t2, t3, teinte(sable, 1.03), 0.05);
+  const f0 = tour(1.0, 0.18, 1.6), f1 = tour(0.965, 0.42, 1.8), f2 = tour(0.915, 0.58);
+  bande(f0, f1, teinte(roche, 0.9), 0.16); bande(f1, f2, teinte(roche, 1.06), 0.14);
+  // L'herbe dépasse un peu de la falaise, puis forme un plateau aux teintes variées.
+  const h0 = tour(0.955, 0.565), h1 = tour(0.93, SOL - 0.02), h2 = tour(0.62, SOL), h3 = tour(0.3, SOL + 0.01);
+  bande(h0, h1, teinte(herbe, 0.82), 0.08); bande(h1, h2, teinte(herbe, 1.02), 0.1); bande(h2, h3, teinte(herbe, 1.06), 0.08);
+  for (let i = 0; i < N; i++) m.tri(h3[i], h3[(i + 1) % N], [x, SOL + 0.01, z], teinte(herbe, 1.04 + rand() * 0.06));
+  for (let i = 0; i < 5; i++) { // rochers dans l'eau et sur la plage
+    const a = rand() * TAU, R = r * k(a) * (i < 3 ? 1.24 : 1.1), s = 0.12 + rand() * 0.12;
+    m.prism({ x: x + Math.cos(a) * R, y: -0.05, z: z + Math.sin(a) * R, r0: s, r1: s * 0.55, h: s * 1.3, n: 6, jit: 0.45, rand, cap: 0.02, color: i % 2 ? '#8b9297' : '#a4aaad' });
   }
   return 0.62;
 }
 
+// Un sapin, un feuillu, un palmier, un buisson
 function tree(m, x, y, z, s, pal, rand) {
   const rot = rand() * TAU;
-  m.box({ x, y, z, w: 0.1 * s, d: 0.1 * s, h: 0.24 * s, color: '#7a5230' });
-  m.prism({ x, y: y + 0.18 * s, z, r0: 0.3 * s, r1: 0, h: 0.5 * s, n: 5, rot, color: pal.tree[0] });
-  m.prism({ x, y: y + 0.45 * s, z, r0: 0.22 * s, r1: 0, h: 0.42 * s, n: 5, rot: rot + 0.6, color: pal.tree[1] });
+  if (rand() < 0.35) {
+    m.prism({ x, y, z, r0: 0.055 * s, r1: 0.04 * s, h: 0.34 * s, n: 5, color: '#7a5230' });
+    m.ball({ x, y: y + 0.52 * s, z, r: 0.27 * s, n: 7, color: pal.tree[0] }); m.ball({ x: x - 0.1 * s, y: y + 0.66 * s, z: z + 0.05 * s, r: 0.19 * s, n: 6, color: pal.tree[1] });
+    return;
+  }
+  m.prism({ x, y, z, r0: 0.055 * s, h: 0.24 * s, n: 5, color: '#7a5230' });
+  for (const [dy, r0, h, c, d] of [[0.16, 0.32, 0.42, 0, 0], [0.38, 0.25, 0.38, 1, 0.5], [0.6, 0.17, 0.34, 1, 1]]) m.prism({ x, y: y + dy * s, z, r0: r0 * s, r1: 0, h: h * s, n: 7, rot: rot + d, color: pal.tree[c] });
+}
+function palmier(m, x, y, z, s, rand) {
+  const a = rand() * TAU, px = Math.cos(a) * 0.12 * s, pz = Math.sin(a) * 0.12 * s;
+  for (let i = 0; i < 4; i++) m.prism({ x: x + px * i * 0.45, y: y + i * 0.19 * s, z: z + pz * i * 0.45, r0: (0.06 - i * 0.006) * s, r1: (0.045 - i * 0.006) * s, h: 0.2 * s, n: 5, color: i % 2 ? '#a87b4c' : '#96693d' });
+  const X = x + px * 1.6, Y = y + 0.78 * s, Z = z + pz * 1.6, v1 = rgb('#4ba24d'), v2 = rgb('#3a8a43');
+  for (let i = 0; i < 7; i++) {
+    const b = a + (i / 7) * TAU, c = Math.cos(b), d = Math.sin(b), L = 0.48 * s, w = 0.1 * s;
+    const m1 = [X + c * L * 0.5, Y + 0.09 * s, Z + d * L * 0.5], bout = [X + c * L, Y - 0.12 * s, Z + d * L];
+    for (const k of [-1, 1]) { const q = [m1[0] - d * w * k, m1[1] - 0.05 * s, m1[2] + c * w * k]; m.tri([X, Y, Z], m1, q, k > 0 ? v1 : v2); m.tri(m1, bout, q, k > 0 ? v1 : v2); }
+  }
+  for (let i = 0; i < 2; i++) m.ball({ x: X + (i - 0.5) * 0.08 * s, y: Y - 0.05 * s, z: Z + 0.05 * s, r: 0.04 * s, n: 5, color: '#7b4f2b' });
 }
 
+const FLEURS = ['#ffffff', '#ffd75e', '#f58fb0', '#b89cf0'];
 function scatterTrees(m, I, pal, rand, y, count, avoidFront) {
-  const placed = [];
+  const placed = [], k = contour(I.id || I.name), brume = pal === PAL.mist, neige = I.id === 'linux';
+  const libre = (px, pz, d) => !placed.some(([qx, qz]) => Math.hypot(px - qx, pz - qz) < d);
+  const poser = (rad0, rad1, front) => { const a = rand() * TAU; if (front && a > Math.PI * 0.2 && a < Math.PI * 0.8) return null; const R = I.r * k(a) * (rad0 + (rad1 - rad0) * rand()); return [I.x + Math.cos(a) * R, I.z + Math.sin(a) * R]; };
   for (let tries = 0; tries < 60 && placed.length < count; tries++) {
-    const a = rand() * TAU;
-    if (avoidFront && a > Math.PI * 0.2 && a < Math.PI * 0.8) continue;
-    const rad = I.r * (0.58 + 0.27 * rand());
-    const px = I.x + Math.cos(a) * rad, pz = I.z + Math.sin(a) * rad;
-    if (placed.some(([qx, qz]) => Math.hypot(px - qx, pz - qz) < 0.45)) continue;
-    placed.push([px, pz]);
-    tree(m, px, y + 0.02, pz, 0.8 + rand() * 0.45, pal, rand);
+    const p = poser(0.58, 0.83, avoidFront); if (!p || !libre(...p, 0.45)) continue;
+    placed.push(p); tree(m, p[0], y + 0.02, p[1], 0.8 + rand() * 0.45, pal, rand);
   }
+  if (brume) return;
+  for (let i = 0; i < 9; i++) { const p = poser(0.7, 0.86, false); if (p && libre(...p, 0.24)) { const s = 0.09 + rand() * 0.06; m.ball({ x: p[0], y: SOL + s * 0.4, z: p[1], r: s, n: 6, color: pal.tree[i % 2] }); } }
+  if (!neige) for (let i = 0; i < 16; i++) { const p = poser(0.5, 0.88, false); if (p && libre(...p, 0.14)) m.prism({ x: p[0], y: SOL - 0.01, z: p[1], r0: 0.028, r1: 0.04, h: 0.075, n: 5, color: FLEURS[Math.floor(rand() * 4)] }); }
+  if (!neige) for (let i = 0, n = 0; i < 12 && n < 2; i++) { const a = rand() * TAU; if (a > Math.PI * 0.3 && a < Math.PI * 0.7) continue; const R = I.r * k(a) * 1.07; palmier(m, I.x + Math.cos(a) * R, 0.17, I.z + Math.sin(a) * R, 0.85 + rand() * 0.25, rand); n++; }
 }
 
 // ---------- Les repères de chaque île ----------
@@ -197,7 +231,7 @@ const LAND = {
 };
 
 function buildWorld({ portrait, islands, mist }) {
-  const m = new Mesh(), hauts = {}, bas = {};
+  const m = new Mesh(), hauts = {}, bas = {}, parts = [], bords = []; // parts : où commence chaque île, pour ne dessiner que celles qu'on voit
   // Repères pour ranger la carte debout : les points les plus hauts et les plus bas de chaque île, vus à l'écran.
   // Trois angles, car on voit les îles plus ou moins de haut selon leur place à l'écran.
   const ANGLES = [PITCH_P - FOVY * 0.45, PITCH_P, PITCH_P + FOVY * 0.45];
@@ -213,26 +247,34 @@ function buildWorld({ portrait, islands, mist }) {
     hauts[id] = ANGLES.map((a) => extreme(a, 1)); bas[id] = ANGLES.map((a) => extreme(a, -1));
   };
   for (const I of islands) {
-    const from = m.p.length, decor = (portrait || I.order >= 15) && DECORS[I.id];
+    const from = m.p.length, decor = DECORS[I.id];
     const rand = rng(hashStr(I.id)), pal = (decor && PAL_DECORS[I.id]) || PAL[I.id] || PAL.port;
     const y = islandBase(m, I, pal, rand);
     LAND[I.id]?.(m, I, rand, y);
     if (decor) m.put(decor, { x: I.x, y: y + 0.06, z: I.z });
-    scatterTrees(m, I, pal, rand, y, I.id === 'port' ? 3 : 5, I.id === 'port' || !!decor);
-    mesurer(I, I.id, from);
+    scatterTrees(m, I, pal, rand, y, I.id === 'port' ? 4 : 6, I.id === 'port' || !!decor);
+    mesurer(I, I.id, from); parts.push([from / 3, (m.p.length - from) / 3, I]);
   }
   for (const M of mist) {
     const from = m.p.length, rand = rng(hashStr(M.name)), I = { ...M, r: 1.5 };
     const y = islandBase(m, I, PAL.mist, rand);
     scatterTrees(m, I, PAL.mist, rand, y, 4, false);
-    mesurer(I, M.name, from);
+    mesurer(I, M.name, from); parts.push([from / 3, (m.p.length - from) / 3, I]);
   }
-  return { mesh: m, hauts, bas };
+  // Autour des plages : l'eau claire et l'écume. Couleur = (distance au bord, angle, graine).
+  const eau = new Mesh(), N = 40;
+  for (const I of [...islands, ...mist.map((M) => ({ ...M, r: 1.5 }))]) {
+    const debut = eau.p.length / 3; bords.push([debut, N * 18, I]);
+    const k = contour(I.id || I.name), g = rng(hashStr(I.id || I.name))(), F = [1.1, 1.26, 1.5, 2.1];
+    const P = (i, j) => { const a = (i / N) * TAU, R = I.r * (F[j] - 1 + k(a)); return [[I.x + Math.cos(a) * R, 0, I.z + Math.sin(a) * R], [[0, 0.16, 0.4, 1][j], i / N, g]]; };
+    for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) for (const [u, w, q] of [[[i, j], [i + 1, j], [i + 1, j + 1]], [[i, j], [i + 1, j + 1], [i, j + 1]]]) for (const [pt, c] of [P(...u), P(...w), P(...q)]) { eau.p.push(...pt); eau.c.push(...c); eau.w.push(2); }
+  }
+  return { mesh: m, eau, hauts, bas, parts, bords };
 }
 
-const WATER_CELL = 2.25;
+const WATER_CELL = 1.8;
 function buildWater() {
-  const m = new Mesh(), col = rgb('#3f8fb0'), S = WATER_CELL, N = 40, o = -N * S / 2;
+  const m = new Mesh(), col = rgb('#2f86ad'), S = WATER_CELL, N = 52, o = -N * S / 2;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const x0 = o + i * S, z0 = o + j * S, x1 = x0 + S, z1 = z0 + S;
     m.quad([x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1], col, 1);
@@ -242,10 +284,59 @@ function buildWater() {
 
 function buildBoat() {
   const m = new Mesh();
-  m.prism({ y: -0.06, r0: 0.15, r1: 0.25, h: 0.2, n: 6, rot: Math.PI / 2, sz: 2.0, color: '#8a5a35', top: '#c49a6c' });
-  m.box({ x: 0, y: 0.14, z: 0.02, w: 0.04, d: 0.04, h: 0.7, color: '#6b4a2e' });
-  m.tri([0, 0.26, 0.05], [0, 0.8, 0.05], [0, 0.26, 0.42], rgb('#f6f1e4'));
-  m.tri([0, 0.84, 0.03], [0, 0.74, 0.03], [0, 0.79, -0.15], rgb('#c8463a'));
+  m.prism({ y: -0.08, r0: 0.15, r1: 0.27, h: 0.2, n: 8, rot: Math.PI / 8, sz: 2.0, color: '#2f6fb5', top: '#d9ae78' });
+  m.prism({ y: 0.12, r0: 0.28, r1: 0.29, h: 0.04, n: 8, rot: Math.PI / 8, sz: 2.0, color: '#f4efe2', top: '#c99a63' });
+  m.box({ x: 0, y: 0.15, z: -0.24, w: 0.34, d: 0.1, h: 0.03, color: '#8a5a35' });
+  m.prism({ x: 0, y: 0.14, z: 0.16, r0: 0.022, r1: 0.015, h: 0.95, n: 6, color: '#6b4a2e' });
+  const v = rgb('#fbf6e8'), v2 = rgb('#1fa37e');
+  m.tri([0, 0.3, 0.13], [0, 1.02, 0.15], [0.12, 0.3, -0.32], v); m.tri([0, 0.3, 0.13], [0, 0.52, 0.135], [0.08, 0.3, -0.32], v2);
+  m.tri([0, 0.3, 0.19], [0, 0.9, 0.17], [-0.06, 0.24, 0.52], v);
+  return m;
+}
+// La trace du bateau dans l'eau (visible seulement quand il avance)
+function buildSillage() {
+  const m = new Mesh();
+  for (const s of [-1, 1]) for (const [a, b, c] of [[[0.16, 0.3, 0], [0.34, 0.3, 0.5], [1.0, -2.6, 1]], [[0.16, 0.3, 0], [1.0, -2.6, 1], [0.62, -2.6, 1]]]) for (const [x, z, t] of [a, b, c]) { m.p.push(s * x, 0, z); m.c.push(t, 0, 0); m.w.push(4); }
+  m.p.push(-0.2, 0, -0.3, 0.2, 0, -0.3, 0, 0, -1.7); m.c.push(0.1, 0, 0, 0.1, 0, 0, 1, 0, 0); m.w.push(4, 4, 4);
+  return m;
+}
+// Kira, la coach : cheveux bruns longs, t-shirt vert. Le bras droit est à part, pour faire signe.
+function buildKira() {
+  const c = new Mesh(), peau = '#f0c4a0', brun = '#4a2c1c', brun2 = '#5d3a26', vert = '#1fa37e', jean = '#35506e';
+  for (const s of [-1, 1]) { c.prism({ x: s * 0.075, y: 0.05, r0: 0.06, r1: 0.07, h: 0.36, n: 7, color: jean }); c.box({ x: s * 0.075, y: 0, z: 0.03, w: 0.11, d: 0.18, h: 0.07, color: '#f6f6f2' }); }
+  c.prism({ y: 0.4, r0: 0.145, r1: 0.135, h: 0.1, n: 8, sz: 0.72, color: jean });
+  c.prism({ y: 0.48, r0: 0.135, r1: 0.185, h: 0.34, n: 8, sz: 0.68, color: vert });
+  c.put((t) => { t.prism({ y: -0.2, r0: 0.045, r1: 0.055, h: 0.2, n: 6, color: vert }); t.prism({ y: -0.36, r0: 0.036, r1: 0.042, h: 0.17, n: 6, color: peau }); }, { x: -0.2, y: 0.8, rz: -0.22 });
+  c.prism({ y: 0.8, r0: 0.05, h: 0.08, n: 6, color: peau });
+  c.ball({ y: 1.0, z: 0.02, r: 0.165, sy: 1.08, n: 10, color: peau });
+  // Cheveux : une calotte, deux longues mèches devant, la longueur dans le dos
+  c.ball({ y: 1.05, z: -0.035, r: 0.185, sy: 1.02, n: 10, color: brun });
+  c.put((t) => t.prism({ r0: 0.1, r1: 0.17, h: 0.46, n: 8, sz: 0.5, color: brun }), { y: 0.6, z: -0.125 });
+  for (const s of [-1, 1]) c.put((t) => t.prism({ r0: 0.035, r1: 0.062, h: 0.42, n: 6, color: brun2 }), { x: s * 0.155, y: 0.68, z: 0.03, rz: s * 0.06 });
+  for (const s of [-1, 1]) { c.ball({ x: s * 0.06, y: 1.01, z: 0.172, r: 0.024, n: 6, color: '#2a1b14' }); c.ball({ x: s * 0.1, y: 0.955, z: 0.15, r: 0.022, n: 5, color: '#ec9f8a' }); }
+  c.box({ y: 0.925, z: 0.17, w: 0.075, d: 0.02, h: 0.018, color: '#c2453f' });
+  const b = new Mesh(); // autour de l'épaule, tendu vers le haut
+  b.prism({ y: 0, r0: 0.055, r1: 0.045, h: 0.2, n: 6, color: vert }); b.prism({ y: 0.19, r0: 0.042, r1: 0.036, h: 0.17, n: 6, color: peau }); b.ball({ y: 0.4, r: 0.05, n: 6, color: peau });
+  return [c, b];
+}
+function buildMouette() {
+  const m = new Mesh(), b = rgb('#ffffff'), g = rgb('#dfe6ea');
+  m.put((t) => t.prism({ r0: 0.05, r1: 0.015, h: 0.26, n: 5, color: '#ffffff' }), { z: -0.1, rx: Math.PI / 2 });
+  for (const s of [-1, 1]) m.tri([0, 0.02, 0.07], [0, 0.02, -0.07], [s * 0.42, 0.03, -0.06], s > 0 ? b : g, 5);
+  return m;
+}
+const buildBouffee = () => { const m = new Mesh(); m.ball({ r: 0.13, n: 7, color: '#ffffff' }); return m; };
+// Un drapeau par île commencée (bleu) ou terminée (or) : la progression se voit de loin.
+function buildDrapeaux(islands, prog) {
+  const m = new Mesh();
+  for (const I of islands) {
+    const p = prog(I.id); if (!p?.n) continue;
+    const a = Math.PI * 0.76, R = I.r * 0.86 * contour(I.id)(a), x = I.x + Math.cos(a) * R, z = I.z + Math.sin(a) * R, fini = p.n >= p.t, H = 1.15, L = 0.62, h = 0.36;
+    m.prism({ x, y: SOL - 0.03, z, r0: 0.03, r1: 0.024, h: H, n: 6, color: '#f1ede2' }); m.ball({ x, y: SOL + H, z, r: 0.05, n: 6, color: '#f0b93a' });
+    const c1 = rgb(fini ? '#ffc531' : '#2f8fd6'), c2 = rgb(fini ? '#f2a91c' : '#2277b8'), S = 5, y1 = SOL + H - 0.05, y0 = y1 - h;
+    const V = (i, y) => [[x + (i / S) * L, y, z], 3 + (i / S) * 0.9];
+    for (let i = 0; i < S; i++) for (const t of [[V(i, y0), V(i + 1, y0), V(i + 1, y1)], [V(i, y0), V(i + 1, y1), V(i, y1)]]) for (const [pt, w] of t) { m.p.push(...pt); m.c.push(...(i % 2 ? c1 : c2)); m.w.push(w); }
+  }
   return m;
 }
 
@@ -267,14 +358,23 @@ function mul(a, b) {
 }
 const IDENT = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
+// La lumière vient de la gauche. OMB : où tombe l'ombre d'un point selon sa hauteur (x et z).
+const LUM = [-0.55, 0.78, 0.3], OMB = [LUM[0] / LUM[1], LUM[2] / LUM[1]];
+const g3 = (v) => v.map((x) => x.toFixed(4)).join(', ');
+
+// aWave dit ce que c'est : 0 = solide, 1 = mer, 2 = bord de plage, 3 à 3,9 = drapeau, 4 = sillage, 5 = aile.
 const VS = `
 attribute vec3 aPos; attribute vec3 aCol; attribute float aWave;
 uniform mat4 uVP; uniform mat4 uModel; uniform float uTime;
-varying vec3 vCol; varying vec3 vW;
+varying vec3 vCol; varying vec3 vW; varying float vK; varying float vGris;
+float nuages(vec2 p) { p = p * 0.16 + uTime * vec2(0.03, 0.012); return smoothstep(0.35, 1.5, sin(p.x * 1.3 + sin(p.y * 1.7)) + sin(p.y * 1.1 + 1.3 * sin(p.x * 0.9 + 2.0))); }
 void main() {
-  vec4 w = uModel * vec4(aPos, 1.0);
-  if (aWave > 0.5) w.y += sin(w.x * 0.7 + uTime * 1.1) * 0.07 + cos(w.z * 0.55 + uTime * 0.8) * 0.06;
-  vW = w.xyz; vCol = aCol;
+  vec3 p = aPos; float k = floor(aWave + 0.001);
+  if (k == 5.0) p.y += abs(p.x) * (0.25 + 0.75 * sin(uTime * 6.0 + uModel[3].x * 0.5));
+  vec4 w = uModel * vec4(p, 1.0);
+  if (k == 1.0 || k == 2.0 || k == 4.0) w.y += sin(w.x * 0.7 + uTime * 1.1) * 0.05 + cos(w.z * 0.55 + uTime * 0.8) * 0.045;
+  if (k == 3.0) { float d = aWave - 3.0; w.z += sin(d * 7.0 - uTime * 4.0 + w.x) * 0.11 * d; w.y += sin(d * 5.0 - uTime * 3.2) * 0.04 * d; }
+  vW = w.xyz; vCol = aCol; vK = k; vGris = 1.0 - 0.13 * nuages(w.xz);
   gl_Position = uVP * w;
 }`;
 const FS = `
@@ -284,17 +384,65 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec3 vCol; varying vec3 vW;
-uniform vec3 uEye; uniform vec3 uFog; uniform vec2 uFogRange;
+varying vec3 vCol; varying vec3 vW; varying float vK; varying float vGris;
+uniform vec3 uEye; uniform vec3 uFog; uniform vec2 uFogRange; uniform float uTime; uniform float uAlpha;
+uniform sampler2D uOmb; uniform vec4 uZone; uniform vec2 uPix;
+const vec3 L = vec3(${g3(LUM.map((v) => v / Math.hypot(...LUM)))});
+float haut(vec2 uv) { vec4 t = texture2D(uOmb, uv); return (t.r + t.g / 255.0) * 4.0 - 0.5; }
+float ombre(vec3 p) {
+  vec2 uv = (vec2(p.x - ${OMB[0].toFixed(4)} * p.y, p.z - ${OMB[1].toFixed(4)} * p.y) - uZone.xy) * uZone.zw * 0.5 + 0.5;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 1.0;
+  float y = p.y + 0.05, s = 0.0;
+  if (vK > 0.5) return (step(haut(uv + uPix * vec2(-0.7, -0.5)), y) + step(haut(uv + uPix * vec2(0.7, 0.5)), y)) * 0.5; // sur l'eau, deux points suffisent
+  s += step(haut(uv + uPix * vec2(-0.9, -0.4)), y); s += step(haut(uv + uPix * vec2(0.9, 0.4)), y);
+  s += step(haut(uv + uPix * vec2(-0.4, 0.9)), y); s += step(haut(uv + uPix * vec2(0.4, -0.9)), y);
+  return s * 0.25;
+}
 void main() {
+  vec3 toEye = uEye - vW; float loin = length(toEye); vec3 e = toEye / loin;
+  float f = clamp((loin - uFogRange.x) / (uFogRange.y - uFogRange.x), 0.0, 1.0);
+  float gris = vGris;
+  if (vK > 1.5 && vK < 2.5) { // bord de plage : eau claire, puis lignes d'écume qui avancent vers le sable
+    float t = vCol.x, a = vCol.y * 6.2832, bruit = 0.035 * sin(a * 7.0 + uTime * 0.7 + vCol.z * 40.0) + 0.025 * sin(a * 13.0 - uTime * 0.5);
+    float clair = pow(1.0 - t, 1.7) * 0.8;
+    float bord = 1.0 - smoothstep(0.17, 0.235, t + bruit + 0.02 * sin(uTime * 0.9 + vCol.z * 9.0));
+    float q = fract(t * 2.6 + bruit * 2.0 + uTime * 0.09 + vCol.z);
+    float ligne = smoothstep(0.0, 0.05, q) * (1.0 - smoothstep(0.07, 0.13, q)) * smoothstep(0.95, 0.35, t) * (0.55 + 0.45 * sin(a * 5.0 + vCol.z * 30.0 + uTime * 0.3));
+    float mousse = clamp(bord * 0.85 + max(ligne, 0.0) * 0.55, 0.0, 1.0), o = 0.96;
+    vec3 c = mix(vec3(0.36, 0.80, 0.80), vec3(1.0), mousse) * o * gris;
+    gl_FragColor = vec4(mix(c, uFog, f), max(clair, mousse) * (1.0 - 0.6 * f)); return;
+  }
+  if (vK > 3.95 && vK < 4.5) { gl_FragColor = vec4(1.0, 1.0, 1.0, uAlpha * 0.5 * (1.0 - vCol.x)); return; }
   vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
-  vec3 toEye = uEye - vW;
-  if (dot(n, toEye) < 0.0) n = -n;
-  float d = max(dot(n, normalize(vec3(-0.45, 0.85, 0.35))), 0.0);
-  vec3 c = vCol * (0.45 + 0.65 * d);
-  float f = clamp((length(toEye) - uFogRange.x) / (uFogRange.y - uFogRange.x), 0.0, 1.0);
-  gl_FragColor = vec4(mix(c, uFog, f), 1.0);
+  if (dot(n, e) < 0.0) n = -n;
+  vec3 c;
+  if (vK > 0.5 && vK < 1.5) { // mer : facettes douces, reflets du soleil
+    float d = max(dot(n, L), 0.0), g = sin(vW.x * 0.21 + 1.0) * sin(vW.z * 0.17 + 0.5);
+    c = mix(vCol, vec3(0.13, 0.44, 0.63), 0.35 + 0.25 * g) * (0.62 + 0.5 * d);
+    vec2 r = vec2(sin(vW.x * 5.1 + uTime * 1.3 + sin(vW.z * 3.3)), cos(vW.z * 5.7 - uTime * 1.1 + sin(vW.x * 2.9)));
+    float b = max(dot(normalize(n + vec3(r.x, 0.0, r.y) * 0.16), normalize(L + e)), 0.0); b *= b; b *= b; b *= b; b *= b; b *= b; b *= b;
+    c += vec3(1.0, 0.97, 0.88) * b * 0.4;
+    c += vec3(0.5, 0.8, 0.9) * smoothstep(1.45, 2.0, r.x + r.y) * 0.075 * (0.5 + 0.5 * sin(vW.x * 0.9 + vW.z * 1.3 + uTime * 0.35));
+    c *= (0.72 + 0.28 * ombre(vW)) * gris;
+  } else {
+    float o = ombre(vW + n * 0.03), d = max(dot(n, L), 0.0) * o;
+    // Soleil un peu chaud, ciel bleuté dans les ombres
+    c = vCol * (mix(vec3(0.42, 0.47, 0.54), vec3(0.56, 0.61, 0.68), n.y * 0.5 + 0.5) * gris + vec3(0.66, 0.61, 0.52) * d * gris);
+  }
+  gl_FragColor = vec4(mix(c, uFog, f), uAlpha);
 }`;
+// La carte des ombres : une seule image par disposition, qui garde la hauteur du premier objet touché par la lumière.
+const VS_OMB = `
+attribute vec3 aPos; uniform vec4 uZone; varying float vY;
+void main() { vY = aPos.y; gl_Position = vec4((aPos.xz - vec2(${OMB[0].toFixed(4)}, ${OMB[1].toFixed(4)}) * aPos.y - uZone.xy) * uZone.zw, 1.0 - (aPos.y + 0.5) * 0.5, 1.0); }`;
+const FS_OMB = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying float vY;
+void main() { float h = clamp((vY + 0.5) / 4.0, 0.0, 0.999) * 255.0; gl_FragColor = vec4(floor(h) / 255.0, fract(h), 0.0, 1.0); }`;
 
 // ---------- Disposition debout ----------
 const PITCH_P = 1.12, FOVY = 0.84;
@@ -316,12 +464,12 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   for (const I of islands) {
     const b = document.createElement('button');
     b.className = 'isl' + (I.id === 'port' ? ' port' : '');
-    b.innerHTML = `<b>${I.label}</b>${I.nick ? `<small>${I.nick}</small>` : ''}`;
+    b.innerHTML = `<b>${I.label}</b><small class="isl-p"></small>`; b.title = I.nick || '';
     b.style.order = I.id === 'port' ? 0 : I.order ?? 999;
     // Une étiquette qu'on a fait glisser n'ouvre pas l'île (detail = 0 : clavier ou lecteur d'écran).
     b.addEventListener('click', (e) => { if (!glisse || e.detail === 0) onPick(I.id); });
     labelsEl.append(b);
-    labels.push({ id: I.id, el: b, p: [I.x, I.labelY ?? 2.3, I.z] });
+    labels.push({ id: I.id, el: b, p: [I.x + (I.id === 'port' ? 1.15 : 0), 0.1, I.z + I.r * 1.12] }); // couchée : le nom est au pied de l'île, il ne cache rien
   }
   for (const M of mist) {
     const s = document.createElement('span');
@@ -333,30 +481,51 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
 
   let gl = null, ext = null;
   try { gl = canvas.getContext('webgl', { antialias: true, alpha: false }); ext = gl && gl.getExtension('OES_standard_derivatives'); } catch { gl = null; }
-  const prog = gl && ext ? makeProgram(gl) : null;
-  if (!prog) return fallback2D(canvas, labels);
+  const prog = gl && ext ? makeProgram(gl, VS, FS) : null, progOmb = prog && makeProgram(gl, VS_OMB, FS_OMB);
+  if (!progOmb) return fallback2D(canvas, labels);
 
   const loc = {
     aPos: gl.getAttribLocation(prog, 'aPos'), aCol: gl.getAttribLocation(prog, 'aCol'), aWave: gl.getAttribLocation(prog, 'aWave'),
     uVP: gl.getUniformLocation(prog, 'uVP'), uModel: gl.getUniformLocation(prog, 'uModel'), uTime: gl.getUniformLocation(prog, 'uTime'),
     uEye: gl.getUniformLocation(prog, 'uEye'), uFog: gl.getUniformLocation(prog, 'uFog'), uFogRange: gl.getUniformLocation(prog, 'uFogRange'),
+    uAlpha: gl.getUniformLocation(prog, 'uAlpha'), uOmb: gl.getUniformLocation(prog, 'uOmb'), uZone: gl.getUniformLocation(prog, 'uZone'), uPix: gl.getUniformLocation(prog, 'uPix'),
   };
   const upload = (m) => {
     const mk = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return b; };
     return { p: mk(m.p), c: mk(m.c), w: mk(m.w), n: m.p.length / 3 };
   };
+  // Dessine une fois, vu depuis le soleil, la hauteur de ce qui arrête la lumière.
+  function ombres(world, iles) {
+    const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), b = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const I of iles) { const R = 3.4; b[0] = Math.min(b[0], I.x - R); b[1] = Math.max(b[1], I.x + R + 1.6); b[2] = Math.min(b[2], I.z - R - 1); b[3] = Math.max(b[3], I.z + R); }
+    const w = Math.min(max, b[3] - b[2] > (b[1] - b[0]) * 2 ? 1024 : 2048), hh = Math.min(max, b[3] - b[2] > (b[1] - b[0]) * 2 ? 4096 : 2048);
+    const z = [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, 2 / (b[1] - b[0]), 2 / (b[3] - b[2])];
+    const tex = gl.createTexture(), fb = gl.createFramebuffer(), prof = gl.createRenderbuffer();
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, hh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, prof); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, hh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, prof);
+    gl.viewport(0, 0, w, hh); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(progOmb); gl.uniform4fv(gl.getUniformLocation(progOmb, 'uZone'), z);
+    const a = gl.getAttribLocation(progOmb, 'aPos'); for (let i = 0; i < 3; i++) if (i !== a) gl.disableVertexAttribArray(i);
+    gl.bindBuffer(gl.ARRAY_BUFFER, world.p); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, world.n);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteRenderbuffer(prof);
+    return { tex, z, pix: [1 / w, 1 / hh] };
+  }
   // Deux dispositions : couchée (ordinateur, paysage) et debout. Chacune est construite la première fois qu'on en a besoin.
   const vues = {};
   function vue(portrait) {
     return vues[portrait] ||= (() => {
       const v = { portrait, ...(portrait ? rangerDebout(islands, mist) : { islands, mist }) };
-      const { mesh, hauts, bas } = buildWorld(v);
-      return Object.assign(v, { byId: Object.fromEntries(v.islands.map((I) => [I.id, I])), world: upload(mesh), hauts, bas });
+      const { mesh, eau, hauts, bas, parts, bords } = buildWorld(v), world = upload(mesh);
+      return Object.assign(v, { eau: upload(eau), omb: ombres(world, [...v.islands, ...v.mist]), drapeaux: null, byId: Object.fromEntries(v.islands.map((I) => [I.id, I])), world, hauts, bas, parts, bords });
     })();
   }
   let V = vue(innerWidth < innerHeight);
-  const water = upload(buildWater()), boatMesh = upload(buildBoat());
-  const FOG = rgb('#b4d8e8');
+  const water = upload(buildWater()), boatMesh = upload(buildBoat()), sillage = upload(buildSillage()), [kiraM, kiraBras] = buildKira().map(upload), mouette = upload(buildMouette()), bouffee = upload(buildBouffee());
+  let progression = () => null, etatProg = '', signe = 0, fete = 0, vitesse = 0;
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches; // réglage du téléphone « réduire les animations »
+  const FOG = rgb('#bfe0ec');
 
   // ----- Bateau -----
   const dockOf = (id) => {
@@ -366,7 +535,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     const l = Math.hypot(I.x, I.z - port.z);
     return [I.x - (I.x / l) * I.r * 1.5, I.z - ((I.z - port.z) / l) * I.r * 1.5];
   };
-  const boat = { pos: dockOf('port'), heading: Math.PI, path: [], at: 'port', cb: null, speed: 7 };
+  const boat = { pos: dockOf('port'), heading: Math.PI, path: [], at: 'port', cb: null, speed: 7, k: 1.35 };
   // Debout : le bateau contourne le Port, puis serpente dans le chenal entre les deux colonnes.
   function chenal(a, b) {
     const P = V.byId.port, k = P.r / 1.7;
@@ -410,18 +579,19 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   }
 
   // ----- Caméra et interactions -----
+  let finesse = 2, avant = 0, lent = 0; // téléphone lent : l'image devient un peu moins fine, mais reste fluide
   let W = 1, H = 1, yaw = 0, yawTarget = 0, vp = IDENT, eye = [0, 1, 0], dist = 30;
   // Debout : tz = l'endroit de la carte placé au milieu de l'écran (plus petit = plus haut dans l'archipel).
-  let tz = 0, elan = 0, suivre = false, viser = 'port', ancre = 'port', zone = { top: 50, bottom: 400 };
+  let tz = 0, elan = 0, suivre = false, viser = 'port', ancre = 'port', zone = { top: 50, bottom: 400 }, fiche = 0;
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, finesse);
     W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     mesurerZone();
     for (const L of labels) L.w = L.h = 0;
     if (V.portrait !== W < H) { // le téléphone a été tourné : l'autre disposition, le bateau reste à la même île
       const f = boat.cb;
-      V = vue(W < H); yaw = yawTarget = 0; elan = 0; suivre = false; viser = boat.at;
+      V = vue(W < H); V.drapeaux ||= upload(buildDrapeaux(V.islands, progression)); yaw = yawTarget = 0; elan = 0; suivre = false; viser = boat.at;
       boat.pos = dockOf(boat.at); boat.path = []; boat.cb = null; f?.();
     }
   }
@@ -434,7 +604,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   function mesurerZone() {
     const bar = document.querySelector('.topbar')?.getBoundingClientRect(), card = document.querySelector('#port-card')?.getBoundingClientRect();
     if (bar?.height) zone.top = bar.bottom + 4;
-    if (card?.height) zone.bottom = card.top - 4;
+    if (fiche) zone.bottom = H - fiche - 6; else if (card?.height) zone.bottom = card.top - 4;
     if (ancre) viser = ancre; // personne n'a encore bougé la carte : elle reste bien centrée
   }
   const obs = globalThis.ResizeObserver && new ResizeObserver(mesurerZone);
@@ -467,8 +637,8 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     const b = borner(tz);
     if (b !== tz) { tz = b; elan = 0; }
   }
-  let avance = 0, avCible = 0;
-  const bornerAv = (a) => Math.max(0, Math.min(Math.max(0, -Math.min(...V.islands.map((I) => I.z)) - 7), a));
+  let avance = -1.4, avCible = -1.4;
+  const bornerAv = (a) => Math.max(-1.4, Math.min(Math.max(0, -Math.min(...V.islands.map((I) => I.z)) - 7), a));
   function camera(dt) {
     const asp = W / H, t = Math.tan(FOVY / 2);
     if (V.portrait) {
@@ -488,7 +658,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     const x = p[0], y = p[1], z = p[2], m = vp;
     const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
     if (cw <= 0) return null;
-    return [((cx / cw + 1) / 2) * W, ((1 - cy / cw) / 2) * H];
+    return [((cx / cw + 1) / 2) * W, ((1 - cy / cw) / 2) * H, cw];
   }
   function pick(sx, sy) {
     let best = null, bd = Infinity;
@@ -541,38 +711,77 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   addEventListener('resize', resize);
 
   // ----- Rendu -----
-  function draw(mesh, model) {
+  // Une île est visible si la boule qui l'entoure touche l'écran.
+  const enVue = ([, , I]) => {
+    const R = I.r * 2.2 + 0.8, x = I.x, y = 0.8, z = I.z, w = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+    for (const k of [0, 1]) { const q = vp[k] * x + vp[k + 4] * y + vp[k + 8] * z + vp[k + 12], n = Math.hypot(vp[k], vp[k + 4], vp[k + 8]) + Math.hypot(vp[3], vp[7], vp[11]); if (Math.abs(q) - w > R * n) return false; }
+    return true;
+  };
+  function draw(mesh, model, parts) {
     gl.uniformMatrix4fv(loc.uModel, false, model);
     for (const [buf, a, size] of [[mesh.p, loc.aPos, 3], [mesh.c, loc.aCol, 3], [mesh.w, loc.aWave, 1]]) {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, 0, 0);
     }
-    gl.drawArrays(gl.TRIANGLES, 0, mesh.n);
+    if (!parts) { gl.drawArrays(gl.TRIANGLES, 0, mesh.n); return; }
+    for (const P of parts) if (enVue(P)) gl.drawArrays(gl.TRIANGLES, P[0], P[1]);
   }
   const sommet = (id) => V.hauts[id].map(project).reduce((a, b) => (a && b ? (b[1] < a[1] ? b : a) : null));
-  let active = true, raf = 0, last = 0;
+  // Place un objet : position, taille, puis tourné (ry) et penché vers l'arrière (rx).
+  const poser = (x, y, z, k = 1, ry = 0, rx = 0) => { const c = Math.cos(ry), d = Math.sin(ry), e = Math.cos(rx), f = Math.sin(rx); return [c * k, 0, -d * k, 0, d * f * k, e * k, c * f * k, 0, d * e * k, -f * k, c * e * k, 0, x, y, z, 1]; };
+  const FUMEES = [['imprimantes', 0.3, 1.75, -0.18, 1], ['port', 0.5, 1.0, 0.55, 0.7], ['kira', -0.62, 1.95, -0.5, 0.8]];
+  function vivant(t) {
+    // Kira est dans le bateau. Sur son île, elle en descend.
+    const surIle = boat.at === 'kira' && !boat.path.length && V.byId.kira, bras = t < signe ? -0.25 + Math.sin(t * 9) * 0.38 : null, saut = t < fete ? Math.abs(Math.sin(t * 6)) * 0.22 : 0;
+    let M;
+    if (surIle) M = poser(V.byId.kira.x + 0.3, SOL + saut, V.byId.kira.z + 0.72, 0.92, 0.1, -0.42);
+    else { const c = Math.cos(boat.heading), d = Math.sin(boat.heading), k = boat.k; M = poser(boat.pos[0] - d * 0.27 * k, 0.16 + Math.sin(t * 2.2) * 0.04 + saut, boat.pos[1] - c * 0.27 * k, 0.78 * k / 1.35, 0, -0.42); }
+    draw(kiraM, M);
+    draw(kiraBras, mul(M, bras == null ? [Math.cos(-2.9), Math.sin(-2.9), 0, 0, -Math.sin(-2.9), Math.cos(-2.9), 0, 0, 0, 0, 1, 0, 0.2, 0.8, 0, 1] : [Math.cos(bras), Math.sin(bras), 0, 0, -Math.sin(bras), Math.cos(bras), 0, 0, 0, 0, 1, 0, 0.2, 0.8, 0, 1]));
+    const [cx, cz] = V.portrait ? [0, tz] : [0, -avance - 3], pas = V.portrait ? 9 : 15; // les mouettes tournent autour de ce qu'on regarde
+    for (let i = 0; i < 3; i++) { const a = t * (0.22 + i * 0.03) + i * 2.1, R = (V.portrait ? 2.4 : 6) + i * 1.3, X = cx + Math.cos(a) * R, Z = cz + (i - 1) * pas * 0.5 + Math.sin(a) * R * 0.7; draw(mouette, poser(X, 3 + i * 0.35, Z, 0.8, Math.atan2(-Math.sin(a) * R, Math.cos(a) * R * 0.7))); }
+    gl.enable(gl.BLEND); gl.depthMask(false);
+    for (const [id, x, y, z, k] of FUMEES) { const I = V.byId[id]; if (I) for (let i = 0; i < 4; i++) { const q = (t * 0.22 + i / 4) % 1; gl.uniform1f(loc.uAlpha, 0.5 * Math.sin(q * Math.PI)); draw(bouffee, poser(I.x + x + q * 0.35, y + q * 0.9, I.z + z - q * 0.1, k * (0.5 + q * 1.1))); } }
+    gl.uniform1f(loc.uAlpha, 1); gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  let active = true, raf = 0, last = 0, places = [];
   function frame(ms) {
     if (!active) { raf = 0; return; }
     raf = requestAnimationFrame(frame);
-    const t = ms / 1000, dt = Math.min(0.05, last ? t - last : 0); last = t;
-    if (canvas.width !== Math.round(W * Math.min(devicePixelRatio || 1, 2)) || W !== (canvas.clientWidth || innerWidth)) resize();
+    const ecart = ms - avant; avant = ms;
+    if (ecart > 0 && ecart < 400) { lent += (ecart - lent) * 0.03; if (lent > 34 && finesse > 1.25) { finesse = finesse > 1.6 ? 1.6 : 1.25; lent = 0; } }
+    // Quand rien ne se déplace, 30 images par seconde suffisent : moins de batterie.
+    const bouge = boat.path.length || suivre || elan || down || ms / 1000 < fete || Math.abs(yaw - yawTarget) > 0.002 || Math.abs(avance - avCible) > 0.01;
+    if (last && !bouge && ms - last * 1000 < 30) return;
+    const t = ms / 1000, dt = Math.min(0.05, last ? t - last : 0), ta = calme ? 1 : t; last = t;
+    if (canvas.width !== Math.round(W * Math.min(devicePixelRatio || 1, finesse)) || W !== (canvas.clientWidth || innerWidth)) resize();
     yaw += (yawTarget - yaw) * Math.min(1, dt * 6);
     stepBoat(dt);
+    vitesse += ((boat.path.length ? 1 : 0) - vitesse) * Math.min(1, dt * 3);
     camera(dt);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(FOG[0], FOG[1], FOG[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(prog);
     gl.uniformMatrix4fv(loc.uVP, false, vp);
-    gl.uniform1f(loc.uTime, t);
+    gl.uniform1f(loc.uTime, ta % 3600);
+    gl.uniform1f(loc.uAlpha, 1);
     gl.uniform3fv(loc.uEye, eye);
     gl.uniform3fv(loc.uFog, FOG);
-    gl.uniform2f(loc.uFogRange, dist * (V.portrait ? 1.15 : 0.95), dist * (V.portrait ? 2.6 : 1.6));
-    draw(V.world, IDENT);
+    gl.uniform2f(loc.uFogRange, dist * (V.portrait ? 1.15 : 1.05), dist * (V.portrait ? 2.6 : 2.1));
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, V.omb.tex); gl.uniform1i(loc.uOmb, 0); gl.uniform4fv(loc.uZone, V.omb.z); gl.uniform2fv(loc.uPix, V.omb.pix);
     // Debout, l'eau suit la caméra case par case : elle couvre toujours tout l'écran.
     draw(water, V.portrait ? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, Math.round(tz / WATER_CELL) * WATER_CELL, 1] : IDENT);
-    const c = Math.cos(boat.heading), s = Math.sin(boat.heading), by = 0.04 + Math.sin(t * 2.2) * 0.04;
-    draw(boatMesh, [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, boat.pos[0], by, boat.pos[1], 1]);
+    const c = Math.cos(boat.heading) * boat.k, s = Math.sin(boat.heading) * boat.k, by = 0.04 + Math.sin(ta * 2.2) * 0.04;
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); // l'écume et le sillage sont posés sur l'eau, sous les îles
+    draw(V.eau, IDENT, V.bords);
+    if (vitesse > 0.02) { gl.uniform1f(loc.uAlpha, vitesse); draw(sillage, [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, boat.pos[0], 0, boat.pos[1], 1]); gl.uniform1f(loc.uAlpha, 1); }
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    draw(V.world, IDENT, V.parts);
+    if (V.drapeaux?.n) draw(V.drapeaux, IDENT);
+    draw(boatMesh, [c, 0, -s, 0, 0, boat.k, 0, 0, s, 0, c, 0, boat.pos[0], by, boat.pos[1], 1]);
+    vivant(ta);
+    places = [];
     for (const L of labels) {
       const p = V.portrait ? sommet(L.id) : project(L.p);
       let vis = p && p[0] > -60 && p[0] < W + 60 && p[1] > 0 && p[1] < H + 40;
@@ -582,7 +791,11 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
         vis = net > 0; L.el.style.opacity = vis ? net.toFixed(2) : 0;
       } else L.el.style.opacity = '';
       L.el.style.visibility = vis ? 'visible' : 'hidden';
-      if (vis) { const hw = (L.w ||= L.el.offsetWidth) / 2, x = Math.max(hw + 4, Math.min(W - hw - 4, p[0])); L.el.style.transform = `translate3d(${(x - hw).toFixed(1)}px, ${p[1].toFixed(1)}px, 0) translate(0, -100%)`; }
+      if (!vis) continue;
+      const hw = (L.w ||= L.el.offsetWidth) / 2;
+      if (V.portrait) { const x = Math.max(hw + 4, Math.min(W - hw - 4, p[0])); L.el.style.transform = `translate3d(${(x - hw).toFixed(1)}px, ${p[1].toFixed(1)}px, 0) translate(0, -100%)`; continue; }
+      const k = Math.max(0.74, Math.min(1, (dist * 1.02) / p[2])); // plus loin = un peu plus petit
+      L.el.style.transform = `translate3d(${(p[0] - hw).toFixed(1)}px, ${p[1].toFixed(1)}px, 0) scale(${k.toFixed(3)})`;
     }
   }
   resize();
@@ -592,11 +805,29 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     sailTo,
     // À l'ouverture : la carte debout se place sur cette île, et le bateau y attend déjà.
     ouvrirSur(id) { if (V.portrait && V.byId[id]) { boat.at = id; boat.pos = dockOf(id); boat.path = []; ancre = id; } mesurerZone(); },
+    // prog(id) → { n: missions réussies, t: total }
+    rafraichir(prog) {
+      progression = prog; etiqueter(labels, prog); for (const L of labels) L.w = L.h = 0;
+      const e = islands.map((I) => { const p = prog(I.id); return p?.n ? (p.n >= p.t ? 2 : 1) : 0; }).join('');
+      if (e === etatProg && V.drapeaux) return; etatProg = e;
+      for (const v of Object.values(vues)) { for (const b of v.drapeaux ? [v.drapeaux.p, v.drapeaux.c, v.drapeaux.w] : []) gl.deleteBuffer(b); v.drapeaux = upload(buildDrapeaux(v.islands, prog)); }
+    },
+    panneau(h) { fiche = h; mesurerZone(); if (V.portrait) { suivre = true; ancre = null; viser = null; elan = 0; } },
+    saluer(joie) { const t = performance.now() / 1000; signe = t + (joie ? 5 : 3.5); if (joie) fete = t + 2.6; },
     setActive(on) { active = on; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } },
   };
 }
 
-function makeProgram(gl) {
+// Sous chaque nom : la barre de progression de l'île.
+function etiqueter(labels, prog) {
+  for (const L of labels) {
+    const p = prog(L.id), e = L.el.querySelector?.('.isl-p'); if (!e) continue;
+    e.hidden = !p; L.el.classList.toggle('fini', !!p && p.n >= p.t); L.el.classList.toggle('debut', !!p?.n);
+    if (p) { e.innerHTML = `<i><u style="width:${(p.n / p.t) * 100}%"></u></i>${p.n >= p.t ? '👑' : `${p.n}/${p.t}`}`; }
+  }
+}
+
+function makeProgram(gl, VS, FS) {
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
   const v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, FS);
   if (!v || !f) return null;
@@ -615,5 +846,5 @@ function fallback2D(canvas, labels) {
     }
   };
   place(); addEventListener('resize', place);
-  return { sailTo(id, cb) { cb?.(); }, setActive() {}, ouvrirSur() {} };
+  return { sailTo(id, cb) { cb?.(); }, setActive() {}, ouvrirSur() {}, saluer() {}, panneau() {}, rafraichir(prog) { etiqueter(labels, prog); } };
 }

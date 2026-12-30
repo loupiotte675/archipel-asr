@@ -7,6 +7,7 @@ const HALF = Math.PI / 2;
 
 // Couleurs du sol quand l'île n'a pas les couleurs du Port.
 export const PAL_DECORS = {
+  kira: { sand: '#f3dfa8', cliff: '#b88f62', grass: '#86c665', tree: ['#2f8f55', '#48ab66'] },
   poste: { sand: '#e8d49a', cliff: '#b18a5c', grass: '#86b75c', tree: ['#3a7f38', '#4b9545'] },
   m365: { sand: '#eadcae', cliff: '#a99476', grass: '#7dba74', tree: ['#2f7f55', '#3e9766'] },
   virt: { sand: '#dfd0a4', cliff: '#8f8778', grass: '#8dae66', tree: ['#3c7a3c', '#4d8f49'] },
@@ -71,6 +72,21 @@ function coffre(m) {
 }
 
 export const DECORS = {
+  // Chez Kira : une cabane, un hamac, un parasol, et un panneau qui montre toutes les îles
+  kira(m) {
+    box(m, -0.55, 0, -0.45, 0.95, 0.5, 0.72, '#c98f56'); for (let i = 0; i < 4; i++) box(m, -0.55, 0.08 + i * 0.12, -0.45, 0.965, 0.02, 0.735, '#a9713d');
+    m.gable({ x: -0.55, y: 0.5, z: -0.45, w: 1.15, d: 0.98, h: 0.42, color: '#1fa37e' });
+    box(m, -0.62, 0.55, -0.62, 0.15, 0.5, 0.15, '#8d6b55');
+    box(m, -0.72, 0, -0.08, 0.24, 0.36, 0.03, '#6b4326'); box(m, -0.34, 0.16, -0.08, 0.24, 0.2, 0.03, '#bfe6f5');
+    box(m, -0.55, 0, 0.08, 1.0, 0.05, 0.34, '#b57f49');
+    for (const x of [0.28, 1.02]) m.prism({ x, z: -0.55, r0: 0.045, h: 0.62, n: 6, color: '#8a5a30' });
+    m.put((t) => { box(t, 0, 0, 0, 0.62, 0.04, 0.34, '#ff8f5a'); box(t, 0, 0.01, 0, 0.12, 0.045, 0.345, '#ffffff'); }, { x: 0.65, y: 0.3, z: -0.55 }); m.seg([0.28, 0.55, -0.55], [0.36, 0.34, -0.55], 0.02, '#efe6d2'); m.seg([1.02, 0.55, -0.55], [0.94, 0.34, -0.55], 0.02, '#efe6d2');
+    m.prism({ x: 0.92, z: 0.32, r0: 0.03, h: 0.78, n: 6, color: '#f3efe4' });
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, b = ((i + 1) / 8) * TAU, c = i % 2 ? [1, 1, 1] : [0.12, 0.64, 0.49]; m.tri([0.92, 0.95, 0.32], [0.92 + Math.cos(a) * 0.45, 0.7, 0.32 + Math.sin(a) * 0.45], [0.92 + Math.cos(b) * 0.45, 0.7, 0.32 + Math.sin(b) * 0.45], c); }
+    box(m, 0.92, 0, 0.36, 0.3, 0.05, 0.62, '#ffd75e', 0.3);
+    m.prism({ x: -0.55, z: 0.72, r0: 0.04, h: 0.6, n: 6, color: '#7a5230' });
+    m.put((t) => { box(t, 0, 0, 0, 0.62, 0.4, 0.05, '#e9d3a6'); box(t, 0, 0.03, 0.03, 0.54, 0.33, 0.02, '#4fb0d2'); for (const [x, y] of [[-0.17, 0.1], [0, 0.22], [0.16, 0.09], [0.15, 0.27], [-0.15, 0.27]]) box(t, x, y, 0.045, 0.08, 0.06, 0.02, '#7cc45e'); }, { x: -0.55, y: 0.45, z: 0.74, rx: -0.5 });
+  },
   // L'établi : un grand plan de travail, ses outils au mur, un PC en préparation
   poste(m) {
     for (const x of [-0.85, 0.85]) for (const z of [-0.4, 0.35]) box(m, x, 0, z, 0.15, 0.58, 0.15, '#8a5a30');

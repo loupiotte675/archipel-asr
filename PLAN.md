@@ -73,7 +73,7 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - **Ouverture** : la carte et le bateau se placent sur l'île du bouton « Continuer », ou sur le Port la première fois. La carte suit le bateau et garde sa place au retour d'une île ou d'une mission.
 - **Étiquettes** : posées juste au-dessus de l'île, jamais l'une sur l'autre, ni sous la barre du haut, ni sous le panneau du bas. À vérifier en 360 × 640, 412 × 780 et 412 × 915 après chaque nouvelle île.
 - **Décors** : chaque nouvelle île reçoit un décor 3D qui colle à son surnom, dans `js/decors.js` (rayon de 1,25 au maximum).
-- **Paysage et ordinateur** : disposition d'origine (`x`, `z` dans `js/data.js`), sans les nouveaux décors. Ne pas la modifier sans demande.
+- **Paysage et ordinateur** : disposition d'origine (`x`, `z` dans `js/data.js`), avec les décors depuis la v47. Ne pas modifier les positions sans demande.
 
 ## Caches partagés (règle technique)
 
@@ -993,3 +993,11 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - « Remettre à zéro » déconnecte l'appareil : la copie en ligne et l'autre appareil ne changent pas.
 - La clé est gardée sous « archipel-asr-synchro », jamais dans la progression ni dans le fichier de sauvegarde.
 - Toute nouvelle donnée de progression : l'ajouter aussi dans `paquet`, `ouvrir` (synchro.js) et `reunir` (filet.js).
+
+## v47 : graphismes et Kira
+- Demande : même style en plus beau, animations légères, carte moins vide, étiquettes plus discrètes, progression visible, Kira sur une île à elle.
+- `js/map3d.js` : ombres portées (calculées une fois par disposition), plages, falaises, palmiers, fleurs, écume, nuages, mouettes, fumée, voilier avec Kira. Drapeau bleu = île commencée, doré = île finie. 30 images par seconde au repos ; la finesse baisse seule sur un appareil lent ; animations coupées si le téléphone le demande.
+- **Île « Chez Kira »** (`id: 'kira'`, sans zone ni mission, donc `I.zones` peut manquer) : bilan, conseil du jour, îles en cours. Kira salue à l'arrivée et fait la fête après une mission.
+- `js/kira.js` : portrait et phrases. Dessin original : ne pas reprendre les photos de l'appli d'anglais (origine inconnue). Jamais de reproche.
+- Menus : fiche d'île colorée, carnet avec recherche, barre du bas unique quand l'écran est couché. Missions : ticket, bilan avec confettis et avancement de l'île.
+- Faux logiciels : fond d'écran, ombres de fenêtres, PuTTY en boutons classiques, tableaux sans mots coupés. Aucun logo copié.
