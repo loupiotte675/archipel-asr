@@ -1001,3 +1001,8 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - `js/kira.js` : portrait et phrases. Dessin original : ne pas reprendre les photos de l'appli d'anglais (origine inconnue). Jamais de reproche.
 - Menus : fiche d'île colorée, carnet avec recherche, barre du bas unique quand l'écran est couché. Missions : ticket, bilan avec confettis et avancement de l'île.
 - Faux logiciels : fond d'écran, ombres de fenêtres, PuTTY en boutons classiques, tableaux sans mots coupés. Aucun logo copié.
+
+## v48 : remettre le simulateur au début
+- Demande : après une mauvaise manipulation, pouvoir revenir au départ sans quitter la mission.
+- Bouton 🔄 à côté de 💡 et 🗺️ dans toutes les missions (`demanderRemise` et `relancer` dans `js/engine.js`). « Remettre le simulateur au début » garde les étapes validées et les mêmes noms et adresses (même graine) ; « Refaire toute la mission » efface seulement les étapes en cours de cette mission.
+- Après une relance, l'ancien simulateur est ignoré (`relancee`) : ses minuteries ne peuvent plus valider d'étape. `js/store.js` n'a pas changé.

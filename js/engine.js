@@ -28,6 +28,9 @@ const foldPref = () => { try { const x = localStorage.getItem(FOLD_KEY); if (x !
 const kiraDit = (texte, humeur) => h('div', { class: 'coach kira-dit' }, h('span', { class: 'kira', html: kiraSvg(humeur) }), h('span', {}, typeof texte === 'string' ? texte.replace(/^🧭\s*/, '') : texte));
 const fete = () => h('div', { class: 'confettis', 'aria-hidden': 'true' }, ...Array.from({ length: 22 }, (_, i) => h('i', { style: `left:${(i * 4.6 + 2).toFixed(1)}%;--d:${((i * 37) % 60) / 100}s;--r:${(i * 83) % 360}deg;background:${['#f0b22a', '#2f8fd6', '#1fa37e', '#e8604c', '#8a6be0'][i % 5]}` })));
 
+// Après « Remettre le simulateur au début » : le message affiché dans la mission relancée.
+let vientDeRemettre = false;
+
 export function mission(def) {
   return { ...def, flemme: true, start: (root, ctx) => run(root, ctx, def) };
 }
@@ -55,9 +58,11 @@ function run(root, ctx, def) {
   let dur = !!repris?.dur; // la solution a été montrée : la mission reviendra plus vite en révision
   const queue = [];
   let coach = '', finished = false, quizOpen = false;
+  let relancee = false; // la mission a été relancée : l'ancien simulateur (minuteries en cours) ne compte plus
+  const remis = vientDeRemettre; vientDeRemettre = false;
   const phases = ctx.flemme ? ['Mission', 'Bilan'] : ['Ticket', 'Schéma', 'Mission', 'Bilan'];
   let phase = phases[0];
-  const garder = () => { if (!finished && phase !== 'Ticket') garderEnCours(def.id, ctx.flemme, { graine, route: v.route, phase, done: [...done], asked: [...asked], ex: [...S.exFaits], dur }); };
+  const garder = () => { if (!relancee && !finished && phase !== 'Ticket') garderEnCours(def.id, ctx.flemme, { graine, route: v.route, phase, done: [...done], asked: [...asked], ex: [...S.exFaits], dur }); };
 
   const steps = h('div', { class: 'steps', 'aria-hidden': 'true' });
   const head = h('header', { class: 'm-head' },
@@ -108,6 +113,7 @@ function run(root, ctx, def) {
   const S = {
     st, v,
     emit(type, data = {}) {
+      if (relancee) return;
       const e = { type, ...data };
       def.react?.(e, v, st, S); // conseils personnalisés selon ce que fait le joueur
       def.objectives.forEach((o, i) => { if (!done[i] && o.done(e, v, st)) complete(i); });
@@ -145,7 +151,7 @@ function run(root, ctx, def) {
     setTimeout(nextQuiz, 700);
   }
   function maybeFinish() {
-    if (finished || quizOpen || !done.every(Boolean)) return;
+    if (relancee || finished || quizOpen || !done.every(Boolean)) return;
     const left = asked.findIndex((a) => !a);
     if (left >= 0) { queue.push(left); nextQuiz(true); return; }
     finished = true;
@@ -183,6 +189,27 @@ function run(root, ctx, def) {
     close = modal([schemaCard(), h('button', { class: 'btn big', onclick: () => close() }, 'Fermer')], { parent: root, onDismiss: () => close() });
   }
 
+  // « Remettre au début » : le simulateur redevient neuf (mêmes noms, mêmes adresses), les étapes validées restent.
+  function relancer(toutRefaire) {
+    if (finished) return;
+    if (toutRefaire) oublierEnCours(def.id, ctx.flemme); else { garder(); vientDeRemettre = true; }
+    relancee = true;
+    ctx.replay();
+  }
+  function demanderRemise() {
+    if (finished) return;
+    const n = done.filter(Boolean).length;
+    let close = () => {};
+    close = modal([
+      h('h2', {}, '🔄 Remettre au début ?'),
+      h('p', {}, 'Tous les appareils et réglages de cette mission redeviennent comme au départ. ', n ? h('b', {}, `Tu gardes ${n > 1 ? `tes ${n} étapes validées` : 'ton étape validée'}.`) : 'Tu peux réessayer tranquillement.'),
+      h('button', { class: 'btn primary big', onclick: () => { close(); relancer(false); } }, 'Remettre le simulateur au début'),
+      n ? h('button', { class: 'btn big', onclick: () => { close(); relancer(true); } }, 'Refaire toute la mission') : null,
+      h('button', { class: 'btn ghost big', onclick: () => close() }, 'Annuler'),
+      h('p', { class: 'muted small' }, 'Le reste de ta progression ne bouge pas.'),
+    ], { parent: root, onDismiss: () => close() });
+  }
+
   const VIEWS = {
     Ticket: () => [
       ticketCard('Nouveau'),
@@ -198,10 +225,10 @@ function run(root, ctx, def) {
     ],
     Mission: () => {
       const simEl = def.sim(v, S);
-      if (repris) { S.exFaits.forEach((id) => S.emit('ex-done', { id })); coach = ''; }
+      if (repris) { S.exFaits.forEach((id) => S.emit('ex-done', { id })); coach = remis ? '🔄 Le simulateur est remis au début.' : ''; }
       refresh();
       const reprise = repris && done.some(Boolean) ? h('div', { class: 'reprise card' },
-        h('p', {}, h('b', {}, '↩️ On reprend où tu en étais.'), ` ${done.filter(Boolean).length} étape${done.filter(Boolean).length > 1 ? 's' : ''} sur ${done.length} déjà validée${done.filter(Boolean).length > 1 ? 's' : ''}.${S.exFaits.length < done.filter(Boolean).length ? ' Le simulateur, lui, repart du début : refais vite un réglage si la suite en a besoin.' : ''}`),
+        h('p', {}, h('b', {}, remis ? '🔄 Simulateur remis au début.' : '↩️ On reprend où tu en étais.'), ` ${done.filter(Boolean).length} étape${done.filter(Boolean).length > 1 ? 's' : ''} sur ${done.length} déjà validée${done.filter(Boolean).length > 1 ? 's' : ''}.${S.exFaits.length < done.filter(Boolean).length ? ' Le simulateur, lui, repart du début : refais vite un réglage si la suite en a besoin.' : ''}`),
         h('button', { class: 'btn', onclick: () => { oublierEnCours(def.id, ctx.flemme); ctx.replay(); } }, 'Recommencer la mission')) : null;
       // À la reprise, les questions pas encore posées reviennent.
       if (repris) setTimeout(() => { if (!root.contains(simEl)) return; def.quizzes?.forEach((q, k) => { if (done[q.after] && !asked[k]) queue.push(k); }); nextQuiz(); }, 700);
@@ -219,6 +246,7 @@ function run(root, ctx, def) {
             h('div', { class: 'obj-head' }, h('h3', {}, def.where?.(v) || 'Ta mission'),
               h('button', { class: 'btn ghost icon', type: 'button', 'aria-label': 'Indice', title: 'Indice', onclick: moreHint }, '💡'),
               def.schema ? h('button', { class: 'btn ghost icon', type: 'button', 'aria-label': 'Schéma', title: 'Schéma', onclick: showSchema }, '🗺️') : null,
+              h('button', { class: 'btn ghost icon', type: 'button', 'aria-label': 'Remettre le simulateur au début', title: 'Remettre le simulateur au début', onclick: demanderRemise }, '🔄'),
               fold),
             h('div', { class: 'obj-more' },
               def.memo ? h('div', { class: 'memo' }, def.memo(v)) : null,
