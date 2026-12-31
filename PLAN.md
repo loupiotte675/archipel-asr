@@ -1031,3 +1031,9 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - `js/schema.js` : nouveaux dessins (dégradés, voyants, points sur les câbles). `ajusterTextes` réduit un texte trop long ; il est appelé par `schemaCard` dans `js/engine.js`. Le dessin montre le symptôme, jamais la cause avant que le joueur l'ait trouvée.
 - Carte couchée : positions calculées par `rangerCouchee` (rangées décalées, ordre conseillé), et `cadrer` recule la caméra pour que toutes les îles et leurs noms tiennent. Molette = se rapprocher, puis glisser. `x` et `z` dans `js/data.js` ne servent plus qu'en secours.
 - « 🔍 Trouver une mission » : cherche dans les titres, le carnet, les zones et les textes ; montre les 12 dernières missions ouvertes (`showRecherche` dans `js/app.js`).
+
+## v55 : téléphonie du quotidien (2026-12-31)
+- Console 3CX refaite (`js/sim/threecx.js`) : bleu et noir, SBC, bases DECT, files d'attente, répondeurs, jours fériés par département, renvois par statut, liste noire d'IP, journal des appels, sauvegarde. Le moteur suit l'appel étape par étape et repère les boucles.
+- Zone « Le quotidien » (île Téléphonie, zone 9) : fermé vendredi, l'autre bureau répond, standard externalisé, casque, télétravail, Yealink ancien (certificat), site coupé (SBC), DECT perdu, boss « L'appel tourne en rond ».
+- Fabrique `js/missions/panne.js` : une panne = un appel, un lieu à inspecter (`js/sim/atelier.js`), au moins 3 causes tirées au hasard, un test avec la personne, la cause notée. Scènes dessinées : `js/scenes.js`. `?cause=xxx` dans l'adresse force une cause (tests).
+- Page web Yealink : onglets Security, Features et Directory ouverts.

@@ -19,7 +19,7 @@ export const ISLANDS = [
     id: 'telephonie', label: 'Téléphonie', nick: "l'île des antennes", order: 4, x: -4.7, z: 4.9, r: 1.9, labelY: 2.9,
     blurb: 'Les téléphones de bureau passent par le réseau : Wazo, trunks SIP, postes Yealink, 3CX, numéros, menus vocaux et qualité des appels.',
     zero: true,
-    zones: ['Les bases', 'Le réseau de la voix', 'Wazo : utilisateurs et lignes', 'Les trunks SIP', 'Yealink en détail', 'Groupes, messagerie et renvois', 'Menu vocal et horaires', 'Qualité des appels', '3CX'],
+    zones: ['Les bases', 'Le réseau de la voix', 'Wazo : utilisateurs et lignes', 'Les trunks SIP', 'Yealink en détail', 'Groupes, messagerie et renvois', 'Menu vocal et horaires', 'Qualité des appels', '3CX', 'Le quotidien'],
   },
   {
     id: 'imprimantes', label: 'Imprimantes', nick: "l'île de l'atelier", order: 3, x: 4.7, z: 4.9, r: 1.9,
@@ -166,6 +166,11 @@ export const MIST = [
 ];
 
 export const WORDS = {
+  sbc: { t: 'SBC (3CX)', d: 'Le petit relais installé dans un site : tous les téléphones passent par lui pour joindre le serveur 3CX. S’il tombe, tout le site est muet.' },
+  dect: { t: 'DECT', d: 'La radio des téléphones sans fil de bureau. Le combiné parle à une base, et la base au standard. Rien à voir avec le Wi-Fi.' },
+  casque: { t: 'Casque et adaptateur (EHS)', d: 'Un casque sans fil se charge sur un socle, relié au téléphone par un petit câble (EHS). Micro muet, batterie ou câble : trois pannes courantes.' },
+  statut: { t: 'Statut (3CX)', d: 'Disponible, Absent, Ne pas déranger… Chaque statut a ses propres renvois : en « Absent », les appels partent ailleurs.' },
+  jourferie: { t: 'Jour férié du bureau', d: 'Une date où un site est fermé, dans 3CX. Ponctuelle ou chaque année. La file d’attente envoie alors l’appel vers un message.' },
   supervision: { t: 'Supervision', d: 'Faire surveiller les PC, les serveurs et le réseau par un outil, jour et nuit, pour être prévenu avant la panne.' },
   alerte: { t: 'Alerte', d: 'Le message envoyé quand une mesure dépasse la limite choisie (disque presque plein, service arrêté, serveur muet).' },
   mesure: { t: 'Mesure (métrique)', d: 'Un nombre relevé régulièrement sur un appareil : processeur à 40 %, 96 Go libres, 12 ms de latence.' },

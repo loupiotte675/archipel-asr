@@ -399,6 +399,7 @@ export function yealinkWeb({ S, phone, pbx, onSave = () => null }) {
         phone.provUrl = url.value.trim();
         const ok = !!pbx.provUrl && cleanU(phone.provUrl) === cleanU(pbx.provUrl);
         put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Auto Provision… (le téléphone contacte le serveur)')); await wait(1200);
+        if (ok && phone.certKo && phone.trustOnly !== false) { draw(); put(el.querySelector('.ews-err') || el, 'Provision failed : certificate verify failed (le téléphone refuse le certificat du serveur).'); S.emit('yw-prov', { url: phone.provUrl, ok: false, cert: true }); return; }
         if (ok) phone.provisioned = true;
         draw(); if (!ok) put(el.querySelector('.ews-err') || el, ok ? '' : 'Provision failed (échec : le serveur ne répond pas à cette adresse).');
         S.emit('yw-prov', { url: phone.provUrl, ok }); refreshPhone();
@@ -418,6 +419,25 @@ export function yealinkWeb({ S, phone, pbx, onSave = () => null }) {
         logged = false; tab = 'status'; draw(); S.emit('yw-reset');
       } }, 'Reset to Factory Settings')));
   }
+  // Les autres onglets, avec les vraies rubriques : elles s'ouvrent, et disent quand elles ne changent rien ici.
+  let sec = 'pwd', feat = 'fwd';
+  const sous = (l, cur, set) => h('div', { class: 'ews-sub' }, l.map(([k, t]) => h('button', { type: 'button', class: k === cur ? 'on' : '', onclick: () => { set(k); S.emit('yw-sub', { sub: k }); draw(); } }, t)));
+  const champ = (t, x) => h('label', { class: 'ad-f' }, h('span', {}, t + ' :'), x);
+  const onoff = (v) => sel([['1', 'Enabled'], ['0', 'Disabled']], v ? '1' : '0');
+  const libre = () => h('p', { class: 'small muted' }, 'Tu peux regarder : ce réglage ne change rien dans cette mission.');
+  function security() {
+    const tc = onoff(phone.trustOnly !== false), cn = onoff(false), ca = sel([['d', 'Default Certificates'], ['c', 'Custom Certificates'], ['a', 'All Certificates']], 'd');
+    return h('div', { class: 'ews-sec' }, sous([['pwd', 'Password'], ['trust', 'Trusted Certificates'], ['srv', 'Server Certificates']], sec, (k) => { sec = k; }),
+      sec === 'trust' ? [h('h3', {}, 'Security › Trusted Certificates'), h('div', { class: 'ews-fields yw-fields' }, champ('Only Accept Trusted Certificates (n’accepter que les certificats connus)', tc), champ('Common Name Validation', cn), champ('CA Certificates', ca)),
+        h('div', { class: 'brow' }, h('button', { class: 'ews-btn', type: 'button', onclick: async () => { phone.trustOnly = tc.value === '1'; put(el, head(), h('div', { class: 'ews-wait' }, '⏳ Saving… (le téléphone enregistre)')); await wait(700); draw(); S.emit('yw-trust', { on: phone.trustOnly }); } }, 'Confirm')), h('h3', {}, 'Index'), kv([['1', 'ISRG Root X1'], ['2', 'DigiCert Global Root G2'], ['3', 'GlobalSign Root CA']])]
+        : sec === 'srv' ? [h('h3', {}, 'Security › Server Certificates'), kv([['Device Certificates', 'Default Certificates'], ['Expiration', '2036']]), libre()]
+          : [h('h3', {}, 'Security › Password'), h('div', { class: 'ews-fields yw-fields' }, champ('User Type', sel([['admin', 'admin'], ['user', 'user']], 'admin')), champ('Old Password', input('', { type: 'password' })), champ('New Password', input('', { type: 'password' })), champ('Confirm Password', input('', { type: 'password' }))), libre()]);
+  }
+  function features() {
+    return h('div', { class: 'ews-sec' }, sous([['fwd', 'Forward & DND'], ['gen', 'General Information'], ['audio', 'Audio'], ['ring', 'Transfer'], ['pick', 'Call Pickup']], feat, (k) => { feat = k; }),
+      h('h3', {}, 'Features'), h('div', { class: 'ews-fields yw-fields' }, ...({ fwd: [['DND Status', onoff(false)], ['Always Forward', onoff(false)], ['Busy Forward', onoff(false)], ['No Answer Forward', onoff(false)], ['After Ring Time', sel([['12', '12'], ['18', '18']], '12')]], gen: [['Call Waiting', onoff(true)], ['Auto Redial', onoff(false)], ['Key As Send', sel([['#', '#'], ['*', '*']], '#')], ['Hotline Number', input('')]], audio: [['Call Waiting Tone', onoff(true)], ['Key Tone', onoff(true)], ['Ringer Device for Headset', sel([['0', 'Use Speaker'], ['1', 'Use Headset']], '0')], ['Headset Send Volume', input('0')]], ring: [['Semi-Attended Transfer', onoff(true)], ['Blind Transfer on Hook', onoff(true)]], pick: [['Directed Call Pickup', onoff(false)], ['Group Call Pickup', onoff(false)]] }[feat]).map(([t, x]) => champ(t, x))), libre());
+  }
+  const directory = () => h('div', { class: 'ews-sec' }, sous([['l', 'Local Directory'], ['r', 'Remote Phone Book'], ['c', 'Phone Call Info']], 'l', () => null), h('h3', {}, 'Directory › Local Directory'), kv([['Contacts', '0'], ['Blocklist', '0']]), h('p', { class: 'small' }, 'L’annuaire de l’entreprise vient du serveur téléphonique.'), libre());
   const cleanU = (u) => String(u || '').trim().toLowerCase().replace(/\/+$/, '');
   let refreshPhone = () => null;
   function draw() {
@@ -429,7 +449,7 @@ export function yealinkWeb({ S, phone, pbx, onSave = () => null }) {
         : tab === 'network' ? network()
           : tab === 'dss' ? dss()
             : tab === 'settings' ? settings()
-              : h('div', { class: 'ews-sec' }, h('h3', {}, { features: 'Features', directory: 'Directory', security: 'Security' }[tab]), h('p', {}, 'Rien à régler ici pour cette mission.'));
+              : tab === 'security' ? security() : tab === 'features' ? features() : directory();
     put(el, head(), nav(), body);
   }
   draw();

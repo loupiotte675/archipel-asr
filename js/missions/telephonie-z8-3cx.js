@@ -131,7 +131,7 @@ const trunk = mission({
     ['🧩', 'Le modèle', 'TéléNuage : il remplit le serveur tout seul.'],
     ['✅', 'Enregistré', 'Le trunk marche. « 403 » = mauvais identifiants.'],
   ],
-  paths: () => [PATH_3CX, { goal: 'Créer le trunk', clic: ['Voix & Chat', '＋ Ajouter un trunk SIP', 'modèle TéléNuage', 'identifiants du mail', '💾 Sauvegarder'], raccourci: ['même chemin'] }],
+  paths: () => [PATH_3CX, { goal: 'Créer le trunk', clic: ['Voix & Chat', '＋ Ajouter un trunk', 'modèle TéléNuage', 'identifiants du mail', '💾 Sauvegarder'], raccourci: ['même chemin'] }],
   notes: () => ['Copie les identifiants SANS espace en trop.', 'Les numéros : séparés par des virgules.'],
   start: () => 'Aller sur mon PC →',
   where: () => 'Ton PC · tu pars du bureau',
@@ -141,7 +141,7 @@ const trunk = mission({
     return tSim(v, S, tcx, { extra: [{ id: 'mail', label: '📧 Le mail de TéléNuage', el: m }] });
   },
   react(e, v, st, S) {
-    if (tcxCoach(e, v, st, S, 'Menu « Voix & Chat » › ＋ Ajouter un trunk SIP. Le mail de TéléNuage est dans l’onglet 📧.')) return;
+    if (tcxCoach(e, v, st, S, 'Menu « Voix & Chat » › ＋ Ajouter un trunk. Le mail de TéléNuage est dans l’onglet 📧.')) return;
     if (e.type === 'tcx-trunk-saved') {
       if (!e.ok) S.coach(e.state === 'dns' ? `Serveur introuvable : le serveur de TéléNuage est ${OP_HOST} (le modèle TéléNuage le remplit).` : '403 Interdit : l’identifiant ou le mot de passe ne correspond pas au mail.');
       else if (v.dids.every((d) => e.trunk.dids.map((x) => x.replace(/\s/g, '')).includes(d.replace(/\s/g, '')))) { st.ok = true; S.coach('Enregistré ✓ avec les trois numéros.'); }
@@ -149,7 +149,7 @@ const trunk = mission({
     }
   },
   objectives: [tcxObj,
-    { type: 'cmd', text: 'Crée le trunk TéléNuage (identifiants et numéros du mail).', solution: (v) => `Voix & Chat › ＋ Ajouter un trunk SIP › TéléNuage › TéléNuage › identifiant et mot de passe du mail › ${v.dids.join(', ')} › 💾 Sauvegarder`, hints: ['Onglet 📧 pour le mail.', 'Le modèle « TéléNuage » remplit le serveur.'], done: (e, v, st) => e.type === 'tcx-trunk-saved' && !!st.ok }],
+    { type: 'cmd', text: 'Crée le trunk TéléNuage (identifiants et numéros du mail).', solution: (v) => `Voix & Chat › ＋ Ajouter un trunk › TéléNuage › TéléNuage › identifiant et mot de passe du mail › ${v.dids.join(', ')} › 💾 Sauvegarder`, hints: ['Onglet 📧 pour le mail.', 'Le modèle « TéléNuage » remplit le serveur.'], done: (e, v, st) => e.type === 'tcx-trunk-saved' && !!st.ok }],
   quizzes: [{ after: 2, q: () => 'Le trunk affiche « 403 Interdit ». Tu vérifies…', options: () => [{ t: 'L’identifiant et le mot de passe', ok: true, f: 'Oui : 403 = l’opérateur refuse les identifiants.' }, { t: 'Le câble du serveur', f: 'Non : l’opérateur a répondu, donc le réseau marche.' }] }],
   lesson: () => ['Voix & Chat › trunk SIP › modèle d’opérateur.', 'Identifiants du mail.', '« Enregistré » = ça marche ; 403 = identifiants.'],
   flemme: () => 'Voix & Chat › TéléNuage › identifiants.',
