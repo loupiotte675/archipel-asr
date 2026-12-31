@@ -6,9 +6,9 @@ $sw = Join-Path $root 'sw.js'
 $text = [IO.File]::ReadAllText($sw)
 
 $files = @('./', 'index.html', 'manifest.webmanifest')
-foreach ($dir in 'css', 'js', 'icons') {
+foreach ($dir in 'css', 'js', 'carte', 'icons') {
   Get-ChildItem -Path (Join-Path $root $dir) -Recurse -File |
-    Where-Object { $_.Extension -in '.css', '.js', '.png', '.svg' } |
+    Where-Object { $_.Extension -in '.css', '.js', '.png', '.svg', '.webp' } |
     Sort-Object FullName |
     ForEach-Object { $files += $_.FullName.Substring($root.Length + 1).Replace('\', '/') }
 }

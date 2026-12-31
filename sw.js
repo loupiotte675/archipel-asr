@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v63';
+const CACHE = 'archipel-v64';
 // Les scans des îles (nature/, 11 Mo) : gardés à la première ouverture d'une île, pas à l'installation, et conservés d'une version à l'autre.
 // Changer ce numéro seulement si un fichier de nature/ est modifié.
 const NATURE = 'archipel-nature-v2';
@@ -12,6 +12,7 @@ const FILES = [
   'css/realiste.css',
   'css/style.css',
   'js/app.js',
+  'js/carte-photos.js',
   'js/data.js',
   'js/decors.js',
   'js/engine.js',
@@ -327,9 +328,38 @@ const FILES = [
   'js/synchro.js',
   'js/ui.js',
   'js/vendor/three-iles.js',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/icon-maskable-512.png',
+  'carte/api.webp',
+  'carte/autom.webp',
+  'carte/bateau.webp',
+  'carte/cisco.webp',
+  'carte/cloud.webp',
+  'carte/docker.webp',
+  'carte/hack.webp',
+  'carte/ia.webp',
+  'carte/imprimantes.webp',
+  'carte/linux.webp',
+  'carte/m365.webp',
+  'carte/metier.webp',
+  'carte/parc.webp',
+  'carte/port.webp',
+  'carte/poste.webp',
+  'carte/projet.webp',
+  'carte/ps.webp',
+  'carte/reseau.webp',
+  'carte/sauvegarde.webp',
+  'carte/securite.webp',
+  'carte/soc.webp',
+  'carte/sql.webp',
+  'carte/stock.webp',
+  'carte/supervision.webp',
+  'carte/support.webp',
+  'carte/telephonie.webp',
+  'carte/virt.webp',
+  'carte/windows.webp',
+  'carte/winsrv.webp',
+  'icons/ile-192.png',
+  'icons/ile-512.png',
+  'icons/ile-maskable-512.png',
 ];
 
 self.addEventListener('install', (e) => {

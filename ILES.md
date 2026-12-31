@@ -1,6 +1,6 @@
 # Les îles réalistes : où on en est
 
-Branche `iles-realistes`. Mise en ligne à la demande de l'utilisateur (version 63). Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
+Branche `iles-realistes`. Mise en ligne à la demande de l'utilisateur (version 64). Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
 
 ## Avancement
 Les 27 îles et le Port sont faits. Planches d'images : `tools/iles/planche-jour.jpg` et `tools/iles/planche-nuit.jpg`.
@@ -56,10 +56,15 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (environ
 - **Arbres et rochers allégés** une deuxième fois (`tools/iles/alleger-arbres.mjs`) : photos en 512, moitié moins de feuilles, un peu plus grandes.
 - **Téléphone tenu droit** : vue plus proche et de plus haut. Deux doigts pour zoomer.
 
+## La carte et l'icône
+- Chaque île de la carte est une photo transparente de la vraie île 3D (`carte/`, 2,6 Mo pour les 28, gardées dès l'installation).
+- **Après un changement sur une île, refaire sa photo** : `node tools/iles/photos.mjs <dossier> <île>…` puis `node tools/iles/photos-divers.mjs <dossier 2> icone` et `… bateau`, puis `node tools/iles/photos-assembler.mjs <dossier> <dossier 2>` (il faut les 28 photos dans le dossier), puis `node tools/iles/fichiers.mjs`.
+- L'icône est une île fabriquée exprès dans la même 3D : un phare, une maison, des palmiers.
+
 ## Ce qui reste imparfait
 - **Fluidité jamais mesurée sur un vrai téléphone.** Ici il n'y a pas de carte graphique. Si l'image est lente, le jeu baisse seul la finesse et les effets.
 - **Première ouverture d'une île : environ 7,5 Mo à télécharger** (une seule fois, puis gardés hors ligne).
 - Sur téléphone, le bord de la plage et une partie du ponton sortent de l'écran : c'est le prix d'une île plus grande. On tourne avec un doigt, on s'éloigne avec deux.
-- Sur la carte, les petites îles restent dans l'ancien style : on voit la différence en ouvrant une île. La carte doit rester légère.
+- Sur la carte, les îles sont des photos des vraies îles 3D : leurs palmiers ne bougent pas (la mer, le bateau et les mouettes, si).
 - Les petits textes des écrans en 3D ne se lisent pas sur téléphone. Ils sont décoratifs : rien d'utile à la mission n'y est écrit.
 - Le contrôle a été fait avec Chromium. Pas d'essai sur iPhone (Safari) ni sur un vrai Android.

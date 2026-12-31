@@ -131,7 +131,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
   R.toneMapping = ACESFilmicToneMapping;
   R.shadowMap.enabled = true;
   R.shadowMap.type = PCFShadowMap;
-  const S = new Scene(), cam = new PerspectiveCamera(36, 1, 0.5, 400), ile = new Group();
+  const S = new Scene(), cam = new PerspectiveCamera(36, 1, 0.5, 400), ile = new Group(); let mer;
   S.add(ile);
   S.fog = new Fog("#cfe6f2", 40, 190);
   const petit = Math.min(innerWidth, innerHeight) < 600, uJour = { value: 1 }, uT = { value: 0 }, uVent = { value: 1 };
@@ -285,7 +285,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
     g.rotateX(-Math.PI / 2);
     const m = new Mesh(g, mat);
     m.renderOrder = 1;
-    S.add(m);
+    S.add(m); mer = m;
     return mat;
   })();
   const O = new Object3D();
@@ -791,7 +791,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
   }
   // Une seule image, tout de suite (pour les contrôles) : l'ambiance est posée sans fondu.
   function dessiner(nom) { if (nom) { neuf = true; ambiance2(nom); neuf = false; } const a = actif; actif = true; image(performance.now()); cancelAnimationFrame(raf); raf = 0; actif = a; }
-  return { charge, photo, triangles, dessiner, detruire, fanions, ambiance: ambiance2, cadrer: taille, setActive(on) {
+  return { interne: { R, S, cam, compo, dome, mer, mouettes }, charge, photo, triangles, dessiner, detruire, fanions, ambiance: ambiance2, cadrer: taille, setActive(on) {
     if (mort) return; actif = on;
     if (on) { taille(); if (!raf) { last2 = 0; vus = 0; raf = requestAnimationFrame(image); } }
   } };
