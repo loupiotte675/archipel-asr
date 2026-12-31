@@ -395,7 +395,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
   const bois = photoTex("planches", [1, 0.85]), boisN = photoTex("planches-n", [1, 0.85], false), lampes = [], dessus = {};
   const boisL = photoTex("planches"), boisLN = photoTex("planches-n", null, false);
   // Bois : chaque pièce prend une autre lame de la photo. rx = longueur de la lame.
-  const planche = (color = "#fff", rx = 1) => { const c = C(color); return (dessus[c.r.toFixed(2) + c.g.toFixed(2) + c.b.toFixed(2) + rx] ??= (() => { const m = M(c, 0.85, { map: boisL, normalMap: boisLN }); m.userData.lames = rx * 0.5; return m; })()); };
+  const planche = (color = "#fff", rx = 1) => { const c = C(color); if (typeof color === "string") c.multiplyScalar(2.3); return (dessus[c.r.toFixed(2) + c.g.toFixed(2) + c.b.toFixed(2) + rx] ??= (() => { const m = M(c, 0.85, { map: boisL, normalMap: boisLN }); m.userData.lames = rx * 0.5; return m; })()); };
   // Matière photo répétée : matiere('pierre' | 'roche' | 'beton' | 'conteneur' | 'metal' | 'tole' | 'planches' | 'tuiles', teinte, rugosité, { … })
   const matiere = (n, teinte = "#fff", rug = 0.9, plus = {}, rep) => M(teinte, rug, { map: photoTex(n, rep), normalMap: photoTex(n + "-n", rep, false), ...plus });
   const lum = (c, k = 1) => {
@@ -422,7 +422,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
       m.rotation.set(entre(-0.015, 0.015), entre(-0.025, 0.025), 0);
     }
     for (const x of [-0.92, -0.18]) {
-      for (const [a, c] of [[4.4, 5.6], [5.6, 6.8]]) tube([V3(x, 0.55, a), V3(x, 0.42, a + 0.3), V3(x, 0.38, (a + c) / 2), V3(x, 0.42, c - 0.3), V3(x, 0.55, c)], 0.013, 0.013, co, ile, 24, 7);
+      for (const [a, c] of [[4.4, 5.6], [5.6, 6.8]]) tube([V3(x, 0.55, a), V3(x, 0.42, a + 0.3), V3(x, 0.38, (a + c) / 2), V3(x, 0.42, c - 0.3), V3(x, 0.55, c)], 0.013, 0.013, co, quai, 24, 7);
       for (const z of [4.4, 5.6, 6.8]) for (let k = 0; k < 3; k++) { const m = pose(new TorusGeometry(0.063, 0.012, 8, 22), co, x, 0.525 + k * 0.022, z, quai); m.rotation.x = Math.PI / 2; }
       for (let i = 0; i < 17; i++) pose(new SphereGeometry(0.009, 8, 6), M("#4a4743", 0.5, { metalness: 0.7 }), x < -0.5 ? -0.89 : -0.21, 0.376, 4.15 + i * 0.172, quai).castShadow = false;
       rb(0.07, 0.07, 2.9, 0.02, p, x, 0.26, 5.5, quai);
@@ -571,7 +571,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
     ["_b", "_c", "_d"].forEach((k, i) => planter(F.searsia_lucida, b[i], vert("#eaffcf", 0.03, 0.05, 1.25), { filtre: (m) => { let o = m; while (o) { if (o.name.includes("lucida" + k)) return true; o = o.parent; } return false; } }));
     if (!decor.neige) {
     const libre = (e) => { for (let k = 0; k < 60; k++) { const a = al() * TAU, d = Math.sqrt(al()) * 4.2, x = Math.cos(a) * d, z = Math.sin(a) * d; if (haut(x, z) > e && !occupe(x, z)) return [x, z]; } return [0, -2]; };
-    const H3 = {}; for (let i = 0; i < (petit ? 190 : 1000); i++) { const k = ["mid_a", "mid_b", "mid_c", "tall_a", "tall_b", "tall_c", "small_a", "small_b", "tall_a", "tall_b"][i % 10], [x, z] = libre(0.4); (H3[k] ??= []).push([x, z, entre(0.5, 0.95) * (0.7 + 0.6 * bruit(x * 1.3 + 3, z * 1.3)), al() * TAU, C().setHSL(entre(0.17, 0.25), entre(0.2, 0.5), entre(0.72, 0.92))]); }
+    const H3 = {}; for (let i = 0; i < (petit ? 140 : 1000); i++) { const k = ["mid_a", "mid_b", "mid_c", "tall_a", "tall_b", "tall_c", "small_a", "small_b", "tall_a", "tall_b"][i % 10], [x, z] = libre(0.4); (H3[k] ??= []).push([x, z, entre(0.5, 0.95) * (0.7 + 0.6 * bruit(x * 1.3 + 3, z * 1.3)), al() * TAU, C().setHSL(entre(0.17, 0.25), entre(0.2, 0.5), entre(0.72, 0.92))]); }
     for (const k in H3) planter(F.grass_medium_01, H3[k], vert("#f0ffd0", 0.09, 0), { ombre: false, dense: true, filtre: (m) => { let o = m; while (o) { if (o.name.includes(k + "_")) return true; o = o.parent; } return false; } });
     const V = {}; for (let i = 0; i < (petit ? 24 : 54); i++) { const k = "abcdef"[i % 6], [x, z] = libre(0.42); (V[k] ??= []).push([x, z, entre(0.8, 1.3), al() * TAU]); }
     for (const k in V) planter(F.flower_gazania, V[k], (m) => { m.color.set("#fff"); m.onBeforeCompile = feuillage(0.05, 0); m.customProgramCacheKey = () => "fl"; }, { ombre: false, filtre: (m) => { let o = m; while (o) { if (o.name.includes("gazania_" + k + "_")) return true; o = o.parent; } return false; } });

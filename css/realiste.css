@@ -20,7 +20,7 @@
 .m-body > ul, .m-body > p { background: #fffefb; border-radius: 16px; padding: 14px 18px 14px 36px; box-shadow: 0 12px 30px rgba(4, 30, 42, .24); }
 .m-body > p { padding-left: 18px; }
 .done-head { background: #fffefb; border-radius: 20px; padding: 20px; box-shadow: 0 18px 44px rgba(4, 30, 42, .30); }
-@media (max-width: 480px) { .m-body { padding-top: 14px; } .ticket .t-top, .ticket .t-fields { padding: 13px 16px; } .ticket .t-subject { padding: 0 16px; font-size: 20px; } .ticket .t-msg { margin: 10px 16px 16px; } .mission::before { filter: none; } }
+@media (max-width: 480px) { .m-body { padding-top: 14px; } .ticket .t-top, .ticket .t-fields { padding: 13px 16px; } .ticket .t-subject { padding: 0 16px; font-size: 20px; } .ticket .t-msg { margin: 10px 12px 12px; padding: 13px 14px; } .mission::before { filter: none; } }
 
 /* L'île en 3D, en plein écran. La mer d'abord, puis l'île apparaît en fondu (au plus tard après 15 s). */
 .ile { position: fixed; inset: 0; z-index: 8; background: linear-gradient(#5c8fb8, #2f86a5 45%, #2aa3a8); }
@@ -40,3 +40,4 @@ body.in-ile > .topbar, body.in-ile > .port-card, body.in-ile > #labels { visibil
 .ile-carte .row { margin: 0; } .ile-carte .row > .btn.stack { min-width: 110px; }
 @media (max-width: 899px), (orientation: portrait) { .ile-carte { display: flex; align-items: center; gap: 10px; padding: 10px 12px; } .ile-carte .continuer { flex: 1; min-width: 0; margin: 0; } .ile-carte .row { flex: 0 0 auto; } .ile-carte .row > .btn.stack { min-width: 84px; } }
 @media (orientation: landscape) and (min-width: 900px) { .ile-carte { max-width: 620px; } }
+.fiche code { min-width: 0; overflow-wrap: anywhere; text-align: right; } .t-msg .fiche { padding: 8px; }
