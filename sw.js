@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v63';
+const CACHE = 'archipel-v64';
 // Les scans des îles (nature/, 11 Mo) : gardés à la première ouverture d'une île, pas à l'installation, et conservés d'une version à l'autre.
 // Changer ce numéro seulement si un fichier de nature/ est modifié.
 const NATURE = 'archipel-nature-v2';
@@ -17,6 +17,7 @@ const FILES = [
   'js/engine.js',
   'js/expert.js',
   'js/filet.js',
+  'js/reglage3d.js',
   'js/iles/decors/api.js',
   'js/iles/decors/autom.js',
   'js/iles/decors/cisco.js',

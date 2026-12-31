@@ -56,6 +56,9 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (environ
 - **Arbres et rochers allégés** une deuxième fois (`tools/iles/alleger-arbres.mjs`) : photos en 512, moitié moins de feuilles, un peu plus grandes.
 - **Téléphone tenu droit** : vue plus proche et de plus haut. Deux doigts pour zoomer.
 
+## Réglage « Îles en 3D »
+`js/reglage3d.js` (clé `archipel-3d`, hors sauvegarde) : Automatique, Belle, Légère, Coupée. En automatique, l'île s'allège sous 30 images par seconde et l'appareil retient son niveau.
+
 ## Ce qui reste imparfait
 - **Fluidité jamais mesurée sur un vrai téléphone.** Ici il n'y a pas de carte graphique. Si l'image est lente, le jeu baisse seul la finesse et les effets.
 - **Première ouverture d'une île : environ 7,5 Mo à télécharger** (une seule fois, puis gardés hors ligne).

@@ -41,3 +41,7 @@ body.in-ile > .topbar, body.in-ile > .port-card, body.in-ile > #labels { visibil
 @media (max-width: 899px), (orientation: portrait) { .ile-carte { display: flex; align-items: center; gap: 10px; padding: 10px 12px; } .ile-carte .continuer { flex: 1; min-width: 0; margin: 0; } .ile-carte .row { flex: 0 0 auto; } .ile-carte .row > .btn.stack { min-width: 84px; } }
 @media (orientation: landscape) and (min-width: 900px) { .ile-carte { max-width: 620px; } }
 .fiche code { min-width: 0; overflow-wrap: anywhere; text-align: right; } .t-msg .fiche { padding: 8px; }
+
+/* Titre de la mission sous l'île : en entier, sur deux lignes. */
+.ile-carte .cont-txt b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 17px; text-wrap: balance; }
+.choix3d { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }

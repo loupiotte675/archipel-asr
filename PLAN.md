@@ -25,6 +25,11 @@ Une **vraie formation, de zéro jusqu'au niveau ASR**, pas une démo.
 - **Mise en ligne à la fin de chaque île**, puis prévenir l'utilisateur pour qu'il teste sur Android.
 - Avant de coder une île, **montrer son plan détaillé à l'utilisateur et attendre sa validation**.
 
+### Objets et logiciels (règle du 2026-12-31)
+- **Les objets** (matériel : téléphones, copieurs, switchs, PC, composants) sont beaux et en 3D, comme les îles.
+- **Les logiciels** sont identiques aux vrais : mêmes menus, mêmes boutons au même endroit, mêmes mots. Jamais de vraie donnée de travail.
+- **Prochaine île : « Dans le PC »** (accord donné le 2026-12-31) : ouvrir le PC, le trajet d'un clic, le montage, le démarrage et le BIOS, les pannes, choisir et remplacer une pièce, un boss. En 3D.
+
 ## Règles d'explication (demandées par l'utilisateur le 2026-12-23)
 1. **Mots simples, phrases courtes, zéro prérequis.** Tout sigle est expliqué à sa première apparition dans la mission.
 2. **On explique la vraie chose** : ce que c'est, à quoi ça sert au travail, où on la voit (écran, matériel, commande), et la panne typique qui va avec.

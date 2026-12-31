@@ -124,7 +124,7 @@ var AMBIANCES = {
 const SECOURS = { sable: '#7d6a4c', mouille: '#6b5a40', terre: '#6a6040', dalles: '#77716a', planches: '#5d4636', palmier: '#5d4a34', tuiles: '#8a4a34', pierre: '#8b8578', roche: '#3c3833', 'ciel-jour': '#5f7388', 'ciel-soir': '#6d6470' };
 // creerIle(canvas, décor, { zones: [vrai si finie…], fond: () => pixels cachés en bas, pret, onPick, mesurer })
 // → { charge, photo, ambiance('jour' | 'soir' | 'nuit'), fanions(zones), setActive(oui), cadrer(), triangles(), detruire() }
-export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond = () => 0, pret, onPick, mesurer = true, amb = 'jour' } = {}) {
+export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond = () => 0, pret, onPick, mesurer = true, amb = 'jour', niveau = 0, auNiveau } = {}) {
   faites = {}; regler(decor);
   const R = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), coupe = new AbortController();
   let mort = false;
@@ -560,7 +560,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
  { vec3 l=normalize((viewMatrix*vec4(uSo,0.)).xyz), v=normalize(vViewPosition); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,1.15,.45)*uCs*(.22+.8*pow(max(dot(-l,v),0.),3.))*uJour*.5; }`); };
   const touffes = [];
   let allege = false;
-  const alleger = () => { allege = true; for (const m of touffes) m.count = Math.ceil(m.count * 0.4); };
+  const alleger = () => { if (allege) return; allege = true; for (const m of touffes) m.count = Math.ceil(m.count * 0.4); };
   async function nature() {
     const G = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register((p) => { p.textureLoader = new TextureLoader(p.options.manager); return { name: "images-simples" }; }), lire = (n) => G.loadAsync(DS + n + ".glb").then((g) => { g.scene.updateMatrixWorld(true); return g.scene; }).catch(() => null);
     const N = ["island_tree_01", "tree_small_02", "searsia_lucida", "grass_medium_01", "flower_gazania", "namaqualand_boulder_02", "namaqualand_boulder_04", "namaqualand_boulder_05", "dead_tree_trunk_02", "street_lamp_01", "lifebuoy"].filter((n) => !decor.neige || !/^(grass|flower|searsia|island|tree_small)/.test(n)).concat(modeles.map((m) => m[0])).filter((n, i, L) => L.indexOf(n) === i), F = Object.fromEntries((await Promise.all(N.map(lire))).map((g, i) => [N[i], g])); if (mort) return;
@@ -601,7 +601,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
     dedans.forEach(fusionner);
   }
   fusionner(ile); fanions(zones);
-  const charge = Promise.all([nature().catch((e) => console.warn("nature", e)), ...attente]).then(() => { if (mort) return; for (const k in envs) delete envs[k]; neuf = true; ambiance2(nomAmb); R.shadowMap.needsUpdate = true; pret?.(); });
+  const charge = Promise.all([nature().catch((e) => console.warn("nature", e)), ...attente]).then(() => { if (mort) return; if (niveau >= 2) alleger(); for (const k in envs) delete envs[k]; neuf = true; ambiance2(nomAmb); R.shadowMap.needsUpdate = true; pret?.(); });
   // Ombres de contact, halo des lumières, couleurs et léger vignettage.
   const compo = new EffectComposer(R), ao = new N8AOPass(S, cam, 1, 1), halo = new UnrealBloomPass(new Vector2(1, 1), 0.12, 0.5, 0.95);
   Object.assign(ao.configuration, { aoRadius: 0.5, distanceFalloff: 0.5, intensity: 1.9, gammaCorrection: false, halfRes: petit, transparencyAware: false });
@@ -609,7 +609,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
   const etalon = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uN: uC.uNuit }, vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }", fragmentShader: `varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uN; void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.10); c=mix(c,c*c*(3.-2.*c),.22); c*=mix(vec3(.97,1.,1.05),vec3(1.04,1.01,.96),smoothstep(.15,.8,l)); float d=length((vUv-.5)*vec2(1.05,.95)); c*=1.-.26*smoothstep(.42,.86,d); gl_FragColor=vec4(c,1.); }` });
   const lissage = new SMAAPass(1, 1);
   compo.addPass(ao); compo.addPass(halo); compo.addPass(new OutputPass()); compo.addPass(etalon); compo.addPass(lissage);
-  let leger = false; // vrai si l'appareil est lent : rendu direct, sans post-traitement
+  let leger = niveau >= 3; // vrai si l'appareil est lent : rendu direct, sans post-traitement
   const POIDS = { jour: [1, 0, 0], soir: [0, 1, 0], nuit: [0, 0, 1] };
   { const az = (n) => Math.atan2(AMBIANCES[n].soleil[2], AMBIANCES[n].soleil[0]) / TAU + 0.5; uC.uRot.value.set(0.5947 - az("jour"), 0.6045 - az("soir")); }
   let but = { ...AMBIANCES.jour, w: POIDS.jour }, neuf = true, nomAmb = "jour";
@@ -658,7 +658,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
   const vue = { large: 5.35, haut: 5, y: 0.55, inc: 0.32, ...decor.vue }; // cadrage : demi-largeur, demi-hauteur, hauteur visée, plongée
   // Téléphone tenu droit : on s'approche et on regarde de plus haut, pour que l'île remplisse l'écran.
   if (innerWidth < innerHeight * 0.8) { vue.large = Math.min(vue.large, 5.35) * 0.8; vue.inc = Math.max(vue.inc, 0.5); vue.y -= 0.35; }
-  let yaw = 0.12, yawB = 0.12, inc = vue.inc, incB = vue.inc, zoom = 1, W9 = 1, H = 1, bas = 0, down = null, dernier2 = -99, actif = true, raf = 0, last2 = 0, ratio = Math.min(devicePixelRatio || 1, 2), lent = 0, vus = 0;
+  let yaw = 0.12, yawB = 0.12, inc = vue.inc, incB = vue.inc, zoom = 1, W9 = 1, H = 1, bas = 0, down = null, dernier2 = -99, actif = true, raf = 0, last2 = 0, ratio = Math.min(devicePixelRatio || 1, niveau ? 1.25 : 2), lent = 0, vus = 0;
   const taille = () => {
     W9 = canvas.clientWidth || innerWidth;
     H = canvas.clientHeight || innerHeight;
@@ -728,6 +728,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
       lent += brut2 > 0.03 ? 1 : -0.4;
       if (lent > 40 && (!leger || ratio > 0.8)) {
         if (ratio > 1.3) ratio = 1.25; else if (!allege) alleger(); else if (!leger) leger = true; else ratio = Math.max(0.75, ratio * 0.75);
+        auNiveau?.(leger ? 3 : allege ? 2 : 1);
         lent = 0;
         taille();
       }
