@@ -16,9 +16,9 @@ for (const id of ids) for (const tel of args.includes('--tel') ? [true] : args.i
   const fige = () => page.evaluate(() => window.__ile.setActive(false)); // scène arrêtée entre deux gestes : bien plus rapide sans carte graphique
   const photo = async (n) => { await page.evaluate((k) => window.__ile.dessiner(k), n); await page.waitForTimeout(150); await page.screenshot({ path: nom(n) }); };
   // Sur PC, on passe par la carte et un vrai clic ; sur téléphone, par le raccourci.
-  if (tel || vite) { await page.goto(`${U}?fin=1#i=${id}`); } else {
+  if (tel || vite || id === 'port') { await page.goto(`${U}?fin=1#i=${id}`); } else {
     await page.goto(`${U}?fin=1`); await page.waitForTimeout(1500); const L = await page.evaluate(async (i) => { const { ISLANDS } = await import('./js/data.js'); const I = ISLANDS.find((x) => x.id === i), e = [...document.querySelectorAll('.isl')].find((x) => x.querySelector('b')?.textContent === (I.court || I.label)), b = e?.getBoundingClientRect(); return b && { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }, id);
-    if (L) await page.mouse.click(L.x, L.y); if (id !== 'port') { await page.locator('#sheet .visiter').click().catch(() => {}); } await page.waitForFunction(() => !document.querySelector('#ile').hidden).catch(() => {}); verif(!!L, 'île ouverte par un clic sur la carte'); }
+    if (L) await page.mouse.click(L.x, L.y); await page.locator('#sheet .visiter').click().catch(() => {}); await page.waitForFunction(() => !document.querySelector('#ile').hidden).catch(() => {}); verif(!!L, 'île ouverte par un clic sur la carte'); }
   await pret(); await fige(); console.log(`${id} ${tel ? 'téléphone' : 'PC'} : prête en ${((Date.now() - t0) / 1000).toFixed(0)} s`, JSON.stringify(await page.evaluate(() => window.__ile.triangles())), `nature ${(octets / 1e6).toFixed(1)} Mo`);
   await photo('jour');
   if (!vite) {

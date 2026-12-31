@@ -1,6 +1,6 @@
 # Les îles réalistes : où on en est
 
-Branche `iles-realistes`. Mise en ligne à la demande de l'utilisateur (version 66). Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
+Branche `iles-realistes`. Mise en ligne à la demande de l'utilisateur (version 67). Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
 
 ## Avancement
 Les 27 îles et le Port sont faits. Planches d'images : `tools/iles/planche-jour.jpg` et `tools/iles/planche-nuit.jpg`.
@@ -64,7 +64,7 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (environ
 `js/reglage3d.js` (clé `archipel-3d`, hors sauvegarde) : Automatique, Belle, Légère, Coupée. En automatique, l'île s'allège sous 30 images par seconde et l'appareil retient son niveau.
 
 ## Ouvrir une île
-Toucher une île sur la carte ouvre tout de suite la liste de ses missions (demande de l'utilisateur : la 3D est trop longue à charger). La visite en 3D est le bouton « Voir en 3D » de la fiche. Quitter une mission lancée depuis la liste ramène à la liste. Le Port s'ouvre toujours en 3D.
+Toucher une île sur la carte ouvre tout de suite la liste de ses missions (demande de l'utilisateur : la 3D est trop longue à charger). La visite en 3D est le bouton « Voir en 3D » de la fiche. Quitter une mission lancée depuis la liste ramène à la liste. Toucher Le Port y ramène seulement le bateau, comme avant ; sa vue 3D n'est plus visible qu'avec `#i=port`.
 
 ## Ce qui reste imparfait
 - **Fluidité jamais mesurée sur un vrai téléphone.** Ici il n'y a pas de carte graphique. Si l'image est lente, le jeu baisse seul la finesse et les effets.

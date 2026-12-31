@@ -74,11 +74,9 @@ function renderPort() {
 // ---------- Îles ----------
 function openIsland(id) {
   if (!missionEl.hidden) return;
-  if (id === 'port' && !sheet.hidden) { map.sailTo('port'); back(); return; }
+  if (id === 'port') { map.sailTo('port'); if (!sheet.hidden) back(); return; }
   // Toucher une île ouvre tout de suite ses missions ; la visite en 3D, plus longue à charger, se demande dans la fiche.
-  if (byId[id].zones) { showSheet(byId[id]); map.sailTo(id); return; }
-  const aller = () => map.sailTo(id, () => ouvrirIle(id));
-  if (sheet.hidden) aller(); else { addEventListener('popstate', aller, { once: true }); back(); }
+  showSheet(byId[id]); map.sailTo(id);
 }
 
 // L'île en 3D, en plein écran. La carte est arrêtée pendant ce temps : une seule scène active à la fois.
