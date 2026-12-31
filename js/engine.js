@@ -3,6 +3,7 @@
 import { h, modal, shuffle } from './ui.js';
 import { ajusterTextes } from './schema.js';
 import { get as stored, lireEnCours, garderEnCours, oublierEnCours } from './store.js';
+import { expertOn, setExpert, aidesDe, poserAides, finirExpert } from './expert.js';
 
 /*
 Une mission se décrit avec :
@@ -46,7 +47,7 @@ function run(root, ctx, def) {
   // Mission quittée au milieu : on la reprend, sauf si elle a changé depuis (mise à jour de l'appli).
   let repris = lireEnCours(def.id, ctx.flemme);
   if (repris && (repris.done?.length !== def.objectives.length || repris.asked?.length !== (def.quizzes?.length || 0))) repris = null;
-  const graine = repris?.graine ?? Math.floor(Math.random() * 4294967296);
+  const graine = repris?.graine ?? ctx.graine ?? Math.floor(Math.random() * 4294967296);
   const v = avecGraine(graine, () => def.variant());
   // Une partie en cliquant, la suivante avec le raccourci (et ainsi de suite). ?route=clic|raccourci pour tester.
   const played = stored().missions[def.id]?.done || 0;
@@ -60,7 +61,10 @@ function run(root, ctx, def) {
   let coach = '', finished = false, quizOpen = false;
   let relancee = false; // la mission a été relancée : l'ancien simulateur (minuteries en cours) ne compte plus
   const remis = vientDeRemettre; vientDeRemettre = false;
-  const phases = ctx.flemme ? ['Mission', 'Bilan'] : ['Ticket', 'Schéma', 'Mission', 'Bilan'];
+  let expert = !ctx.flemme && expertOn(), aides = repris ? aidesDe(def.id) : 0;
+  const aide = () => { if (expert) { aides++; poserAides(def.id, aides); } };
+  const etapes = () => (ctx.flemme ? ['Mission', 'Bilan'] : expert ? ['Ticket', 'Mission', 'Bilan'] : ['Ticket', 'Schéma', 'Mission', 'Bilan']);
+  let phases = etapes();
   let phase = phases[0];
   const garder = () => { if (!relancee && !finished && phase !== 'Ticket') garderEnCours(def.id, ctx.flemme, { graine, route: v.route, phase, done: [...done], asked: [...asked], ex: [...S.exFaits], dur }); };
 
@@ -128,19 +132,21 @@ function run(root, ctx, def) {
 
   function refresh() {
     const cur = current();
-    objList.replaceChildren(...def.objectives.map((o, i) => h('li', { class: done[i] ? 'done' : i === cur ? 'now' : '' }, typeof o.text === 'function' ? o.text(v, st) : o.text)));
-    coachLine.textContent = coach;
-    coachLine.hidden = !coach;
     const lvl = cur >= 0 ? hint[cur] : 0;
-    if (cur < 0 || lvl === 0) { hintBox.replaceChildren(); return; }
+    // En Expert : l'étape et le conseil restent cachés tant qu'on n'a pas demandé d'aide.
+    objList.replaceChildren(...def.objectives.map((o, i) => h('li', { class: done[i] ? 'done' : i === cur ? 'now' : '' }, expert && !done[i] && (i !== cur || !lvl) ? (i === cur ? 'À toi de trouver la suite.' : 'Étape cachée') : typeof o.text === 'function' ? o.text(v, st) : o.text)));
+    coachLine.textContent = coach;
+    coachLine.hidden = !coach || (expert && cur >= 0 && !lvl);
+    const niv = expert ? lvl - 1 : lvl; // en Expert, la première aide montre seulement l'étape
+    if (cur < 0 || niv <= 0) { hintBox.replaceChildren(); return; }
     const o = def.objectives[cur];
     const val = (x) => (typeof x === 'function' ? x(v, st) : x);
     const sol = val(o.solution);
     hintBox.replaceChildren(h('div', { class: 'hint' },
-      lvl <= 2 ? `💡 ${val(val(o.hints)[lvl - 1])}` : (o.type === 'cmd' ? ['💡 La commande à taper : ', h('code', {}, sol)] : `✅ La solution : ${sol}`),
-      lvl === 3 && o.type === 'cmd' && S.setInput ? h('div', {}, h('button', { class: 'btn', onclick: () => S.setInput(sol) }, '⌨️ L’écrire pour moi')) : null));
+      niv <= 2 ? `💡 ${val(val(o.hints)[niv - 1])}` : (o.type === 'cmd' ? ['💡 La commande à taper : ', h('code', {}, sol)] : `✅ La solution : ${sol}`),
+      niv === 3 && o.type === 'cmd' && S.setInput ? h('div', {}, h('button', { class: 'btn', onclick: () => S.setInput(sol) }, '⌨️ L’écrire pour moi')) : null));
   }
-  function moreHint() { const cur = current(); if (cur < 0) return; hint[cur] = Math.min(3, hint[cur] + 1); if (hint[cur] === 3 && !dur) { dur = true; garder(); } refresh(); }
+  function moreHint() { const cur = current(); if (cur < 0) return; const max = expert ? 4 : 3; if (hint[cur] < max) { hint[cur]++; aide(); } if (hint[cur] === max && !dur) { dur = true; garder(); } refresh(); }
 
   function complete(i) {
     if (done[i]) return;
@@ -185,6 +191,7 @@ function run(root, ctx, def) {
   }
 
   function showSchema() {
+    aide();
     let close = () => {};
     close = modal([schemaCard(), h('button', { class: 'btn big', onclick: () => close() }, 'Fermer')], { parent: root, onDismiss: () => close() });
   }
@@ -213,8 +220,9 @@ function run(root, ctx, def) {
   const VIEWS = {
     Ticket: () => [
       ticketCard('Nouveau'),
-      conseil(def.intro?.(v) || 'Tu es le technicien. Avant de toucher à quoi que ce soit, regardons le schéma.'),
-      h('button', { class: 'btn primary big', onclick: () => go('Schéma') }, 'Voir le schéma →'),
+      expert ? conseil('Mode Expert : tu as le ticket, à toi de jouer. 💡 et 🗺️ restent là si tu bloques, le bilan les compte.') : conseil(def.intro?.(v) || 'Tu es le technicien. Avant de toucher à quoi que ce soit, regardons le schéma.'),
+      h('label', { class: 'expert-choix card' }, h('input', { type: 'checkbox', checked: expert, onchange: (e) => { expert = e.target.checked; setExpert(expert); phases = etapes(); go('Ticket'); } }), h('span', {}, h('b', {}, '🎓 Mode Expert'), h('small', {}, 'Seulement le ticket, sans les étapes.'))),
+      expert ? h('button', { class: 'btn primary big', onclick: () => go('Mission') }, 'Commencer →') : h('button', { class: 'btn primary big', onclick: () => go('Schéma') }, 'Voir le schéma →'),
     ],
     'Schéma': () => [
       schemaCard(),
@@ -234,6 +242,7 @@ function run(root, ctx, def) {
       if (repris) setTimeout(() => { if (!root.contains(simEl)) return; def.quizzes?.forEach((q, k) => { if (done[q.after] && !asked[k]) queue.push(k); }); nextQuiz(); }, 700);
       return [
         reprise,
+        expert ? h('div', { class: 'flemme-banner expert-banner' }, h('b', {}, `🎓 « ${t.subject} » · ${t.from}`), h('span', {}, t.message)) : null,
         ctx.flemme ? h('div', { class: 'flemme-banner' }, `😴 Ticket : « ${t.subject} » (${t.from}). ${t.short || ''}`) : null,
         (() => {
           // Consigne repliable : repliée, on ne voit que l'objectif en cours (et le message du coach).
@@ -248,7 +257,7 @@ function run(root, ctx, def) {
               def.schema ? h('button', { class: 'btn ghost icon', type: 'button', 'aria-label': 'Schéma', title: 'Schéma', onclick: showSchema }, '🗺️') : null,
               h('button', { class: 'btn ghost icon', type: 'button', 'aria-label': 'Remettre le simulateur au début', title: 'Remettre le simulateur au début', onclick: demanderRemise }, '🔄'),
               fold),
-            h('div', { class: 'obj-more' },
+            h('div', { class: 'obj-more', hidden: expert },
               def.memo ? h('div', { class: 'memo' }, def.memo(v)) : null,
               def.paths ? h('details', { class: 'paths-mini' }, h('summary', {}, '🧭 Les deux façons d’y aller'), pathsCard('')) : null),
             objList, coachLine, hintBox);
@@ -259,7 +268,8 @@ function run(root, ctx, def) {
       ];
     },
     Bilan: () => {
-      const added = ctx.complete({ dur });
+      const added = ctx.complete({ dur, aides: expert ? aides : null });
+      if (expert) finirExpert(def.id, aides);
       const newWords = added.length ? h('p', { class: 'new-words muted' }, `📖 Nouveau dans ton carnet : ${added.join(', ')}.`) : null;
       if (ctx.flemme) return [
         h('div', { class: 'done-head' }, h('div', { class: 'big-emoji' }, '😴✅'), h('h2', {}, 'C’est fait !')),
@@ -272,6 +282,7 @@ function run(root, ctx, def) {
       return [
         h('div', { class: 'done-head card' + (def.boss ? ' boss' : '') }, fete(), h('div', { class: 'big-emoji' }, def.boss ? '👑' : '✅'), h('h2', {}, 'Mission réussie'), h('p', { class: 'muted' }, t.solved || ''),
           ctx.avance ? (() => { const a = ctx.avance(); return h('div', { class: 'isl-prog' }, h('div', { class: 'bar' }, h('i', { style: `width:${(a.n / a.t) * 100}%` })), h('small', { class: 'muted' }, a.n >= a.t ? `👑 Île ${a.ile} terminée !` : `${a.ile} : ${a.n} mission${a.n > 1 ? 's' : ''} sur ${a.t}`)); })() : null),
+        expert ? h('div', { class: 'card expert-bilan' }, h('b', {}, aides ? `🎓 Expert : ${aides} aide${aides > 1 ? 's' : ''} demandée${aides > 1 ? 's' : ''}` : '🎓 Expert : sans aucune aide !'), h('span', {}, aides ? 'Essaie de faire mieux la prochaine fois.' : 'Tu sais le faire seul, comme au travail.')) : null,
         conseil(def.boss ? 'Boss terminé. Refais cette zone dans quelques jours, ça restera.' : 'Refais-la dans quelques jours, ça restera.'),
         ticketCard('Résolu'),
         h('div', { class: 'learned card' }, h('b', {}, 'Ce que tu viens de faire'), h('ol', {}, def.lesson(v).map((l) => h('li', {}, l)))),

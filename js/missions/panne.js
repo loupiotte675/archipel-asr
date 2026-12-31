@@ -20,6 +20,7 @@ export function panne(d) {
   const cles = Object.keys(d.causes), utiles = d.questions.filter((q) => q.utile).map((q) => q.id);
   const T = d.test; PANNES.push({ id: d.id, causes: cles }); DEFS[d.id] = d;
   return mission({
+    recherche: [d.sujet, d.court, d.intro, d.kid, d.cat, ...cles.map((k) => d.causes[k].nom)].join(' '),
     id: d.id, island: d.island, zone: d.zone, n: d.n, boss: d.boss, minutes: d.minutes || 8, title: d.title, words: d.words || [],
     variant: () => { const p = people(2), v = { p: p[0], p2: p[1], cause: cles.includes(force()) ? force() : pick(cles), svc: pick(['Accueil', 'Comptabilité', 'Commercial', 'Ressources humaines']) }; return { ...v, ...(d.variant?.(v) || {}) }; },
     ticket: (v) => ({ from: `${v.p.first} ${v.p.last}`, service: v.svc, host: val(d.poste, v) || `PC-${v.svc.slice(0, 3).toUpperCase()}-07`, category: d.cat, subject: d.sujet, message: val(d.mot, v), short: d.court, solved: val(d.fini, v) }),

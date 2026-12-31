@@ -1037,3 +1037,6 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - Zone « Le quotidien » (île Téléphonie, zone 9) : fermé vendredi, l'autre bureau répond, standard externalisé, casque, télétravail, Yealink ancien (certificat), site coupé (SBC), DECT perdu, boss « L'appel tourne en rond ».
 - Fabrique `js/missions/panne.js` : une panne = un appel, un lieu à inspecter (`js/sim/atelier.js`), au moins 3 causes tirées au hasard, un test avec la personne, la cause notée. Scènes dessinées : `js/scenes.js`. `?cause=xxx` dans l'adresse force une cause (tests).
 - Page web Yealink : onglets Security, Features et Directory ouverts.
+
+## v56 : mode Expert (2026-12-31)
+- `js/expert.js` : une case sur le ticket. Pas de schéma, étapes cachées ; 💡 montre d’abord l’étape, puis les indices ; le bilan compte les aides. Clé à part `archipel-expert`, jamais mélangée aux sauvegardes.

@@ -2090,3 +2090,7 @@ button.s1-row:hover { background: #f6f2ff; }
 .at-det { min-height: 62px; padding: 10px 12px; border-radius: 12px; background: #f3f6f8; } .at-det h4 { margin: 0 0 4px; } .at-det p { margin: 0 0 8px; } .at-actes { display: flex; flex-wrap: wrap; gap: 8px; } .at-actes .btn { min-height: 40px; padding: 6px 12px; } .at-note { margin: 8px 0 0 !important; padding: 8px 10px; border-left: 3px solid #1f6f94; background: #fff; }
 .at-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .at-res { margin: 0; flex: 1 1 200px; padding: 8px 12px; border-radius: 10px; } .at-res.ok { background: #e2f5e8; color: #1d6b38; } .at-res.ko { background: #fbe9e6; color: #97382d; } .at-hist { font-size: 13.5px; } .at-log { margin: 6px 0 0; padding-left: 18px; }
 .ews-sub { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; } .ews-sub button { border: 1px solid #cfd8dd; background: #f5f8f9; padding: 5px 9px; font: 12px system-ui, sans-serif; border-radius: 3px; color: #24323c; } .ews-sub button.on { background: #0a7a6c; border-color: #0a7a6c; color: #fff; }
+
+/* Mode Expert */
+.expert-choix { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; } .expert-choix input { width: 22px; height: 22px; accent-color: #1f6f94; flex: none; } .expert-choix small { display: block; opacity: .75; }
+.expert-banner { display: grid; gap: 4px; } .expert-bilan { display: grid; gap: 4px; border-left: 4px solid #1f6f94; }

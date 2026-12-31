@@ -1,3 +1,4 @@
+import { scoreExpert } from './expert.js';
 import { ISLANDS, MIST, WORDS } from './data.js';
 import { createMap } from './map3d.js';
 import { MISSIONS } from './missions/index.js';
@@ -94,7 +95,7 @@ function ouvrirFiche() {
 const simple = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ');
 let index = null;
 const indexer = () => index ||= MISSIONS.map((m) => {
-  const I = byId[m.island], texte = [m.ticket, m.kid, m.compare, m.lesson, m.flemme, m.notes].map((f) => String(f || '')).join(' ');
+  const I = byId[m.island], texte = [m.ticket, m.kid, m.compare, m.lesson, m.flemme, m.notes, m.recherche].map((f) => String(f || '')).join(' ');
   return { m, titre: simple(m.title), lieu: simple(`${I.label} ${I.zones[m.zone] || ''}`), mots: simple((m.words || []).map((w) => WORDS[w]?.t || '').join(' ')), texte: simple(texte) };
 });
 function trouver(q) {
@@ -171,7 +172,7 @@ function showSheet(I) {
           ms.length ? h('small', { class: 'zone-count' + (n === ms.length ? ' full' : '') }, boss && done(boss.id) ? `👑 ${n}/${ms.length}` : `${n}/${ms.length}`) : null),
         ms.length
           ? ms.map((m, k) => h('div', { class: 'mission-row' + (m.boss ? ' boss' : '') },
-            h('div', {}, h('b', {}, (m.boss ? '👑 ' : `${k + 1}. `) + m.title), h('small', { class: 'muted' }, (m.boss ? 'Boss de la zone · ' : '') + `≈ ${m.minutes} min` + (done(m.id) ? ` · ✓ réussie ×${done(m.id)}` : ''))),
+            h('div', {}, h('b', {}, (m.boss ? '👑 ' : `${k + 1}. `) + m.title), h('small', { class: 'muted' }, (m.boss ? 'Boss de la zone · ' : '') + `≈ ${m.minutes} min` + (done(m.id) ? ` · ✓ réussie ×${done(m.id)}` : '') + (scoreExpert(m.id) != null ? ` · 🎓 ${scoreExpert(m.id) ? `Expert, ${scoreExpert(m.id)} aide${scoreExpert(m.id) > 1 ? 's' : ''}` : 'Expert sans aide'}` : ''))),
             h('button', { class: 'btn' + (done(m.id) ? '' : ' primary'), onclick: () => startMission(m, false) }, done(m.id) ? 'Rejouer' : 'Jouer')))
           : h('small', { class: 'muted' }, '🛠️ En construction'));
       return h('li', {}, zone);
