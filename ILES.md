@@ -16,6 +16,7 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (12,1 Mo
 | 7 | Virtualisation | ✅ contrôlée | 2,08 M / 0,91 M | 0,36 Mo |
 | 8 | PowerShell | ✅ contrôlée | 1,98 M / 0,92 M | 0,36 Mo |
 | 9 | Windows Server | ✅ contrôlée | 2,12 M / 0,95 M | 0,35 Mo |
+| 10 | Linux | ✅ contrôlée | 0,60 M / 0,38 M | 0,00 Mo |
 
 ## Choix pris (sans demander)
 - **Un socle, un petit fichier par île** : `js/iles/socle.js` (mer, ciel, sol, plantes, ponton, effets), `js/iles/kit.js` (écrans, baies, cabanes…), `js/iles/decors/<île>.js` (la forme et les objets), `js/iles/vue.js` (l'écran avec le bouton retour).
