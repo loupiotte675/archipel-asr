@@ -1,0 +1,33 @@
+// Sécurité : les remparts, la porte massive et les braseros.
+export default {
+  graine: 181, quai: 0, rochers: 0.3, forme: 0.7,
+  plats: [[0, -0.5, 3]], collines: [],
+  chemins: [[[-0.2, 2.4], [0, 1.6], [0, 0.2]]],
+  places: [[0, -0.55, 2.35, 1.65]],
+  palmiers: [[-3.75, 0.6, 0.95, -0.4, 0.3], [3.75, 0.8, 1, 0.4, 0.3]],
+  grands: [[-0.4, -0.95, 0.4, 0.6], [3, -2.1, 0.42, 2]], petits: [[-2.9, -2.2, 0.44, 1]],
+  buissons: [[-1.3, 1.55, 0.26], [1.4, 1.6, 0.26], [-2.7, 1.3, 0.3], [2.75, 1.4, 0.3], [-2.2, 2.2, 0.24], [2.1, 2.3, 0.24]],
+  lampes: [],
+  construire({ THREE: T, V3, M, TAU, mat, pose, rb, bloc, cyl, groupe, tube, planche, lum, lumiere, mobile, anime, ecran, courbes, rambarde, voyant, tache, ile, haut, caisses, tonneaux, petit }) {
+    const g = groupe(0, -0.5), P = mat.pierre, H = 0.95, N = 8, R = 2.15, S = (i) => { const a = Math.PI / 2 + Math.PI / N + i * TAU / N; return [Math.cos(a) * R, Math.sin(a) * R * 0.78]; };
+    // L'enceinte à huit côtés, la porte devant
+    for (let i = 0; i < N; i++) { const a = S(i), b = S(i + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = new T.Group(); q.position.set((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2); q.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); g.add(q); const porte = i === N - 1;
+      if (!porte) { bloc(l, H, 0.3, P, 0, -0.08, 0, q); bloc(l, 0.06, 0.42, P, 0, H - 0.08, 0, q); const n = Math.round(l / 0.3); for (let k = 0; k < n; k++) bloc(0.17, 0.18, 0.12, P, -l / 2 + (k + 0.5) * l / n, H - 0.03, i > 1 && i < 6 ? 0.15 : 0.15, q); for (const x of [-0.3, 0.3]) rb(0.05, 0.28, 0.32, 0.005, mat.noir, x, 0.35, 0, q); }
+      const f = i === N - 1 || i === 0, r = f ? 0.36 : 0.3, h = f ? 1.55 : 1.25; cyl(r * 1.07, r, h, P, a[0], -0.08, a[1], g, 26, 1); cyl(r, r * 1.16, 0.1, P, a[0], h - 0.12, a[1], g, 26, 1); for (let k = 0; k < 9; k++) { const b2 = k / 9 * TAU, m = bloc(0.13, 0.15, 0.1, P, a[0] + Math.cos(b2) * r * 1.06, h - 0.02, a[1] + Math.sin(b2) * r * 1.06, g); m.rotation.y = -b2 + Math.PI / 2; } const w = rb(0.06, 0.22, 0.02, 0.005, lum('#ffcf87', 1.4), a[0], h * 0.55, a[1] + r * 1.04, g); w.castShadow = false; }
+    // La porte massive : bois, ferrures et cadenas
+    const z = S(0)[1], l = Math.abs(S(0)[0]) * 2; bloc(l, 0.4, 0.5, P, 0, 1.08, z, g); for (let k = 0; k < 6; k++) bloc(0.15, 0.17, 0.12, P, -l / 2 + 0.2 + k * (l - 0.4) / 5, 1.48, z + 0.19, g);
+    for (const s of [-1, 1]) { for (let k = 0; k < 4; k++) rb(0.125, 1.08, 0.09, 0.012, planche('#d9b387'), s * (0.075 + k * 0.128), 0, z + 0.05, g); for (const y of [0.2, 0.58, 0.92]) rb(0.52, 0.07, 0.03, 0.006, mat.noir, s * 0.28, y, z + 0.105, g); for (let k = 0; k < 12; k++) pose(new T.SphereGeometry(0.016, 8, 6), mat.acier, s * (0.09 + (k % 4) * 0.125), 0.235 + Math.floor(k / 4) * 0.37, z + 0.125, g); }
+    { rb(0.3, 0.27, 0.11, 0.04, mat.laiton, 0, 0.36, z + 0.17, g); const a = pose(new T.TorusGeometry(0.09, 0.022, 10, 24, Math.PI), mat.acier, 0, 0.62, z + 0.17, g); cyl(0.03, 0.03, 0.02, mat.noir, 0, 0, 0, g, 14).position.set(0, 0.52, z + 0.225); g.children.at(-1).rotation.x = Math.PI / 2; rb(0.02, 0.08, 0.012, 0.003, mat.noir, 0, 0.43, z + 0.225, g); }
+    // La tour de garde, au centre, avec le tableau des alertes
+    bloc(0.95, 1.55, 0.95, P, 0.85, -0.08, -0.45, g); bloc(1.1, 0.1, 1.1, P, 0.85, 1.47, -0.45, g); for (let k = 0; k < 5; k++) for (const [x, zz] of [[-0.48 + k * 0.24, 0.49], [-0.48 + k * 0.24, -0.49], [0.49, -0.48 + k * 0.24], [-0.49, -0.48 + k * 0.24]]) bloc(0.13, 0.15, 0.1, P, 0.85 + x, 1.57, -0.45 + zz, g);
+    ecran(g, 0.85, 1.75, -0.35, 1, 0.58, (c, w, h) => { c.fillStyle = '#0d2233'; c.fillRect(0, 0, w, h); c.fillStyle = '#2f9e4f'; c.beginPath(); c.moveTo(w * 0.22, h * 0.16); c.lineTo(w * 0.36, h * 0.26); c.lineTo(w * 0.35, h * 0.55); c.quadraticCurveTo(w * 0.32, h * 0.76, w * 0.22, h * 0.86); c.quadraticCurveTo(w * 0.12, h * 0.76, w * 0.09, h * 0.55); c.lineTo(w * 0.08, h * 0.26); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 16; c.beginPath(); c.moveTo(w * 0.15, h * 0.5); c.lineTo(w * 0.21, h * 0.61); c.lineTo(w * 0.3, h * 0.37); c.stroke(); c.font = '700 32px sans-serif'; [['#7dff9d', 'Pare-feu actif'], ['#7dff9d', 'Postes protégés'], ['#ffd76a', '1 alerte à voir']].forEach(([q, t], i) => { c.fillStyle = q; c.fillText(t, w * 0.44, h * (0.32 + i * 0.22)); }); }, { pied: 0.12 });
+    // Les braseros : braises, flammes et lumière qui danse
+    const feu = (x, z2, y0, s = 1) => { const b = new T.Group(); b.position.set(x, y0, z2); b.scale.setScalar(s); ile.add(b); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; tube([V3(Math.cos(a) * 0.17, 0, Math.sin(a) * 0.17), V3(Math.cos(a) * 0.05, 0.3, Math.sin(a) * 0.05), V3(Math.cos(a) * 0.17, 0.52, Math.sin(a) * 0.17)], 0.014, 0.014, mat.noir, b, 10, 6); } pose(new T.LatheGeometry([[0, 0], [0.12, 0.02], [0.2, 0.1], [0.23, 0.2]].map((q) => new T.Vector2(...q)), 24), M('#2a2a2a', 0.6, { side: T.DoubleSide, metalness: 0.6 }), 0, 0.4, 0, b);
+      for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; pose(new T.IcosahedronGeometry(0.06, 0), M('#3a1a0c', 0.9, { emissive: '#ff4a10', emissiveIntensity: 1.6 }), Math.cos(a) * 0.1, 0.56, Math.sin(a) * 0.1, b); }
+      const F = Array.from({ length: 8 }, () => { const q = new T.Sprite(new T.SpriteMaterial({ map: tache, color: '#ff8a2a', transparent: true, depthWrite: false, blending: T.AdditiveBlending })); q.renderOrder = 4; b.add(q); return q; }), L = lumiere(0, 0.85, 0.1, 3.4, 4.2, '#ff9a4a', b); anime((t, dt, nuit) => { F.forEach((q, i) => { const u = (t * 0.9 + i / 8) % 1; q.position.set(Math.sin(t * 3 + i * 2) * 0.05 * u, 0.58 + u * 0.42, Math.cos(t * 2.3 + i) * 0.04); q.scale.set(0.26 * (1 - u * 0.75), 0.36 * (1 - u * 0.5), 1); q.material.opacity = (1 - u) * 0.75; }); L.intensity = nuit * 3.4 * (0.85 + 0.15 * Math.sin(t * 9 + x) * Math.sin(t * 13)); }); };
+    feu(-1.35, 2.05, haut(-1.35, 2.05) - 0.02, 1.15); feu(1.3, 2.05, haut(1.3, 2.05) - 0.02, 1.15); if (!petit) feu(-0.95, 0.3, haut(-0.95, 0.3), 0.9);
+    // Deux bannières rouges sur les tours de la porte
+    for (const i of [0, N]) { const [x, zz] = S(i % N === 0 ? (i ? N - 1 : 0) : i); cyl(0.014, 0.012, 0.7, mat.laiton, x, 1.45, zz, g, 8); const f = mobile(pose(new T.PlaneGeometry(0.42, 0.24, 10, 2), M('#b3261e', 0.85, { side: T.DoubleSide }), x + 0.22, 2, zz, g)), o = Float32Array.from(f.geometry.attributes.position.array); anime((t) => { const p = f.geometry.attributes.position; for (let k = 0; k < p.count; k++) p.setZ(k, Math.sin((o[k * 3] + 0.21) * 14 - t * 5 + x) * 0.12 * (o[k * 3] + 0.21)); p.needsUpdate = true; f.geometry.computeVertexNormals(); }); }
+    tonneaux([[-1.25, -1, 0.5, 0], [-1.6, -0.75, 0.5, 2]]); caisses([[1.35, 0.45, 0.5, 0.4]]);
+  },
+};
