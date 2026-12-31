@@ -9,9 +9,9 @@ const [, , T, OUT] = process.argv; await MeshoptSimplifier.ready; await MeshoptE
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const F = 'models-furniture', C = 'models-containers-and-storage', L = 'models-lighting', V = 'models-vehicles-and-transport';
 const MODELES = [ // [catégorie, nom, triangles visés, taille des textures, nœuds gardés]
-  [C, 'cement_bag', 844], [C, 'old_military_crate', 3500], [C, 'planter_box_01', 2500], [C, 'treasure_chest', 9000], [C, 'wine_barrel_01', 3500], [C, 'wooden_crate_02', 2500],
-  [F, 'WoodenTable_01', 952], [F, 'hand_truck', 4000], [F, 'steel_frame_shelves_01', 2500], [F, 'tool_cart', 6000], [F, 'wooden_bookshelf_worn', 3500], [F, 'metal_office_desk', 3000],
-  [L, 'wooden_lantern_01', 2500], [V, 'ocean_buoy', 4000], [V, 'dutch_ship_medium', 34000], [V, 'old_tyre', 1200],
+  [C, 'cement_bag', 844], [C, 'planter_box_01', 2500], [C, 'treasure_chest', 9000], [C, 'wine_barrel_01', 3500], [C, 'wooden_crate_02', 2500],
+  [F, 'hand_truck', 4000], [F, 'tool_cart', 6000],
+  [L, 'wooden_lantern_01', 2500], [V, 'ocean_buoy', 4000], [V, 'dutch_ship_medium', 15000, 256],
 ];
 let total = 0;
 for (const [d, n, cible, tx = 512, garde] of MODELES) {
