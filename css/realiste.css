@@ -45,3 +45,9 @@ body.in-ile > .topbar, body.in-ile > .port-card, body.in-ile > #labels { visibil
 /* Titre de la mission sous l'île : en entier, sur deux lignes. */
 .ile-carte .cont-txt b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 17px; text-wrap: balance; }
 .choix3d { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+/* Toutes les missions d'une île : un grand bouton sous « Commencer », puis une liste qui montre les missions tout de suite */
+.ile-carte { flex-wrap: wrap; } .ile-carte .continuer { flex: 1 0 100%; }
+.btn.toutes { flex: 1 0 100%; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; } .btn.toutes small { opacity: .75; font-weight: 600; }
+.presentation { margin: 12px 0 0; } .presentation summary { cursor: pointer; padding: 8px 0; font-weight: 600; color: var(--accent); } .presentation .blurb { margin: 4px 0 0; }
+.outils-liste { display: flex; gap: 8px; margin: 10px 0; } .outils-liste .btn { flex: 1; min-height: 44px; padding: 8px; }
+@media (max-width: 899px), (orientation: portrait) { body.in-ile > .sheet { max-height: 86dvh; } }

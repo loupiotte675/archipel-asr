@@ -75,6 +75,8 @@ function renderPort() {
 function openIsland(id) {
   if (!missionEl.hidden) return;
   if (id === 'port' && !sheet.hidden) { map.sailTo('port'); back(); return; }
+  // Toucher une île ouvre tout de suite ses missions ; la visite en 3D, plus longue à charger, se demande dans la fiche.
+  if (byId[id].zones) { showSheet(byId[id]); map.sailTo(id); return; }
   const aller = () => map.sailTo(id, () => ouvrirIle(id));
   if (sheet.hidden) aller(); else { addEventListener('popstate', aller, { once: true }); back(); }
 }
@@ -111,7 +113,7 @@ function dessinerCarteIle() {
     m ? h('button', { class: 'btn primary continuer', onclick: () => startMission(m, reprise ? ec.flemme : false) },
       h('span', { class: 'cont-txt' }, h('small', {}, `${reprise ? 'Reprendre' : a?.n ? 'Continuer' : 'Commencer'} · ${I.zones ? '' : `${byId[m.island].label} · `}${zoneLabel(byId[m.island], m.zone)}`), h('b', {}, (m.boss ? '👑 ' : '') + m.title)),
       h('span', { class: 'cont-ico', 'aria-hidden': 'true' }, '▶')) : null,
-    I.zones ? h('div', { class: 'row' }, h('button', { class: 'btn stack', onclick: () => { if (sheet.hidden) showSheet(I); } }, h('i', {}, '🗺️'), 'Missions', h('small', {}, a.n >= a.t ? `👑 ${a.n}/${a.t}` : `${a.n}/${a.t}`))) : null,
+    I.zones ? h('button', { class: 'btn toutes', onclick: () => { if (sheet.hidden) showSheet(I); } }, '📋 Voir toutes les missions', h('small', {}, a.n >= a.t ? `👑 ${a.n}/${a.t}` : `${a.n}/${a.t}`)) : null,
   ].filter(Boolean));
 }
 
@@ -125,8 +127,10 @@ renderPort();
 map.ouvrirSur(ileDuBouton);
 
 // La fiche s'ouvre en bas ; la carte remonte l'île au-dessus.
+let listeDe = null, revenir = null; // l'île dont la liste des missions est ouverte ; la mission lancée depuis cette liste
 let cote = false; // sur PC : la fiche s'ouvre à gauche si l'île est à droite
 function ouvrirFiche() {
+  listeDe = null;
   sheet.scrollTop = 0;
   sheet.classList.toggle('gauche', cote); cote = false;
   if (sheet.hidden) { sheet.hidden = false; pushLayer(() => { sheet.hidden = true; map.panneau(0); ile?.vue?.cadrer(); }); }
@@ -198,14 +202,15 @@ function showSheet(I) {
   const left = all.filter((m) => !done(m.id)).reduce((a, m) => a + m.minutes, 0);
   const firstTodo = I.zones.findIndex((_, i) => zoneMissions(I.id, i).some((m) => !done(m.id)));
   if (openZones[I.id] == null) openZones[I.id] = Math.max(0, firstTodo);
-  sheet.replaceChildren(
+  sheet.replaceChildren(...[
     h('div', { class: 'sheet-head' },
       h('div', {}, h('h2', {}, I.label), h('p', { class: 'muted' }, `${I.nick} · étape ${I.order} conseillée`)),
       h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
-    h('p', { class: 'blurb' }, I.blurb),
     all.length ? h('div', { class: 'isl-prog' },
       h('div', { class: 'bar' }, h('i', { style: `width:${Math.round((ok.length / all.length) * 100)}%` })),
       h('small', { class: 'muted' }, `${ok.length} / ${all.length} missions réussies · encore ≈ ${hm(left)}`)) : null,
+    h('div', { class: 'outils-liste' }, ...[h('button', { class: 'btn deplier', type: 'button', onclick: (e) => { const Z = [...sheet.querySelectorAll('details.zone')], ouvrir = Z.some((z) => !z.open); for (const z of Z) z.open = ouvrir; e.currentTarget.textContent = ouvrir ? '▴ Replier les zones' : '▾ Tout afficher'; } }, '▾ Tout afficher'),
+      ile || mode3d() === 'coupee' ? null : h('button', { class: 'btn visiter', type: 'button', onclick: () => { addEventListener('popstate', () => ouvrirIle(I.id), { once: true }); back(); } }, '🏝️ Voir en 3D')].filter(Boolean)),
     h('ol', { class: 'zones' }, I.zones.map((name, i) => {
       const ms = zoneMissions(I.id, i);
       const n = ms.filter((m) => done(m.id)).length;
@@ -220,10 +225,11 @@ function showSheet(I) {
           : h('small', { class: 'muted' }, '🛠️ En construction'));
       return h('li', {}, zone);
     })),
-  );
+    h('details', { class: 'presentation' }, h('summary', {}, 'Présentation de l’île'), h('p', { class: 'blurb' }, I.blurb)),
+  ].filter(Boolean));
   const nom = [...document.querySelectorAll('.isl')].find((e) => e.querySelector('b')?.textContent === (I.court || I.label))?.getBoundingClientRect();
   cote = !ile && !!nom && nom.left + nom.width / 2 > innerWidth / 2;
-  ouvrirFiche();
+  ouvrirFiche(); listeDe = I.id;
 }
 
 // ---------- Missions ----------
@@ -236,6 +242,7 @@ function showJournee() {
   sheet.style.setProperty('--ile', '#c8463a'); ouvrirFiche();
 }
 function startMission(def, flemme, graine) {
+  revenir = !sheet.hidden && listeDe === def.island ? def : null;
   if (!sheet.hidden) { sheet.hidden = true; map.panneau(0); swapLayer(closeMission); } else pushLayer(closeMission);
   document.body.classList.add('in-mission');
   map.setActive(false);
@@ -256,6 +263,7 @@ function startMission(def, flemme, graine) {
     complete: ({ dur, aides } = {}) => { if (journee) ticketFait(def.id, aides); ctx.graine = undefined; store.markMission(def.id, { dur, flemme }); const neufs = store.addWords(def.words).map((w) => WORDS[w].t); synchro.synchroniser(); return neufs; },
   };
   const run = () => {
+    if (revenir) revenir = def;
     const I2 = byId[def.island], l2 = zoneMissions(def.island, def.zone), k2 = l2.indexOf(def);
     const nd = flemme ? null : l2[k2 + 1] || zoneMissions(def.island, def.zone + 1)[0] || null;
     ctx.zoneLabel = zoneLabel(I2, def.zone);
@@ -272,6 +280,7 @@ function closeMission() {
   if (ile) { dessinerCarteIle(); ile.vue?.zones(etatZones(byId[ile.id])); ile.vue?.pause(false); } else map.setActive(true);
   renderPort();
   if (journee) { journee = false; setTimeout(showJournee, 60); }
+  else if (revenir) { const d = revenir; revenir = null; setTimeout(() => { if (sheet.hidden && missionEl.hidden) { openZones[d.island] = d.zone; showSheet(byId[d.island]); const z = sheet.querySelectorAll('details.zone')[d.zone]; if (z) sheet.scrollTop = z.offsetTop - sheet.querySelector('.sheet-head').offsetHeight - 8; } }, 60); } // retour à la liste, dans la même zone
 }
 
 // Mode flemme : d'abord ce qui est à revoir, sinon une mission déjà réussie, sinon la prochaine du parcours.
