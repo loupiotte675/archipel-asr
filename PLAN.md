@@ -1040,3 +1040,10 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 
 ## v56 : mode Expert (2026-12-31)
 - `js/expert.js` : une case sur le ticket. Pas de schéma, étapes cachées ; 💡 montre d’abord l’étape, puis les indices ; le bilan compte les aides. Clé à part `archipel-expert`, jamais mélangée aux sauvegardes.
+
+## v57 : pannes du quotidien, île Logiciels métier, Journée de support (2026-12-31)
+- Zones « Le quotidien » : Imprimantes (6), Poste de travail (5), Microsoft 365 (4) ; « Le télétravail » sur Poste de travail (5, VPN inventé « TunnelPro »).
+- Nouvelle île « Logiciels métier » (6 missions) avec un logiciel inventé, « Papyrelle ». Aucun vrai nom de logiciel client.
+- `js/journee.js` : cinq tickets à classer par urgence puis à traiter (`POOL` = urgence et raison). Même graine que la mission : mêmes noms dans la liste et dans la mission.
+- En Expert, la personne décrit mal son problème au téléphone : une question en plus lui fait préciser.
+- Sur PC, la fiche d'une île s'ouvre sur le côté : la carte reste entière.

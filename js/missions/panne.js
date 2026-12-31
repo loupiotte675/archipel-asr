@@ -9,9 +9,12 @@ import { atelier } from '../sim/atelier.js';
 import { phoneCall } from '../sim/call.js';
 import { exercises } from '../sim/exercises.js';
 import { machines } from './telephonie-common.js';
+import { expertOn } from '../expert.js';
 import { people } from './common.js';
 import { h, pick, shuffle } from '../ui.js';
 
+// En Expert, la personne décrit mal son problème, comme au téléphone : à toi de lui faire préciser.
+const FLOU = ['Allô ? Ça ne marche plus, là. Il faut venir tout de suite.', 'Bonjour… mon truc fait n’importe quoi depuis ce matin.', 'Bonjour, c’est encore cassé. Vous savez, comme la dernière fois.', 'Oui bonjour, tout est en panne chez moi !', 'Bonjour, j’ai un petit souci… enfin, un gros. Je n’y connais rien, moi.'];
 const force = () => new URLSearchParams(location.search).get('cause');
 const val = (x, ...a) => (typeof x === 'function' ? x(...a) : x);
 
@@ -22,25 +25,27 @@ export function panne(d) {
   return mission({
     recherche: [d.sujet, d.court, d.intro, d.kid, d.cat, ...cles.map((k) => d.causes[k].nom)].join(' '),
     id: d.id, island: d.island, zone: d.zone, n: d.n, boss: d.boss, minutes: d.minutes || 8, title: d.title, words: d.words || [],
-    variant: () => { const p = people(2), v = { p: p[0], p2: p[1], cause: cles.includes(force()) ? force() : pick(cles), svc: pick(['Accueil', 'Comptabilité', 'Commercial', 'Ressources humaines']) }; return { ...v, ...(d.variant?.(v) || {}) }; },
-    ticket: (v) => ({ from: `${v.p.first} ${v.p.last}`, service: v.svc, host: val(d.poste, v) || `PC-${v.svc.slice(0, 3).toUpperCase()}-07`, category: d.cat, subject: d.sujet, message: val(d.mot, v), short: d.court, solved: val(d.fini, v) }),
+    variant: () => { const p = people(2), v = { p: p[0], p2: p[1], cause: cles.includes(force()) ? force() : pick(cles), flou: pick(FLOU), svc: pick(['Accueil', 'Comptabilité', 'Commercial', 'Ressources humaines']) }; return { ...v, ...(d.variant?.(v) || {}) }; },
+    ticket: (v) => ({ from: `${v.p.first} ${v.p.last}`, service: v.svc, host: val(d.poste, v) || `PC-${v.svc.slice(0, 3).toUpperCase()}-07`, category: d.cat, subject: d.sujet, message: expertOn() && !v.clair ? v.flou : val(d.mot, v), short: d.court, solved: val(d.fini, v) }),
     intro: () => d.intro, schema: (v, st) => scene(d.scene, { ok: !!st.regle }), kid: () => d.kid, compare: () => d.compare, notes: () => d.notes || ['Pose d’abord deux questions : ça évite de chercher au mauvais endroit.', 'Une seule modification à la fois, puis on teste.'],
     start: () => 'Prendre l’appel →', where: (v) => val(d.ou, v) || `Au téléphone avec ${v.p.first}, puis sur place`,
     sim(v, S) {
       const st = S.st, bon = d.causes[v.cause];
-      const call = phoneCall({ S, who: { name: `${v.p.first} ${v.p.last}`, service: v.svc, host: '' }, opening: val(d.mot, v), questions: d.questions.map((q) => ({ id: q.id, q: q.q, a: () => val(q.a, v), note: val(q.note, v), kind: q.utile ? 'open' : 'bad' })), mood: '😕' });
+      const call = phoneCall({ S, who: { name: `${v.p.first} ${v.p.last}`, service: v.svc, host: '' }, opening: expertOn() ? v.flou : val(d.mot, v), questions: [...(expertOn() ? [{ id: 'decrire', q: 'Décrivez-moi exactement ce que vous voyez.', a: () => val(d.mot, v), note: 'Symptôme : ' + d.sujet, kind: 'open' }] : []), ...d.questions].map((q) => ({ id: q.id, q: q.q, a: () => val(q.a, v), note: val(q.note, v), kind: q.utile || q.kind ? 'open' : 'bad' })), mood: '😕' });
       const at = atelier({ S, titre: d.lieu || 'Sur place', dessin: () => scene(d.scene, { ok: !!st.regle }),
         parts: d.parts(v, st).map((p) => ({ ...p, voir: () => val(p.voir, v, st), actes: (p.actes || []).map((a) => ({ id: a.id || a.t, t: a.t, fait: () => { const juste = a.regle && [].concat(a.regle).includes(v.cause); if (juste) st.regle = true; return juste ? val(a.oui, v, st) || val(a.dit, v, st) : val(a.dit, v, st) || 'Rien ne change.'; } })) })),
         test: { t: T.t, fait: () => ({ ok: !!st.regle, texte: st.regle ? val(T.ok, v) : val(T.ko, v) }) } });
       const ex = exercises(S, [{ id: 'cause', kind: 'choose', title: '🔎 Pour le ticket', questions: [{ q: 'Quelle était la cause ?', options: shuffle(cles).map((k) => ({ t: d.causes[k].nom, ok: k === v.cause, f: k === v.cause ? bon.pourquoi : 'Non : relis ce que tu as changé juste avant que ça marche.' })) }] }]);
+      ex.el.hidden = !S.fait(2); st.exEl = ex.el; // la question sur la cause n'arrive qu'après le test : elle donnerait la réponse
       const extra = d.onglets?.(v, S, st) || [];
       return h('div', {}, machines(S, [{ id: 'appel', label: `📞 ${v.p.first}`, el: call.el }, { id: 'lieu', label: d.lieu ? `🔧 ${d.lieu}` : '🔧 Sur place', el: at.el }, ...extra], 'appel').el, ex.el);
     },
     react(e, v, st, S) {
       st.q ||= new Set();
-      if (e.type === 'call-ask') { st.q.add(e.id); const q = d.questions.find((x) => x.id === e.id); S.coach(q?.utile ? (utiles.every((u) => st.q.has(u)) ? `Tu as l’essentiel. Passe à l’onglet « 🔧 ${d.lieu || 'Sur place'} ».` : 'Bonne question : la réponse réduit la recherche.') : 'Cette question n’aide pas beaucoup. Cherche plutôt : depuis quand, qui est touché, qu’est-ce qui a changé ?'); }
+      if (e.type === 'call-ask') { st.q.add(e.id); const q = d.questions.find((x) => x.id === e.id); S.coach(e.id === 'decrire' ? 'Voilà le vrai symptôme. Il l’avait mal décrit : ça arrive tout le temps.' : q?.utile ? (utiles.every((u) => st.q.has(u)) ? `Tu as l’essentiel. Passe à l’onglet « 🔧 ${d.lieu || 'Sur place'} ».` : 'Bonne question : la réponse réduit la recherche.') : 'Cette question n’aide pas beaucoup. Cherche plutôt : depuis quand, qui est touché, qu’est-ce qui a changé ?'); }
       if (e.type === 'at-acte') S.coach(st.regle ? 'Teste maintenant avec la personne.' : 'Teste, ou regarde un autre élément.');
       d.react?.(e, v, st, S);
+      if (e.type === 'at-test' && e.ok) { st.exEl.hidden = false; setTimeout(() => st.exEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50); }
       if (e.type === 'at-test') S.coach(e.ok ? 'Ça marche ✓ Dis quelle était la cause.' : 'Toujours pareil. Reviens aux bases : qu’est-ce que tu n’as pas encore regardé ?');
     },
     objectives: [
@@ -52,3 +57,10 @@ export function panne(d) {
     lesson: () => d.lesson, flemme: () => d.flemme,
   });
 }
+// Raccourcis d'écriture : vu({ cause: 'ce qu'on voit' }, 'quand tout va bien') ; rep({ cause: 'réponse' }, 'sinon')
+export const vu = (m, ok) => (v, st) => (!st.regle && m[v.cause]) || (typeof ok === 'function' ? ok(v, st) : ok);
+export const rep = (m, autre = '') => (v) => m[v.cause] || autre;
+export const q = (id, texte, a, note, utile = true) => ({ id, q: texte, a, note, utile });
+export const acte = (t, dit, regle, oui) => ({ id: t, t, dit, regle, oui });
+export const part = (ico, nom, voir, ...actes) => ({ id: nom, ico, nom, voir, actes });
+export const cause = (nom, pourquoi) => ({ nom, pourquoi });

@@ -37,7 +37,7 @@ export function mission(def) {
 }
 
 // Les détails tirés au hasard (noms, adresses…) viennent d'une graine : la même graine redonne exactement la même mission.
-function avecGraine(graine, f) {
+export function avecGraine(graine, f) {
   const vrai = Math.random; let a = graine >>> 0;
   Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   try { return f(); } finally { Math.random = vrai; }
@@ -84,7 +84,7 @@ function run(root, ctx, def) {
     phase = p; garder();
   }
 
-  const t = def.ticket(v);
+  let t = def.ticket(v);
   const ticketCard = (status) => h('div', { class: 'ticket card' },
     h('div', { class: 't-top' }, h('span', {}, `Ticket n° ${v.ticket || 2000 + def.zone * 137 + (def.n || 0) * 11}`), h('span', { class: 'pill' + (status === 'Résolu' ? ' ok' : '') }, status)),
     h('dl', { class: 't-fields' },
@@ -221,7 +221,7 @@ function run(root, ctx, def) {
     Ticket: () => [
       ticketCard('Nouveau'),
       expert ? conseil('Mode Expert : tu as le ticket, à toi de jouer. 💡 et 🗺️ restent là si tu bloques, le bilan les compte.') : conseil(def.intro?.(v) || 'Tu es le technicien. Avant de toucher à quoi que ce soit, regardons le schéma.'),
-      h('label', { class: 'expert-choix card' }, h('input', { type: 'checkbox', checked: expert, onchange: (e) => { expert = e.target.checked; setExpert(expert); phases = etapes(); go('Ticket'); } }), h('span', {}, h('b', {}, '🎓 Mode Expert'), h('small', {}, 'Seulement le ticket, sans les étapes.'))),
+      h('label', { class: 'expert-choix card' }, h('input', { type: 'checkbox', checked: expert, onchange: (e) => { expert = e.target.checked; setExpert(expert); t = def.ticket(v); phases = etapes(); go('Ticket'); } }), h('span', {}, h('b', {}, '🎓 Mode Expert'), h('small', {}, 'Seulement le ticket, sans les étapes.'))),
       expert ? h('button', { class: 'btn primary big', onclick: () => go('Mission') }, 'Commencer →') : h('button', { class: 'btn primary big', onclick: () => go('Schéma') }, 'Voir le schéma →'),
     ],
     'Schéma': () => [
@@ -288,7 +288,7 @@ function run(root, ctx, def) {
         h('div', { class: 'learned card' }, h('b', {}, 'Ce que tu viens de faire'), h('ol', {}, def.lesson(v).map((l) => h('li', {}, l)))),
         pathsCard('🧭 Les deux chemins à retenir', true),
         newWords,
-        ctx.next ? h('button', { class: 'btn primary big', onclick: ctx.next.go }, `Mission suivante : ${ctx.next.boss ? '👑 ' : ''}${ctx.next.title} →`) : null,
+        ctx.next?.retour ? h('button', { class: 'btn primary big', onclick: ctx.next.go }, ctx.next.retour) : ctx.next ? h('button', { class: 'btn primary big', onclick: ctx.next.go }, `Mission suivante : ${ctx.next.boss ? '👑 ' : ''}${ctx.next.title} →`) : null,
         h('div', { class: 'row' },
           h('button', { class: 'btn', onclick: ctx.replay }, '🔁 Rejouer (autre variante)'),
           h('button', { class: 'btn' + (ctx.next ? '' : ' primary'), onclick: ctx.onExit }, '🗺️ Retour à la carte')),

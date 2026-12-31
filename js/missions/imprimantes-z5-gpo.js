@@ -84,6 +84,7 @@ const quoi = mission({
   compare: () => [
     ['👤', 'Configuration utilisateur', 'L’imprimante suit la personne.'],
     ['💻', 'Configuration ordinateur', 'L’imprimante reste sur le PC : accueil, salle de réunion.'],
+    ['👥', 'Les deux à la fois', 'Certaines équipes demandent les deux cases. Suis la consigne de ton équipe : le risque, ce sont des imprimantes en double.'],
   ],
   paths: () => [PATHS.cmd],
   notes: () => ['gpresult /r : PARAMÈTRES UTILISATEUR › Objets Stratégie de groupe appliqués.'],

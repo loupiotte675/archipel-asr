@@ -1,3 +1,4 @@
+import { vueJournee, ticketFait, lireJournee } from './journee.js';
 import { scoreExpert } from './expert.js';
 import { ISLANDS, MIST, WORDS } from './data.js';
 import { createMap } from './map3d.js';
@@ -61,10 +62,11 @@ function renderPort() {
       h('span', { class: 'cont-ico', 'aria-hidden': 'true' }, '▶')) : null,
     rev.length ? h('button', { class: 'btn revoir', onclick: () => startMission(rev[0], true) }, `🔁 À revoir : ${rev.length} mission${rev.length > 1 ? 's' : ''} de 2 min`) : null,
     h('div', { class: 'row' },
-      h('button', { class: 'btn stack', onclick: startFlemme }, '😴 Flemme', h('small', {}, '2 min')),
-      h('button', { class: 'btn stack', onclick: showBilan }, '📊 Bilan', h('small', {}, `${MISSIONS.filter(reussie).length}/${MISSIONS.length}`)),
-      h('button', { class: 'btn stack', onclick: openCarnet }, '📖 Carnet', h('small', {}, `${n} mot${n > 1 ? 's' : ''}`)),
-      h('button', { class: 'btn stack settings-btn', onclick: openSettings, 'aria-label': 'Réglages' }, '⚙️', h('small', {}, ['cle', 'droits', 'note'].includes(synchro.etat().pb) ? '⚠️ Synchro' : 'Réglages'))),
+      h('button', { class: 'btn stack', onclick: startFlemme }, h('i', {}, '😴'), 'Flemme', h('small', {}, '2 min')),
+      h('button', { class: 'btn stack', onclick: showJournee }, h('i', {}, '☎️'), 'Journée', h('small', {}, '5 tickets')),
+      h('button', { class: 'btn stack', onclick: showBilan }, h('i', {}, '📊'), 'Bilan', h('small', {}, `${MISSIONS.filter(reussie).length}/${MISSIONS.length}`)),
+      h('button', { class: 'btn stack', onclick: openCarnet }, h('i', {}, '📖'), 'Carnet', h('small', {}, `${n} mot${n > 1 ? 's' : ''}`)),
+      h('button', { class: 'btn stack settings-btn', onclick: openSettings, 'aria-label': 'Réglages' }, h('i', {}, '⚙️'), h('span', { class: 'large' }, 'Réglages'), h('small', {}, ['cle', 'droits', 'note'].includes(synchro.etat().pb) ? '⚠️ Synchro' : 'et synchro'))),
   ].filter(Boolean));
 }
 
@@ -85,8 +87,10 @@ renderPort();
 map.ouvrirSur(ileDuBouton);
 
 // La fiche s'ouvre en bas ; la carte remonte l'île au-dessus.
+let cote = false; // sur PC : la fiche s'ouvre à gauche si l'île est à droite
 function ouvrirFiche() {
   sheet.scrollTop = 0;
+  sheet.classList.toggle('gauche', cote); cote = false;
   if (sheet.hidden) { sheet.hidden = false; pushLayer(() => { sheet.hidden = true; map.panneau(0); }); }
   map.panneau(sheet.offsetHeight);
 }
@@ -139,6 +143,7 @@ function showBilan() {
     h('p', { class: 'blurb' }, dit),
     h('div', { class: 'chiffres' }, chiffre(`${n}`, `mission${n > 1 ? 's' : ''} sur ${MISSIONS.length}`), chiffre(boss, 'boss battus'), chiffre(finies, `île${finies > 1 ? 's' : ''} terminée${finies > 1 ? 's' : ''}`), chiffre(store.get().carnet.length, 'mots du carnet')),
     m ? h('button', { class: 'btn primary big', onclick: () => startMission(m, false) }, `${n ? 'Continuer' : 'Commencer'} : ${m.title} →`) : null,
+    h('button', { class: 'btn revoir', onclick: showJournee }, lireJournee()?.valide ? '☎️ Reprendre ta journée de support' : '☎️ Journée de support : 5 tickets à trier et à résoudre'),
     rev.length ? h('button', { class: 'btn revoir', onclick: () => startMission(rev[0], true) }, `🔁 À revoir : ${rev.length} mission${rev.length > 1 ? 's' : ''} de 2 min`) : null,
     enRoute.length ? h('h3', {}, 'Tes îles en cours') : null,
     ...enRoute.map((x) => h('button', { class: 'ile-ligne', onclick: () => { sheet.scrollTop = 0; showSheet(x.I); map.sailTo(x.I.id); } }, h('b', {}, x.I.label), h('div', { class: 'bar' }, h('i', { style: `width:${(x.n / x.t) * 100}%` })), h('small', {}, `${x.n}/${x.t}`))),
@@ -178,17 +183,27 @@ function showSheet(I) {
       return h('li', {}, zone);
     })),
   );
+  const nom = [...document.querySelectorAll('.isl')].find((e) => e.querySelector('b')?.textContent === I.label)?.getBoundingClientRect();
+  cote = !!nom && nom.left + nom.width / 2 > innerWidth / 2;
   ouvrirFiche();
 }
 
 // ---------- Missions ----------
-function startMission(def, flemme) {
+let journee = false; // la mission ouverte vient de la journée de support
+function showJournee() {
+  if (!missionEl.hidden) return;
+  const zone = h('div', { class: 'jr' });
+  sheet.replaceChildren(h('div', { class: 'sheet-head' }, h('div', {}, h('h2', {}, 'Journée de support')), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')), zone);
+  vueJournee(zone, { parId, enCours: (id) => !!store.lireEnCours(id, false), jouer: (m, graine) => { journee = true; startMission(m, false, graine); } });
+  sheet.style.setProperty('--ile', '#c8463a'); ouvrirFiche();
+}
+function startMission(def, flemme, graine) {
   if (!sheet.hidden) { sheet.hidden = true; map.panneau(0); swapLayer(closeMission); } else pushLayer(closeMission);
   document.body.classList.add('in-mission');
   map.setActive(false);
   missionEl.hidden = false;
   const ctx = {
-    flemme,
+    flemme, graine,
     islandName: byId[def.island].label,
     zoneLabel: '', next: null, // remplis par run()
     onExit: back,
@@ -196,14 +211,14 @@ function startMission(def, flemme) {
     replay: () => run(),
     // En mode flemme : la révision suivante, s'il en reste aujourd'hui.
     suivante: () => { const m = flemme && revisions().find((x) => x.id !== def.id); return m ? { title: m.title, go: () => { def = m; run(); } } : null; },
-    complete: ({ dur } = {}) => { store.markMission(def.id, { dur, flemme }); const neufs = store.addWords(def.words).map((w) => WORDS[w].t); synchro.synchroniser(); return neufs; },
+    complete: ({ dur, aides } = {}) => { if (journee) ticketFait(def.id, aides); ctx.graine = undefined; store.markMission(def.id, { dur, flemme }); const neufs = store.addWords(def.words).map((w) => WORDS[w].t); synchro.synchroniser(); return neufs; },
   };
   const run = () => {
     const I2 = byId[def.island], l2 = zoneMissions(def.island, def.zone), k2 = l2.indexOf(def);
     const nd = flemme ? null : l2[k2 + 1] || zoneMissions(def.island, def.zone + 1)[0] || null;
     ctx.zoneLabel = zoneLabel(I2, def.zone);
     ctx.islandName = I2.label;
-    ctx.next = nd ? { title: nd.title, boss: nd.boss, go: () => { def = nd; run(); } } : null;
+    ctx.next = journee ? { retour: '☎️ Retour à la journée →', go: back } : nd ? { title: nd.title, boss: nd.boss, go: () => { def = nd; run(); } } : null;
     missionEl.scrollTop = 0; def.start(missionEl, ctx);
   };
   run();
@@ -214,6 +229,7 @@ function closeMission() {
   document.body.classList.remove('in-mission');
   map.setActive(true);
   renderPort();
+  if (journee) { journee = false; setTimeout(showJournee, 60); }
 }
 
 // Mode flemme : d'abord ce qui est à revoir, sinon une mission déjà réussie, sinon la prochaine du parcours.

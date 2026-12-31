@@ -823,7 +823,8 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
       if (e === etatProg && V.drapeaux) return; etatProg = e;
       for (const v of Object.values(vues)) { for (const b of v.drapeaux ? [v.drapeaux.p, v.drapeaux.c, v.drapeaux.w] : []) gl.deleteBuffer(b); v.drapeaux = upload(buildDrapeaux(v.islands, prog)); }
     },
-    panneau(h) { fiche = h; mesurerZone(); if (V.portrait) { suivre = true; ancre = null; viser = null; elan = 0; } },
+    panneau(h) { fiche = !V.portrait && W >= 900 ? 0 : h; // sur PC, la fiche est sur le côté : la carte ne bouge pas
+      mesurerZone(); if (V.portrait) { suivre = true; ancre = null; viser = null; elan = 0; } },
     setActive(on) { active = on; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } },
   };
 }

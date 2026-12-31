@@ -25,7 +25,7 @@ export const ISLANDS = [
     id: 'imprimantes', label: 'Imprimantes', nick: "l'île de l'atelier", order: 3, x: 4.7, z: 4.9, r: 1.9,
     zero: true,
     blurb: "Les imprimantes et les copieurs : le réseau, les pilotes, le serveur d'impression, les GPO, les scans et le dépannage.",
-    zones: ['Les bases', 'L’imprimante sur le réseau', 'Les pilotes', 'Installer à la main sur un PC', 'Le serveur d’impression', 'Le déploiement par GPO', 'Les copieurs multifonctions', 'Scanner', 'Le dépannage'],
+    zones: ['Les bases', 'L’imprimante sur le réseau', 'Les pilotes', 'Installer à la main sur un PC', 'Le serveur d’impression', 'Le déploiement par GPO', 'Les copieurs multifonctions', 'Scanner', 'Le dépannage', 'Le quotidien'],
   },
   {
     id: 'support', label: 'Support', nick: "l'île du phare", order: 12, x: -9.8, z: 2.6, r: 1.7, labelY: 2.9,
@@ -37,13 +37,13 @@ export const ISLANDS = [
     id: 'poste', label: 'Poste de travail', nick: "l'île de l'établi", order: 5, x: -9.8, z: -3, r: 1.7,
     zero: true,
     blurb: 'Préparer un PC neuf, le joindre à Entra, le gérer avec NinjaOne (logiciels, mises à jour, scripts), le chiffrer avec BitLocker et le remplacer proprement.',
-    zones: ['Les bases', 'Préparer un PC neuf', 'Joindre à Microsoft Entra', 'Mettre le PC dans NinjaOne', 'Déployer un logiciel', 'Les mises à jour Windows', 'Les scripts NinjaOne', 'BitLocker et l’inventaire', 'Changer le PC d’un utilisateur'],
+    zones: ['Les bases', 'Préparer un PC neuf', 'Joindre à Microsoft Entra', 'Mettre le PC dans NinjaOne', 'Déployer un logiciel', 'Les mises à jour Windows', 'Les scripts NinjaOne', 'BitLocker et l’inventaire', 'Changer le PC d’un utilisateur', 'Le quotidien', 'Le télétravail'],
   },
   {
     id: 'm365', label: 'Microsoft 365', nick: "l'île des nuages", order: 6, x: 9.8, z: 2.6, r: 1.7,
     zero: true,
     blurb: 'Gérer les comptes, les licences, la MFA, les boîtes aux lettres Exchange, Outlook, Teams, SharePoint, la sécurité de la messagerie et le départ d’un salarié.',
-    zones: ['Les bases', 'Utilisateurs et licences', 'Mots de passe et MFA', 'Exchange : boîtes et groupes', 'Outlook côté utilisateur', 'Le mail n’arrive pas', 'Teams, SharePoint et OneDrive', 'Sécurité de la messagerie', 'Le départ d’un salarié'],
+    zones: ['Les bases', 'Utilisateurs et licences', 'Mots de passe et MFA', 'Exchange : boîtes et groupes', 'Outlook côté utilisateur', 'Le mail n’arrive pas', 'Teams, SharePoint et OneDrive', 'Sécurité de la messagerie', 'Le départ d’un salarié', 'Le quotidien'],
   },
   {
     id: 'virt', label: 'Virtualisation', nick: "l'île des machines", order: 7, x: -4.6, z: -10.8, r: 1.7,
@@ -159,6 +159,12 @@ export const ISLANDS = [
     blurb: 'S’en servir tous les jours, maîtriser Copilot et les agents, relier les outils avec MCP, limiter les droits, créer ses propres outils, et connaître les règles.',
     zones: ['Les bases', 'Bien demander', 'Ce qu’on peut lui donner', 'MCP : relier les outils', 'Raccorder NinjaOne', 'Droits et validation', 'Sécurité', 'Chez un infogérant', 'IA locale et hybride', 'Tous les jours', 'Copilot et Microsoft 365', 'L’agent dans le terminal', 'Créer ses outils', 'Qualité et règles'],
   },
+  {
+    id: 'metier', label: 'Logiciels métier', nick: "l'île des guildes", order: 27, x: -4.6, z: -21.6, r: 1.7,
+    zero: true,
+    blurb: 'Dépanner un logiciel que tu ne connais pas : client, serveur, base, licence, clé de signature, lenteur, et l’appel à l’éditeur.',
+    zones: ['Les bases', 'Les pannes', 'Avec l’éditeur'],
+  },
 ];
 
 // Îles dans le brouillard : pas encore construites (dans l’ordre de la formation, de la plus proche à la plus lointaine).
@@ -166,6 +172,17 @@ export const MIST = [
 ];
 
 export const WORDS = {
+  bac: { t: 'Bac (source du papier)', d: 'Le tiroir où l’imprimante prend la feuille. Deux entrées Windows peuvent viser la même machine, avec un bac différent.' },
+  modeprotege: { t: 'Mode d’impression protégé', d: 'Un réglage de Windows 11 qui refuse les pilotes des fabricants. Coupé, il faut réinstaller les imprimantes à la main.' },
+  dock: { t: 'Station d’accueil (dock)', d: 'Un boîtier relié au portable par un seul câble : écrans, clavier, charge, et sa propre carte réseau.' },
+  visio: { t: 'Salle de visioconférence', d: 'Caméra, micro et son de la salle, reliés au PC par un câble USB. Teams doit les choisir dans Paramètres › Appareils.' },
+  vcruntime: { t: 'Visual C++ Redistributable', d: 'Des morceaux de Microsoft partagés par beaucoup de programmes. « vcruntime140.dll introuvable » : l’installer depuis microsoft.com.' },
+  proxy: { t: 'Proxy', d: 'Un intermédiaire entre le PC et Internet, qui filtre la navigation. Mauvaise adresse de proxy : plus aucun site.' },
+  santeservice: { t: 'État des services (Microsoft 365)', d: 'La page du centre d’administration qui annonce les pannes de Microsoft. À ouvrir dès que plusieurs personnes appellent pour la même chose.' },
+  complement: { t: 'Complément Outlook', d: 'Un petit programme ajouté à Outlook. Les anciens (COM) ne marchent pas dans le nouvel Outlook.' },
+  logicielmetier: { t: 'Logiciel métier', d: 'Un logiciel fait pour une seule profession. Un client sur les PC, un service et une base sur un serveur.' },
+  editeur: { t: 'Éditeur', d: 'L’entreprise qui a créé le logiciel. On l’appelle avec le message exact, l’heure, la version, les postes touchés et les essais faits.' },
+  clesignature: { t: 'Clé de signature', d: 'Une clé avec une carte à puce et un certificat personnel. Protégée par un code PIN que personne d’autre ne doit connaître.' },
   sbc: { t: 'SBC (3CX)', d: 'Le petit relais installé dans un site : tous les téléphones passent par lui pour joindre le serveur 3CX. S’il tombe, tout le site est muet.' },
   dect: { t: 'DECT', d: 'La radio des téléphones sans fil de bureau. Le combiné parle à une base, et la base au standard. Rien à voir avec le Wi-Fi.' },
   casque: { t: 'Casque et adaptateur (EHS)', d: 'Un casque sans fil se charge sur un socle, relié au téléphone par un petit câble (EHS). Micro muet, batterie ou câble : trois pannes courantes.' },

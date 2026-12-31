@@ -19,6 +19,7 @@ export const PAL_DECORS = {
   hack: { sand: '#e9c98a', cliff: '#7d6a5a', grass: '#6a9a58', tree: ['#2c6b3c', '#3a8049'] },
   cloud: { sand: '#eedfb0', cliff: '#9aa6ae', grass: '#8cc3a0', tree: ['#2f7f6a', '#43977f'] },
   cisco: { sand: '#e9d3a6', cliff: '#8f6f55', grass: '#86b58c', tree: ['#2f7f63', '#4f9f6a'] },
+  metier: { sand: '#ecd8a6', cliff: '#9a7f5e', grass: '#8fb56a', tree: ['#3c7a3c', '#5c9a4a'] },
   api: { sand: '#ecdcb0', cliff: '#6d7f8c', grass: '#86b87c', tree: ['#2f7f5a', '#55a06a'] },
   projet: { sand: '#efdcae', cliff: '#9a7f62', grass: '#8fbf6a', tree: ['#3f8a45', '#5fa85a'] },
   ia: { sand: '#efe0bd', cliff: '#6f7f95', grass: '#7fb79a', tree: ['#2f7d72', '#4a9c8c'] },
@@ -369,6 +370,18 @@ export const DECORS = {
     }, { x: 0.72, z: -0.5, ry: 0.35 });
     m.put((t) => { box(t, 0, 0, 0, 0.5, 0.32, 0.3, '#3f7fbf'); box(t, 0, 0.32, 0, 0.56, 0.05, 0.36, '#e6e9ec'); box(t, -0.12, 0.04, 0.155, 0.12, 0.24, 0.02, '#f0eadf'); box(t, 0.12, 0.14, 0.155, 0.16, 0.12, 0.02, '#bfe3f5'); }, { x: 0.55, z: 0.5, ry: -0.3 });
     for (const [x, z] of [[-0.8, 0.6], [-0.5, 0.72], [-0.2, 0.62]]) { box(m, x, 0, z, 0.13, 0.03, 0.13, '#e2622b'); box(m, x, 0.03, z, 0.07, 0.17, 0.07, '#e2622b'); box(m, x, 0.09, z, 0.08, 0.04, 0.08, '#ffffff'); }
+  },
+  metier(m) {
+    // Trois ateliers d'artisans autour d'une place, et une grande clé de signature au milieu.
+    [['#c8574a', -0.78, 0.1, 0.55], ['#2f7f9f', 0.02, -0.72, 0.7], ['#d79a2c', 0.8, 0.08, 0.5]].forEach(([c, X, Z, h1], k) => {
+      const a = [0.45, 0, -0.45][k];
+      box(m, X, 0, Z, 0.72, 0.05, 0.6, '#b9a88a', a); box(m, X, 0.05, Z, 0.6, h1, 0.48, '#f3e8cf', a); box(m, X, 0.05 + h1, Z, 0.7, 0.08, 0.58, c, a); box(m, X, 0.13 + h1, Z, 0.5, 0.07, 0.38, c, a);
+      const s = Math.sin(a), q = Math.cos(a), f = (dx, dz) => [X + dx * q + dz * s, Z - dx * s + dz * q];
+      const [px, pz] = f(0, 0.25); box(m, px, 0.05, pz, 0.15, 0.27, 0.03, '#6b4630', a); for (const d of [-0.2, 0.2]) { const [wx, wz] = f(d, 0.25); box(m, wx, 0.18, wz, 0.12, 0.12, 0.03, '#8fd0e6', a); }
+      const [ax, az] = f(0, 0.34); box(m, ax, 0.36, az, 0.56, 0.04, 0.2, k % 2 ? '#ffffff' : '#f7d9a0', a);
+    });
+    m.prism({ z: 0.55, r0: 0.42, h: 0.06, n: 18, color: '#cbb994' }); m.prism({ z: 0.55, y: 0.06, r0: 0.3, h: 0.05, n: 18, color: '#e8dcc0' });
+    m.prism({ z: 0.42, y: 0.11, r0: 0.17, h: 0.09, n: 16, color: '#e3b34a' }); m.prism({ z: 0.42, y: 0.2, r0: 0.08, h: 0.012, n: 14, color: '#8a6420' }); box(m, 0, 0.12, 0.72, 0.075, 0.07, 0.36, '#e3b34a'); box(m, 0.09, 0.12, 0.78, 0.12, 0.07, 0.06, '#e3b34a'); box(m, 0.08, 0.12, 0.88, 0.1, 0.07, 0.05, '#e3b34a');
   },
   api(m) {
     // Quatre plots de logiciels, reliés par des passerelles à une plateforme centrale.

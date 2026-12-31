@@ -2094,3 +2094,14 @@ button.s1-row:hover { background: #f6f2ff; }
 /* Mode Expert */
 .expert-choix { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; } .expert-choix input { width: 22px; height: 22px; accent-color: #1f6f94; flex: none; } .expert-choix small { display: block; opacity: .75; }
 .expert-banner { display: grid; gap: 4px; } .expert-bilan { display: grid; gap: 4px; border-left: 4px solid #1f6f94; }
+
+/* Journée de support */
+.jr { display: grid; gap: 12px; } .jr-liste { display: grid; gap: 8px; } .jr-ticket { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: inherit; font: inherit; font-size: 14.5px; line-height: 1.4; text-align: left; } .jr-ticket > div { display: grid; gap: 2px; flex: 1; min-width: 0; } button.jr-ticket { cursor: pointer; } .jr-ticket.pris { border-color: #c8463a; background: #fdf3f0; } .jr-ticket.fixe { align-items: center; } .jr-ticket.fait { opacity: .6; }
+.jr-n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #c9d3d9; font-style: normal; font-weight: 700; } .pris .jr-n { background: #c8463a; border-color: #c8463a; color: #fff; } .fixe .jr-n { border: 0; }
+
+/* Le menu du bas : l'icône au-dessus du mot, cinq boutons tiennent sur un téléphone */
+.port-card .btn.stack i { font-style: normal; font-size: 18px; line-height: 1.15; }
+@media (max-width: 440px) and (orientation: portrait) { .port-card .row { gap: 5px; } .port-card .row > .btn.stack { flex: 1 1 0; min-width: 0; font-size: 12.5px; } .port-card .btn.stack small { font-size: 10.5px; } }
+/* Sur PC : la fiche est sur le côté, la carte reste entière */
+@media (orientation: landscape) and (min-width: 900px) { .sheet { left: auto; right: 16px; top: 72px; bottom: 16px; width: min(460px, 40vw); max-height: none; margin: 0; transform: none; border-radius: 18px; z-index: 30; } .sheet.gauche { right: auto; left: 16px; } }
+.port-card .btn.stack > * { margin-top: 0; }
