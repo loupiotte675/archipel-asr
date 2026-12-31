@@ -1,0 +1,32 @@
+// Bases de données : la bibliothèque d'archives et les grands cylindres.
+export default {
+  graine: 307, quai: 0.2, rochers: 1.6, forme: 1.05, vue: { y: 0.7 },
+  plats: [[-1.15, -0.7, 1.9], [1.75, -0.5, 1.5]],
+  chemins: [[[-0.6, 2.3], [-1, 1]], [[-0.6, 2.3], [0.9, 1.6], [1.6, 0.9]]],
+  places: [[-1.15, -0.7, 1.55, 1.05], [1.8, -0.5, 1.15, 1]],
+  palmiers: [[-3.65, 0.8, 1, -0.45, 0.3], [3.65, 0.9, 1.05, 0.45, 0.25]],
+  grands: [[0.5, -2.8, 0.44, 1.3]], petits: [[-2.9, -2, 0.42, 0.4], [3, -1.9, 0.42, 3]],
+  buissons: [[-2.6, 1.1, 0.3], [2.9, 0.8, 0.28], [0.4, 0.8, 0.24], [2.3, 1.9, 0.26], [-2, 2, 0.26], [0.45, -1.2, 0.28]],
+  lampes: [[-1.7, 1.6], [0.6, 2.05]],
+  construire({ THREE: T, V3, C, M, TAU, al, entre, mat, pose, rb, bloc, cyl, groupe, tube, ecran, planche, lum, lumiere, modele, lanterne, haut, anime, cable, matiere, photoTex, toit2, pignon, toile, cartons }) {
+    { // La bibliothèque : une halle ouverte sur trois murs de classeurs
+      const g = groupe(-1.15, -0.7, 0.12), b = planche('#dcc09a'), mur = planche('#f3e3cb', 2); bloc(2.9, 0.18, 1.9, mat.pierre, 0, -0.08, 0, g); for (let i = 0; i < 8; i++) rb(2.75, 0.03, 0.22, 0.006, planche(['#e8d3b2', '#d9c09a'][i % 2], 2), 0, 0.1, -0.78 + i * 0.225, g);
+      for (let i = 0; i < 7; i++) rb(2.7, 0.24, 0.06, 0.01, mur, 0, 0.12 + i * 0.245, -0.85, g); for (const s of [-1, 1]) for (let i = 0; i < 7; i++) rb(0.06, 0.24, 1.15, 0.01, mur, s * 1.33, 0.12 + i * 0.245, -0.3, g); for (const x of [-1.33, 1.33]) for (const z of [-0.85, 0.83]) rb(0.12, 1.8, 0.12, 0.02, b, x, 0.1, z, g); rb(2.8, 0.12, 0.1, 0.02, b, 0, 1.78, 0.83, g);
+      const tu = M('#ffe6da', 0.8, { map: photoTex('tuiles', [2.2, 1]), normalMap: photoTex('tuiles-n', [2.2, 1], false) }); toit2(g, 2.8, 1.8, 0.62, 1.86, tu); for (const x of [-1.33, 1.33]) pignon(g, 1.8, 0.6, x, 1.86, 0, planche('#e6d2b4', 2));
+      const te = ['#a8432f', '#2f6f8f', '#3c7a4c', '#c98a2b', '#6a4a86', '#38474f'];
+      const rang = (p, L) => { for (let j = 0; j < 4; j++) { rb(L, 0.03, 0.26, 0.006, b, 0, j * 0.38, 0, p); let x = -L / 2 + 0.05; while (x < L / 2 - 0.06) { const w = entre(0.045, 0.075), h = entre(0.24, 0.31); if (al() < 0.1) { x += 0.08; continue; } rb(w, h, 0.2, 0.006, M(te[Math.floor(al() * 6)], 0.7), x + w / 2, j * 0.38 + 0.03, 0, p); rb(w * 0.65, 0.06, 0.004, 0.001, M('#f2ead8', 0.8), x + w / 2, j * 0.38 + 0.17, 0.102, p).castShadow = false; x += w + 0.006; } } rb(L, 0.03, 0.26, 0.006, b, 0, 1.52, 0, p); for (const s of [-1, 1]) rb(0.03, 1.55, 0.26, 0.006, b, s * L / 2, 0, 0, p); };
+      const f = new T.Group(); f.position.set(0, 0.14, -0.67); g.add(f); rang(f, 2.4); for (const s of [-1, 1]) { const c = new T.Group(); c.position.set(s * 1.16, 0.14, -0.02); c.rotation.y = -s * Math.PI / 2; g.add(c); rang(c, 0.95); }
+      // Échelle, table de lecture, lampe
+      for (const x of [0.42, 0.72]) tube([V3(x, 0.13, -0.1), V3(x, 1.6, -0.5)], 0.02, 0.02, planche('#c79f6e'), g, 1, 7); for (let i = 0; i < 6; i++) { const u = (i + 0.6) / 6.4; rb(0.3, 0.025, 0.04, 0.006, planche('#c79f6e'), 0.57, 0.13 + 1.47 * u, -0.1 - 0.4 * u, g); }
+      rb(1.05, 0.05, 0.5, 0.012, planche('#c08a58'), -0.25, 0.55, 0.4, g); for (const x of [-0.7, 0.2]) for (const z of [0.2, 0.6]) rb(0.055, 0.44, 0.055, 0.01, planche('#a5764a'), x, 0.12, z, g); rb(0.34, 0.03, 0.24, 0.006, M('#f6f0e0', 0.8), -0.42, 0.6, 0.45, g); rb(0.012, 0.034, 0.24, 0.002, M('#b9ad92', 0.8), -0.42, 0.6, 0.45, g); for (let i = 0; i < 3; i++) rb(0.24, 0.045, 0.17, 0.006, M(te[i], 0.7), 0.1, 0.6 + i * 0.047, 0.4, g).rotation.y = i * 0.25;
+      cyl(0.055, 0.055, 0.015, mat.laiton, -0.05, 0.6, 0.5, g, 18); cyl(0.01, 0.01, 0.2, mat.laiton, -0.12, 0.6, 0.32, g, 8); cyl(0.09, 0.045, 0.08, lum('#7fd69a', 1.3), -0.12, 0.79, 0.32, g, 18); lumiere(0, 1.5, 0.35, 3, 3.6, '#ffcf90', g);
+      const en = toile(512, 112, (c, l, h) => { c.fillStyle = '#3a2a1c'; c.fillRect(0, 0, l, h); c.fillStyle = '#f3dfb4'; c.font = '700 66px Georgia, serif'; c.textAlign = 'center'; c.fillText('Archives', l / 2, 78); }); rb(1, 0.25, 0.04, 0.015, b, 0, 1.5, 0.9, g); pose(new T.PlaneGeometry(0.92, 0.19), M('#ddd', 0.7, { map: en }), 0, 1.625, 0.922, g).castShadow = false; }
+    { // Trois grands cylindres de données : des étages de métal séparés par un anneau de lumière
+      const cy = (x, z, r, n, c, lu) => { const g = groupe(x, z), m = matiere('metal', C(c).multiplyScalar(1.9), 0.38, { metalness: 0.3 }); cyl(r + 0.12, r + 0.1, 0.16, mat.beton, 0, -0.06, 0, g, 44); for (let i = 0; i < n; i++) { const y = 0.1 + i * 0.5; cyl(r, r, 0.4, m, 0, y, 0, g, 48, 1); for (const q of [0, 0.4]) { const t = pose(new T.TorusGeometry(r, 0.022, 8, 48), m, 0, y + q, 0, g); t.rotation.x = Math.PI / 2; } if (i < n - 1) { const l = cyl(r * 0.94, r * 0.94, 0.1, lum(lu, 1.5), 0, y + 0.4, 0, g, 40); l.castShadow = false; }
+          const p = new T.Group(); p.position.set(0, y + 0.12, 0); p.rotation.y = 0.12; g.add(p); rb(0.3, 0.17, 0.03, 0.01, mat.noir, 0, 0, r - 0.002, p); for (let k = 0; k < 3; k++) { const v = rb(0.045, 0.045, 0.01, 0.004, lum(['#52e08a', '#52e08a', '#ffc53d'][k], 2.2), -0.08 + k * 0.08, 0.06, r + 0.014, p); v.castShadow = false; } } cyl(r * 0.72, r * 0.66, 0.06, m, 0, 0.1 + n * 0.5 - 0.1, 0, g, 44); };
+      cy(1.35, -1.05, 0.5, 4, '#7fb6e6', '#5fc4ff'); cy(2.45, -0.85, 0.44, 3, '#eac07a', '#ffc56a'); cy(1.75, 0.15, 0.4, 2, '#8fd0a8', '#6fe8a4'); lumiere(1.9, 1.1, 0.9, 1.6, 3, '#9fd8ff');
+      for (const [a, b, c] of [[[1.3, -0.45], [1.6, -0.2], '#1f7fe0'], [[2.3, -0.38], [2, -0.12], '#e5b31e']]) cable([[a[0], haut(...a) + 0.22, a[1]], [(a[0] + b[0]) / 2, haut(...a) + 0.05, (a[1] + b[1]) / 2], [b[0], haut(...b) + 0.2, b[1]]], c, 0.03); }
+    { const g = groupe(2.75, 0.55, -0.35); ecran(g, 0, 0.7, 0, 0.72, 0.44, (c, l, h) => { c.fillStyle = '#f7fafc'; c.fillRect(0, 0, l, h); c.fillStyle = '#245a86'; c.fillRect(0, 0, l, 62); c.fillStyle = '#fff'; c.font = '700 34px sans-serif'; ['id', 'nom', 'service'].forEach((t, i) => c.fillText(t, [24, 110, 300][i], 43)); [['1', 'Alice', 'Compta'], ['2', 'Karim', 'Atelier'], ['3', 'Inès', 'Accueil'], ['4', 'Paul', 'Achats']].forEach((r, i) => { c.fillStyle = i % 2 ? '#e4eef6' : '#fff'; c.fillRect(0, 62 + i * 63, l, 63); c.fillStyle = '#22384a'; c.font = '600 32px sans-serif'; r.forEach((t, k) => c.fillText(t, [24, 110, 300][k], 105 + i * 63)); }); }, { pied: 0.6 }); }
+    cartons([[-2.85, 0.35, 0.55, 0.4], [-2.8, 0.38, 0.42, 1.2, null, haut(-2.8, 0.38) + 0.33]]);
+  },
+};
