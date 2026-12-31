@@ -15,10 +15,10 @@ export function kit(o) {
     get socle() { return M('#a39b8e', 0.95); },
   };
   // Un écran : cadre + image dessinée (toujours un peu lumineuse). dessin(g, l, h) en pixels.
-  function ecran(p, x, y, z, l, h, dessin, { ry = 0, rx = 0, cadre = '#1b2024', lueur = 0.6, ep = 0.05, bord = 0.035, px = 512, pied } = {}) {
+  function ecran(p, x, y, z, l, h, dessin, { ry = 0, rx = 0, cadre = '#1b2024', lueur = 0.55, ep = 0.05, bord = 0.035, px = 512, pied } = {}) {
     const g = new T.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, 0, 'YXZ'); p.add(g);
     rb(l + bord * 2, h + bord * 2, ep, 0.02, M(cadre, 0.45), 0, -bord, 0, g);
-    const t = toile(px, Math.round(px * h / l), dessin), m = pose(new T.PlaneGeometry(l, h), M('#fff', 0.25, { map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: lueur }), 0, h / 2, ep / 2 + 0.003, g); m.castShadow = false;
+    const t = toile(px, Math.round(px * h / l), dessin), m = pose(new T.PlaneGeometry(l, h), M('#a4a4a4', 0.3, { map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: lueur }), 0, h / 2, ep / 2 + 0.003, g); m.castShadow = false;
     if (pied) { rb(0.06, pied, 0.05, 0.01, M(cadre, 0.45), 0, -pied - bord + 0.02, -0.02, g); rb(l * 0.45, 0.025, 0.2, 0.01, M(cadre, 0.45), 0, -pied - bord, 0, g); }
     return g;
   }
