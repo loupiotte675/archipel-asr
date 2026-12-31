@@ -17,6 +17,7 @@ const FILES = [
   'js/engine.js',
   'js/expert.js',
   'js/filet.js',
+  'js/iles/decors/api.js',
   'js/iles/decors/autom.js',
   'js/iles/decors/cisco.js',
   'js/iles/decors/cloud.js',
