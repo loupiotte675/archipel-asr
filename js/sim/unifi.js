@@ -1,5 +1,6 @@
 // Simulateur de l'application UniFi Network (contrôleur web des switchs, bornes Wi-Fi et passerelles UniFi).
 // Interface en anglais comme la vraie, avec un bouton « Traduire » qui affiche le français sous chaque libellé.
+import { plusPages } from './unifiplus.js';
 import { h } from '../ui.js';
 import { validIp } from './win.js';
 import { secPages } from './unifisec.js';
@@ -12,6 +13,7 @@ const ICON = {
   devices: svg('<rect x="3" y="5" width="18" height="6" rx="1"/><rect x="3" y="13" width="18" height="6" rx="1"/><circle cx="7" cy="8" r=".8"/><circle cx="7" cy="16" r=".8"/>'),
   clients: svg('<rect x="3" y="4" width="14" height="10" rx="1"/><path d="M7 18h6M10 14v4"/><rect x="17" y="9" width="4" height="9" rx="1"/>'),
   topology: svg('<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/>'),
+  ports: svg('<rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M5.500 7.500h2M16.500 7.500h2M5.500 17.500h2M16.500 17.500h2"/>'),
   stats: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   alarms: svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'),
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
@@ -30,7 +32,7 @@ model = {
 }
 */
 export function unifi({ S, model, start = 'devices' }) {
-  let page = start, settingsPage = 'networks', fr = false, selDevice = null, selClient = null, devTab = 'overview', selPorts = new Set(), advPort = false;
+  let page = start, settingsPage = 'networks', fr = true, selDevice = null, selClient = null, devTab = 'overview', selPorts = new Set(), advPort = false;
   const root = h('div', { class: 'uf' });
   const L = (en, frTxt) => [en, frTxt ? h('span', { class: 'tr' }, ` (${frTxt})`) : null];
   const netOf = (name) => model.networks.find((n) => n.name === name) || model.networks[0];
@@ -41,7 +43,7 @@ export function unifi({ S, model, start = 'devices' }) {
   const subnetOf = (n) => `${prefix3(n.gw)}.0/${n.prefix}`;
 
   function render() {
-    const nav = [['dashboard', 'Dashboard', 'Tableau de bord'], ['topology', 'Topology', 'Plan du réseau'], ['devices', 'UniFi Devices', 'Appareils UniFi'], ['clients', 'Client Devices', 'Clients (appareils connectés)'], ['stats', 'Insights', 'Statistiques'], ['alarms', 'Alarm Manager', 'Alarmes'], ['settings', 'Settings', 'Paramètres']];
+    const nav = [['dashboard', 'Dashboard', 'Tableau de bord'], ['topology', 'Topology', 'Plan du réseau'], ['devices', 'UniFi Devices', 'Appareils UniFi'], ['clients', 'Client Devices', 'Clients (appareils connectés)'], ['ports', 'Ports', 'Tous les ports'], ['stats', 'Insights', 'Statistiques'], ['alarms', 'Alarm Manager', 'Alarmes'], ['settings', 'Settings', 'Paramètres']];
     root.className = 'uf' + (fr ? ' fr' : '');
     root.replaceChildren(
       h('div', { class: 'uf-top' },
@@ -58,11 +60,14 @@ export function unifi({ S, model, start = 'devices' }) {
   const SEC = secPages({ S, model, L, btn, field, render: () => render() });
   const MON = model.mon ? monPages({ S, model, L, btn, field, render: () => render(), chart }) : null;
 
+  const PLUS = plusPages({ S, model, L, btn, netOf, colorOf, subnetOf, cnet, powered: (c) => powered(c), go, ouvrir: (d) => { if (!d) return; page = 'devices'; selDevice = d.id; devTab = 'ports'; selPorts.clear(); render(); S.emit('uf-page', { page: 'devices' }); S.emit('uf-device', { id: d.id, state: d.state || 'online' }); S.emit('uf-ports'); } });
+
   const PAGES = {
-    dashboard: () => h('div', { class: 'uf-cards' },
+    ports: () => PLUS.ports(),
+    dashboard: () => h('div', {}, h('div', { class: 'uf-cards' },
       card('Internet', h('b', { class: 'ok' }, '● Online'), model.wanIp ? `WAN IP ${model.wanIp}` : 'Fournisseur d’accès connecté'),
       card(L('UniFi Devices', 'appareils UniFi'), h('b', {}, String(model.devices.length)), model.devices.every((d) => !d.state || d.state === 'online') ? 'tous en ligne' : `${model.devices.filter((d) => d.state && d.state !== 'online').length} à regarder`),
-      card(L('Clients', 'appareils connectés'), h('b', {}, String(model.clients.length)), 'branchés au switch'), MON ? MON.isp() : null),
+      card(L('Clients', 'appareils connectés'), h('b', {}, String(model.clients.length)), 'branchés au switch'), MON ? MON.isp() : null), PLUS.tableau()),
     topology: () => topologyPage(),
     stats: () => (MON ? MON.log() : insightsPage()),
     alarms: () => MON ? MON.alarms() : h('div', {},
@@ -75,7 +80,7 @@ export function unifi({ S, model, start = 'devices' }) {
         h('div', { class: 'uf-row head' }, h('span', {}, L('Name', 'nom')), h('span', {}, 'Model'), h('span', {}, L('IP Address', 'adresse IP')), h('span', {}, 'Status')),
         model.devices.map((d) => h('button', { class: 'uf-row' + (selDevice === d.id ? ' sel' : ''), onclick: () => { selDevice = d.id; devTab = 'overview'; selPorts.clear(); render(); S.emit('uf-device', { id: d.id, state: d.state || 'online' }); } },
           h('span', {}, h('b', {}, d.name)), h('span', {}, d.model), h('span', { class: 'mono' }, d.ip || '—'), devState(d))));
-      return [list, selDevice ? devicePanel(model.devices.find((d) => d.id === selDevice)) : h('p', { class: 'uf-empty' }, 'Touche un appareil pour l’ouvrir.')];
+      return [PLUS.filtre(list), list, selDevice ? devicePanel(model.devices.find((d) => d.id === selDevice)) : h('p', { class: 'uf-empty' }, 'Touche un appareil pour l’ouvrir.')];
     },
 
     clients: () => {
@@ -88,15 +93,15 @@ export function unifi({ S, model, start = 'devices' }) {
             h('span', { class: 'cl' }, h('span', { html: ICON[cl.kind === 'phone' ? 'phone' : 'pc'] }), h('span', {}, h('b', {}, cl.name || cl.mac), cl.mac ? h('small', { class: 'mono uf-mac' }, cl.mac) : null)),
             h('span', {}, h('i', { class: 'dot', style: `background:${colorOf(n)}` }), n), h('span', { class: 'mono' }, clientIp(cl)), h('span', {}, `${cl.sw ? cl.sw + ' · ' : ''}Port ${cl.port}`));
         }));
-      return [list, selClient ? clientPanel(selClient) : h('p', { class: 'uf-empty' }, 'Touche un appareil pour voir sa fiche.')];
+      return [PLUS.filtre(list, true), list, selClient ? clientPanel(selClient) : h('p', { class: 'uf-empty' }, 'Touche un appareil pour voir sa fiche.')];
     },
 
     settings: () => {
-      const sub = [['wifi', 'WiFi'], ['networks', 'Networks', 'Réseaux'], ['internet', 'Internet'], ['vpn', 'VPN'], ['cybersecure', 'CyberSecure', 'sécurité : IPS, filtrage'], ['policy', 'Policy Table', 'règles : pare-feu, redirections, DNS, QoS'], ['routing', 'Routing', 'Routage'], ['control', 'Control Plane', 'console : sauvegardes, mises à jour']];
+      const sub = [['overview', 'Overview', 'vue d’ensemble'], ['wifi', 'WiFi'], ['networks', 'Networks', 'Réseaux'], ['internet', 'Internet'], ['vpn', 'VPN'], ['cybersecure', 'CyberSecure', 'sécurité : IPS, filtrage'], ['policy', 'Policy Table', 'règles : pare-feu, redirections, DNS, QoS'], ['routing', 'Routing', 'Routage'], ['updates', 'Updates', 'mises à jour'], ['control', 'Control Plane', 'gestion : sauvegardes']];
       const cur = settingsPage === 'new-network' || settingsPage.startsWith('edit:') || settingsPage === 'leases' ? 'networks' : settingsPage;
       return h('div', { class: 'uf-settings' },
         h('div', { class: 'uf-sub' }, sub.map(([id, en, f]) => h('button', { class: cur === id ? 'on' : '', onclick: () => { settingsPage = id; routingEdit = null; policyEdit = null; wifiEdit = null; SEC.reset(); render(); S.emit('uf-settings', { page: id }); } }, L(en, f)))),
-        h('div', { class: 'uf-subpage' }, settingsPage === 'networks' || settingsPage === 'leases' ? networksPage() : settingsPage === 'new-network' ? newNetworkForm() : settingsPage.startsWith('edit:') ? networkEdit(netOf(settingsPage.slice(5))) : settingsPage === 'policy' && (model.forwards || model.fw) ? policyPage() : settingsPage === 'vpn' && model.vpn ? SEC.vpnPage() : settingsPage === 'cybersecure' && model.cyber ? SEC.cyberPage() : settingsPage === 'routing' && model.routes ? routingPage() : settingsPage === 'control' && MON ? MON.control() : settingsPage === 'internet' && model.wanIp ? internetPage() : settingsPage === 'wifi' && model.wifis ? wifiPage() : h('p', { class: 'uf-empty' }, 'Cette rubrique n’est pas utile pour cette mission.')));
+        h('div', { class: 'uf-subpage' }, settingsPage === 'networks' ? [networksPage(), PLUS.networksPlus()] : settingsPage === 'leases' ? networksPage() : settingsPage === 'new-network' ? newNetworkForm() : settingsPage.startsWith('edit:') ? networkEdit(netOf(settingsPage.slice(5))) : settingsPage === 'policy' && (model.forwards || model.fw) ? policyPage() : settingsPage === 'vpn' && model.vpn ? SEC.vpnPage() : settingsPage === 'cybersecure' && model.cyber ? SEC.cyberPage() : settingsPage === 'routing' && model.routes ? routingPage() : settingsPage === 'control' && MON ? MON.control() : settingsPage === 'internet' && model.wanIp ? internetPage() : settingsPage === 'wifi' && model.wifis ? wifiPage() : PLUS[settingsPage]()));
     },
   };
 

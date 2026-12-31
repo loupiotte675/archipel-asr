@@ -1014,7 +1014,7 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - Un réglage hors mission s'ouvre et s'enregistre ; s'il n'a pas d'effet simulé, l'écran le dit honnêtement. Une erreur possible doit donner un message clair et pouvoir se défaire.
 - Modèles à suivre : les guides de l'utilisateur (Wazo, 3CX, NinjaOne, UniFi) et les docs officielles. Aucune donnée réelle dans l'appli.
 - ✅ UniFi, ports du switch (v49) : Port Manager complet (Advanced Options avec Voice VLAN et LLDP-MED, d'après la doc « UniFi Switch Settings »), réglages du switch, Topology, Insights. Aides en français seulement avec « Traduire et expliquer ». Conseils précis dans la mission du VLAN voix.
-- ⬜ UniFi, le reste (Settings, clients, bornes) · ⬜ Wazo et Yealink · ⬜ 3CX · ⬜ NinjaOne · ⬜ Microsoft 365 · ⬜ SentinelOne · ⬜ Windows, Windows Server, Hyper-V · ⬜ imprimantes · ⬜ les autres îles.
+- ✅ UniFi, le reste (v60) · ✅ Wazo et Yealink · ✅ 3CX (v55) · ✅ NinjaOne (v58) · ⬜ Microsoft 365 · ⬜ SentinelOne · ⬜ Windows, Windows Server, Hyper-V · ✅ imprimantes (v59) · ⬜ les autres îles.
 
 ## Kira bouge (v51)
 - `js/kira3d.js` : corps articulé et comportements (marche, saut du bateau, regard, étirement, salut, joie). Sans WebGL : se teste avec un temps simulé.
@@ -1059,3 +1059,7 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - `js/sim/copieurs.js` : pilote Sharp (« Gestion travaux ») et dossiers du copieur ; imprimante USB à deux bacs (Partage, Ports, Avancé) ; serveur (DHCP, invite de commandes, assistant avec « Disque fourni… », déploiement GPO) ; page web Brother (profils de scan, codes d'erreur) et écran tactile.
 - Zone « Comme au travail » (île Imprimantes, 7 missions). Règle d'équipe reprise : les deux cases de la GPO.
 - Faits à partir de procédures de travail : aucun nom, adresse, MAC ni partage réel dans le dépôt.
+
+## v60 : UniFi complet (2026-12-31)
+- `js/sim/unifiplus.js` : page Ports, tableau de bord (passerelle, Internet 24 h, test de débit, WiFi Doctor), recherche et filtre VLAN, Settings › Overview, plan de canaux, ports de la passerelle, zones et matrice du pare-feu, Updates, sauvegardes. Pages à visiter, sans effet sur la mission.
+- Le français est affiché d'office à côté de l'anglais.
