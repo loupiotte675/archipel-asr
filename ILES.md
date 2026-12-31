@@ -21,7 +21,6 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (12,1 Mo
 | 12 | Support | ✅ contrôlée | 2,09 M / 0,92 M | 0,19 Mo |
 | 13 | Sauvegarde | ✅ contrôlée | 1,95 M / 0,92 M | 0,73 Mo |
 | 14 | Supervision | ✅ contrôlée | 1,97 M / 0,91 M | 0,17 Mo |
-| 15 | Hack | ✅ contrôlée | 1,69 M / 0,79 M | 1,65 Mo |
 | 16 | Cloud Azure | ✅ contrôlée | 1,94 M / 0,91 M | 0,40 Mo |
 | 17 | Docker et web | ✅ contrôlée | 2,08 M / 1,07 M | 0,57 Mo |
 | 18 | Automatisation | ✅ contrôlée | 1,98 M / 0,93 M | 0,39 Mo |
@@ -34,6 +33,7 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (12,1 Mo
 | 25 | Projet final | ✅ contrôlée | 1,74 M / 0,85 M | 0,22 Mo |
 | 27 | Logiciels métier | ✅ contrôlée | 1,99 M / 0,93 M | 0,75 Mo |
 | Fin | Le Port (accueil) | ✅ contrôlée | 1,84 M / 0,93 M | 0,99 Mo |
+| 15 | Hack | ✅ contrôlée | 1,68 M / 0,77 M | 0,88 Mo |
 
 ## Choix pris (sans demander)
 - **Un socle, un petit fichier par île** : `js/iles/socle.js` (mer, ciel, sol, plantes, ponton, effets), `js/iles/kit.js` (écrans, baies, cabanes…), `js/iles/decors/<île>.js` (la forme et les objets), `js/iles/vue.js` (l'écran avec le bouton retour).
@@ -44,7 +44,20 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (12,1 Mo
 - **`beau.css`** : j'ai retiré ce qui cachait les noms des îles et changeait la disposition de l'accueil et de la fiche (le jeu a évolué depuis), et corrigé un titre blanc sur blanc dans les tickets.
 - Les drapeaux se répartissent sur la plage, quel que soit le nombre de zones.
 - Les objets fixes de même matière sont fusionnés : moins de travail pour la carte graphique.
+- **Bras de mer** : une île peut avoir des `canaux` creusés dans le sol. Ils servent au ruisseau du barrage (Stockage), à la roue à eau (Automatisation) et aux îlots d'API.
+- **Hack** : le drapeau noir porte un cadenas, pas une tête de mort (pas de personnage). Le bateau est allégé pour rester sous 1 Mo.
+- **Cloud, Docker, Réseau avancé** : aucun logo ni nom de marque sur les objets. Les conteneurs s'appellent web, api, base, cache, proxy, test.
+- **Le Port** n'a pas de zones : pas de drapeaux, et le bouton continue la prochaine mission de tout le jeu.
+- **La carte générale** garde ses petites îles légères. Seules la mer (bleu plus profond, lagon plus clair, petites rides) et la lumière (plus chaude) changent. Ses objets ne sont donc pas les mêmes que ceux des îles en 3D.
+- **Crédits** : une ligne en bas des Réglages.
 
-## Problèmes connus
-- La fluidité n'a pas été mesurée sur un vrai téléphone : ici, il n'y a pas de carte graphique. À faire à la vérification finale.
-- Sur téléphone, Imprimantes dépasse un peu la limite de 1,1 million de triangles (1,17 M), comme dans le modèle d'origine.
+## Ce qui reste imparfait
+- **Fluidité jamais mesurée sur un vrai téléphone.** Ici il n'y a pas de carte graphique. C'est le premier point à vérifier.
+- **Première ouverture d'une île : environ 12 Mo à télécharger** (une seule fois, puis gardés hors ligne). Le téléphone doit avoir du réseau ce jour-là.
+- Sur téléphone, l'île est petite au milieu de l'écran : le cadrage montre toute la plage et beaucoup de mer en bas.
+- Sur la carte, les petites îles restent dans l'ancien style : on voit la différence en ouvrant une île.
+- L'eau du ruisseau (Stockage, Automatisation) est un ruban animé : le raccord avec la mer se voit de près, surtout la nuit.
+- API : les passerelles du fond sont en partie cachées par le portique et l'écran.
+- Hack : la coque de l'épave est sombre en plein jour.
+- Les petits textes des écrans en 3D ne se lisent pas sur téléphone. Ils sont décoratifs : rien d'utile à la mission n'y est écrit.
+- Le contrôle a été fait avec Chromium. Pas d'essai sur iPhone (Safari) ni sur un vrai Android.
