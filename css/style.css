@@ -2057,3 +2057,9 @@ button.s1-row:hover { background: #f6f2ff; }
 .uf-topo, .uf-topo ul { list-style: none; margin: 0; padding: 0; } .uf-topo ul { margin-left: 14px; padding-left: 12px; border-left: 2px solid #cfe0fb; } .uf-topo li { padding-top: 6px; }
 .uf-node { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 10px; border: 1px solid #dfe1e5; border-radius: 8px; background: #fff; font: inherit; color: inherit; text-align: left; } .uf-node small { color: #7a8290; } .uf-node svg { width: 16px; height: 16px; color: #6b7280; }
 @media (max-width: 440px) and (orientation: portrait) { .port-card .row { gap: 6px; } .port-card .row > .btn.stack { padding-left: 2px; padding-right: 2px; font-size: 13px; letter-spacing: -.01em; } }
+/* À ajouter à la fin de css/style.css : voyants qui clignotent, ondes Wi-Fi, points sur les câbles. */
+.schema .led { animation: led 1.6s ease-in-out infinite; }
+.schema .onde { animation: onde 1.8s ease-in-out infinite; }
+@keyframes led { 50% { opacity: .35; } }
+@keyframes onde { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .schema .led, .schema .onde { animation: none; } .schema .flux { display: none; } }

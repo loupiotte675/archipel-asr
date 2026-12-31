@@ -1,6 +1,7 @@
 // Le moteur commun de toutes les missions. Toujours le même déroulé :
 // Ticket → Schéma → Simulateur (avec objectifs, indices, questions) → Bilan.
 import { h, modal, shuffle } from './ui.js';
+import { ajusterTextes } from './schema.js';
 import { get as stored, lireEnCours, garderEnCours, oublierEnCours } from './store.js';
 
 /*
@@ -89,7 +90,7 @@ function run(root, ctx, def) {
       h('dt', {}, 'Catégorie'), h('dd', {}, t.category)),
     h('div', { class: 't-subject' }, `Objet : ${t.subject}`),
     h('div', { class: 't-msg' }, t.message));
-  const schemaCard = () => def.schema ? h('div', { class: 'schema card', html: def.schema(v, st) }) : null;
+  const schemaCard = () => { if (!def.schema) return null; const el = h('div', { class: 'schema card', html: def.schema(v, st) }); requestAnimationFrame(() => ajusterTextes(el)); return el; };
 
   // « Pour comprendre » : chaque notion : ce que c'est, où on la voit, la panne typique.
   const compareCard = () => def.compare ? h('div', { class: 'compare' }, h('h3', {}, '💡 Pour comprendre'),

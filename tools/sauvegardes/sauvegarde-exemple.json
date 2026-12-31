@@ -1,0 +1,564 @@
+{
+ "missions": {
+  "reseau-z0-reseau": {
+   "done": 1,
+   "box": 0,
+   "last": 1797760800000
+  },
+  "reseau-z2-mac": {
+   "done": 2,
+   "box": 1,
+   "last": 1797760860000
+  },
+  "reseau-z4-ipall": {
+   "done": 3,
+   "box": 2,
+   "last": 1797760920000
+  },
+  "reseau-z6-nat": {
+   "done": 1,
+   "box": 0,
+   "last": 1797760980000
+  },
+  "reseau-z8-signal": {
+   "done": 2,
+   "box": 1,
+   "last": 1797761040000
+  },
+  "windows-z1-etat": {
+   "done": 3,
+   "box": 2,
+   "last": 1797761100000
+  },
+  "windows-z3-fiche": {
+   "done": 1,
+   "box": 0,
+   "last": 1797761160000
+  },
+  "windows-z5-boss": {
+   "done": 2,
+   "box": 1,
+   "last": 1797761220000
+  },
+  "windows-z8-deuxportes": {
+   "done": 3,
+   "box": 2,
+   "last": 1797761280000
+  },
+  "telephonie-z1-vlan": {
+   "done": 1,
+   "box": 0,
+   "last": 1797761340000
+  },
+  "telephonie-z3-dns": {
+   "done": 2,
+   "box": 1,
+   "last": 1797761400000
+  },
+  "telephonie-z5-messagerie": {
+   "done": 3,
+   "box": 2,
+   "last": 1797761460000
+  },
+  "telephonie-z7-boss": {
+   "done": 1,
+   "box": 0,
+   "last": 1797761520000
+  },
+  "support-z0-boss": {
+   "done": 2,
+   "box": 1,
+   "last": 1797761580000
+  },
+  "support-z2-boss": {
+   "done": 3,
+   "box": 2,
+   "last": 1797761640000
+  },
+  "support-z4-horsligne": {
+   "done": 1,
+   "box": 0,
+   "last": 1797761700000
+  },
+  "support-z6-majeur": {
+   "done": 2,
+   "box": 1,
+   "last": 1797761760000
+  },
+  "support-z8-resolu": {
+   "done": 3,
+   "box": 2,
+   "last": 1797761820000
+  },
+  "imprimantes-z1-boss": {
+   "done": 1,
+   "box": 0,
+   "last": 1797761880000
+  },
+  "imprimantes-z4-droits": {
+   "done": 2,
+   "box": 1,
+   "last": 1797761940000
+  },
+  "imprimantes-z6-quotas": {
+   "done": 3,
+   "box": 2,
+   "last": 1797762000000
+  },
+  "imprimantes-z8-toner": {
+   "done": 1,
+   "box": 0,
+   "last": 1797762060000
+  },
+  "poste-z1-maj": {
+   "done": 2,
+   "box": 1,
+   "last": 1797762120000
+  },
+  "poste-z3-champs": {
+   "done": 3,
+   "box": 2,
+   "last": 1797762180000
+  },
+  "poste-z5-echec": {
+   "done": 1,
+   "box": 0,
+   "last": 1797762240000
+  },
+  "poste-z7-recup": {
+   "done": 2,
+   "box": 1,
+   "last": 1797762300000
+  },
+  "m365-z0-roles": {
+   "done": 3,
+   "box": 2,
+   "last": 1797762360000
+  },
+  "m365-z2-perdu": {
+   "done": 1,
+   "box": 0,
+   "last": 1797762420000
+  },
+  "m365-z4-absence": {
+   "done": 2,
+   "box": 1,
+   "last": 1797762480000
+  },
+  "m365-z6-partage": {
+   "done": 3,
+   "box": 2,
+   "last": 1797762540000
+  },
+  "m365-z8-appareils": {
+   "done": 1,
+   "box": 0,
+   "last": 1797762600000
+  },
+  "virt-z1-demarrer": {
+   "done": 2,
+   "box": 1,
+   "last": 1797762660000
+  },
+  "virt-z3-vlan": {
+   "done": 3,
+   "box": 2,
+   "last": 1797762720000
+  },
+  "virt-z5-liste": {
+   "done": 1,
+   "box": 0,
+   "last": 1797762780000
+  },
+  "virt-z7-replication": {
+   "done": 2,
+   "box": 1,
+   "last": 1797762840000
+  },
+  "ps-z0-alias": {
+   "done": 3,
+   "box": 2,
+   "last": 1797762900000
+  },
+  "ps-z2-measure": {
+   "done": 1,
+   "box": 0,
+   "last": 1797762960000
+  },
+  "ps-z4-csv": {
+   "done": 2,
+   "box": 1,
+   "last": 1797763020000
+  },
+  "ps-z6-journaux": {
+   "done": 3,
+   "box": 2,
+   "last": 1797763080000
+  },
+  "ps-z8-maison": {
+   "done": 1,
+   "box": 0,
+   "last": 1797763140000
+  },
+  "ws-z1-tools": {
+   "done": 2,
+   "box": 1,
+   "last": 1797763200000
+  },
+  "ws-z3-fwd": {
+   "done": 3,
+   "box": 2,
+   "last": 1797763260000
+  },
+  "ws-z5-dfs": {
+   "done": 1,
+   "box": 0,
+   "last": 1797763320000
+  },
+  "ws-z7-hours": {
+   "done": 2,
+   "box": 1,
+   "last": 1797763380000
+  },
+  "lx-z0-etat": {
+   "done": 3,
+   "box": 2,
+   "last": 1797763440000
+  },
+  "lx-z2-exec": {
+   "done": 1,
+   "box": 0,
+   "last": 1797763500000
+  },
+  "lx-z4-upgrade": {
+   "done": 2,
+   "box": 1,
+   "last": 1797763560000
+  },
+  "lx-z6-ports": {
+   "done": 3,
+   "box": 2,
+   "last": 1797763620000
+  },
+  "lx-z8-attaque": {
+   "done": 1,
+   "box": 0,
+   "last": 1797763680000
+  },
+  "sec-z1-portee": {
+   "done": 2,
+   "box": 1,
+   "last": 1797763740000
+  },
+  "sec-z3-pc": {
+   "done": 3,
+   "box": 2,
+   "last": 1797763800000
+  },
+  "sec-z5-blocklist": {
+   "done": 1,
+   "box": 0,
+   "last": 1797763860000
+  },
+  "sec-z7-piece": {
+   "done": 2,
+   "box": 1,
+   "last": 1797763920000
+  },
+  "bk-z0-rpo": {
+   "done": 3,
+   "box": 2,
+   "last": 1797763980000
+  },
+  "bk-z2-garder": {
+   "done": 1,
+   "box": 0,
+   "last": 1797764040000
+  },
+  "bk-z4-dossier": {
+   "done": 2,
+   "box": 1,
+   "last": 1797764100000
+  },
+  "bk-z6-efface": {
+   "done": 3,
+   "box": 2,
+   "last": 1797764160000
+  },
+  "bk-z8-serveur": {
+   "done": 1,
+   "box": 0,
+   "last": 1797764220000
+  },
+  "sup-z1-ticket": {
+   "done": 2,
+   "box": 1,
+   "last": 1797764280000
+  },
+  "sup-z3-seuil": {
+   "done": 3,
+   "box": 2,
+   "last": 1797764340000
+  },
+  "sup-z5-latence": {
+   "done": 1,
+   "box": 0,
+   "last": 1797764400000
+  },
+  "sup-z7-programmer": {
+   "done": 2,
+   "box": 1,
+   "last": 1797764460000
+  },
+  "hack-z0-deroule": {
+   "done": 3,
+   "box": 2,
+   "last": 1797764520000
+  },
+  "hack-z2-usine": {
+   "done": 1,
+   "box": 0,
+   "last": 1797764580000
+  },
+  "hack-z4-attente": {
+   "done": 2,
+   "box": 1,
+   "last": 1797764640000
+  },
+  "hack-z6-script": {
+   "done": 3,
+   "box": 2,
+   "last": 1797764700000
+  },
+  "reseau-z3-dns": {
+   "done": 1,
+   "box": 0,
+   "last": 1797764760000
+  },
+  "telephonie-z2-wazo": {
+   "done": 2,
+   "box": 1,
+   "last": 1797764820000
+  },
+  "cl-z1-boss": {
+   "done": 3,
+   "box": 2,
+   "last": 1797764880000
+  },
+  "cl-z4-verrou": {
+   "done": 1,
+   "box": 0,
+   "last": 1797764940000
+  },
+  "dk-z0-logs": {
+   "done": 2,
+   "box": 1,
+   "last": 1797765000000
+  },
+  "dk-z3-codes": {
+   "done": 3,
+   "box": 2,
+   "last": 1797765060000
+  },
+  "dk-z5-dockerfile": {
+   "done": 1,
+   "box": 0,
+   "last": 1797765120000
+  },
+  "au-z1-boss": {
+   "done": 2,
+   "box": 1,
+   "last": 1797765180000
+  },
+  "au-z4-vault": {
+   "done": 3,
+   "box": 2,
+   "last": 1797765240000
+  },
+  "sq-z0-vide": {
+   "done": 1,
+   "box": 0,
+   "last": 1797765300000
+  },
+  "sq-z3-compte": {
+   "done": 2,
+   "box": 1,
+   "last": 1797765360000
+  },
+  "sq-z5-sqlserver": {
+   "done": 3,
+   "box": 2,
+   "last": 1797765420000
+  },
+  "rx-z1-boss": {
+   "done": 1,
+   "box": 0,
+   "last": 1797765480000
+  },
+  "rx-z4-acl": {
+   "done": 2,
+   "box": 1,
+   "last": 1797765540000
+  },
+  "sto-z0-types": {
+   "done": 3,
+   "box": 2,
+   "last": 1797765600000
+  },
+  "sto-z3-nas": {
+   "done": 1,
+   "box": 0,
+   "last": 1797765660000
+  },
+  "sto-z5-replica": {
+   "done": 2,
+   "box": 1,
+   "last": 1797765720000
+  },
+  "soc-z1-boss": {
+   "done": 3,
+   "box": 2,
+   "last": 1797765780000
+  },
+  "soc-z4-poste": {
+   "done": 1,
+   "box": 0,
+   "last": 1797765840000
+  },
+  "pa-z0-regles": {
+   "done": 2,
+   "box": 1,
+   "last": 1797765900000
+  },
+  "pa-z3-procedure": {
+   "done": 3,
+   "box": 2,
+   "last": 1797765960000
+  },
+  "pa-z5-indicateurs": {
+   "done": 1,
+   "box": 0,
+   "last": 1797766020000
+  },
+  "ia-z1-verifier": {
+   "done": 2,
+   "box": 1,
+   "last": 1797766080000
+  },
+  "ia-z3-transport": {
+   "done": 3,
+   "box": 2,
+   "last": 1797766140000
+  },
+  "ia-z5-moindre": {
+   "done": 1,
+   "box": 0,
+   "last": 1797766200000
+  },
+  "ia-z7-source": {
+   "done": 2,
+   "box": 1,
+   "last": 1797766260000
+  },
+  "pj-z0-planning": {
+   "done": 3,
+   "box": 2,
+   "last": 1797766320000
+  },
+  "pj-z3-messagerie": {
+   "done": 1,
+   "box": 0,
+   "last": 1797766380000
+  },
+  "pj-z5-documents": {
+   "done": 2,
+   "box": 1,
+   "last": 1797766440000
+  },
+  "ap-z1-pages": {
+   "done": 3,
+   "box": 2,
+   "last": 1797766500000
+  },
+  "ap-z3-lire": {
+   "done": 1,
+   "box": 0,
+   "last": 1797766560000
+  },
+  "ap-z5-signature": {
+   "done": 2,
+   "box": 1,
+   "last": 1797766620000
+  },
+  "ia-z9-script": {
+   "done": 3,
+   "box": 2,
+   "last": 1797766680000
+  },
+  "ia-z11-branche": {
+   "done": 1,
+   "box": 0,
+   "last": 1797766740000
+  },
+  "ia-z13-loi": {
+   "done": 2,
+   "box": 1,
+   "last": 1797766800000
+  }
+ },
+ "carnet": [
+  "supervision",
+  "alerte",
+  "mesure",
+  "seuil",
+  "disponibilite",
+  "latence",
+  "priseencharge",
+  "serviceswin",
+  "causeracine",
+  "condition",
+  "pic",
+  "autoreparation",
+  "gravite",
+  "canal",
+  "fatiguealerte",
+  "faussealerte",
+  "modemaintenance",
+  "sourdine",
+  "oid",
+  "communaute",
+  "snmpv3",
+  "alarmeunifi",
+  "porteealarme",
+  "webhook",
+  "journal",
+  "horodatage",
+  "filtre",
+  "syslog",
+  "correlation",
+  "tableaubord",
+  "tendance",
+  "capacite",
+  "rapportsup",
+  "astreinte",
+  "postmortem",
+  "sauvegarde",
+  "regle321",
+  "synchro",
+  "complete",
+  "incrementale"
+ ],
+ "lastVisit": 1797760800000,
+ "enCours": {
+  "reseau-z0-boss": {
+   "done": [
+    true,
+    false
+   ],
+   "t": 1797760800000
+  }
+ },
+ "derniere": "reseau-z2-mac",
+ "revues": null,
+ "sauvegarde": 1797760800000
+}
