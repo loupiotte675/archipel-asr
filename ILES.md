@@ -1,0 +1,24 @@
+# Les îles réalistes : où on en est
+
+Branche `iles-realistes`. Rien n'est publié, `main` n'est pas touché. Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
+
+## Avancement
+Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (12,1 Mo) ne sont téléchargés qu'une fois, à la première île ouverte. « Contrôlée » = PC, téléphone 360 px, jour, soir, nuit, mission ouverte, retour, sauvegardes.
+
+| Ordre | Île | État | Triangles PC / téléphone | En plus des fichiers communs |
+|---|---|---|---|---|
+| 1 | Imprimantes | ✅ contrôlée | 2,38 M / 1,17 M | commun |
+
+## Choix pris (sans demander)
+- **Un socle, un petit fichier par île** : `js/iles/socle.js` (mer, ciel, sol, plantes, ponton, effets), `js/iles/kit.js` (écrans, baies, cabanes…), `js/iles/decors/<île>.js` (la forme et les objets), `js/iles/vue.js` (l'écran avec le bouton retour).
+- **three et n8ao dans un seul fichier** : `js/vendor/three-iles.js` (1 Mo), fabriqué par `tools/iles/bibliotheque.mjs`. La carte n'utilise pas three : il n'y a donc qu'une version.
+- **Toucher une île sur la carte ouvre maintenant sa vue 3D.** La liste des missions s'ouvre avec « Missions », ou en touchant l'île en 3D. Si l'appareil ne sait pas faire la 3D, l'ancienne fiche s'ouvre comme avant.
+- **Hors ligne** : le code est gardé à l'installation, `nature/` à la première ouverture d'une île, dans un cache à part (`archipel-nature-v1`) qui survit aux mises à jour. Une île ouverte pour la première fois sans internet s'affiche avec des couleurs unies et sans arbres.
+- **L'ambiance** (jour, soir, nuit) est gardée tant que le jeu est ouvert. Elle n'est pas écrite dans la sauvegarde.
+- **`beau.css`** : j'ai retiré ce qui cachait les noms des îles et changeait la disposition de l'accueil et de la fiche (le jeu a évolué depuis), et corrigé un titre blanc sur blanc dans les tickets.
+- Les drapeaux se répartissent sur la plage, quel que soit le nombre de zones.
+- Les objets fixes de même matière sont fusionnés : moins de travail pour la carte graphique.
+
+## Problèmes connus
+- La fluidité n'a pas été mesurée sur un vrai téléphone : ici, il n'y a pas de carte graphique. À faire à la vérification finale.
+- Sur téléphone, Imprimantes dépasse un peu la limite de 1,1 million de triangles (1,17 M), comme dans le modèle d'origine.

@@ -1,0 +1,63 @@
+/* Habillage : par-dessus style.css, sans toucher aux simulateurs.
+   La disposition du panneau du bas et de la fiche reste celle de style.css. */
+:root { --titre: "Baloo 2", "Trebuchet MS", system-ui, sans-serif; --ink: #12313f; --muted: #52707d; --card: #fffdf7; --page: #e9f5f5; --line: #d5e4e6; --accent: #0b7285; --accent-soft: #dff3f3; --soleil: #ffc53d; --radius: 18px; --shadow: 0 14px 40px rgba(6, 40, 60, .28); font-family: Nunito, system-ui, "Segoe UI", sans-serif; }
+h2, .brand, .isl b, .cont-txt b, .t-subject, .zone-name, .m-title b { font-family: var(--titre); }
+h2 { font-size: 1.6rem; line-height: 1.1; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--soleil); outline-offset: 2px; }
+
+/* Barre du haut */
+.topbar { display: flex; justify-content: space-between; align-items: center; z-index: 5; }
+.brand { padding: 0; background: none; color: #fff; font-size: 26px; font-weight: 800; text-shadow: 0 2px 0 rgba(8, 60, 84, .55), 0 4px 16px rgba(8, 60, 84, .45); }
+.amb { pointer-events: auto; display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 6px 16px; border: 0; border-radius: 99px; background: rgba(10, 52, 72, .72); color: #fff; font-weight: 700; font-size: 15px; }
+.amb:hover { background: rgba(10, 52, 72, .9); }
+
+/* Étiquettes des îles : de petits panneaux */
+.isl { padding: 3px 12px 4px; border-radius: 10px; background: #fffdf7; color: #12313f; box-shadow: 0 3px 0 #cdb88c, 0 8px 16px rgba(6, 40, 60, .25); transition: background .15s; }
+.isl b { font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+.isl:hover, .isl:focus-visible { background: var(--soleil); z-index: 3; }
+.isl:hover small { color: #12313f; }
+.isl.entamee::after { content: ""; display: block; height: 4px; margin: 2px 0 1px; border-radius: 9px; background: linear-gradient(90deg, #2ba84a calc(var(--p) * 100%), #dfe5df 0); }
+.isl.suivante { background: var(--soleil); box-shadow: 0 3px 0 #c98a00, 0 8px 18px rgba(6, 40, 60, .3); }
+.isl.suivante small { color: #5c4300; }
+@media (orientation: landscape) { .isl small { display: none; } .isl:hover small, .isl:focus-visible small { display: block; } }
+[data-amb=nuit] .isl:not(.suivante, :hover) { background: #1c3a5e; color: #f2f6ff; box-shadow: 0 3px 0 #0b1d36, 0 8px 16px rgba(0, 0, 0, .4); }
+
+/* Panneau du bas */
+.port-card { border-radius: 24px; }
+.continuer { border-radius: 16px; box-shadow: 0 4px 0 #064a57; transition: transform .1s, box-shadow .1s; }
+.btn.primary:hover { background: #0d8398; }
+.continuer:active { transform: translateY(3px); box-shadow: 0 1px 0 #064a57; }
+.cont-txt b { font-size: 19px; font-weight: 700; line-height: 1.15; }
+.cont-ico { width: 36px; height: 36px; flex: none; display: grid; place-items: center; padding-left: 3px; border-radius: 50%; background: var(--soleil); color: #12313f; font-size: 14px; }
+.btn { border-radius: 14px; transition: background .15s; }
+.btn:not(.primary, .ghost, .danger, .right, .wrong, .revoir):hover { background: var(--accent-soft); }
+.zone { border-radius: 14px; }
+.zone[open] { border-color: var(--accent); }
+.isl-prog .bar { height: 12px; }
+.isl-prog .bar i { background: #2ba84a; }
+.sauve { width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; font: 16px/1.4 Nunito, sans-serif; resize: vertical; }
+
+/* Missions */
+.mission { background: linear-gradient(#0b7285 0, #0b7285 130px, transparent 130px) local, linear-gradient(#e9f5f5, #f8f3e4); }
+.m-head { background: #0b7285; border: 0; color: #fff; }
+.m-head .btn { color: #fff; }
+.m-head .btn.ghost:hover { background: rgba(255, 255, 255, .16) !important; }
+.m-title { color: #d3f0f2; }
+.m-title b { color: #fff; font-size: 18px; line-height: 1.2; }
+.steps i { width: 18px; height: 8px; border-radius: 9px; background: rgba(255, 255, 255, .3); }
+.steps i.on { background: var(--soleil); }
+.steps i.done { background: #fff; }
+.ticket { border: 0; box-shadow: 0 10px 30px rgba(6, 50, 66, .16); }
+.t-top { background: #fff; color: var(--ink); padding: 14px 18px; }
+.t-fields { padding: 14px 18px; font-size: 15px; }
+.t-subject { padding: 0 18px; font-size: 20px; line-height: 1.2; }
+.t-msg { margin: 10px 18px 18px; padding: 14px 16px; border-left: 0; background: var(--accent-soft); border-radius: 4px 18px 18px 18px; }
+.coach { padding: 14px 16px; background: #fff3cf; border-radius: 16px; }
+.btn.big { min-height: 56px; font-size: 1.15rem; border-radius: 16px; }
+.btn.big.primary { box-shadow: 0 4px 0 #064a57; }
+.quiz { border-radius: 20px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.brand { white-space: nowrap; }
+@media (max-width: 480px) { .brand { font-size: 17px; } .topbar .chercher { white-space: nowrap; } .m-title b { font-size: 15px; } .amb { padding: 6px 12px; font-size: 14px; } .port-card .btn.stack { font-size: 13px; padding-left: 2px; padding-right: 2px; } }
+@media (min-width: 860px) { .port-card .btn.stack { font-size: 14px; } }
+.topbar .brand { box-shadow: none; }

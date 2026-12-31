@@ -1,0 +1,42 @@
+/* Missions : la vue de l'île derrière, des cartes nettes devant. À charger après beau.css. */
+.mission { background: #0d4a5c; }
+.mission::before { content: ""; position: fixed; inset: -14px; z-index: -1; background: linear-gradient(rgba(6, 40, 56, .16), rgba(6, 40, 56, .04) 45%, rgba(6, 40, 56, .32)), var(--vue, linear-gradient(#0b7285, #0a4a5c)) center / cover; filter: blur(2.5px) saturate(1.05); }
+.m-head { background: rgba(7, 58, 74, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.m-body { max-width: 800px; padding-top: 24px; }
+.m-body > * + * { margin-top: 18px; }
+.m-body > .card, .m-body > .kid, .m-body > .coach { border: 1px solid rgba(255, 255, 255, .75); box-shadow: 0 2px 4px rgba(4, 30, 42, .14), 0 18px 44px rgba(4, 30, 42, .30); }
+.m-body > .card { background: #fffefb; border-radius: 20px; }
+.coach { background: #fff5d9; }
+.kid { background: #fff8e4; border-radius: 20px; padding: 18px 20px; }
+.kid p { line-height: 1.6; }
+.ticket .t-top { padding: 16px 22px; background: linear-gradient(#ffffff, #f4fafa); }
+.ticket .t-fields { padding: 16px 22px; }
+.ticket .t-subject { padding: 0 22px; font-size: 22px; }
+.ticket .t-msg { margin: 12px 22px 22px; padding: 16px 18px; line-height: 1.55; }
+.schema { padding: 16px; background: linear-gradient(#ffffff, #f1f9f8) !important; }
+.obj { gap: 9px; }
+.obj li.now { background: #e3f4f4; border-radius: 10px; padding: 7px 10px; margin: 0 -10px; }
+.m-body > .btn.big { box-shadow: 0 4px 0 #064a57, 0 16px 34px rgba(4, 30, 42, .38); }
+.m-body > ul, .m-body > p { background: #fffefb; border-radius: 16px; padding: 14px 18px 14px 36px; box-shadow: 0 12px 30px rgba(4, 30, 42, .24); }
+.m-body > p { padding-left: 18px; }
+.done-head { background: #fffefb; border-radius: 20px; padding: 20px; box-shadow: 0 18px 44px rgba(4, 30, 42, .30); }
+@media (max-width: 480px) { .m-body { padding-top: 14px; } .ticket .t-top, .ticket .t-fields { padding: 13px 16px; } .ticket .t-subject { padding: 0 16px; font-size: 20px; } .ticket .t-msg { margin: 10px 16px 16px; } .mission::before { filter: none; } }
+
+/* L'île en 3D, en plein écran. La mer d'abord, puis l'île apparaît en fondu (au plus tard après 15 s). */
+.ile { position: fixed; inset: 0; z-index: 8; background: linear-gradient(#5c8fb8, #2f86a5 45%, #2aa3a8); }
+.ile[data-amb=soir] { background: linear-gradient(#8f7fae, #d79a86 42%, #3f7f97); }
+.ile[data-amb=nuit] { background: linear-gradient(#0b1430, #16305a 45%, #0d3a4c); }
+.ile-vue { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; opacity: 0; animation: montrer .8s 15s forwards; }
+.ile-vue:active { cursor: grabbing; }
+.ile.prete .ile-vue { opacity: 1; animation: none; transition: opacity .9s; }
+.ile::before { content: "Chargement de l’île…"; position: absolute; inset: 38% 0 auto; text-align: center; color: #fff; font: 700 20px var(--titre, sans-serif); text-shadow: 0 2px 10px rgba(6, 40, 60, .5); }
+.ile.prete::before { content: none; }
+@keyframes montrer { to { opacity: 1; } }
+.ile .brand { flex: 1; min-width: 0; padding: 0; background: none; box-shadow: none; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+.ile .topbar { position: absolute; }
+.ile .port-card { position: absolute; }
+.ile .amb { flex: none; }
+body.in-ile > .topbar, body.in-ile > .port-card, body.in-ile > #labels { visibility: hidden; }
+.ile-carte .row { margin: 0; } .ile-carte .row > .btn.stack { min-width: 110px; }
+@media (max-width: 899px), (orientation: portrait) { .ile-carte { display: flex; align-items: center; gap: 10px; padding: 10px 12px; } .ile-carte .continuer { flex: 1; min-width: 0; margin: 0; } .ile-carte .row { flex: 0 0 auto; } .ile-carte .row > .btn.stack { min-width: 84px; } }
+@media (orientation: landscape) and (min-width: 900px) { .ile-carte { max-width: 620px; } }

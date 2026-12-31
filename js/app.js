@@ -10,7 +10,7 @@ import { h, modal, pick } from './ui.js';
 import { PAL_DECORS } from './decors.js';
 
 const $ = (s) => document.querySelector(s);
-const portCard = $('#port-card'), sheet = $('#sheet'), missionEl = $('#mission');
+const portCard = $('#port-card'), sheet = $('#sheet'), missionEl = $('#mission'), ileEl = $('#ile');
 const byId = Object.fromEntries(ISLANDS.map((I) => [I.id, I]));
 
 // Bouton « retour » d'Android : chaque couche ouverte (fiche d'île, mission, carnet) se ferme avec lui.
@@ -73,8 +73,44 @@ function renderPort() {
 // ---------- Îles ----------
 function openIsland(id) {
   if (!missionEl.hidden) return;
-  if (id === 'port') { map.sailTo('port'); if (!sheet.hidden) back(); return; }
-  map.sailTo(id, () => showSheet(byId[id]));
+  if (id === 'port' && !sheet.hidden) { map.sailTo('port'); back(); return; }
+  const aller = () => map.sailTo(id, () => ouvrirIle(id));
+  if (sheet.hidden) aller(); else { addEventListener('popstate', aller, { once: true }); back(); }
+}
+
+// L'île en 3D, en plein écran. La carte est arrêtée pendant ce temps : une seule scène active à la fois.
+let ile = null, demande = 0; // ile = { id, vue } quand une île est ouverte
+async function ouvrirIle(id) {
+  if (ile || !missionEl.hidden || !sheet.hidden) return;
+  const I = byId[id], n = ++demande, carte = h('section', { class: 'card port-card ile-carte', 'aria-live': 'polite' });
+  ile = { id, vue: null, carte }; dessinerCarteIle();
+  map.setActive(false); ileEl.hidden = false; document.body.classList.add('in-ile');
+  pushLayer(fermerIle);
+  try {
+    const { ouvrir } = await import('./iles/vue.js');
+    if (n !== demande) return;
+    const vue = await ouvrir(ileEl, id, { titre: I.court || I.label, zones: etatZones(I), carte, retour: retourCarte, onPick: () => { if (I.zones && sheet.hidden) showSheet(I); }, fond: () => (sheet.hidden || innerWidth >= 900 ? carte.offsetHeight + 16 : sheet.offsetHeight) });
+    if (n !== demande) { vue.fermer(); return; }
+    ile.vue = vue; if (!missionEl.hidden) vue.pause(true);
+  } catch (e) { // pas de 3D sur cet appareil : la fiche s'ouvre sur la carte, comme avant
+    console.warn('île 3D', e); if (n !== demande) return;
+    if (I.zones) addEventListener('popstate', () => showSheet(I), { once: true });
+    back();
+  }
+}
+function fermerIle() { demande++; const v = ile?.vue; ile = null; v?.fermer(); ileEl.replaceChildren(); ileEl.hidden = true; document.body.classList.remove('in-ile'); map.setActive(true); renderPort(); }
+function retourCarte() { if (!sheet.hidden) addEventListener('popstate', back, { once: true }); back(); }
+const etatZones = (I) => (I.zones || []).map((_, z) => { const ms = zoneMissions(I.id, z); return ms.length > 0 && ms.every(reussie); });
+function dessinerCarteIle() {
+  const I = byId[ile.id], a = avancement(I.id), ec = store.dernierEnCours(), ecm = ec && parId(ec.id);
+  const reprise = ecm && (!I.zones || ecm.island === I.id) ? ecm : null;
+  const m = reprise || (I.zones ? I.zones.flatMap((_, z) => zoneMissions(I.id, z)).find((x) => !reussie(x)) : prochaine());
+  ile.carte.replaceChildren(...[
+    m ? h('button', { class: 'btn primary continuer', onclick: () => startMission(m, reprise ? ec.flemme : false) },
+      h('span', { class: 'cont-txt' }, h('small', {}, `${reprise ? 'Reprendre' : a?.n ? 'Continuer' : 'Commencer'} · ${I.zones ? '' : `${byId[m.island].label} · `}${zoneLabel(byId[m.island], m.zone)}`), h('b', {}, (m.boss ? '👑 ' : '') + m.title)),
+      h('span', { class: 'cont-ico', 'aria-hidden': 'true' }, '▶')) : null,
+    I.zones ? h('div', { class: 'row' }, h('button', { class: 'btn stack', onclick: () => { if (sheet.hidden) showSheet(I); } }, h('i', {}, '🗺️'), 'Missions', h('small', {}, a.n >= a.t ? `👑 ${a.n}/${a.t}` : `${a.n}/${a.t}`))) : null,
+  ].filter(Boolean));
 }
 
 // Les missions d'une zone, dans l'ordre (n), le boss à la fin.
@@ -91,8 +127,8 @@ let cote = false; // sur PC : la fiche s'ouvre à gauche si l'île est à droite
 function ouvrirFiche() {
   sheet.scrollTop = 0;
   sheet.classList.toggle('gauche', cote); cote = false;
-  if (sheet.hidden) { sheet.hidden = false; pushLayer(() => { sheet.hidden = true; map.panneau(0); }); }
-  map.panneau(sheet.offsetHeight);
+  if (sheet.hidden) { sheet.hidden = false; pushLayer(() => { sheet.hidden = true; map.panneau(0); ile?.vue?.cadrer(); }); }
+  map.panneau(sheet.offsetHeight); ile?.vue?.cadrer();
 }
 
 // ---------- Trouver une mission : par un mot, ou parmi les dernières ouvertes ----------
@@ -184,7 +220,7 @@ function showSheet(I) {
     })),
   );
   const nom = [...document.querySelectorAll('.isl')].find((e) => e.querySelector('b')?.textContent === (I.court || I.label))?.getBoundingClientRect();
-  cote = !!nom && nom.left + nom.width / 2 > innerWidth / 2;
+  cote = !ile && !!nom && nom.left + nom.width / 2 > innerWidth / 2;
   ouvrirFiche();
 }
 
@@ -201,6 +237,10 @@ function startMission(def, flemme, graine) {
   if (!sheet.hidden) { sheet.hidden = true; map.panneau(0); swapLayer(closeMission); } else pushLayer(closeMission);
   document.body.classList.add('in-mission');
   map.setActive(false);
+  // La vue de l'île, en fond de mission ; puis la scène 3D s'arrête.
+  const fondVue = ile?.vue?.photo();
+  if (fondVue) document.documentElement.style.setProperty('--vue', `url(${fondVue})`); else document.documentElement.style.removeProperty('--vue');
+  ile?.vue?.pause(true);
   missionEl.hidden = false;
   const ctx = {
     flemme, graine,
@@ -227,7 +267,7 @@ function closeMission() {
   missionEl.hidden = true;
   missionEl.replaceChildren();
   document.body.classList.remove('in-mission');
-  map.setActive(true);
+  if (ile) { dessinerCarteIle(); ile.vue?.zones(etatZones(byId[ile.id])); ile.vue?.pause(false); } else map.setActive(true);
   renderPort();
   if (journee) { journee = false; setTimeout(showJournee, 60); }
 }
@@ -346,3 +386,6 @@ if ('serviceWorker' in navigator && (!local || location.search.includes('sw'))) 
 // Raccourci de test : #m=<id> ouvre directement une mission (#f=<id> en mode flemme).
 const direct = location.hash.match(/^#([mf])=(.+)$/);
 if (direct) { const m = MISSIONS.find((x) => x.id === direct[2]); history.replaceState(null, '', location.pathname + location.search); if (m) startMission(m, direct[1] === 'f'); }
+// Et #i=<id> ouvre directement une île.
+const directIle = location.hash.match(/^#i=(\w+)$/);
+if (directIle && byId[directIle[1]]) { history.replaceState(null, '', location.pathname + location.search); ouvrirIle(directIle[1]); }

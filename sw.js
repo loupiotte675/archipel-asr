@@ -1,16 +1,27 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v61';
+const CACHE = 'archipel-v62';
+// Les scans des îles (nature/, 16 Mo) : gardés à la première ouverture d'une île, pas à l'installation, et conservés d'une version à l'autre.
+// Changer ce numéro seulement si un fichier de nature/ est modifié.
+const NATURE = 'archipel-nature-v1';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'css/beau.css',
+  'css/realiste.css',
   'css/style.css',
   'js/app.js',
   'js/data.js',
   'js/decors.js',
   'js/engine.js',
+  'js/expert.js',
   'js/filet.js',
+  'js/iles/decors/imprimantes.js',
+  'js/iles/kit.js',
+  'js/iles/socle.js',
+  'js/iles/vue.js',
+  'js/journee.js',
   'js/map3d.js',
   'js/missions/api-a.js',
   'js/missions/api-b.js',
@@ -58,6 +69,7 @@ const FILES = [
   'js/missions/imprimantes-serveur.js',
   'js/missions/imprimantes-z0-bases.js',
   'js/missions/imprimantes-z1-reseau.js',
+  'js/missions/imprimantes-z10-terrain.js',
   'js/missions/imprimantes-z2-pilotes.js',
   'js/missions/imprimantes-z3-pc.js',
   'js/missions/imprimantes-z4-serveur.js',
@@ -65,6 +77,7 @@ const FILES = [
   'js/missions/imprimantes-z6-copieurs.js',
   'js/missions/imprimantes-z7-scan.js',
   'js/missions/imprimantes-z8-depannage.js',
+  'js/missions/imprimantes-z9-quotidien.js',
   'js/missions/index.js',
   'js/missions/lx-common.js',
   'js/missions/lx-z0-bases.js',
@@ -86,9 +99,12 @@ const FILES = [
   'js/missions/m365-z6-teams.js',
   'js/missions/m365-z7-securite.js',
   'js/missions/m365-z8-depart.js',
+  'js/missions/m365-z9-quotidien.js',
+  'js/missions/metier-a.js',
   'js/missions/net-a.js',
   'js/missions/net-b.js',
   'js/missions/net-common.js',
+  'js/missions/panne.js',
   'js/missions/parc-a.js',
   'js/missions/parc-b.js',
   'js/missions/parc-common.js',
@@ -102,6 +118,7 @@ const FILES = [
   'js/missions/poste-z6-scripts.js',
   'js/missions/poste-z7-bitlocker.js',
   'js/missions/poste-z8-changer.js',
+  'js/missions/poste-z9-quotidien.js',
   'js/missions/projet-a.js',
   'js/missions/projet-b.js',
   'js/missions/projet-common.js',
@@ -116,8 +133,8 @@ const FILES = [
   'js/missions/ps-z7-distance.js',
   'js/missions/ps-z8-scripts.js',
   'js/missions/reseau-dns.js',
-  'js/missions/reseau-ipconfig.js',
   'js/missions/reseau-ip-fixe.js',
+  'js/missions/reseau-ipconfig.js',
   'js/missions/reseau-panne.js',
   'js/missions/reseau-vlan.js',
   'js/missions/reseau-z0-bases.js',
@@ -150,6 +167,15 @@ const FILES = [
   'js/missions/stock-b.js',
   'js/missions/stock-common.js',
   'js/missions/sup-common.js',
+  'js/missions/sup-z0-bases.js',
+  'js/missions/sup-z1-alertes.js',
+  'js/missions/sup-z2-conditions.js',
+  'js/missions/sup-z3-bruit.js',
+  'js/missions/sup-z4-snmp.js',
+  'js/missions/sup-z5-unifi.js',
+  'js/missions/sup-z6-journaux.js',
+  'js/missions/sup-z7-rapports.js',
+  'js/missions/sup-z8-astreinte.js',
   'js/missions/support-common.js',
   'js/missions/support-z0-bases.js',
   'js/missions/support-z1-tickets.js',
@@ -160,15 +186,6 @@ const FILES = [
   'js/missions/support-z6-escalade.js',
   'js/missions/support-z7-documenter.js',
   'js/missions/support-z8-cloturer.js',
-  'js/missions/sup-z0-bases.js',
-  'js/missions/sup-z1-alertes.js',
-  'js/missions/sup-z2-conditions.js',
-  'js/missions/sup-z3-bruit.js',
-  'js/missions/sup-z4-snmp.js',
-  'js/missions/sup-z5-unifi.js',
-  'js/missions/sup-z6-journaux.js',
-  'js/missions/sup-z7-rapports.js',
-  'js/missions/sup-z8-astreinte.js',
   'js/missions/telephonie-appel.js',
   'js/missions/telephonie-common.js',
   'js/missions/telephonie-groupe.js',
@@ -182,14 +199,8 @@ const FILES = [
   'js/missions/telephonie-z5-groupes.js',
   'js/missions/telephonie-z6-svi.js',
   'js/missions/telephonie-z7-qualite.js',
-  'js/expert.js', 'js/journee.js', 'js/scenes.js', 'js/sim/atelier.js', 'js/missions/panne.js',
   'js/missions/telephonie-z8-3cx.js',
   'js/missions/telephonie-z9-quotidien.js',
-  'js/missions/imprimantes-z9-quotidien.js',
-  'js/sim/copieurs.js', 'js/sim/unifiplus.js', 'js/missions/imprimantes-z10-terrain.js',
-  'js/missions/poste-z9-quotidien.js',
-  'js/missions/m365-z9-quotidien.js',
-  'js/missions/metier-a.js',
   'js/missions/virt-common.js',
   'js/missions/virt-z0-bases.js',
   'js/missions/virt-z1-installer.js',
@@ -225,10 +236,12 @@ const FILES = [
   'js/missions/ws-z6-journaux.js',
   'js/missions/ws-z7-maj.js',
   'js/missions/ws-z8-depannage.js',
+  'js/scenes.js',
   'js/schema.js',
   'js/sim/aduc.js',
   'js/sim/apisim.js',
   'js/sim/assistant.js',
+  'js/sim/atelier.js',
   'js/sim/azcli.js',
   'js/sim/backup.js',
   'js/sim/browser.js',
@@ -236,6 +249,7 @@ const FILES = [
   'js/sim/ciscosim.js',
   'js/sim/cmd.js',
   'js/sim/collab.js',
+  'js/sim/copieurs.js',
   'js/sim/dockersim.js',
   'js/sim/entra.js',
   'js/sim/exchange.js',
@@ -272,6 +286,7 @@ const FILES = [
   'js/sim/threecx.js',
   'js/sim/unifi.js',
   'js/sim/unifimon.js',
+  'js/sim/unifiplus.js',
   'js/sim/unifisec.js',
   'js/sim/wifi.js',
   'js/sim/win.js',
@@ -284,6 +299,7 @@ const FILES = [
   'js/store.js',
   'js/synchro.js',
   'js/ui.js',
+  'js/vendor/three-iles.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
@@ -297,7 +313,7 @@ self.addEventListener('install', (e) => {
 // ne supprimer que les anciens caches de cette appli, ceux en « archipel- ».
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('archipel-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('archipel-') && k !== CACHE && k !== NATURE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -305,7 +321,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+      if (res.ok) { const copy = res.clone(); caches.open(new URL(e.request.url).pathname.includes('/nature/') ? NATURE : CACHE).then((c) => c.put(e.request, copy)); }
       return res;
     }).catch(() => (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))),
   );
