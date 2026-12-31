@@ -9,7 +9,7 @@ const trouver = pmission({
   id: 'ps-z5-trouver', zone: 5, n: 1, minutes: 10,
   title: 'Retrouver le login',
   words: ['ad', 'login'],
-  variant: (v0) => ({ k: rint(0, 13) }),
+  variant: (v0) => ({ k: rint(0, 11) }),
   ticket: (v) => { const a = accounts(v)[v.k]; return tk(v, CAT, `Le login de ${a.full}`, `Le prestataire de paie demande le login (SamAccountName) de ${a.full} et son service (Department) dans l’AD. Je ne connais que son nom de famille : ${a.last}.`, 'Chercher un compte AD par un filtre.', 'Le prestataire a ses infos.'); },
   intro: () => '🧭 Get-ADUser lit les comptes Active Directory. Si on connaît le login : Get-ADUser -Identity lpetit. Sinon, on FILTRE : Get-ADUser -Filter "Surname -eq \'Petit\'" (Surname = nom de famille, GivenName = prénom). Par défaut, peu de propriétés sont affichées : -Properties Department ajoute le service.',
   schema: () => flow([['🔎', 'Get-ADUser', '-Filter "Surname -eq …"'], ['➕', '-Properties', 'Department'], ['🪪', 'Login + service', '']], -1),

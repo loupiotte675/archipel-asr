@@ -1047,3 +1047,10 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - `js/journee.js` : cinq tickets à classer par urgence puis à traiter (`POOL` = urgence et raison). Même graine que la mission : mêmes noms dans la liste et dans la mission.
 - En Expert, la personne décrit mal son problème au téléphone : une question en plus lui fait préciser.
 - Sur PC, la fiche d'une île s'ouvre sur le côté : la carte reste entière.
+
+## v58 : NinjaOne et Wazo plus proches des vrais (2026-12-31)
+- NinjaOne (`js/sim/ninja.js`) : bleu nuit, icônes au trait, menu pliable, tableau de bord, bande de couleur par état, courbes CPU et mémoire, ticket en deux colonnes. Mêmes évènements qu'avant.
+- Wazo (`js/sim/phone.js`) : tous les menus du site (Modèles de touches, Résumé, Numéros bloqués, Interceptions, Conférences, Centre d'appel, Plan de numérotation, Paramètres…). Les nouveaux se visitent, sans action.
+- Corrigé : « Retrouver le login » (PowerShell) plantait une fois sur sept.
+- Reste : écrans du copieur et du pilote d'impression (pas de capture pour l'instant), actions dans les nouveaux menus Wazo, reste d'UniFi (voir « Chantier réalisme »).
+- Plus tard : Sewan, TinyMDM, UISP, Entra Connect, Wireshark, Veeam, pfSense et Stormshield, VMware et Proxmox, anglais technique, examen blanc.

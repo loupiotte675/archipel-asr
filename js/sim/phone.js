@@ -465,13 +465,16 @@ export function yealinkWeb({ S, phone, pbx, onSave = () => null }) {
 // Menu de gauche du Portal Wazo : les vraies rubriques, dans le vrai ordre (noms relevés sur un vrai Portal).
 const WZ_NAV = [
   [null, [['home', 'Tableau de bord']]],
-  ['Gestion utilisateurs', [['users', 'Utilisateurs'], ['lines', 'Lignes'], ['devices', 'Périphériques'], ['groups', 'Groupes d’appels'], ['vms', 'Messagerie vocales']]],
-  ['Rapports', [['cdr', 'Journaux d’appels']]],
-  ['Gestion des appels', [['numbers', 'Numéros de téléphone'], ['incalls', 'Appels entrants'], ['outcalls', 'Appels sortants'], ['schedules', 'Plages horaires'], ['trunks', 'Interconnexions']]],
-  ['Services', [['ivrs', 'SVI']]],
-  ['Sons & Musiques', [['sounds', 'Sons']]],
+  ['Gestion utilisateurs', [['users', 'Utilisateurs'], ['lines', 'Lignes'], ['devices', 'Périphériques'], ['groups', 'Groupes d’appels'], ['vms', 'Messagerie vocales'], ['keytpl', 'Modèles de touches']]],
+  ['Rapports', [['cdr', 'Journaux d’appels'], ['cdrsum', 'Journaux d’appels (Résumé)']]],
+  ['Gestion des appels', [['numbers', 'Numéros de téléphone'], ['incalls', 'Appels entrants'], ['outcalls', 'Appels sortants'], ['schedules', 'Plages horaires'], ['trunks', 'Interconnexions'], ['blocked', 'Numéros bloqués'], ['perms', 'Autorisations d’appels'], ['pickups', 'Interceptions d’appels'], ['filters', 'Filtres patron/secrétaire']]],
+  ['Services', [['confs', 'Conférences'], ['ivrs', 'SVI'], ['book', 'Annuaire'], ['popc', 'POPC'], ['parking', 'Parking'], ['paging', 'Paging']]],
+  ['Sons & Musiques', [['sounds', 'Sons'], ['moh', 'Musiques d’attente'], ['rectone', 'Enregistrements']]],
+  ['Centre d’appel', [['agents', 'Agents'], ['queues', 'Files d’attente'], ['qstats', 'Statistiques']]],
+  ['Plan de numérotation', [['contexts', 'Contextes'], ['extens', 'Extensions']]],
+  ['Paramètres', [['org', 'Mon organisation'], ['siptpl', 'Modèles SIP'], ['retention', 'Conservation des données'], ['appperms', 'Applications › Autorisations']]],
 ];
-const WZ_ICON = { 'Gestion utilisateurs': '👥', Rapports: '📈', 'Gestion des appels': '📞', Services: '🧩', 'Sons & Musiques': '🎵' };
+const WZ_ICON = { 'Gestion utilisateurs': '👥', Rapports: '📈', 'Gestion des appels': '📞', Services: '🧩', 'Sons & Musiques': '🎵', 'Centre d’appel': '🎧', 'Plan de numérotation': '🔢', 'Paramètres': '⚙️' };
 const DAYS = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
 const CODECS = ['G.711 (alaw)', 'G.729', 'Opus', 'G.722'];
 const TRUNK_ERR = { dns: '● Échec : serveur introuvable', auth: '● Échec : authentification refusée' };
@@ -486,7 +489,7 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
   const el = h('div', { class: 'wz' });
   const main = h('div', { class: 'wz-page' });
   const navEl = h('div', { class: 'wz-nav' });
-  const closed = new Set();
+  const closed = new Set(['Centre d’appel', 'Plan de numérotation', 'Paramètres']); // rarement ouverts : repliés au départ
   let page = 'home', cur = null, utab = 'general', form = null;
   const uById = (id) => pbx.users.find((u) => u.id === id);
   const subUsed = (k) => pbx.users.filter((u) => (u.sub || 'uc') === k).length;
@@ -805,6 +808,37 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
       h('div', { class: 'brow' }, h('button', { class: 'wz-btn primary', type: 'button', onclick: () => { o.emergency = f.emergency.checked; o.blockPremium = f.premium.checked; S.emit('wz-out-saved', { out: { ...o } }); draw(); } }, '✎ Enregistrer'))];
   }
   // ----- Sons (messages enregistrés) -----
+  // ----- Les autres menus du vrai Portal : on peut les ouvrir et lire à quoi ils servent. -----
+  const lire = (t) => h('p', { class: 'wz-mut small' }, t);
+  const autre = () => { S.emit('wz-other', { page }); S.coach?.('Cette page se visite, mais il n’y a rien à y créer dans cette mission.'); };
+  const vide = (titre, quoi, intro, cols) => () => listPage(titre, { create: autre, cls: 'u' + cols.length, cols, rows: [], empty: quoi, intro });
+  const paires = (l) => h('div', { class: 'wz-kv' }, l.flatMap(([a, b]) => [h('span', {}, a), h('b', {}, b)]));
+  const bascule = (t, on, d) => h('label', { class: 'wz-toggle' }, h('input', { type: 'checkbox', checked: on, disabled: true }), h('span', {}, h('b', {}, t), h('small', {}, d)));
+  const interne = () => [...pbx.users].filter((u) => u.line).sort((a, b) => a.ext - b.ext);
+  const AUTRES = {
+    keytpl: () => listPage('Modèles de touches', { create: autre, cls: 'u2', cols: ['Nom', 'Touches'], empty: 'Aucun modèle trouvé', intro: 'Le même jeu de touches pour plusieurs personnes. Après un changement : synchroniser le poste.', rows: [row('u2', ['Accueil', `Utilisateur × ${Math.min(6, pbx.users.length)}, Renvoi, Parking`]), row('u2', ['Bureau standard', 'Ligne, Messagerie'])] }),
+    cdrsum: () => { const n = pbx.cdr.length, j = [38, 44, 41, 52, 47]; return [crumb('Journaux d’appels (Résumé)'), h('div', { class: 'wz-cards' }, [['Appels du mois', String(j.reduce((a, b) => a + b) * 4 + n)], ['Appels répondus', '91 %'], ['Durée moyenne', '2 min 48']].map(([t, x]) => h('div', { class: 'wz-card seat' }, h('small', {}, t), h('b', {}, x)))), h('h3', {}, 'Appels répondus par jour'), h('div', { class: 'wz-graph' }, j.map((x, i) => h('div', {}, h('i', { style: `height:${x * 1.7}px` }), h('small', {}, ['lun', 'mar', 'mer', 'jeu', 'ven'][i]))))]; },
+    blocked: () => listPage('Numéros bloqués', { cls: 'u3', cols: ['Utilisateur', 'Extension', 'Numéros bloqués'], empty: 'Aucun utilisateur', intro: 'Chacun bloque des numéros depuis son application. À regarder quand « un client ne peut plus me joindre ».', rows: interne().map((u) => row('u3', [fullName(u), String(u.ext), (u.blocked || []).join(', ') || 'aucun'])) }),
+    perms: vide('Autorisations d’appels', 'Aucune autorisation trouvée', 'Interdire ou autoriser des numéros sortants (international, surtaxés), avec un code pour passer outre.', ['Nom', 'Numéros', 'Code']),
+    pickups: () => listPage('Interceptions d’appels', { create: autre, cls: 'u3', cols: ['Nom', 'Peuvent intercepter', 'Peuvent être interceptés'], empty: 'Aucune règle', intro: 'Prendre l’appel qui sonne chez un collègue : touche BLF, ou *8 puis son extension.', rows: [...new Set(pbx.users.map((u) => u.service).filter(Boolean))].slice(0, 3).map((x) => row('u3', [x, x, x])) }),
+    filters: vide('Filtres patron/secrétaire', 'Aucun filtre trouvé', 'Les appels d’un responsable passent d’abord par son assistant, qui les transfère ou non.', ['Nom', 'Responsable', 'Assistant']),
+    confs: vide('Conférences', 'Aucune conférence trouvée', 'Une salle téléphonique avec un numéro interne et un code. Limite : 25 participants.', ['Nom', 'Extension', 'Code']),
+    book: () => listPage('Annuaire', { create: autre, cls: 'u2', cols: ['Nom', 'Contacts'], empty: 'Aucun annuaire', intro: 'Des carnets d’adresses partagés par toute l’entreprise.', rows: [row('u2', ['Contacts de l’entreprise', '48'])] }),
+    popc: vide('POPC', 'Aucun POPC trouvé', 'Le standard de l’accueil dans Wazo App. Demande une souscription Relation Client.', ['Nom', 'Extension', 'Opérateurs']),
+    parking: vide('Parking', 'Aucun parking trouvé', 'Mettre un appel en attente sur un numéro, et le reprendre depuis un autre poste.', ['Nom', 'Extension', 'Places']),
+    paging: vide('Paging', 'Aucun paging trouvé', 'Parler sur les haut-parleurs de plusieurs postes en même temps.', ['Nom', 'Extension', 'Membres']),
+    moh: () => listPage('Musiques d’attente', { create: autre, cls: 'u3', cols: ['Nom', 'Type', 'Paramètres'], empty: 'Aucune musique', intro: 'La musique se choisit ensuite sur un appel entrant, un groupe ou une file.', rows: [row('u3', ['default', 'Fichiers', 'Démarrage aléatoire'])] }),
+    rectone: () => [crumb('Enregistrements'), lire('Cette page ne contient pas les enregistrements : elle règle le petit son joué au début et à la fin.'), paires([['Son au début', 'bip.wav'], ['Son à la fin', 'bip.wav']])],
+    agents: vide('Agents', 'Aucun agent trouvé', 'Un agent se connecte avec *31 et se déconnecte avec *32, depuis n’importe quel poste.', ['Prénom', 'Nom', 'Numéro']),
+    queues: vide('Files d’attente', 'Aucune file d’attente trouvée', 'Stratégie, temps de sonnerie par agent, durée maximale d’attente, débordement.', ['Nom', 'Extension', 'Stratégie']),
+    qstats: () => [crumb('Statistiques'), lire('Reçus, répondus, abandonnés, fermés, saturés, temps d’attente moyen, qualité de service.'), paires([['Reçus', '0'], ['Répondus', '0'], ['Abandonnés', '0'], ['Saturés', '0'], ['Temps d’attente moyen', '—']])],
+    contexts: () => listPage('Contextes', { cls: 'u3', cols: ['Étiquette', 'Type', 'Contient'], empty: '', intro: 'Une famille de numéros, avec ses règles. Un site en a trois.', rows: [['default-internal', 'internal', 'Les extensions internes'], ['default-from-extern', 'incall', 'Les numéros publics qui arrivent'], ['default-to-extern', 'outcall', 'Les motifs des appels vers l’extérieur']].map((x) => row('u3', x)) }),
+    extens: () => listPage('Extensions', { cls: 'u3', cols: ['Extension', 'Contexte', 'Reliée à'], empty: 'Aucune extension', intro: 'Tous les numéros du site. Pratique pour savoir si une extension est libre.', rows: [...interne().map((u) => [String(u.ext), 'default-internal', `Ligne · ${fullName(u)}`]), ...(pbx.groups || []).map((g) => [String(g.ext), 'default-internal', `Groupe · ${g.name}`]), ...(pbx.incalls || []).map((i) => [i.did, 'default-from-extern', 'Appel entrant'])].map((x) => row('u3', x)) }),
+    org: () => [crumb('Mon organisation'), paires([['Pays', 'France'], ['Fuseau horaire', 'Europe/Paris'], ['Méthode d’authentification', 'native']]), h('div', { class: 'wz-alert' }, h('b', {}, 'ⓘ À ne pas changer sans préparation.'), ' Tous les utilisateurs pourraient perdre l’accès à leur application.')],
+    siptpl: () => listPage('Modèles SIP', { cls: 'u2', cols: ['Pseudonyme', 'Utilisé pour'], empty: '', intro: 'Modifier « global » change toutes les lignes d’un coup : on n’y touche pas.', rows: [['global', 'La base de toutes les lignes et de tous les trunks'], ['webrtc', 'Les lignes de Wazo App'], ['registration_trunk', 'Les trunks avec enregistrement'], ['meeting_guest', 'Les invités des réunions']].map((x) => row('u2', x)) }),
+    retention: () => [crumb('Conservation des données'), paires([['Journal d’appels', '90 jours'], ['Enregistrements d’appels', '90 jours']]), lire('En Europe, 90 jours ou moins. Un enregistrement disparaît toujours avec son journal.')],
+    appperms: () => [crumb('Applications › Autorisations'), bascule('Messagerie instantanée', false, 'Les messages entre utilisateurs.'), bascule('Vidéo', false, 'Caméra et partage d’écran.'), bascule('Enregistrement d’appel', true, 'Le bouton Enregistrer est disponible.'), bascule('Application mobile – Mode GSM', true, 'Les appels sortants du mobile passent par le réseau GSM.'), bascule('Identification de l’appelant sortant', false, 'Chacun choisit le numéro présenté.')],
+  };
   function sounds() {
     const files = (pbx.uploads || [['fermeture-mai.wav', 'WAV · 8 kHz · mono'], ['attente-musique.mp3', 'MP3 · 44 kHz · stéréo'], ['accueil-2027.wav', 'WAV · 8 kHz · mono']]).filter(([n]) => !pbx.sounds.includes(n));
     const pick = sel(files.map(([n, d]) => [n, `${n} (${d})`]), files[0]?.[0] || '');
@@ -899,7 +933,7 @@ export function wazoPortal({ S, pbx, validate = {}, services = [], hide = [] }) 
       const shut = closed.has(sec) && !matchMedia('(max-width: 700px)').matches;
       return h('div', { class: 'wz-ngrp' + (shut ? ' shut' : '') }, h('div', { class: 'wz-nsec', role: 'button', tabindex: 0, onclick: () => { if (shut) closed.delete(sec); else closed.add(sec); draw(); } }, h('span', {}, WZ_ICON[sec]), sec, h('i', {}, shut ? '›' : '⌄')), shut ? null : btnsEl);
     }));
-    put(main, { home, users, user, lines, devices, vms, numbers, groups, incalls, trunks, outcalls, sounds, ivrs, schedules, cdr }[page]());
+    put(main, { home, users, user, lines, devices, vms, numbers, groups, incalls, trunks, outcalls, sounds, ivrs, schedules, cdr, ...AUTRES }[page]());
   }
   el.append(h('div', { class: 'wz-main' }, h('div', { class: 'wz-rail' }, h('span', { class: 'wz-bird', title: 'Wazo' }, '🕊️'), h('span', { class: 'on', title: 'Site' }, '#'), h('span', { title: 'Emplacements' }, '📍'), h('span', { title: 'Clients' }, '👤'), h('span', { title: 'Aide' }, '?')),
     h('div', { class: 'wz-body' }, h('div', { class: 'wz-top' }, h('b', {}, 'Wazo Portal'), h('span', { class: 'wz-mut' }, `Site · ${pbx.host}`), h('span', { class: 'wz-who' }, '👤 technicien')), h('div', { class: 'wz-inner' }, navEl, main))));

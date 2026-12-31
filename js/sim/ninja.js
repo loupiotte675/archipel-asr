@@ -2,6 +2,17 @@
 // Disposition et noms d'après la vraie console (en français) ; toutes les données sont inventées.
 import { h } from '../ui.js';
 
+// Les icônes au trait de la vraie console (dessinées ici, sans aucun fichier externe).
+const TRAITS = {
+  dashboard: 'M10 3a7.5 7.5 0 1 0 0 15a7.5 7.5 0 0 0 0-15zM10 10.500l3.500-3.500M5.500 10.500h1M10 6V5', devices: 'M2.500 4h10v8h-10zM5 15h5M7.500 12v3M14.500 7h3.500v9h-3.500zM16 14h.5', orgs: 'M7.500 3h5v4h-5zM2.500 13h5v4h-5zM12.500 13h5v4h-5zM10 7v3M5 13v-3h10v3', tickets: 'M2.500 5.500h15v3a1.500 1.500 0 0 0 0 3v3h-15v-3a1.500 1.500 0 0 0 0-3zM7 8.500h6M7 11.500h6', docs: 'M5 2.500h7l3 3v12H5zM12 2.500v3h3M7.500 9h5M7.500 12h5', admin: 'M10 7.200a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM10 2.500v2.200M10 15.300v2.200M2.500 10h2.200M15.300 10h2.200M4.700 4.700l1.500 1.500M13.800 13.800l1.500 1.500M4.700 15.300l1.500-1.500M13.800 6.200l1.500-1.500',
+  loupe: 'M8.500 3.500a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM12.200 12.200l4.300 4.300', plus: 'M10 4v12M4 10h12', bulle: 'M3 4h14v10H9l-3 3v-3H3zM6 8h8M6 11h5', grille: 'M3.500 3.500h5v5h-5zM11.500 3.500h5v5h-5zM3.500 11.500h5v5h-5zM11.500 11.500h5v5h-5z', aide: 'M10 3a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM8 8a2 2 0 1 1 2.800 1.800c-.6.300-.8.700-.8 1.500M10 13.800v.2', moi: 'M10 3.500a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM4 17c0-3.500 2.500-5 6-5s6 1.500 6 5', etoile: 'M10 3l2.100 4.500l4.900.6l-3.600 3.300l1 4.800L10 13.800l-4.400 2.400l1-4.800L3 8.100l4.900-.6z', jouer: 'M6 4l9.500 6L6 16z', terminal: 'M3.500 6l4 4l-4 4M9.500 15h7', ecran: 'M2.500 3.500h11v8h-11zM8 11.500V15M5 15h4M11 13.500h6.500v-6h-4', relance: 'M16 10a6 6 0 1 1-2-4.500M16 3v3.500h-3.500', plier: 'M5 5l5 5l-5 5M10 5l5 5l-5 5', win: 'M3 4.500l6-1v6H3zM10.500 3.300l6.500-1v7.200h-6.500zM3 11h6v5.500l-6-1zM10.500 11H17v7l-6.500-1.200z', insecte: 'M7 8a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM3.500 7l3.500 2M16.500 7L13 9M3 11.500h4M13 11.500h4M4 16l3-2M16 16l-3-2', fleche: 'M10 15V6M6 9.500l4-4l4 4', alerte: 'M10 3.500l7 12.500H3zM10 8.500v3.500M10 14v.2',
+};
+const PLEIN = new Set(['jouer', 'win']);
+export const njIcon = (n, c = '') => h('span', { class: 'nj-i ' + c, 'aria-hidden': 'true', html: `<svg viewBox="0 0 20 20" fill="${PLEIN.has(n) ? 'currentColor' : 'none'}" stroke="${PLEIN.has(n) ? 'none' : 'currentColor'}" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="${TRAITS[n]}"/></svg>` });
+// Une petite courbe, toujours la même pour un même appareil.
+const courbe = (graine, base, amp, c) => { let a = [...graine].reduce((x, k) => (x * 31 + k.charCodeAt(0)) >>> 0, 7); const p = Array.from({ length: 30 }, (_, i) => { a = (a * 1103515245 + 12345) >>> 0; return `${(i / 29) * 150},${(40 - Math.max(1, Math.min(39, (base + ((a >>> 16) % 100) / 100 * amp - amp / 2) * 0.4))).toFixed(1)}`; }); return h('div', { class: 'nj-courbe', html: `<svg viewBox="0 0 150 40" preserveAspectRatio="none"><polygon points="0,40 ${p.join(' ')} 150,40" fill="${c}" opacity=".28"/><polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="1.400" vector-effect="non-scaling-stroke"/></svg>` }); };
+let menuOuvert = globalThis.innerWidth > 900; // le menu de gauche se plie avec », comme dans la vraie console
+
 /*
 ninjaOne({ S, model, start = 'dashboard' })
 model = {
@@ -19,7 +30,8 @@ model = {
              nj-maint, nj-reset-alerts, nj-wol, nj-patch-scan, nj-patch-install, nj-policy, nj-clear-overrides,
              nj-ticket-new, nj-ticket-created, nj-ticket-open, nj-ticket-saved, nj-comment, nj-org, nj-admin
 */
-const NAV = [['dashboard', '▦', 'Tableau de bord'], ['devices', '🖥', 'Appareils'], ['orgs', '🏢', 'Organisations'], ['tickets', '🎫', 'Gestion des tickets'], ['docs', '📄', 'Documentation']];
+const NAV = [['dashboard', 'Tableau de bord'], ['devices', 'Appareils'], ['orgs', 'Organisations'], ['tickets', 'Gestion des tickets'], ['docs', 'Documentation']].map(([id, t]) => [id, id, t]);
+const ico = (x) => (TRAITS[x] ? njIcon(x) : h('span', { class: 'ico' }, x));
 const DTABS = [['overview', 'Vue d’ensemble'], ['details', 'Détails'], ['software', 'Logiciels'], ['patching', 'Correctifs'], ['activities', 'Activités'], ['ticketing', 'Tickets'], ['settings', 'Paramètres'], ['fields', 'Champs personnalisés']];
 const TOOLS = [['services', 'Services'], ['processes', 'Gestionnaire des tâches'], ['registry', 'Registre'], ['files', 'Fichiers'], ['terminal', 'Terminal (PowerShell)']];
 export const PRIORITIES = ['Aucune', 'Basse', 'Moyenne', 'Haute', 'Critique'];
@@ -43,21 +55,23 @@ export function ninjaOne({ S, model, start = 'dashboard', ext = null }) {
   function go(p) { page = p; selDev = null; tool = null; selOrg = null; selTicket = null; ticketNew = false; selDoc = null; docNew = false; toast = ''; render(); S.emit('nj-page', { page: p }); }
   function render() {
     root.replaceChildren(
-      h('div', { class: 'nj-side' },
+      h('div', { class: 'nj-side' + (menuOuvert ? ' large' : '') },
         h('div', { class: 'nj-logo', title: 'NinjaOne' }, 'N1'),
-        [...NAV, ...(ext?.nav || [])].map(([id, ico, t]) => h('button', { class: page === id ? 'on' : '', type: 'button', title: t, onclick: () => go(id) }, h('span', { class: 'ico' }, ico), h('span', { class: 'lb' }, t))),
+        [...NAV, ...(ext?.nav || [])].map(([id, i, t]) => h('button', { class: page === id ? 'on' : '', type: 'button', title: t, onclick: () => go(id) }, ico(i), h('span', { class: 'lb' }, t))),
+        h('button', { class: page === 'admin' ? 'on' : '', type: 'button', title: 'Administration', onclick: () => go('admin') }, njIcon('admin'), h('span', { class: 'lb' }, 'Administration')),
         h('div', { class: 'nj-sp' }),
-        h('button', { class: page === 'admin' ? 'on' : '', type: 'button', title: 'Administration', onclick: () => go('admin') }, h('span', { class: 'ico' }, '⚙'), h('span', { class: 'lb' }, 'Administration'))),
+        h('button', { class: 'nj-plier', type: 'button', title: menuOuvert ? 'Réduire le menu' : 'Afficher les noms du menu', onclick: () => { menuOuvert = !menuOuvert; render(); } }, njIcon('plier', menuOuvert ? 'inv' : ''), h('span', { class: 'lb' }, 'Réduire'))),
       h('div', { class: 'nj-main' },
-        h('div', { class: 'nj-top' }, search(), h('button', { class: 'nj-plus', type: 'button', title: 'Ajouter : appareil, organisation, ticket', onclick: () => { page = 'tickets'; selTicket = null; ticketNew = true; render(); S.emit('nj-ticket-new', { via: 'plus' }); } }, '＋'), h('span', { class: 'nj-me' }, (model.me || 'Toi').split(' ').map((x) => x[0]).join(''))),
+        h('div', { class: 'nj-top' }, search(), h('button', { class: 'nj-plus', type: 'button', title: 'Ajouter : appareil, organisation, ticket', onclick: () => { page = 'tickets'; selTicket = null; ticketNew = true; render(); S.emit('nj-ticket-new', { via: 'plus' }); } }, njIcon('plus')), ...[['bulle', 'Discussions'], ['grille', 'Applications'], ['aide', 'Aide']].map(([i, t]) => h('span', { class: 'nj-topi', title: t }, njIcon(i))), h('span', { class: 'nj-me' }, (model.me || 'Toi').split(' ').map((x) => x[0]).join(''))),
         toast ? h('div', { class: 'nj-toast' }, toast, h('button', { type: 'button', onclick: () => { toast = ''; render(); } }, '✕')) : null,
-        h('div', { class: 'nj-page' }, PAGES[page] ? PAGES[page]() : ext.pages[page](API))));
+        h('div', { class: 'nj-page' }, PAGES[page] ? PAGES[page]() : ext.pages[page](API)),
+        h('div', { class: 'nj-pied' }, 'Support technique ', h('span', {}, 'support@infogerance.example'))));
   }
 
   // ---------- Recherche en haut : PC, utilisateur, IP ----------
   function search() {
     const q = h('input', { class: 'nj-search', value: query, placeholder: 'Rechercher : appareil, utilisateur, IP…', 'aria-label': 'Rechercher' });
-    const form = h('form', { class: 'nj-sf', onsubmit: (e) => { e.preventDefault(); query = q.value.trim(); const hits = hitsOf(query); S.emit('nj-search', { q: query, n: hits.length }); if (hits.length === 1) openDev(hits[0].id, 'search'); else { page = 'devices'; selDev = null; render(); } } }, h('span', {}, '🔍'), q);
+    const form = h('form', { class: 'nj-sf', onsubmit: (e) => { e.preventDefault(); query = q.value.trim(); const hits = hitsOf(query); S.emit('nj-search', { q: query, n: hits.length }); if (hits.length === 1) openDev(hits[0].id, 'search'); else { page = 'devices'; selDev = null; render(); } } }, njIcon('loupe'), q);
     return form;
   }
   const hitsOf = (q) => { const s = q.toLowerCase(); return !s ? model.devices : model.devices.filter((d) => [d.name, d.user, d.ip, d.fields?.['Nom complet']].some((x) => x && String(x).toLowerCase().includes(s))); };
@@ -70,11 +84,19 @@ export function ninjaOne({ S, model, start = 'dashboard', ext = null }) {
       const n = (k) => hs.filter((x) => x[1] === k).length;
       const open = model.tickets.filter((t) => !['Résolu', 'Fermé'].includes(t.status));
       const alerts = model.devices.flatMap((d) => (d.alerts || []).map((a) => [d, a]));
+      const tot = model.devices.length || 1, pc = (k) => (n(k) / tot) * 100, pb = (f) => model.devices.filter(f).length;
+      const jeton = (l, v, c) => h('div', { class: 'nj-jeton ' + c }, h('span', {}, l), h('b', {}, String(v)));
       return h('div', {},
-        h('h2', { class: 'nj-h' }, 'Tableau de bord'),
-        h('div', { class: 'nj-cards' },
-          card('Intégrité du parc', h('div', { class: 'nj-bars' }, h('span', { class: 'ok' }, `● Sain ${n('ok')}`), h('span', { class: 'warn' }, `● Attention requise ${n('warn')}`), h('span', { class: 'off' }, `● Hors ligne ${n('off')}`)), `${model.devices.length} appareils`),
-          card('Tickets', h('div', { class: 'nj-bars' }, h('span', {}, `Ouverts ${open.length}`), h('span', {}, `En attente ${open.filter((t) => t.status.startsWith('En attente')).length}`), h('span', {}, `Non attribués ${open.filter((t) => !t.assignee).length}`)), 'tous les clients')),
+        h('div', { class: 'nj-fil' }, 'Accueil › ', h('b', {}, 'Vue d’ensemble')), h('h2', { class: 'nj-h grand' }, njIcon('dashboard'), 'Tableau de bord'),
+        h('div', { class: 'nj-tabs' }, [['Vue d’ensemble', null], ['Appareils ▾', 'devices'], ['Gestion des tickets', 'tickets'], ['Base de connaissances', 'docs']].map(([t, p]) => h('button', { type: 'button', class: p ? '' : 'on', onclick: () => p && go(p) }, t))),
+        h('div', { class: 'nj-dash' },
+          card('Organisations', h('div', { class: 'nj-orgs' }, model.orgs.map((o) => { const ds = model.devices.filter((d) => d.org === o.id), w = ds.filter((d) => health(d)[1] !== 'ok').length; return h('button', { type: 'button', class: w ? 'warn2' : 'ok2', onclick: () => { page = 'orgs'; selOrg = o.id; oTab = 'devices'; render(); S.emit('nj-org', { id: o.id, name: o.name }); } }, h('b', {}, o.name), h('small', {}, `${ds.length} appareil${ds.length > 1 ? 's' : ''}`), w ? h('small', { class: 'nj-al' }, njIcon('alerte'), String(w)) : null); })), `${model.orgs.length} résultat${model.orgs.length > 1 ? 's' : ''}`),
+          h('div', { class: 'nj-col' },
+            card('Résumé de l’intégrité des appareils', h('div', {}, h('small', {}, `${pc('ok').toFixed(1)} % en bon état`), h('div', { class: 'nj-barre' }, h('i', { class: 'b-ok', style: `width:${pc('ok')}%` }), h('i', { class: 'b-warn', style: `width:${pc('warn')}%` }), h('i', { class: 'b-off', style: `width:${pc('off')}%` })), h('div', { class: 'nj-leg' }, h('span', { class: 'l-ok' }, `Sain ${n('ok')}`), h('span', { class: 'l-warn' }, `Attention requise ${n('warn')}`), h('span', { class: 'l-off' }, `Hors ligne ${n('off')}`))), `${model.devices.length} appareils`),
+            card('Problèmes d’intégrité des appareils', h('div', { class: 'nj-pb' }, [['Serveurs hors service', pb((d) => !d.online && /server/i.test(d.role))], ['Correctifs échoués', pb((d) => d.patches?.some((p) => p.status === 'failed'))], ['Redémarrage en attente', pb((d) => d.pendingReboot)], ['Espace disque faible', pb((d) => d.disks?.some((k) => k.free / k.size < 0.1))]].map(([t, v]) => h('div', {}, h('span', {}, t), h('b', { class: v ? 'bad' : '' }, String(v))))), '')),
+          h('div', { class: 'nj-col' },
+            card('Gestion des tickets', h('div', { class: 'nj-jetons' }, jeton('Ouvert', open.length, 'j'), jeton('En attente', open.filter((t) => t.status.startsWith('En attente')).length, 'b'), jeton('Non attribués', open.filter((t) => !t.assignee).length, '')), ''),
+            card('Actions en cours d’exécution', h('div', { class: 'nj-pb' }, ['Action', 'Antivirus', 'Correctifs de système d’exploitation', 'Sauvegarde'].map((t) => h('div', {}, h('span', {}, t), h('b', {}, '0')))), ''))),
         h('h3', { class: 'nj-h3' }, 'Alertes en cours'),
         table(['Appareil', 'Alerte', 'Organisation'], alerts.map(([d, a]) => h('button', { class: 'nj-tr', type: 'button', onclick: () => openDev(d.id, 'alert') }, h('b', {}, d.name), h('span', { class: 'warn' }, a), h('span', {}, orgOf(d.org)?.name || '')))));
     },
@@ -97,10 +119,10 @@ export function ninjaOne({ S, model, start = 'dashboard', ext = null }) {
           sel('role', [['', 'Rôle : tous'], ...[...new Set(model.devices.map((d) => d.role))].map((r) => [r, r])]),
           sel('status', [['', 'Statut : tous'], ['ok', 'Sain'], ['warn', 'Attention requise'], ['off', 'Hors ligne']]), gsel),
         picked.length ? bulkBar(picked) : null,
-        h('div', { class: 'nj-table c6' }, h('div', { class: 'nj-tr head' }, h('span', {}, all), ['Nom', 'Intégrité', 'Organisation', 'Rôle', wcol ? 'Fin de garantie' : 'Dernier utilisateur'].map((c) => h('span', {}, c))),
+        h('div', { class: 'nj-table c6' }, h('div', { class: 'nj-tr head' }, h('span', {}, all), ['Appareil ↑', 'Intégrité', 'Organisation', 'Rôle', wcol ? 'Fin de garantie' : 'Dernier utilisateur'].map((c) => h('span', {}, c))),
           list2.length ? list2.map((d) => { const [t, c] = health(d); return h('div', { class: 'nj-tr', role: 'button', onclick: (e) => { if (e.target.type === 'checkbox') return; openDev(d.id); } },
             h('span', {}, h('input', { type: 'checkbox', 'aria-label': `Sélectionner ${d.name}`, checked: checked.has(d.id), onclick: (e) => { e.stopPropagation(); if (e.target.checked) checked.add(d.id); else checked.delete(d.id); render(); S.emit('nj-check', { id: d.id, on: e.target.checked, n: checked.size }); } })),
-            h('b', {}, d.name), h('span', { class: c }, `● ${t}`), h('span', {}, orgOf(d.org)?.name || ''), h('span', {}, d.role), h('span', { class: wcol && d.warranty && d.warrantyPast ? 'bad' : '' }, wcol ? d.warranty || '—' : d.user || '—')); }) : h('p', { class: 'nj-empty' }, 'Aucun élément.')));
+            h('b', { class: 'nj-nom s-' + c }, njIcon('win'), d.name), h('span', { class: 'nj-int ' + c, title: t }, d.online ? [njIcon('insecte', 'v'), njIcon('fleche', 'v rond')] : null, c === 'warn' ? njIcon('alerte') : null, d.pendingReboot ? njIcon('relance') : null, h('small', {}, t)), h('span', {}, orgOf(d.org)?.name || ''), h('span', {}, d.role), h('span', { class: wcol && d.warranty && d.warrantyPast ? 'bad' : '' }, wcol ? d.warranty || '—' : d.user || '—')); }) : h('p', { class: 'nj-empty' }, 'Aucun élément.')));
     },
     add: () => addDevicePage(),
 
@@ -149,17 +171,18 @@ export function ninjaOne({ S, model, start = 'dashboard', ext = null }) {
   function devicePage(d) {
     const [ht, hc] = health(d);
     const need = (fn) => () => { if (!d.online) { say(`« ${d.name} » est hors ligne : impossible d’agir dessus. Vérifie d’abord qu’il est allumé, puis le service NinjaRMMAgent et le port 443 sortant.`); S.emit('nj-offline-action', { id: d.id }); return; } fn(); };
+    const ib = (i, t, f) => h('button', { type: 'button', class: 'nj-ib', title: t, onclick: f }, njIcon(i), h('small', {}, t));
     const actions = h('div', { class: 'nj-actions' },
-      btn('▶ Exécuter', need(() => { tool = 'run'; render(); }), 'ico'),
-      btn('💬', need(() => { say('⚠️ La bulle ouvre une fenêtre de chat SUR L’ÉCRAN de l’utilisateur. Préviens-le d’abord (téléphone, ticket).'); S.emit('nj-chat', { id: d.id }); }), 'ico'),
-      btn('>_ Outils', need(() => { tool = 'services'; render(); S.emit('nj-tool', { id: d.id, tool: 'services' }); }), 'ico'),
-      btn('🖥 Remote', need(() => { log(d, 'Session NinjaOne Remote ouverte'); say(`Session NinjaOne Remote ouverte sur ${d.name} : tu vois son écran. Préviens la personne avant, et déconnecte-toi à la fin.`); S.emit('nj-remote', { id: d.id }); }), 'ico'),
-      btn('⟳ Redémarrer', need(() => confirmReboot(d)), 'ico'),
+      ib('jouer', 'Exécuter', need(() => { tool = 'run'; render(); })),
+      ib('bulle', 'Chat', need(() => { say('⚠️ La bulle ouvre une fenêtre de chat SUR L’ÉCRAN de l’utilisateur. Préviens-le d’abord (téléphone, ticket).'); S.emit('nj-chat', { id: d.id }); })),
+      ib('terminal', 'Outils', need(() => { tool = 'services'; render(); S.emit('nj-tool', { id: d.id, tool: 'services' }); })),
+      ib('ecran', 'Remote', need(() => { log(d, 'Session NinjaOne Remote ouverte'); say(`Session NinjaOne Remote ouverte sur ${d.name} : tu vois son écran. Préviens la personne avant, et déconnecte-toi à la fin.`); S.emit('nj-remote', { id: d.id }); })),
+      ib('relance', 'Redémarrer', need(() => confirmReboot(d))),
       h('select', { class: 'nj-in nj-more', 'aria-label': 'Actions', onchange: (e) => { const a = e.target.value; e.target.value = ''; doAction(d, a); } },
         h('option', { value: '' }, 'Actions ▾'), h('option', { value: 'maint' }, d.maintenance ? 'Quitter le mode maintenance' : 'Mode maintenance'), h('option', { value: 'reset' }, 'Réinitialiser les alertes'), h('option', { value: 'wol' }, 'Wake on LAN')));
     return h('div', { class: 'nj-dev' },
-      h('div', { class: 'nj-crumb' }, h('button', { class: 'nj-link', type: 'button', onclick: () => { selDev = null; tool = null; render(); } }, '‹ Appareils'), ` › ${orgOf(d.org)?.name || ''} › ${d.location}`),
-      h('div', { class: 'nj-devhead' }, h('div', {}, h('h2', { class: 'nj-h' }, d.name), h('span', { class: hc }, `● ${d.online ? 'En ligne' : `Hors ligne depuis ${d.lastSeen || '?'}`}`), ' · ', h('span', { class: hc }, ht), d.maintenance ? h('span', { class: 'nj-tag' }, '🔧 Maintenance') : null), actions),
+      h('div', { class: 'nj-crumb' }, h('button', { class: 'nj-link', type: 'button', onclick: () => { selDev = null; tool = null; render(); } }, '‹ Appareils'), ` › ${orgOf(d.org)?.name || ''} › ${d.location} › `, h('b', {}, d.name)),
+      h('div', { class: 'nj-devhead s-' + hc }, h('div', {}, h('h2', { class: 'nj-h grand' }, njIcon('win'), d.name), h('span', { class: d.online ? 'ok' : 'off' }, `● ${d.online ? 'En ligne' : `Hors ligne depuis ${d.lastSeen || '?'}`}`), ' · ', h('span', { class: hc }, ht), d.maintenance ? h('span', { class: 'nj-tag' }, '🔧 Maintenance') : null), actions),
       tool ? toolPanel(d) : null,
       h('div', { class: 'nj-tabs' }, [...DTABS, ...(ext?.dtabs || [])].map(([id, t]) => h('button', { class: dTab === id ? 'on' : '', type: 'button', onclick: () => { dTab = id; render(); S.emit('nj-tab', { id: d.id, tab: id }); } }, t))),
       DEVTAB[dTab] ? DEVTAB[dTab](d) : ext.dtab[dTab](d, API));
@@ -235,12 +258,16 @@ export function ninjaOne({ S, model, start = 'dashboard', ext = null }) {
 
   // ---------- Les onglets de la fiche ----------
   const DEVTAB = {
-    overview: (d) => h('div', { class: 'nj-grid2' },
-      h('dl', { class: 'nj-dl' }, ...kv([['Système', d.os], ['Dernier utilisateur', d.user || '—'], ['Adresse IP', d.ip], ['Processeur', d.cpu || 'Intel Core i5'], ['Mémoire', d.ram || '16 Go'], ['Numéro de série', d.serial || '—'], ['Stratégie', d.policy], ['Dernière connexion', d.online ? 'maintenant' : d.lastSeen || '—']]),
-        ...(d.disks || []).flatMap((k) => kv([[`Disque ${k.letter}`, h('span', { class: k.free / k.size < 0.1 ? 'bad' : '' }, `${k.free} Go libres sur ${k.size} Go${k.free / k.size < 0.1 ? ' ⚠️' : ''}`)]]))),
-      h('div', {}, h('h3', { class: 'nj-h3' }, 'Alertes'), (d.alerts || []).length ? h('ul', { class: 'nj-ul' }, d.alerts.map((a) => h('li', { class: 'warn' }, a))) : h('p', { class: 'nj-empty' }, 'Aucune alerte.'),
-        d.pendingReboot ? h('p', { class: 'warn' }, '⟳ Redémarrage en attente') : null,
-        h('h3', { class: 'nj-h3' }, 'Dernières activités'), h('ul', { class: 'nj-ul' }, (d.activities || []).slice(0, 3).map((a) => h('li', {}, h('small', {}, a.t), ' ', a.text))))),
+    overview: (d) => {
+      const gr = [...d.name].reduce((x, k) => x + k.charCodeAt(0), 0), cpu = !d.online ? 0 : d.cpuPct ?? 6 + (gr % 22), mem = !d.online ? 0 : d.memPct ?? 48 + (gr % 30), plein = (k) => Math.round((1 - k.free / k.size) * 100);
+      const jauge = (t, dit, base, amp, c) => h('div', { class: 'nj-card' }, h('div', { class: 'nj-jt' }, h('b', {}, t), h('small', {}, 'Dernière heure')), h('small', {}, dit), courbe(d.name + t, base, amp, c));
+      return h('div', { class: 'nj-vue' },
+        h('div', { class: 'nj-col' }, jauge('CPU', d.online ? `${cpu} % utilisés` : 'Hors ligne', cpu, 16, '#26a5a5'), jauge('Mémoire', d.online ? `${mem} % utilisés` : 'Hors ligne', mem, 8, '#8b63d9'),
+          h('div', { class: 'nj-card' }, h('div', { class: 'nj-jt' }, h('b', {}, 'Disques')), (d.disks || []).map((k) => h('div', {}, h('small', { class: k.free / k.size < 0.1 ? 'bad' : '' }, `Volume ${k.letter} ${plein(k)} % utilisés · ${k.free} Go libres sur ${k.size} Go${k.free / k.size < 0.1 ? ' ⚠️' : ''}`), h('div', { class: 'nj-barre' }, h('i', { class: k.free / k.size < 0.1 ? 'b-bad' : 'b-disq', style: `width:${plein(k)}%` })))))),
+        h('div', { class: 'nj-card' }, h('b', {}, 'Informations sur l’appareil'), h('dl', { class: 'nj-dl' }, ...kv([['Système d’exploitation', d.os], ['Fabricant/Modèle', `${d.maker || 'Dell Inc.'}, ${d.model || 'OptiPlex 7010'}`], ['Numéro de série', d.serial || '—'], ['Dernier utilisateur', d.user || '—'], ['Adresse IP', d.ip], ['Processeur', d.cpu || 'Intel Core i5'], ['Mémoire', d.ram || '16 Go'], ['Rôle de l’appareil', d.role], ['Stratégie', d.policy], ['Remplacements de stratégie', (d.overrides || []).length ? String(d.overrides.length) : 'Aucun'], ['Organisation', orgOf(d.org)?.name || '—'], ['Emplacement', d.location], ['Dernière connexion', d.online ? 'maintenant' : d.lastSeen || '?']]))),
+        h('div', { class: 'nj-card' }, h('b', {}, 'Alertes'), (d.alerts || []).length ? h('ul', { class: 'nj-ul' }, d.alerts.map((a) => h('li', { class: 'warn' }, a))) : h('p', { class: 'nj-empty' }, 'Aucune alerte.'), d.pendingReboot ? h('p', { class: 'warn' }, '⟳ Redémarrage en attente') : null,
+          h('b', {}, 'Activités'), h('ul', { class: 'nj-act' }, (d.activities || []).slice(0, 5).map((a) => h('li', {}, h('small', {}, a.t), h('span', {}, a.text))))));
+    },
     details: (d) => h('dl', { class: 'nj-dl' }, ...kv([['Fabricant', d.maker || 'Dell Inc.'], ['Modèle', d.model || 'OptiPlex 7010'], ['BIOS', d.bios || '1.18.0'], ['Numéro de série', d.serial || '—'], ['Carte réseau', `Ethernet · ${d.ip}`], ['Domaine', d.domain || 'entreprise.local']])),
     software: (d) => { const q = h('input', { class: 'nj-in', placeholder: 'Rechercher un logiciel' }); const body = h('div'); const draw = () => body.replaceChildren(table(['Éditeur', 'Logiciel', 'Version', ...(model.appCatalog ? [''] : [])], (d.software || []).filter((s) => !q.value || (s.name + s.publisher).toLowerCase().includes(q.value.toLowerCase())).map((s) => h('div', { class: 'nj-tr' }, h('span', {}, s.publisher), h('b', {}, s.name), h('span', { class: 'mono' }, s.ver), model.appCatalog ? btn('Désinstaller', () => appUninstall([d], s.name)) : h('span'))), model.appCatalog ? 'c4' : '')); q.oninput = draw; draw(); return h('div', {}, model.appCatalog ? h('div', { class: 'nj-row' }, btn('＋ Installer une application', () => { bulk = { action: 'app', ids: [d.id] }; render(); S.emit('nj-app-open', { id: d.id }); })) : null, bulk?.action === 'app' && bulk.ids.length === 1 && bulk.ids[0] === d.id ? appPicker([d]) : null, q, body); },
     patching: (d) => h('div', {},
@@ -398,8 +425,8 @@ export function ninjaOne({ S, model, start = 'dashboard', ext = null }) {
     const f = { all: open, mine: (t) => open(t) && t.assignee === model.me, unassigned: (t) => open(t) && !t.assignee, waiting: (t) => t.status.startsWith('En attente'), stale: (t) => open(t) && (t.age || 0) >= 3, done: (t) => !open(t) }[board];
     return h('div', { class: 'nj-tk' },
       h('div', { class: 'nj-boards' }, B.map(([id, t]) => h('button', { class: board === id ? 'on' : '', type: 'button', onclick: () => { board = id; render(); S.emit('nj-board', { board: id }); } }, t, h('small', {}, ` ${model.tickets.filter({ all: open, mine: (x) => open(x) && x.assignee === model.me, unassigned: (x) => open(x) && !x.assignee, waiting: (x) => x.status.startsWith('En attente'), stale: (x) => open(x) && (x.age || 0) >= 3, done: (x) => !open(x) }[id]).length}`)))),
-      h('div', {}, h('div', { class: 'nj-bar' }, h('h2', { class: 'nj-h' }, 'Gestion des tickets'), btn('＋ Créer un ticket', () => { ticketNew = true; render(); S.emit('nj-ticket-new', { via: 'list' }); }, 'primary')),
-        table(['N°', 'Objet', 'Priorité', 'Statut', 'Attribué à'], model.tickets.filter(f).map((t) => h('button', { class: 'nj-tr c5', type: 'button', onclick: () => { selTicket = t.id; render(); S.emit('nj-ticket-open', { id: t.id }); } }, h('span', {}, `#${t.id}`), h('b', {}, t.subject, h('small', { class: 'nj-age' }, ` · ${t.age ? `il y a ${t.age} j` : 'aujourd’hui'}`)), h('span', { class: `pr${PRIORITIES.indexOf(t.priority)}` }, t.priority), h('span', {}, t.status), h('span', {}, t.assignee || '—'))), 'c5')));
+      h('div', {}, h('div', { class: 'nj-fil' }, 'Accueil › Gestion des tickets › ', h('b', {}, B.find((x) => x[0] === board)[1])), h('div', { class: 'nj-bar' }, h('h2', { class: 'nj-h grand' }, 'Gestion des tickets'), btn('＋ Créer un ticket', () => { ticketNew = true; render(); S.emit('nj-ticket-new', { via: 'list' }); }, 'primary')),
+        table(['N°', 'Objet', 'Priorité', 'Statut', 'Attribué à'], model.tickets.filter(f).map((t) => h('button', { class: 'nj-tr c5', type: 'button', onclick: () => { selTicket = t.id; render(); S.emit('nj-ticket-open', { id: t.id }); } }, h('span', { class: 'nj-nom t-' + (['Résolu', 'Fermé'].includes(t.status) ? 'v' : t.status.startsWith('En attente') ? 'b' : 'j') }, `#${t.id}`), h('b', {}, t.subject, h('small', { class: 'nj-age' }, ` · ${t.age ? `il y a ${t.age} j` : 'aujourd’hui'}`)), h('span', { class: `pr${PRIORITIES.indexOf(t.priority)}` }, t.priority), h('span', {}, t.status), h('span', {}, t.assignee || '—'))), 'c5')));
   }
   function ticketForm() {
     const pre = typeof ticketNew === 'object' ? ticketNew : {};
@@ -437,6 +464,7 @@ export function ninjaOne({ S, model, start = 'dashboard', ext = null }) {
       field('🔒 Note privée (interne, jamais vue par le client)', note),
       err, h('div', { class: 'nj-row' }, btn('Créer', create, 'primary'), btn('Annuler', () => { ticketNew = false; render(); })));
   }
+  const init = (n) => n.split(' ').map((x) => x[0]).join('').slice(0, 2).toUpperCase();
   function ticketPage(t) {
     const status = h('select', { class: 'nj-in' }, STATUSES.map((s) => h('option', { selected: s === t.status }, s)));
     const prio = h('select', { class: 'nj-in' }, PRIORITIES.map((p) => h('option', { selected: p === t.priority }, p)));
@@ -447,18 +475,20 @@ export function ninjaOne({ S, model, start = 'dashboard', ext = null }) {
     drawSeg();
     const d = devOf(t.device);
     return h('div', { class: 'nj-form' },
-      h('div', { class: 'nj-crumb' }, h('button', { class: 'nj-link', type: 'button', onclick: () => { selTicket = null; render(); } }, '‹ Gestion des tickets')),
-      h('h2', { class: 'nj-h' }, `#${t.id} · ${t.subject}`),
-      h('dl', { class: 'nj-dl' }, ...kv([['Organisation', orgOf(t.org)?.name], ['Emplacement', t.location || '—'], ['Demandeur', t.requester || '—'], ['Appareil', d ? h('button', { class: 'nj-link', type: 'button', onclick: () => openDev(d.id, 'ticket') }, d.name) : '—'], ['Type', TYPES.find((x) => x[0] === t.type)?.[1] || t.type], ['Attribué à', t.assignee === model.me ? t.assignee : h('span', {}, t.assignee || '— ', btn('M’attribuer', () => { t.assignee = model.me; t.age = 0; toast = `Ticket #${t.id} attribué à ${model.me} ✓`; render(); S.emit('nj-assign', { id: t.id }); }))]])),
-      h('div', { class: 'nj-grid2' }, field('Statut', status, '« Résolu » quand c’est réglé (jamais « Fermé » directement).'), field('Priorité', prio)),
-      h('div', { class: 'nj-desc' }, h('small', {}, 'Description publique'), h('p', {}, t.desc || '—')),
-      (t.notes || []).map((n) => h('div', { class: 'nj-note' + (n.priv ? ' priv' : '') }, h('small', {}, `${n.priv ? '🔒 Privé' : '✉️ Public'} · ${n.by || ''}`), h('p', {}, n.text))),
-      field('Ajouter un commentaire', h('div', {}, seg, txt), 'Par défaut : privé. Un commentaire public part par e-mail chez le client.'),
+      h('div', { class: 'nj-crumb' }, h('button', { class: 'nj-link', type: 'button', onclick: () => { selTicket = null; render(); } }, '‹ Gestion des tickets'), ' › Tous les tickets › ', h('b', {}, `#${t.id}`)),
+      h('h2', { class: 'nj-h grand' }, njIcon('tickets'), `#${t.id} · ${t.subject}`),
+      h('div', { class: 'nj-tabs' }, h('button', { type: 'button', class: 'on' }, 'Vue d’ensemble')),
+      h('div', { class: 'nj-tkp' }, h('div', { class: 'nj-col' }, h('div', { class: 'nj-card' }, h('b', {}, 'Demandeur'), h('dl', { class: 'nj-dl' }, ...kv([['Organisation', orgOf(t.org)?.name], ['Emplacement', t.location || '—'], ['Demandeur', t.requester || '—'], ['Appareil', d ? h('button', { class: 'nj-link', type: 'button', onclick: () => openDev(d.id, 'ticket') }, d.name) : '—'], ['Type', TYPES.find((x) => x[0] === t.type)?.[1] || t.type], ['Attribué à', t.assignee === model.me ? t.assignee : h('span', {}, t.assignee || '— ', btn('M’attribuer', () => { t.assignee = model.me; t.age = 0; toast = `Ticket #${t.id} attribué à ${model.me} ✓`; render(); S.emit('nj-assign', { id: t.id }); }))]]))),
+      h('div', { class: 'nj-card' }, h('b', {}, 'Détails'), field('Statut', status, '« Résolu » quand c’est réglé (jamais « Fermé » directement).'), field('Priorité', prio))),
+      h('div', { class: 'nj-col' }, h('div', { class: 'nj-card' }, h('b', {}, `Activités du ticket (${(t.notes || []).length + 1})`),
+      [...(t.notes || [])].reverse().map((n) => h('div', { class: 'nj-note' + (n.priv ? ' priv' : '') }, h('i', { class: 'nj-av' }, init(n.by || '?')), h('div', {}, h('small', {}, h('b', {}, n.by || ''), ' ', h('span', { class: 'nj-tag' }, n.priv ? '🔒 Privé' : '✉️ Public')), h('p', {}, n.text)))),
+        h('div', { class: 'nj-note' }, h('i', { class: 'nj-av' }, init(t.requester || '?')), h('div', {}, h('small', {}, h('b', {}, t.requester || 'Demandeur'), ' · Description publique'), h('p', {}, t.desc || '—')))),
+      h('div', { class: 'nj-card' }, field('Ajouter un commentaire', h('div', {}, seg, txt), 'Par défaut : privé. Un commentaire public part par e-mail chez le client.'),
       h('div', { class: 'nj-row' }, btn('Enregistrer', () => {
         if (txt.value.trim()) { (t.notes ||= []).push({ priv, text: txt.value.trim(), by: model.me }); S.emit('nj-comment', { id: t.id, priv, text: txt.value.trim() }); }
         t.status = status.value; t.priority = prio.value; t.age = 0; toast = `Ticket #${t.id} enregistré ✓`; render();
         S.emit('nj-ticket-saved', { id: t.id, status: t.status, priority: t.priority });
-      }, 'primary')));
+      }, 'primary'))))));
   }
 
   // ---------- Administration (la roue dentée) ----------
