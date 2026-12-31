@@ -1020,3 +1020,8 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - `js/kira3d.js` : corps articulé et comportements (marche, saut du bateau, regard, étirement, salut, joie). Sans WebGL : se teste avec un temps simulé.
 - Elle se promène là où le bateau est amarré (`promenade()` dans `js/map3d.js`) : devant sa cabane, sur le ponton du Port, ailleurs sur la plage en évitant rochers et palmiers. Elle remonte à bord quand on repart.
 - Son portrait respire et cligne des yeux (`kiraImg`, css `.vit` et `.paupiere`). Tout s'arrête si le téléphone demande moins d'animations.
+
+## v52 : plus de Kira (demandé le 2026-12-31)
+- L'utilisateur la trouve inutile dans cette appli : personnage, île, images et animations 3D enlevés. **Ne pas la remettre** (elle reste dans l'appli d'anglais).
+- Son bilan est gardé : bouton « 📊 Bilan » à l'accueil (`showBilan` dans `js/app.js`). Les textes d'introduction des missions restent, sans personnage (`conseil` dans `js/engine.js`).
+- Aucune donnée de progression changée.

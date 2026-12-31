@@ -5,7 +5,6 @@ import * as store from './store.js';
 import * as filet from './filet.js';
 import * as synchro from './synchro.js';
 import { h, modal, pick } from './ui.js';
-import { kiraImg, motDuJour } from './kira.js';
 import { PAL_DECORS } from './decors.js';
 
 const $ = (s) => document.querySelector(s);
@@ -22,8 +21,6 @@ addEventListener('popstate', () => { const close = layers.pop(); close?.(); });
 // ---------- Accueil sans culpabilité ----------
 const prev = store.visit();
 const days = prev ? (Date.now() - prev) / 86400000 : 0;
-let accueil = null; // la phrase de Kira, choisie une fois par visite
-const visage = () => h('span', { class: 'kira', html: kiraImg });
 
 const map = createMap($('#map'), $('#labels'), { islands: ISLANDS, mist: MIST, onPick: openIsland });
 
@@ -55,17 +52,16 @@ function renderPort() {
   const debut = !Object.keys(store.get().missions).length && !reprise;
   ileDuBouton = m && !debut ? m.island : 'port';
   const rev = revisions();
-  accueil ??= motDuJour({ jours: days, faites: Object.keys(store.get().missions).length, revoir: rev.length, reprise, premiere: debut });
   const ou = m && `${byId[m.island].label} · ${zoneLabel(byId[m.island], m.zone)}`;
   const fait = reprise ? ec.etat.done?.filter(Boolean).length : 0;
   portCard.replaceChildren(...[
-    h('button', { class: 'greet', onclick: () => openIsland('kira'), 'aria-label': 'Aller chez Kira' }, visage(), h('span', { class: 'bulle' }, accueil)),
     m ? h('button', { class: 'btn primary continuer', onclick: () => startMission(m, reprise ? ec.flemme : false) },
       h('span', { class: 'cont-txt' }, h('small', {}, reprise ? `Reprendre · ${fait ? `étape ${Math.min(fait + 1, ec.etat.done.length)} sur ${ec.etat.done.length}` : ou}` : `${debut ? 'Commencer' : 'Continuer'} · ${ou}`), h('b', {}, (m.boss ? '👑 ' : '') + m.title)),
       h('span', { class: 'cont-ico', 'aria-hidden': 'true' }, '▶')) : null,
     rev.length ? h('button', { class: 'btn revoir', onclick: () => startMission(rev[0], true) }, `🔁 À revoir : ${rev.length} mission${rev.length > 1 ? 's' : ''} de 2 min`) : null,
     h('div', { class: 'row' },
       h('button', { class: 'btn stack', onclick: startFlemme }, '😴 Flemme', h('small', {}, '2 min')),
+      h('button', { class: 'btn stack', onclick: showBilan }, '📊 Bilan', h('small', {}, `${MISSIONS.filter(reussie).length}/${MISSIONS.length}`)),
       h('button', { class: 'btn stack', onclick: openCarnet }, '📖 Carnet', h('small', {}, `${n} mot${n > 1 ? 's' : ''}`)),
       h('button', { class: 'btn stack settings-btn', onclick: openSettings, 'aria-label': 'Réglages' }, '⚙️', h('small', {}, ['cle', 'droits', 'note'].includes(synchro.etat().pb) ? '⚠️ Synchro' : 'Réglages'))),
   ].filter(Boolean));
@@ -75,7 +71,7 @@ function renderPort() {
 function openIsland(id) {
   if (!missionEl.hidden) return;
   if (id === 'port') { map.sailTo('port'); if (!sheet.hidden) back(); return; }
-  map.sailTo(id, () => { if (id === 'kira') { map.saluer(); showKira(); } else showSheet(byId[id]); });
+  map.sailTo(id, () => showSheet(byId[id]));
 }
 
 // Les missions d'une zone, dans l'ordre (n), le boss à la fin.
@@ -85,7 +81,7 @@ export const zoneLabel = (I, z) => `Zone ${I.zero ? z : z + 1}`;
 const hm = (min) => (min >= 60 ? `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')}` : `${Math.round(min)} min`);
 const openZones = {};
 renderPort();
-map.ouvrirSur(ileDuBouton); map.saluer();
+map.ouvrirSur(ileDuBouton);
 
 // La fiche s'ouvre en bas ; la carte remonte l'île au-dessus.
 function ouvrirFiche() {
@@ -94,18 +90,19 @@ function ouvrirFiche() {
   map.panneau(sheet.offsetHeight);
 }
 
-// Chez Kira : le bilan, un conseil, et où en sont les îles commencées. Pas de mission ici.
-function showKira() {
+// Le bilan : les chiffres, un conseil, et où en sont les îles commencées.
+function showBilan() {
+  if (!missionEl.hidden) return;
   const s = store.get().missions, faites = MISSIONS.filter(reussie), n = faites.length, semaine = faites.filter((m) => Date.now() - s[m.id].last < 7 * 86400000).length;
   const iles = ISLANDS.filter((I) => I.zones).map((I) => ({ I, ...avancement(I.id) })), finies = iles.filter((x) => x.n >= x.t).length;
   const enRoute = iles.filter((x) => x.n && x.n < x.t).sort((a, b) => b.n / b.t - a.n / a.t), m = prochaine(), rev = revisions();
   const boss = faites.filter((x) => x.boss).length, chiffre = (v, t) => h('div', { class: 'chiffre' }, h('b', {}, v), h('small', {}, t));
-  const dit = !n ? 'Moi, c’est Kira. Je conduis le bateau, et je garde ton bilan ici. Commence par l’île Réseau, le reste s’appuie dessus.'
-    : rev.length ? `Aujourd’hui, je ferais d’abord ${rev.length > 1 ? 'les révisions' : 'la révision'}, puis la suite de « ${byId[m?.island]?.label || 'ton parcours'} ».`
+  const dit = !n ? 'Commence par l’île Réseau : le reste s’appuie dessus.'
+    : rev.length ? `Conseil du jour : d’abord ${rev.length > 1 ? 'les révisions' : 'la révision'}, puis la suite de « ${byId[m?.island]?.label || 'ton parcours'} ».`
       : semaine ? `${semaine} mission${semaine > 1 ? 's' : ''} ces 7 derniers jours. Continue à ton rythme.` : 'On reprend quand tu veux. Une seule mission suffit pour aujourd’hui.';
   sheet.replaceChildren(...[
-    h('div', { class: 'sheet-head' }, h('div', {}, h('h2', {}, 'Chez Kira'), h('p', { class: 'muted' }, 'ta coach')), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
-    h('div', { class: 'greet grand' }, h('img', { class: 'kira-pied', src: 'img/kira-coach.webp', alt: 'Kira, ta coach', width: 419, height: 1000 }), h('span', { class: 'bulle' }, dit)),
+    h('div', { class: 'sheet-head' }, h('div', {}, h('h2', {}, 'Ton bilan')), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
+    h('p', { class: 'blurb' }, dit),
     h('div', { class: 'chiffres' }, chiffre(`${n}`, `mission${n > 1 ? 's' : ''} sur ${MISSIONS.length}`), chiffre(boss, 'boss battus'), chiffre(finies, `île${finies > 1 ? 's' : ''} terminée${finies > 1 ? 's' : ''}`), chiffre(store.get().carnet.length, 'mots du carnet')),
     m ? h('button', { class: 'btn primary big', onclick: () => startMission(m, false) }, `${n ? 'Continuer' : 'Commencer'} : ${m.title} →`) : null,
     rev.length ? h('button', { class: 'btn revoir', onclick: () => startMission(rev[0], true) }, `🔁 À revoir : ${rev.length} mission${rev.length > 1 ? 's' : ''} de 2 min`) : null,
@@ -151,7 +148,6 @@ function showSheet(I) {
 }
 
 // ---------- Missions ----------
-let gagne = false; // une mission réussie depuis le dernier retour à la carte : Kira fait la fête
 function startMission(def, flemme) {
   if (!sheet.hidden) { sheet.hidden = true; map.panneau(0); swapLayer(closeMission); } else pushLayer(closeMission);
   document.body.classList.add('in-mission');
@@ -166,7 +162,7 @@ function startMission(def, flemme) {
     replay: () => run(),
     // En mode flemme : la révision suivante, s'il en reste aujourd'hui.
     suivante: () => { const m = flemme && revisions().find((x) => x.id !== def.id); return m ? { title: m.title, go: () => { def = m; run(); } } : null; },
-    complete: ({ dur } = {}) => { gagne = true; store.markMission(def.id, { dur, flemme }); const neufs = store.addWords(def.words).map((w) => WORDS[w].t); synchro.synchroniser(); return neufs; },
+    complete: ({ dur } = {}) => { store.markMission(def.id, { dur, flemme }); const neufs = store.addWords(def.words).map((w) => WORDS[w].t); synchro.synchroniser(); return neufs; },
   };
   const run = () => {
     const I2 = byId[def.island], l2 = zoneMissions(def.island, def.zone), k2 = l2.indexOf(def);
@@ -183,7 +179,6 @@ function closeMission() {
   missionEl.replaceChildren();
   document.body.classList.remove('in-mission');
   map.setActive(true);
-  if (gagne) { gagne = false; accueil = null; map.saluer(true); }
   renderPort();
 }
 

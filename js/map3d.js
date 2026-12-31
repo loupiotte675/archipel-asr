@@ -2,7 +2,6 @@
 // Facettes plates façon années 90 : la normale de chaque triangle est calculée dans le shader.
 
 import { DECORS, PAL_DECORS } from './decors.js';
-import { morceaux, squelette, creerKira, os } from './kira3d.js';
 
 const TAU = Math.PI * 2;
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
@@ -82,7 +81,7 @@ const PAL = {
 };
 
 // Le contour d'une île : rond, avec quelques creux et bosses. Le sable, la falaise, l'herbe et l'écume suivent le même.
-const OBSTACLES = {}; // rochers et palmiers de chaque plage (position depuis le centre), pour que Kira les évite
+const OBSTACLES = {}; // rochers et palmiers de chaque plage (position depuis le centre)
 function contour(id) {
   const q = rng(hashStr(id) + 11), a1 = q() * TAU, a2 = q() * TAU, a3 = q() * TAU;
   return (a) => 1 + 0.045 * Math.sin(2 * a + a1) + 0.035 * Math.sin(3 * a + a2) + 0.022 * Math.sin(5 * a + a3);
@@ -507,8 +506,8 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     })();
   }
   let V = vue(innerWidth < innerHeight);
-  const water = upload(buildWater()), boatMesh = upload(buildBoat()), sillage = upload(buildSillage()), kiraM = Object.fromEntries(Object.entries(morceaux(Mesh)).map(([k, m]) => [k, upload(m)])), mouette = upload(buildMouette()), bouffee = upload(buildBouffee());
-  let progression = () => null, etatProg = '', fete = 0, vitesse = 0;
+  const water = upload(buildWater()), boatMesh = upload(buildBoat()), sillage = upload(buildSillage()), mouette = upload(buildMouette()), bouffee = upload(buildBouffee());
+  let progression = () => null, etatProg = '', vitesse = 0;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches; // réglage du téléphone « réduire les animations »
   const FOG = rgb('#bfe0ec');
 
@@ -713,29 +712,8 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   const sommet = (id) => V.hauts[id].map(project).reduce((a, b) => (a && b ? (b[1] < a[1] ? b : a) : null));
   // Place un objet : position, taille, puis tourné (ry) et penché vers l'arrière (rx).
   const poser = (x, y, z, k = 1, ry = 0, rx = 0) => { const c = Math.cos(ry), d = Math.sin(ry), e = Math.cos(rx), f = Math.sin(rx); return [c * k, 0, -d * k, 0, d * f * k, e * k, c * f * k, 0, d * e * k, -f * k, c * e * k, 0, x, y, z, 1]; };
-  const FUMEES = [['imprimantes', 0.3, 1.75, -0.18, 1], ['port', 0.5, 1.0, 0.55, 0.7], ['kira', -0.62, 1.95, -0.5, 0.8]];
-  // Où Kira peut marcher : chez elle devant la cabane, au Port sur le ponton, ailleurs sur la plage près du bateau.
-  let balade = null;
-  function promenade() {
-    const I = V.byId[boat.at]; if (!I) return null;
-    const cle = (V.portrait ? 'p-' : 'l-') + I.id; if (balade?.cle === cle) return balade;
-    if (I.id === 'kira') return balade = { cle, k: 0.95, depart: 1, points: [[-0.12, 0.62], [0.3, 0.98], [0.62, 1.0], [0.3, 0.5], [0.32, 0.02]].map(([x, z]) => [I.x + x, SOL, I.z + z]), liens: [[1, 3], [0, 2, 3], [1], [0, 1, 4], [3]] };
-    if (I.id === 'port') return balade = { cle, k: 0.95, depart: 2, points: [[-0.45, I.r * 1.04], [-0.45, I.r * 1.36], [-0.45, I.r * 1.68]].map(([x, z]) => [I.x + x, 0.29, I.z + z]) };
-    const [bx, bz] = dockOf(I.id), a0 = Math.atan2(bz - I.z, bx - I.x), k = contour(I.id), libre = (a) => { const R = I.r * k(a) * 1.1, x = Math.cos(a) * R, z = Math.sin(a) * R; return OBSTACLES[I.id].every(([u, w]) => Math.hypot(u - x, w - z) > 0.3) && [I.x + x, 0.17, I.z + z]; };
-    let g = []; for (const s of [1, -1]) for (let i = s > 0 ? 0 : 1; i < 5; i++) { const q = libre(a0 + s * i * 0.17); if (!q) break; if (s > 0) g.push(q); else g.unshift(q); }
-    if (!g.length) return balade = { cle, k: 0.9, points: [[bx, 0.17, bz]] };
-    const pres = g.map((q, i) => [Math.hypot(q[0] - bx, q[2] - bz), i]).sort((a, b) => a[0] - b[0])[0][1];
-    return balade = { cle, k: 0.95, depart: pres, points: g };
-  }
-  const kira = creerKira({
-    bateau() { const c = Math.cos(boat.heading), d = Math.sin(boat.heading), k = boat.k; return { x: boat.pos[0] - d * 0.27 * k, y: 0.16 + (calme ? 0 : Math.sin(performance.now() / 1000 * 2.2) * 0.04), z: boat.pos[1] - c * 0.27 * k, ry: boat.heading, k: 0.85 * k / 1.35, route: boat.path.length > 0 }; },
-    promenade,
-  });
+  const FUMEES = [['imprimantes', 0.3, 1.75, -0.18, 1], ['port', 0.5, 1.0, 0.55, 0.7]];
   function vivant(t) {
-    // Kira : penchée un peu vers nous, car on voit la carte de haut
-    const p = kira.K, base = mul(os(p.x, p.y, p.z, -0.3, 0, 0, p.k), os(0, 0, 0, 0, p.ry));
-    if (p.ou !== 'bateau') { gl.enable(gl.BLEND); gl.depthMask(false); gl.uniform1f(loc.uAlpha, 0.28); draw(kiraM.ombre, poser(p.x, (p.saut ? p.saut.but()[1] : p.y) + 0.012, p.z, p.k)); gl.uniform1f(loc.uAlpha, 1); gl.depthMask(true); gl.disable(gl.BLEND); }
-    if (p.pose) for (const [nom, M] of squelette(mul, base, p.pose)) draw(kiraM[nom], M);
     const [cx, cz] = V.portrait ? [0, tz] : [0, -avance - 3], pas = V.portrait ? 9 : 15; // les mouettes tournent autour de ce qu'on regarde
     for (let i = 0; i < 3; i++) { const a = t * (0.22 + i * 0.03) + i * 2.1, R = (V.portrait ? 2.4 : 6) + i * 1.3, X = cx + Math.cos(a) * R, Z = cz + (i - 1) * pas * 0.5 + Math.sin(a) * R * 0.7; draw(mouette, poser(X, 3 + i * 0.35, Z, 0.8, Math.atan2(-Math.sin(a) * R, Math.cos(a) * R * 0.7))); }
     gl.enable(gl.BLEND); gl.depthMask(false);
@@ -749,7 +727,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     const ecart = ms - avant; avant = ms;
     if (ecart > 0 && ecart < 400) { lent += (ecart - lent) * 0.03; if (lent > 34 && finesse > 1.25) { finesse = finesse > 1.6 ? 1.6 : 1.25; lent = 0; } }
     // Quand rien ne se déplace, 30 images par seconde suffisent : moins de batterie.
-    const bouge = boat.path.length || suivre || elan || down || ms / 1000 < fete || Math.abs(yaw - yawTarget) > 0.002 || Math.abs(avance - avCible) > 0.01;
+    const bouge = boat.path.length || suivre || elan || down || Math.abs(yaw - yawTarget) > 0.002 || Math.abs(avance - avCible) > 0.01;
     if (last && !bouge && ms - last * 1000 < 30) return;
     const t = ms / 1000, dt = Math.min(0.05, last ? t - last : 0), ta = calme ? 1 : t; last = t;
     if (canvas.width !== Math.round(W * Math.min(devicePixelRatio || 1, finesse)) || W !== (canvas.clientWidth || innerWidth)) resize();
@@ -779,7 +757,6 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     draw(V.world, IDENT, V.parts);
     if (V.drapeaux?.n) draw(V.drapeaux, IDENT);
     draw(boatMesh, [c, 0, -s, 0, 0, boat.k, 0, 0, s, 0, c, 0, boat.pos[0], by, boat.pos[1], 1]);
-    kira.avancer(ta, calme ? 1 : dt);
     vivant(ta);
     places = [];
     for (const L of labels) {
@@ -813,7 +790,6 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
       for (const v of Object.values(vues)) { for (const b of v.drapeaux ? [v.drapeaux.p, v.drapeaux.c, v.drapeaux.w] : []) gl.deleteBuffer(b); v.drapeaux = upload(buildDrapeaux(v.islands, prog)); }
     },
     panneau(h) { fiche = h; mesurerZone(); if (V.portrait) { suivre = true; ancre = null; viser = null; elan = 0; } },
-    saluer(joie) { const t = performance.now() / 1000; kira.saluer(t, joie); if (joie) fete = t + 2.6; },
     setActive(on) { active = on; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } },
   };
 }
