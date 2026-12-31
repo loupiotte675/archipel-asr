@@ -183,7 +183,7 @@ function showSheet(I) {
       return h('li', {}, zone);
     })),
   );
-  const nom = [...document.querySelectorAll('.isl')].find((e) => e.querySelector('b')?.textContent === I.label)?.getBoundingClientRect();
+  const nom = [...document.querySelectorAll('.isl')].find((e) => e.querySelector('b')?.textContent === (I.court || I.label))?.getBoundingClientRect();
   cote = !!nom && nom.left + nom.width / 2 > innerWidth / 2;
   ouvrirFiche();
 }

@@ -124,13 +124,13 @@ export const ISLANDS = [
     zones: ['Le langage Cisco', 'VLAN et trunks', 'Boucles et liens doublés', 'Routage', 'Services et filtrage', 'IPv6, 802.1X et secours'],
   },
   {
-    id: 'stock', label: 'Stockage et haute dispo', nick: "l'île du barrage", order: 21, x: 9, z: -13.9, r: 1.7,
+    id: 'stock', label: 'Stockage et haute dispo', court: 'Stockage', nick: "l'île du barrage", order: 21, x: 9, z: -13.9, r: 1.7,
     zero: true,
     blurb: 'Garder les données et les services debout : disques, RAID, volumes LVM, NAS et SAN, bascule entre deux serveurs, onduleur et plan de reprise.',
     zones: ['Disques et formats', 'RAID', 'Volumes LVM', 'NAS et SAN', 'Haute disponibilité', 'Courant et reprise'],
   },
   {
-    id: 'soc', label: 'SOC et réponse à incident', nick: "l'île des veilleurs", order: 22, x: -9, z: -13.9, r: 1.7,
+    id: 'soc', label: 'SOC et réponse à incident', court: 'SOC', nick: "l'île des veilleurs", order: 22, x: -9, z: -13.9, r: 1.7,
     zero: true,
     blurb: 'Voir une attaque et l’arrêter : journaux et requêtes KQL, alertes, certificats, enquête, réaction, RGPD et NIS 2.',
     zones: ['Lire les journaux', 'Trier les alertes', 'Certificats et chiffrement', 'Mener l’enquête', 'Réagir', 'La loi et les risques'],
@@ -154,7 +154,7 @@ export const ISLANDS = [
     zones: ['Comprendre une API', 'PowerShell et les API', 'Wazo', 'Microsoft Graph', 'Les outils du parc', 'Scripts fiables et sûrs', 'Relier les outils'],
   },
   {
-    id: 'ia', label: 'Intelligence artificielle', nick: "l'île des assistants", order: 24, x: -4.6, z: -16.3, r: 1.7,
+    id: 'ia', label: 'Intelligence artificielle', court: 'IA', nick: "l'île des assistants", order: 24, x: -4.6, z: -16.3, r: 1.7,
     zero: true,
     blurb: 'S’en servir tous les jours, maîtriser Copilot et les agents, relier les outils avec MCP, limiter les droits, créer ses propres outils, et connaître les règles.',
     zones: ['Les bases', 'Bien demander', 'Ce qu’on peut lui donner', 'MCP : relier les outils', 'Raccorder NinjaOne', 'Droits et validation', 'Sécurité', 'Chez un infogérant', 'IA locale et hybride', 'Tous les jours', 'Copilot et Microsoft 365', 'L’agent dans le terminal', 'Créer ses outils', 'Qualité et règles'],

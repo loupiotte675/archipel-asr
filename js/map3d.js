@@ -463,7 +463,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   for (const I of islands) {
     const b = document.createElement('button');
     b.className = 'isl' + (I.id === 'port' ? ' port' : '');
-    b.innerHTML = `<b>${I.label}</b><small class="isl-p"></small>`; b.title = I.nick || '';
+    b.innerHTML = `<b>${I.court || I.label}</b><small class="isl-p"></small>`; b.title = I.nick || '';
     b.style.order = I.id === 'port' ? 0 : I.order ?? 999;
     // Une étiquette qu'on a fait glisser n'ouvre pas l'île (detail = 0 : clavier ou lecteur d'écran).
     b.addEventListener('click', (e) => { if (!glisse || e.detail === 0) onPick(I.id); });
