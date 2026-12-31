@@ -133,7 +133,7 @@ export const ISLANDS = [
     id: 'soc', label: 'SOC et réponse à incident', court: 'SOC', nick: "l'île des veilleurs", order: 22, x: -9, z: -13.9, r: 1.7,
     zero: true,
     blurb: 'Voir une attaque et l’arrêter : journaux et requêtes KQL, alertes, certificats, enquête, réaction, RGPD et NIS 2.',
-    zones: ['Lire les journaux', 'Trier les alertes', 'Certificats et chiffrement', 'Mener l’enquête', 'Réagir', 'La loi et les risques'],
+    zones: ['Lire les journaux', 'Trier les alertes', 'Certificats et chiffrement', 'Mener l’enquête', 'Réagir', 'La loi et les risques', 'Ce que voit l’entreprise'],
   },
   {
     id: 'parc', label: 'Parc et ITIL', nick: "l'île de l'entrepôt", order: 23, x: 4.6, z: -16.3, r: 1.7,
@@ -172,6 +172,10 @@ export const MIST = [
 ];
 
 export const WORDS = {
+  prisemain: { t: 'Prise en main à distance', d: 'Voir et piloter l’écran de quelqu’un. Il donne son accord avant, et il voit quand elle commence et quand elle finit.' },
+  messageperso: { t: 'Message « Personnel »', d: 'Un mail ou un dossier marqué « Personnel » ou « Privé » est protégé, même sur un PC de l’entreprise.' },
+  keylogger: { t: 'Enregistreur de frappe (keylogger)', d: 'Un programme qui note tout ce qui est tapé. Interdit pour surveiller un salarié, sauf impératif de sécurité exceptionnel.' },
+  dpo: { t: 'DPO (délégué à la protection des données)', d: 'La personne à qui demander quand une demande touche à la vie privée.' },
   archivagedoc: { t: 'Archivage de document (Sharp)', d: 'Le copieur garde l’impression dans le dossier de la personne. « Maintien uniquement » : rien ne sort avant qu’elle la lance.' },
   portlocal: { t: 'Port local', d: 'Un port d’imprimante qui peut être un chemin, comme \\\\localhost\\RECUS. Sert à séparer deux imprimantes sur un seul appareil USB.' },
   profilscan: { t: 'Profil de scan', d: 'Un bouton sur l’écran de l’imprimante, qui envoie le scan vers un dossier précis, avec son compte et ses réglages.' },

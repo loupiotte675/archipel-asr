@@ -1063,3 +1063,8 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 ## v60 : UniFi complet (2026-12-31)
 - `js/sim/unifiplus.js` : page Ports, tableau de bord (passerelle, Internet 24 h, test de débit, WiFi Doctor), recherche et filtre VLAN, Settings › Overview, plan de canaux, ports de la passerelle, zones et matrice du pare-feu, Updates, sauvegardes. Pages à visiter, sans effet sur la mission.
 - Le français est affiché d'office à côté de l'anglais.
+
+## v61 : « Ce que voit l'entreprise », titres et carte (2026-12-31)
+- Zone 6 de l'île SOC, `js/missions/soc-c.js`, 6 missions : ce que les outils montrent, prise en main, accès à une boîte mail, collègue absent, logiciel espion, boss. Règles d'après la CNIL.
+- `panne()` accepte `textes` (question finale, consignes, `net` = la personne reste claire en Expert).
+- Titres entiers sur téléphone (deux ou trois lignes). Noms courts sur la carte : champ `court` d'une île.

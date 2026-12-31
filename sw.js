@@ -141,6 +141,7 @@ const FILES = [
   'js/missions/sec-z8-incident.js',
   'js/missions/soc-a.js',
   'js/missions/soc-b.js',
+  'js/missions/soc-c.js',
   'js/missions/soc-common.js',
   'js/missions/sql-a.js',
   'js/missions/sql-b.js',
