@@ -349,9 +349,6 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
           for (const c of [-1, 1]) ajoute(jets.palme, px, py, pz, 0.35, -a + Math.PI / 2 + c * 0.75, 0, 1.5, 1, 0.2 * s * (1.15 - v * 0.6), [ca * 0.5, 0.75, sa * 0.5], C().setHSL(0.36 + entre(-0.03, 0.03), entre(0.3, 0.42), entre(0.09, 0.16)));
           if (decor.neige && k % 2) ajoute(jets.palme, px, py + 0.02, pz, 0.3, -a + Math.PI / 2 + entre(-0.3, 0.3), 0, 3.2, 1, 0.16 * s, [0, 1, 0], C('#eef4fb').multiplyScalar(0.8)); } } }
   }
-  palmier(-3.45, 0.35, 1.05, -0.5, 0.35);
-  palmier(-3.25, -0.65, 0.85, -0.35, -0.3);
-  palmier(3.35, 1.9, 0.95, 0.55, 0.35);
   const rocMat = M("#8b8680", 0.92);
   rocMat.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vQ;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvQ=(modelMatrix*vec4(position,1.)).xyz;");
