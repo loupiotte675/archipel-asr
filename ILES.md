@@ -1,6 +1,6 @@
 # Les îles réalistes : où on en est
 
-Branche `iles-realistes`. Mise en ligne à la demande de l'utilisateur (version 62). Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
+Branche `iles-realistes`. Mise en ligne à la demande de l'utilisateur (version 63). Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
 
 ## Avancement
 Les 27 îles et le Port sont faits. Planches d'images : `tools/iles/planche-jour.jpg` et `tools/iles/planche-nuit.jpg`.

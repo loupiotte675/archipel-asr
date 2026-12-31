@@ -381,7 +381,10 @@ synchro.demarrer(({ recu }) => {
 // ---------- Hors ligne ----------
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 if ('serviceWorker' in navigator && (!local || location.search.includes('sw'))) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // Nouvelle version prête : on recharge tout de suite si on est sur la carte, sinon elle sera là à la prochaine ouverture.
+  const ancien = navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (ancien && missionEl.hidden && sheet.hidden && !ile && !document.querySelector('.modal')) location.reload(); });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 
 // Raccourci de test : #m=<id> ouvre directement une mission (#f=<id> en mode flemme).
