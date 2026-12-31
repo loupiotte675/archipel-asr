@@ -3,24 +3,26 @@
 Branche `iles-realistes`. Rien n'est publié, `main` n'est pas touché. Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
 
 ## Avancement
-Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (12,1 Mo) ne sont téléchargés qu'une fois, à la première île ouverte. « Contrôlée » = PC, téléphone 360 px, jour, soir, nuit, mission ouverte, retour, sauvegardes.
+Les 27 îles et le Port sont faits. Planches d'images : `tools/iles/planche-jour.jpg` et `tools/iles/planche-nuit.jpg`.
+Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (environ 11,5 Mo) ne sont téléchargés qu'une fois, à la première île ouverte. « Contrôlée » = PC, téléphone 360 px, jour, soir, nuit, mission ouverte, retour, sauvegardes.
 
 | Ordre | Île | État | Triangles PC / téléphone | En plus des fichiers communs |
 |---|---|---|---|---|
-| 1 | Imprimantes | ✅ contrôlée | 2,38 M / 1,17 M | commun |
-| 2 | Téléphonie | ✅ contrôlée | 2,13 M / 0,95 M | 0,27 Mo |
-| 3 | Réseau | ✅ contrôlée | 2,11 M / 0,91 M | 0,23 Mo |
-| 4 | Windows & GPO | ✅ contrôlée | 2,11 M / 0,93 M | 0,19 Mo |
-| 5 | Poste de travail | ✅ contrôlée | 2,13 M / 0,96 M | 0,29 Mo |
-| 6 | Microsoft 365 | ✅ contrôlée | 2,00 M / 0,94 M | 0,00 Mo |
+| 1 | Imprimantes | ✅ contrôlée | 2,37 M / 1,12 M | commun |
+| 2 | Téléphonie | ✅ contrôlée | 2,12 M / 0,93 M | 0,27 Mo |
+| 3 | Réseau | ✅ contrôlée | 2,10 M / 0,90 M | 0,23 Mo |
+| 4 | Windows & GPO | ✅ contrôlée | 2,10 M / 0,91 M | 0,19 Mo |
+| 5 | Poste de travail | ✅ contrôlée | 2,12 M / 0,95 M | 0,29 Mo |
+| 6 | Microsoft 365 | ✅ contrôlée | 1,98 M / 0,93 M | 0,00 Mo |
 | 7 | Virtualisation | ✅ contrôlée | 2,08 M / 0,91 M | 0,36 Mo |
 | 8 | PowerShell | ✅ contrôlée | 1,98 M / 0,92 M | 0,36 Mo |
 | 9 | Windows Server | ✅ contrôlée | 2,12 M / 0,95 M | 0,35 Mo |
 | 10 | Linux | ✅ contrôlée | 0,60 M / 0,38 M | 0,00 Mo |
 | 11 | Sécurité | ✅ contrôlée | 1,93 M / 0,88 M | 0,46 Mo |
-| 12 | Support | ✅ contrôlée | 2,09 M / 0,92 M | 0,19 Mo |
-| 13 | Sauvegarde | ✅ contrôlée | 1,95 M / 0,92 M | 0,73 Mo |
+| 12 | Support | ✅ contrôlée | 2,09 M / 0,92 M | 0,00 Mo |
+| 13 | Sauvegarde | ✅ contrôlée | 1,94 M / 0,91 M | 0,55 Mo |
 | 14 | Supervision | ✅ contrôlée | 1,97 M / 0,91 M | 0,17 Mo |
+| 15 | Hack | ✅ contrôlée | 1,68 M / 0,77 M | 0,88 Mo |
 | 16 | Cloud Azure | ✅ contrôlée | 1,94 M / 0,91 M | 0,40 Mo |
 | 17 | Docker et web | ✅ contrôlée | 2,08 M / 1,07 M | 0,57 Mo |
 | 18 | Automatisation | ✅ contrôlée | 1,98 M / 0,93 M | 0,39 Mo |
@@ -31,10 +33,9 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (12,1 Mo
 | 23 | Parc et ITIL | ✅ contrôlée | 1,88 M / 0,83 M | 0,51 Mo |
 | 24 | Intelligence artificielle | ✅ contrôlée | 1,87 M / 0,80 M | 0,32 Mo |
 | 25 | Projet final | ✅ contrôlée | 1,74 M / 0,85 M | 0,22 Mo |
-| 27 | Logiciels métier | ✅ contrôlée | 1,99 M / 0,93 M | 0,75 Mo |
-| Fin | Le Port (accueil) | ✅ contrôlée | 1,84 M / 0,93 M | 0,99 Mo |
-| 15 | Hack | ✅ contrôlée | 1,68 M / 0,77 M | 0,88 Mo |
 | 26 | API | ✅ contrôlée | 1,76 M / 0,77 M | 0,27 Mo |
+| 27 | Logiciels métier | ✅ contrôlée | 1,99 M / 0,93 M | 0,75 Mo |
+| Fin | Le Port (accueil) | ✅ contrôlée | 1,83 M / 0,93 M | 0,90 Mo |
 
 ## Choix pris (sans demander)
 - **Un socle, un petit fichier par île** : `js/iles/socle.js` (mer, ciel, sol, plantes, ponton, effets), `js/iles/kit.js` (écrans, baies, cabanes…), `js/iles/decors/<île>.js` (la forme et les objets), `js/iles/vue.js` (l'écran avec le bouton retour).
@@ -62,3 +63,4 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (12,1 Mo
 - Hack : la coque de l'épave est sombre en plein jour.
 - Les petits textes des écrans en 3D ne se lisent pas sur téléphone. Ils sont décoratifs : rien d'utile à la mission n'y est écrit.
 - Le contrôle a été fait avec Chromium. Pas d'essai sur iPhone (Safari) ni sur un vrai Android.
+- Sur téléphone, Imprimantes dépasse à peine la limite (1,12 million de triangles au lieu de 1,1).
