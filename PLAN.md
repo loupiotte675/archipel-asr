@@ -1025,3 +1025,9 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - L'utilisateur la trouve inutile dans cette appli : personnage, île, images et animations 3D enlevés. **Ne pas la remettre** (elle reste dans l'appli d'anglais).
 - Son bilan est gardé : bouton « 📊 Bilan » à l'accueil (`showBilan` dans `js/app.js`). Les textes d'introduction des missions restent, sans personnage (`conseil` dans `js/engine.js`).
 - Aucune donnée de progression changée.
+
+## v53 et v54 : schémas, carte, recherche (2026-12-31)
+- Point de retour : branche `sauvegarde-v52`. Contrôle à lancer avant chaque mise en ligne : `node tools/sauvegardes/verifier.mjs .` (une ERREUR = on ne publie pas).
+- `js/schema.js` : nouveaux dessins (dégradés, voyants, points sur les câbles). `ajusterTextes` réduit un texte trop long ; il est appelé par `schemaCard` dans `js/engine.js`. Le dessin montre le symptôme, jamais la cause avant que le joueur l'ait trouvée.
+- Carte couchée : positions calculées par `rangerCouchee` (rangées décalées, ordre conseillé), et `cadrer` recule la caméra pour que toutes les îles et leurs noms tiennent. Molette = se rapprocher, puis glisser. `x` et `z` dans `js/data.js` ne servent plus qu'en secours.
+- « 🔍 Trouver une mission » : cherche dans les titres, le carnet, les zones et les textes ; montre les 12 dernières missions ouvertes (`showRecherche` dans `js/app.js`).

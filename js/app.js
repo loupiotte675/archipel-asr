@@ -90,6 +90,39 @@ function ouvrirFiche() {
   map.panneau(sheet.offsetHeight);
 }
 
+// ---------- Trouver une mission : par un mot, ou parmi les dernières ouvertes ----------
+const simple = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ');
+let index = null;
+const indexer = () => index ||= MISSIONS.map((m) => {
+  const I = byId[m.island], texte = [m.ticket, m.kid, m.compare, m.lesson, m.flemme, m.notes].map((f) => String(f || '')).join(' ');
+  return { m, titre: simple(m.title), lieu: simple(`${I.label} ${I.zones[m.zone] || ''}`), mots: simple((m.words || []).map((w) => WORDS[w]?.t || '').join(' ')), texte: simple(texte) };
+});
+function trouver(q) {
+  const mots = simple(q).split(/\s+/).filter((x) => x.length > 1); if (!mots.length) return [];
+  return indexer().map((x) => { let n = 0; for (const w of mots) { const p = x.titre.includes(w) ? 10 : x.mots.includes(w) ? 6 : x.lieu.includes(w) ? 4 : x.texte.includes(w) ? 1 : 0; if (!p) return null; n += p; } return { m: x.m, n }; }).filter(Boolean).sort((a, b) => b.n - a.n).slice(0, 40).map((x) => x.m);
+}
+function recentes() {
+  const s = store.get(), t = {};
+  for (const [id, m] of Object.entries(s.missions)) t[id] = m.last || 0;
+  for (const [k, e] of Object.entries(s.enCours || {})) { const id = k.replace(/~flemme$/, ''); t[id] = Math.max(t[id] || 0, e.t || 0); }
+  return Object.entries(t).sort((a, b) => b[1] - a[1]).map(([id, q]) => ({ m: parId(id), t: q })).filter((x) => x.m && x.t).slice(0, 12);
+}
+const quand = (t) => { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 86400000), h2 = new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); return d <= 0 ? `aujourd’hui, ${h2}` : d === 1 ? `hier, ${h2}` : new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
+function showRecherche() {
+  if (!missionEl.hidden) return;
+  const ligne = (m, info) => { const enCours = store.lireEnCours(m.id, false), I = byId[m.island];
+    return h('div', { class: 'mission-row' + (m.boss ? ' boss' : '') }, h('div', {}, h('b', {}, (m.boss ? '👑 ' : '') + m.title), h('small', { class: 'muted' }, `${I.label} · ${zoneLabel(I, m.zone)} · ${I.zones[m.zone]}`), info || reussie(m) || enCours ? h('small', { class: 'muted' }, [info, enCours ? '⏳ en cours' : reussie(m) ? '✓ réussie' : ''].filter(Boolean).join(' · ')) : null),
+      h('button', { class: 'btn' + (reussie(m) && !enCours ? '' : ' primary'), onclick: () => startMission(m, false) }, enCours ? 'Reprendre' : reussie(m) ? 'Rejouer' : 'Jouer')); };
+  const zone = h('div'), champ = h('input', { class: 'cherche', type: 'search', placeholder: 'Ex. voice vlan, imprimante, mot de passe…', 'aria-label': 'Trouver une mission' });
+  const lister = () => { const q = champ.value.trim(), rec = recentes();
+    if (q.length < 2) { zone.replaceChildren(...(rec.length ? [h('h3', {}, 'Tes dernières missions'), ...rec.map((x) => ligne(x.m, quand(x.t)))] : [h('p', { class: 'muted' }, 'Écris un mot : le nom d’un logiciel, une panne, un appareil…')])); return; }
+    const r = trouver(q); zone.replaceChildren(h('h3', {}, r.length ? `${r.length === 40 ? 'Les 40 premières' : r.length} mission${r.length > 1 ? 's' : ''}` : 'Rien trouvé'), ...(r.length ? r.map((m) => ligne(m)) : [h('p', { class: 'muted' }, 'Essaie un seul mot, plus court.')])); };
+  champ.addEventListener('input', lister); lister();
+  sheet.replaceChildren(h('div', { class: 'sheet-head' }, h('div', {}, h('h2', {}, 'Trouver une mission')), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')), champ, zone);
+  sheet.style.setProperty('--ile', '#1f6f94'); ouvrirFiche(); if (matchMedia('(pointer: fine)').matches) champ.focus();
+}
+$('#chercher').onclick = showRecherche;
+
 // Le bilan : les chiffres, un conseil, et où en sont les îles commencées.
 function showBilan() {
   if (!missionEl.hidden) return;

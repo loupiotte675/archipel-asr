@@ -253,7 +253,7 @@ function buildWorld({ portrait, islands, mist }) {
     const from = m.p.length, decor = DECORS[I.id];
     const rand = rng(hashStr(I.id)), pal = (decor && PAL_DECORS[I.id]) || PAL[I.id] || PAL.port;
     const y = islandBase(m, I, pal, rand);
-    LAND[I.id]?.(m, I, rand, y);
+    if (!decor) LAND[I.id]?.(m, I, rand, y);
     if (decor) m.put(decor, { x: I.x, y: y + 0.06, z: I.z });
     scatterTrees(m, I, pal, rand, y, I.id === 'port' ? 4 : 6, I.id === 'port' || !!decor);
     mesurer(I, I.id, from); parts.push([from / 3, (m.p.length - from) / 3, I]);
@@ -441,6 +441,21 @@ function rangerDebout(islands, mist) {
   return { islands: islands.map((I) => place.get(I) || I), mist: mist.map((M) => place.get(M)) };
 }
 
+// ---------- Disposition couchée (ordinateur) ----------
+// Des rangées décalées, du bas vers le haut, dans l'ordre conseillé : le nom d'une île tombe dans l'espace entre deux îles du fond.
+const PITCH_L = 1.02, COLONNES = 8, PAS_X = 4.7, PAS_Z = 5.5;
+function rangerCouchee(islands, mist) {
+  const port = islands.find((I) => I.id === 'port');
+  const suite = [...islands.filter((I) => I !== port).sort((a, b) => (a.order ?? 999) - (b.order ?? 999)), ...mist];
+  // Le Port est au milieu de la rangée du bas, les premières îles de chaque côté.
+  const file = [...suite.slice(0, COLONNES / 2 - 1), port, ...suite.slice(COLONNES / 2 - 1)], place = new Map();
+  for (let r = 0, i = 0; i < file.length; r++) {
+    const n = Math.min(COLONNES - (r % 2 ? 0 : 1), file.length - i), l = file.slice(i, i + n); i += n;
+    l.forEach((I, k) => place.set(I, { ...I, x: (k - (n - 1) / 2) * PAS_X * (1 + r * 0.075), z: -r * PAS_Z }));
+  }
+  return { islands: islands.map((I) => place.get(I)), mist: mist.map((X) => place.get(X)) };
+}
+
 // ---------- La carte ----------
 export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   const labels = [];
@@ -500,7 +515,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   const vues = {};
   function vue(portrait) {
     return vues[portrait] ||= (() => {
-      const v = { portrait, ...(portrait ? rangerDebout(islands, mist) : { islands, mist }) };
+      const v = { portrait, ...(portrait ? rangerDebout(islands, mist) : rangerCouchee(islands, mist)) };
       const { mesh, eau, hauts, bas, parts, bords } = buildWorld(v), world = upload(mesh);
       return Object.assign(v, { eau: upload(eau), omb: ombres(world, [...v.islands, ...v.mist]), drapeaux: null, byId: Object.fromEntries(v.islands.map((I) => [I.id, I])), world, hauts, bas, parts, bords });
     })();
@@ -546,11 +561,10 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     if (boat.at === id && !boat.path.length) { cb?.(); return; }
     boat.path = (V.portrait ? chenal : route)(boat.pos, dockOf(id)); boat.at = id; boat.cb = cb || null;
     boat.speed = 7;
-    if (V.portrait) { // longue traversée : le bateau accélère, et la carte le suit
-      let l = 0, p = boat.pos;
-      for (const q of boat.path) { l += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; }
-      boat.speed = Math.max(7, l / 2.4); suivre = true; elan = 0; ancre = null;
-    }
+    let l = 0, p = boat.pos; // longue traversée : le bateau accélère
+    for (const q of boat.path) { l += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; }
+    boat.speed = Math.max(7, l / (V.portrait ? 2.4 : 1.6));
+    if (V.portrait) { suivre = true; elan = 0; ancre = null; } // la carte le suit
     if (!active) { boat.pos = dockOf(id); boat.path = []; const f = boat.cb; boat.cb = null; f?.(); }
   }
   function stepBoat(dt) {
@@ -579,10 +593,10 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
       boat.pos = dockOf(boat.at); boat.path = []; boat.cb = null; f?.();
     }
   }
-  function setCam(d, tz, pitch) {
+  function setCam(d, tz, pitch, tx = 0) {
     const asp = W / H;
-    eye = [Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, tz + Math.cos(yaw) * Math.cos(pitch) * d];
-    vp = mul(perspective(FOVY, asp, 0.5, 300), lookAt(eye, [0, 0, tz], [0, 1, 0]));
+    eye = [tx + Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, tz + Math.cos(yaw) * Math.cos(pitch) * d];
+    vp = mul(perspective(FOVY, asp, 0.5, 300), lookAt(eye, [tx, 0, tz], [0, 1, 0]));
   }
   // L'endroit libre entre la barre du haut et le panneau du bas.
   function mesurerZone() {
@@ -621,8 +635,23 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     const b = borner(tz);
     if (b !== tz) { tz = b; elan = 0; }
   }
-  let avance = -1.4, avCible = -1.4;
-  const bornerAv = (a) => Math.max(-1.4, Math.min(Math.max(0, -Math.min(...V.islands.map((I) => I.z)) - 7), a));
+  // Couchée : la caméra recule juste assez pour montrer toutes les îles et leurs noms entre la barre du haut et le panneau du bas.
+  // Molette = se rapprocher ; une fois rapproché, on fait glisser la carte.
+  let pres = null, cadre = null, zoom = 1, zoomC = 1, pan = [0, 0], panC = [0, 0];
+  function cadrer() {
+    const cle = [W, H, zone.top, zone.bottom, V.islands.length].join(); if (cadre?.cle === cle) return cadre;
+    const pts = labels.flatMap((L) => [...V.hauts[L.id].map((p) => [p, 1]), ...V.bas[L.id].map((p) => [p, 0])]), h = Math.max(20, ...labels.map(hauteur)) + 6;
+    const cotes = [...V.islands, ...V.mist].flatMap((I) => [-1, 1].map((s) => [I.x + s * (I.r || 1.5) * 1.3, 0, I.z])), y0 = yaw; yaw = 0;
+    const essai = (d, z) => { setCam(d, z, PITCH_L); let a = Infinity, b = -Infinity, c = 0; for (const [p, haut] of pts) { const q = project(p); if (!q) return null; a = Math.min(a, q[1] - (haut ? h : 0)); b = Math.max(b, q[1]); } for (const p of cotes) { const q = project(p); if (!q) return null; c = Math.max(c, Math.abs(q[0] - W / 2)); } return { a, b, c }; };
+    let bon = null;
+    for (let d = 16; d < 160 && !bon; d *= 1.03) {
+      let lo = -60, hi = 30, r = null;
+      for (let i = 0; i < 26; i++) { const z = (lo + hi) / 2; r = essai(d, z); if (!r || r.b > zone.bottom - 8) lo = z; else hi = z; } // le bas de la carte touche le panneau
+      r = essai(d, hi); if (r && r.a >= zone.top && r.c <= W / 2 - 14) { const jeu = (r.a - zone.top) / 2; bon = { d, z: hi, jeu }; }
+    }
+    yaw = y0; bon ||= { d: 60, z: -8, jeu: 0 };
+    return cadre = { ...bon, cle };
+  }
   function camera(dt) {
     const asp = W / H, t = Math.tan(FOVY / 2);
     if (V.portrait) {
@@ -631,11 +660,12 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
       defiler(dt);
       setCam(dist, tz, PITCH_P);
     } else {
-      dist = Math.max(10.6 / (t * asp), 10.4 / t * 0.9) * (islands.length > 17 ? 1.25 : 1); // plus d'îles : on recule un peu
-      // Couchée aussi, la carte avance (molette, ou glisser de haut en bas) pour montrer les îles du fond.
-      if (boat.path.length && V.byId[boat.at]) avCible = bornerAv(-V.byId[boat.at].z - 7);
-      avance += (avCible - avance) * Math.min(1, dt * 7);
-      setCam(dist, -0.6 - avance, 0.95);
+      yaw = yawTarget = 0; const c = cadrer(); zoom += (zoomC - zoom) * Math.min(1, dt * 9); dist = c.d / zoom;
+      if (pres && zoomC > 1.05) { const I = V.byId[pres], av = panC; panC = bornerPan([I.x, I.z - 0.6 - c.z]); if (av[0] !== panC[0] || av[1] !== panC[1]) pan = [...panC]; }
+      if (boat.path.length) pres = null;
+      if (boat.path.length && zoomC > 1.05) panC = bornerPan([boat.pos[0], boat.pos[1] - c.z]);
+      for (const k of [0, 1]) pan[k] += (panC[k] - pan[k]) * Math.min(1, dt * 9);
+      const q = zoom > 1 ? 1 : 0; setCam(dist, c.z + pan[1] * q, PITCH_L, pan[0] * q);
     }
   }
   function project(p) {
@@ -660,7 +690,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     // Toucher la carte pendant qu'elle glisse l'arrête, sans ouvrir d'île.
     const arret = V.portrait && Math.abs(elan) > 1.5;
     glisse = arret; elan = 0; if (V.portrait) suivre &&= boat.path.length > 0;
-    down = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawTarget, av: avCible, tz, moved: arret, surCarte, traces: [[e.timeStamp, tz]] };
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: [...panC], tz, moved: arret, surCarte, traces: [[e.timeStamp, tz]] };
   }
   canvas.addEventListener('pointerdown', (e) => { appuyer(e, true); canvas.setPointerCapture?.(e.pointerId); });
   labelsEl.addEventListener('pointerdown', (e) => { if (V.portrait) appuyer(e, false); else glisse = false; });
@@ -670,7 +700,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (!V.portrait) {
       if (Math.hypot(dx, dy) > 8) down.moved = glisse = true;
-      if (down.moved) { yawTarget = Math.max(-0.8, Math.min(0.8, down.yaw - dx * 0.005)); avCible = bornerAv(down.av + dy * 0.03); }
+      if (down.moved && zoomC > 1.02) { pres = null; const k = (2 * dist * Math.tan(FOVY / 2)) / H; panC = bornerPan([down.pan[0] - dx * k, down.pan[1] - (dy * k) / Math.sin(PITCH_L)]); }
       return;
     }
     if (!down.moved && Math.hypot(dx, dy) > 8) down.moved = true;
@@ -689,7 +719,12 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     if (V.portrait && t1 > t0 && e.timeStamp - t1 < 100) elan = Math.max(-45, Math.min(45, ((z1 - z0) / (t1 - t0)) * 1000));
   });
   addEventListener('pointercancel', (e) => { if (down?.id === e.pointerId) down = null; });
-  const molette = (e) => { e.preventDefault(); if (!V.portrait) avCible = bornerAv(avCible - e.deltaY * (e.deltaMode ? 0.4 : 0.012)); else { suivre = false; ancre = null; elan = 0; tz = borner(tz + e.deltaY * (e.deltaMode ? 0.6 : 0.02)); } };
+  const bornerPan = ([x, z]) => { const L = COLONNES * PAS_X / 2 * (1 - 1 / zoomC) * 1.15, P = 12 * (1 - 1 / zoomC); return [Math.max(-L, Math.min(L, x)), Math.max(-P, Math.min(P, z))]; };
+  function approcher(e) { // vers l'endroit visé par la souris
+    const av = zoomC; zoomC = Math.max(1, Math.min(2.6, zoomC * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)))); if (zoomC <= 1.01) { zoomC = 1; panC = [0, 0]; return; }
+    const k = (2 * cadrer().d * Math.tan(FOVY / 2)) / H, g = 1 / av - 1 / zoomC; panC = bornerPan([panC[0] + (e.clientX - W / 2) * k * g, panC[1] + ((e.clientY - H / 2) * k * g) / Math.sin(PITCH_L)]);
+  }
+  const molette = (e) => { e.preventDefault(); if (!V.portrait) approcher(e); else { suivre = false; ancre = null; elan = 0; tz = borner(tz + e.deltaY * (e.deltaMode ? 0.6 : 0.02)); } };
   canvas.addEventListener('wheel', molette, { passive: false });
   labelsEl.addEventListener('wheel', molette, { passive: false });
   addEventListener('resize', resize);
@@ -712,9 +747,9 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   const sommet = (id) => V.hauts[id].map(project).reduce((a, b) => (a && b ? (b[1] < a[1] ? b : a) : null));
   // Place un objet : position, taille, puis tourné (ry) et penché vers l'arrière (rx).
   const poser = (x, y, z, k = 1, ry = 0, rx = 0) => { const c = Math.cos(ry), d = Math.sin(ry), e = Math.cos(rx), f = Math.sin(rx); return [c * k, 0, -d * k, 0, d * f * k, e * k, c * f * k, 0, d * e * k, -f * k, c * e * k, 0, x, y, z, 1]; };
-  const FUMEES = [['imprimantes', 0.3, 1.75, -0.18, 1], ['port', 0.5, 1.0, 0.55, 0.7]];
+  const FUMEES = [['port', 0.5, 1.0, 0.55, 0.7]];
   function vivant(t) {
-    const [cx, cz] = V.portrait ? [0, tz] : [0, -avance - 3], pas = V.portrait ? 9 : 15; // les mouettes tournent autour de ce qu'on regarde
+    const [cx, cz] = V.portrait ? [0, tz] : [0, -8], pas = V.portrait ? 9 : 15; // les mouettes tournent autour de ce qu'on regarde
     for (let i = 0; i < 3; i++) { const a = t * (0.22 + i * 0.03) + i * 2.1, R = (V.portrait ? 2.4 : 6) + i * 1.3, X = cx + Math.cos(a) * R, Z = cz + (i - 1) * pas * 0.5 + Math.sin(a) * R * 0.7; draw(mouette, poser(X, 3 + i * 0.35, Z, 0.8, Math.atan2(-Math.sin(a) * R, Math.cos(a) * R * 0.7))); }
     gl.enable(gl.BLEND); gl.depthMask(false);
     for (const [id, x, y, z, k] of FUMEES) { const I = V.byId[id]; if (I) for (let i = 0; i < 4; i++) { const q = (t * 0.22 + i / 4) % 1; gl.uniform1f(loc.uAlpha, 0.5 * Math.sin(q * Math.PI)); draw(bouffee, poser(I.x + x + q * 0.35, y + q * 0.9, I.z + z - q * 0.1, k * (0.5 + q * 1.1))); } }
@@ -727,12 +762,11 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     const ecart = ms - avant; avant = ms;
     if (ecart > 0 && ecart < 400) { lent += (ecart - lent) * 0.03; if (lent > 34 && finesse > 1.25) { finesse = finesse > 1.6 ? 1.6 : 1.25; lent = 0; } }
     // Quand rien ne se déplace, 30 images par seconde suffisent : moins de batterie.
-    const bouge = boat.path.length || suivre || elan || down || Math.abs(yaw - yawTarget) > 0.002 || Math.abs(avance - avCible) > 0.01;
+    const bouge = boat.path.length || suivre || elan || down || Math.abs(zoom - zoomC) > 0.002 || Math.abs(pan[0] - panC[0]) + Math.abs(pan[1] - panC[1]) > 0.01;
     if (last && !bouge && ms - last * 1000 < 30) return;
     const t = ms / 1000, dt = Math.min(0.05, last ? t - last : 0), ta = calme ? 1 : t; last = t;
     if (canvas.width !== Math.round(W * Math.min(devicePixelRatio || 1, finesse)) || W !== (canvas.clientWidth || innerWidth)) resize();
-    yaw += (yawTarget - yaw) * Math.min(1, dt * 6);
-    stepBoat(dt);
+        stepBoat(dt);
     vitesse += ((boat.path.length ? 1 : 0) - vitesse) * Math.min(1, dt * 3);
     camera(dt);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -745,10 +779,10 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     gl.uniform1f(loc.uAlpha, 1);
     gl.uniform3fv(loc.uEye, eye);
     gl.uniform3fv(loc.uFog, FOG);
-    gl.uniform2f(loc.uFogRange, dist * (V.portrait ? 1.15 : 1.05), dist * (V.portrait ? 2.6 : 2.1));
+    gl.uniform2f(loc.uFogRange, dist * (V.portrait ? 1.15 : 1.25), dist * (V.portrait ? 2.6 : 2.7));
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, V.omb.tex); gl.uniform1i(loc.uOmb, 0); gl.uniform4fv(loc.uZone, V.omb.z); gl.uniform2fv(loc.uPix, V.omb.pix);
     // Debout, l'eau suit la caméra case par case : elle couvre toujours tout l'écran.
-    draw(water, V.portrait ? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, Math.round(tz / WATER_CELL) * WATER_CELL, 1] : IDENT);
+    draw(water, V.portrait ? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, Math.round(tz / WATER_CELL) * WATER_CELL, 1] : [2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, -10, 1]);
     const c = Math.cos(boat.heading) * boat.k, s = Math.sin(boat.heading) * boat.k, by = 0.04 + Math.sin(ta * 2.2) * 0.04;
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); // l'écume et le sillage sont posés sur l'eau, sous les îles
     draw(V.eau, IDENT, V.bords);
@@ -760,19 +794,19 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
     vivant(ta);
     places = [];
     for (const L of labels) {
-      const p = V.portrait ? sommet(L.id) : project(L.p);
+      const p = sommet(L.id);
       let vis = p && p[0] > -60 && p[0] < W + 60 && p[1] > 0 && p[1] < H + 40;
-      if (V.portrait && p) { // juste au-dessus de l'île, et effacée avant de toucher la barre du haut ou le panneau du bas
-        p[1] -= 2;
-        const net = Math.min(1, (p[1] - hauteur(L) - zone.top) / 10, (zone.bottom - p[1]) / 10);
-        vis = net > 0; L.el.style.opacity = vis ? net.toFixed(2) : 0;
-      } else L.el.style.opacity = '';
+      if (p) { // juste au-dessus de l'île, et effacée avant de toucher la barre du haut ou le panneau du bas
+        p[1] -= V.portrait ? 2 : 4;
+        const net = Math.min(1, (p[1] - hauteur(L) - zone.top + 6) / 10, (zone.bottom - p[1]) / 10);
+        vis = vis && net > 0; L.el.style.opacity = vis ? net.toFixed(2) : 0;
+      }
       L.el.style.visibility = vis ? 'visible' : 'hidden';
       if (!vis) continue;
-      const hw = (L.w ||= L.el.offsetWidth) / 2;
-      if (V.portrait) { const x = Math.max(hw + 4, Math.min(W - hw - 4, p[0])); L.el.style.transform = `translate3d(${(x - hw).toFixed(1)}px, ${p[1].toFixed(1)}px, 0) translate(0, -100%)`; continue; }
-      const k = Math.max(0.74, Math.min(1, (dist * 1.02) / p[2])); // plus loin = un peu plus petit
-      L.el.style.transform = `translate3d(${(p[0] - hw).toFixed(1)}px, ${p[1].toFixed(1)}px, 0) scale(${k.toFixed(3)})`;
+      const hw = (L.w ||= L.el.offsetWidth) / 2, x = Math.max(hw + 4, Math.min(W - hw - 4, p[0]));
+      let k = 1;
+      if (!V.portrait) { const I = V.byId[L.id], a = I && project([I.x, 1, I.z]), b = I && project([I.x + PAS_X, 1, I.z]); if (a && b) k = Math.max(0.5, Math.min(1, ((b[0] - a[0]) * 0.97) / (hw * 2))); } // jamais plus large que la place entre deux îles
+      L.el.style.transform = `translate3d(${(x - hw).toFixed(1)}px, ${p[1].toFixed(1)}px, 0) translate(0, -100%)${k < 1 ? ` scale(${k.toFixed(3)})` : ''}`;
     }
   }
   resize();
@@ -781,7 +815,7 @@ export function createMap(canvas, labelsEl, { islands, mist, onPick }) {
   return {
     sailTo,
     // À l'ouverture : la carte debout se place sur cette île, et le bateau y attend déjà.
-    ouvrirSur(id) { if (V.portrait && V.byId[id]) { boat.at = id; boat.pos = dockOf(id); boat.path = []; ancre = id; } mesurerZone(); },
+    ouvrirSur(id) { if (V.portrait && V.byId[id]) { boat.at = id; boat.pos = dockOf(id); boat.path = []; ancre = id; } mesurerZone(); if (!V.portrait && V.byId[id]) { boat.at = id; boat.pos = dockOf(id); boat.path = []; if (H < 520) { zoom = zoomC = 2.3; pres = id; } } }, // téléphone couché : on part de près, et on glisse
     // prog(id) → { n: missions réussies, t: total }
     rafraichir(prog) {
       progression = prog; etiqueter(labels, prog); for (const L of labels) L.w = L.h = 0;

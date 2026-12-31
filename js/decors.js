@@ -72,6 +72,30 @@ function coffre(m) {
 }
 
 export const DECORS = {
+  // Téléphonie : un grand téléphone de bureau, combiné à gauche, écran allumé, et une antenne derrière
+  telephonie(m) {
+    m.put((t) => {
+      box(t, 0, 0, 0, 1.9, 0.2, 1.5, '#262e35'); box(t, 0, 0.2, 0, 1.82, 0.05, 1.42, '#3d4953');
+      box(t, 0.28, 0.25, -0.4, 1.12, 0.05, 0.5, '#10161a'); box(t, 0.28, 0.29, -0.4, 1.0, 0.03, 0.4, '#a9e0ff'); box(t, 0.28, 0.315, -0.53, 1.0, 0.02, 0.12, '#2f8fd6'); box(t, 0.1, 0.315, -0.34, 0.5, 0.02, 0.05, '#2c5f7d');
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) box(t, 0.02 + c * 0.24, 0.25, 0.0 + r * 0.17, 0.17, 0.06, 0.11, '#eef3f6');
+      box(t, 0.76, 0.25, 0.02, 0.2, 0.06, 0.12, '#2fb765'); box(t, 0.76, 0.25, 0.22, 0.2, 0.06, 0.12, '#d9483b');
+      box(t, -0.66, 0.25, 0, 0.36, 0.08, 1.3, '#171d21'); box(t, -0.66, 0.33, 0, 0.26, 0.13, 0.8, '#46535e');
+      for (const z of [-0.5, 0.5]) t.prism({ x: -0.66, y: 0.3, z, r0: 0.2, r1: 0.19, h: 0.18, n: 12, color: '#57656f' });
+      t.ball({ x: 0.88, y: 0.28, z: -0.6, r: 0.06, n: 6, color: '#ff5a4d' });
+    }, { x: 0.05, y: 0.12, z: 0.18, rx: 0.22 });
+    m.prism({ x: 0.95, z: -0.85, r0: 0.07, r1: 0.03, h: 1.5, n: 6, color: '#c8463a' }); m.ball({ x: 0.95, y: 1.55, z: -0.85, r: 0.08, n: 7, color: '#ffffff' });
+    for (const [y, l] of [[0.8, 0.5], [1.1, 0.36], [1.35, 0.22]]) box(m, 0.95, y, -0.85, l, 0.04, 0.04, '#f0ece2');
+  },
+  // Imprimantes : un grand copieur, vitre et chargeur dessus, bacs à papier, feuille qui sort
+  imprimantes(m) {
+    box(m, 0, 0, -0.1, 1.45, 0.75, 1.05, '#e9edf0'); box(m, 0, 0.75, -0.1, 1.45, 0.06, 1.05, '#5b6872');
+    for (let i = 0; i < 3; i++) { box(m, 0, 0.08 + i * 0.22, 0.43, 1.3, 0.17, 0.03, '#d3dade'); box(m, 0, 0.17 + i * 0.22, 0.46, 0.42, 0.04, 0.02, '#76838d'); }
+    box(m, -0.12, 0.95, -0.2, 1.2, 0.2, 0.85, '#f4f6f7'); box(m, -0.12, 0.81, -0.2, 1.05, 0.14, 0.7, '#39444c'); box(m, -0.12, 0.88, 0.18, 0.62, 0.02, 0.36, '#ffffff');
+    box(m, -0.12, 1.15, -0.2, 1.24, 0.04, 0.88, '#8c99a3'); m.put((t) => { box(t, 0, 0, 0, 0.7, 0.03, 0.5, '#ffffff'); }, { x: -0.2, y: 1.24, z: -0.35, rx: 0.3 });
+    m.put((t) => { box(t, 0, 0, 0, 0.42, 0.05, 0.34, '#1d252b'); box(t, 0, 0.04, 0, 0.34, 0.02, 0.25, '#67c7f5'); }, { x: 0.62, y: 0.98, z: 0.32, rx: 0.55 }); m.ball({ x: 0.62, y: 0.86, z: 0.46, r: 0.05, n: 6, color: '#35c46a' });
+    for (const [x, c] of [[-1.0, '#2b7bd4'], [-1.0, '#e0529c'], [-1.0, '#f2c230']].map(([x, c], i) => [x, c, i])) { const i = ['#2b7bd4', '#e0529c', '#f2c230'].indexOf(c); m.prism({ x, y: 0, z: -0.45 + i * 0.36, r0: 0.12, h: 0.42, n: 10, color: c, top: '#f4f6f7' }); }
+    box(m, 1.0, 0, -0.35, 0.36, 0.18, 0.5, '#c99c63'); box(m, 1.0, 0.18, -0.35, 0.3, 0.1, 0.42, '#ffffff');
+  },
   // L'établi : un grand plan de travail, ses outils au mur, un PC en préparation
   poste(m) {
     for (const x of [-0.85, 0.85]) for (const z of [-0.4, 0.35]) box(m, x, 0, z, 0.15, 0.58, 0.15, '#8a5a30');

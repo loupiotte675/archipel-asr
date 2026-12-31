@@ -2063,3 +2063,12 @@ button.s1-row:hover { background: #f6f2ff; }
 @keyframes led { 50% { opacity: .35; } }
 @keyframes onde { 50% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .schema .led, .schema .onde { animation: none; } .schema .flux { display: none; } }
+
+/* Une petite pointe relie chaque nom à son île */
+.isl::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; margin-left: -4px; background: inherit; border-right: 1px solid rgba(255, 255, 255, .8); border-bottom: 1px solid rgba(255, 255, 255, .8); transform: rotate(45deg); }
+.nogl .isl::after, .isl.mist::after { display: none; }
+@media (orientation: landscape) { .isl { transform-origin: 50% 100%; } }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .topbar .chercher { min-height: 36px; padding: 6px 12px; font-size: 13.5px; border-radius: 999px; pointer-events: auto; }
+.mission-row > div > small { display: block; }
+@media (orientation: landscape) and (max-height: 520px) { .port-card .revoir { flex: 0 0 auto !important; max-width: 150px; font-size: 12px; line-height: 1.2; padding: 4px 8px; } .port-card .row > .btn.stack { min-width: 58px !important; padding: 4px 5px !important; font-size: 12px; } .port-card .continuer { flex-basis: 150px !important; } }
