@@ -1,5 +1,6 @@
 import { vueJournee, ticketFait, lireJournee } from './journee.js';
 import { scoreExpert } from './expert.js';
+import { MODES as MODES_3D, mode3d, poserMode3d } from './reglage3d.js';
 import { ISLANDS, MIST, WORDS } from './data.js';
 import { createMap } from './map3d.js';
 import { MISSIONS } from './missions/index.js';
@@ -82,6 +83,7 @@ function openIsland(id) {
 let ile = null, demande = 0; // ile = { id, vue } quand une île est ouverte
 async function ouvrirIle(id) {
   if (ile || !missionEl.hidden || !sheet.hidden) return;
+  if (mode3d() === 'coupee') { if (byId[id].zones) showSheet(byId[id]); return; }
   const I = byId[id], n = ++demande, carte = h('section', { class: 'card port-card ile-carte', 'aria-live': 'polite' });
   ile = { id, vue: null, carte }; dessinerCarteIle();
   map.setActive(false); ileEl.hidden = false; document.body.classList.add('in-ile');
@@ -355,6 +357,9 @@ function openSettings() {
       h('button', { class: 'btn primary', onclick: telecharger }, '💾 Enregistrer'),
       h('button', { class: 'btn', onclick: () => fichier.click() }, '📂 Récupérer')),
     fichier, msg, secours,
+    h('h3', {}, 'Îles en 3D'),
+    h('div', { class: 'choix3d', role: 'group', 'aria-label': 'Qualité des îles en 3D' }, ...MODES_3D.map(([k, t]) => h('button', { class: 'btn' + (mode3d() === k ? ' primary' : ''), type: 'button', 'aria-pressed': String(mode3d() === k), onclick: () => { poserMode3d(k); show(); body.querySelector('.choix3d')?.scrollIntoView({ block: 'center' }); } }, t))),
+    h('p', { class: 'muted' }, MODES_3D.find(([k]) => k === mode3d())?.[2] || ''),
     h('h3', {}, 'Repartir de zéro'),
     h('button', { class: 'btn', onclick: ask }, '🔄 Remettre ma progression à zéro'),
     h('p', { class: 'muted credits' }, 'Îles en 3D : photos et objets de Poly Haven (domaine public, CC0), moteur three.js (licence MIT), ombres n8ao (CC0).')); };

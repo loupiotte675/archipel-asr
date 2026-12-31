@@ -1,6 +1,6 @@
 # Les îles réalistes : où on en est
 
-Branche `iles-realistes`. Mise en ligne à la demande de l'utilisateur (version 64). Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
+Branche `iles-realistes`. Mise en ligne à la demande de l'utilisateur (version 65). Pour voir une île tout de suite : ajouter `#i=<nom>` à l'adresse (ex. `index.html#i=telephonie`), et `?amb=soir` ou `?amb=nuit` avant le `#`.
 
 ## Avancement
 Les 27 îles et le Port sont faits. Planches d'images : `tools/iles/planche-jour.jpg` et `tools/iles/planche-nuit.jpg`.
@@ -60,6 +60,8 @@ Poids = ce que l'île télécharge dans `nature/`. Les fichiers communs (environ
 - Chaque île de la carte est une photo transparente de la vraie île 3D (`carte/`, 2,6 Mo pour les 28, gardées dès l'installation).
 - **Après un changement sur une île, refaire sa photo** : `node tools/iles/photos.mjs <dossier> <île>…` puis `node tools/iles/photos-divers.mjs <dossier 2> icone` et `… bateau`, puis `node tools/iles/photos-assembler.mjs <dossier> <dossier 2>` (il faut les 28 photos dans le dossier), puis `node tools/iles/fichiers.mjs`.
 - L'icône est une île fabriquée exprès dans la même 3D : un phare, une maison, des palmiers.
+## Réglage « Îles en 3D »
+`js/reglage3d.js` (clé `archipel-3d`, hors sauvegarde) : Automatique, Belle, Légère, Coupée. En automatique, l'île s'allège sous 30 images par seconde et l'appareil retient son niveau.
 
 ## Ce qui reste imparfait
 - **Fluidité jamais mesurée sur un vrai téléphone.** Ici il n'y a pas de carte graphique. Si l'image est lente, le jeu baisse seul la finesse et les effets.
