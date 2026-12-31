@@ -22,6 +22,7 @@ const FILES = [
   'js/iles/decors/cloud.js',
   'js/iles/decors/docker.js',
   'js/iles/decors/hack.js',
+  'js/iles/decors/ia.js',
   'js/iles/decors/imprimantes.js',
   'js/iles/decors/linux.js',
   'js/iles/decors/m365.js',
