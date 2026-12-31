@@ -113,12 +113,15 @@ export function kit(o) {
     const n2 = r > 0.35 ? 5 : 0; for (let i = 0; i < n2; i++) { const a = i / n2 * TAU, t = new T.Path(); t.absarc(Math.cos(a) * r * 0.54, Math.sin(a) * r * 0.54, r * 0.2, 0, TAU, true); f.holes.push(t); }
     const g = mobile(new T.Group()); g.position.set(x, y, z); p.add(g); pose(new T.ExtrudeGeometry(f, { depth: ep, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 14 }), m, 0, 0, -ep / 2, g); const c = pose(new T.CylinderGeometry(r * 0.2, r * 0.2, ep * 1.9, 20), mat.laiton, 0, 0, 0, g); c.rotation.x = Math.PI / 2; return g; }
   // Ruban d'eau vive le long de points [x, y, z] : des filets et de l'écume qui défilent.
-  function eauQuiCoule(p, pts, largeur) {
+  // fondu : l'eau se perd dans la mer, sur les bords et au bout.
+  function eauQuiCoule(p, pts, largeur, fondu = false) {
     const m = unique('eau', () => { const t = toile(128, 256, (g, l, h) => { g.fillStyle = '#4fa3b5'; g.fillRect(0, 0, l, h); for (let i = 0; i < 90; i++) { const x = al() * l, y = al() * h, n = entre(18, 90), e = entre(1, 4); g.fillStyle = `rgba(255,255,255,${entre(0.12, 0.55)})`; for (const d of [0, -h]) { g.beginPath(); g.ellipse(x, y + d, e, n / 2, 0, 0, TAU); g.fill(); } } for (const x of [0, l]) { const d = g.createLinearGradient(x, 0, x ? l - 16 : 16, 0); d.addColorStop(0, 'rgba(255,255,255,.75)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(x ? l - 16 : 0, 0, 16, h); } });
       t.wrapS = t.wrapT = 1000; anime((s) => { t.offset.y = (s * 0.9) % 1; }); return M('#fff', 0.12, { map: t, transparent: true, opacity: 0.86, side: T.DoubleSide }); });
     const c = new T.CatmullRomCurve3(pts.map((q) => V3(...q))), n = Math.max(6, pts.length * 6), L = c.getLength(), g = new T.PlaneGeometry(1, 1, 2, n), a = g.attributes.position, u = g.attributes.uv, haut3 = V3(0, 1, 0);
     for (let i = 0; i <= n; i++) { const o = c.getPointAt(i / n), d = c.getTangentAt(i / n), k = V3().crossVectors(haut3, d); if (k.lengthSq() < 1e-4) k.set(1, 0, 0); k.normalize(); for (let j = 0; j < 3; j++) { const q = i * 3 + j, w = (j - 1) * largeur / 2; a.setXYZ(q, o.x + k.x * w, o.y + (j === 1 ? 0.012 : 0), o.z + k.z * w); u.setXY(q, j / 2 * Math.max(1, largeur / 0.5), -i / n * L / 0.9); } }
-    g.computeVertexNormals(); const r = pose(g, m, 0, 0, 0, p); r.castShadow = false; return r;
+    g.computeVertexNormals(); const r = pose(g, m, 0, 0, 0, p); r.castShadow = false;
+    if (fondu) { const k = []; for (let i = 0; i <= n; i++) for (let j = 0; j < 3; j++) k.push(1, 1, 1, j === 1 ? Math.min(1, i / n * 8 + 0.4) * (1 - i / n) ** 1.3 * 0.9 : 0); g.setAttribute('color', new T.Float32BufferAttribute(k, 4)); r.material = unique('eau-fondu', () => { const f = m.clone(); f.vertexColors = true; f.depthWrite = false; return f; }); r.renderOrder = 2; }
+    return r;
   }
   // Le phare : fût rayé, galerie, lampe et faisceau qui tourne la nuit. x0, z0 : son pied.
   function phare(x0, z0) {

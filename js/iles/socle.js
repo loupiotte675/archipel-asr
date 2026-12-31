@@ -655,7 +655,10 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
       S.environment = envs[B.hz];
     }
   }
-  let yaw = 0.12, yawB = 0.12, inc = 0.32, incB = 0.32, zoom = 1, W9 = 1, H = 1, bas = 0, down = null, dernier2 = -99, actif = true, raf = 0, last2 = 0, ratio = Math.min(devicePixelRatio || 1, 2), lent = 0, vus = 0;
+  const vue = { large: 5.35, haut: 5, y: 0.55, inc: 0.32, ...decor.vue }; // cadrage : demi-largeur, demi-hauteur, hauteur visée, plongée
+  // Téléphone tenu droit : on s'approche et on regarde de plus haut, pour que l'île remplisse l'écran.
+  if (innerWidth < innerHeight * 0.8) { vue.large = Math.min(vue.large, 5.35) * 0.8; vue.inc = Math.max(vue.inc, 0.5); vue.y -= 0.35; }
+  let yaw = 0.12, yawB = 0.12, inc = vue.inc, incB = vue.inc, zoom = 1, W9 = 1, H = 1, bas = 0, down = null, dernier2 = -99, actif = true, raf = 0, last2 = 0, ratio = Math.min(devicePixelRatio || 1, 2), lent = 0, vus = 0;
   const taille = () => {
     W9 = canvas.clientWidth || innerWidth;
     H = canvas.clientHeight || innerHeight;
@@ -669,11 +672,18 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
     cam.updateProjectionMatrix();
   };
   addEventListener("resize", () => { if (actif) taille(); }, { signal: coupe.signal });
+  // Deux doigts : s'approcher ou s'éloigner.
+  const doigts = new Map(), ecart = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }; let pince = null;
   canvas.addEventListener("pointerdown", (e) => {
+    doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (doigts.size === 2) { pince = { d: ecart(), zoom }; down = null; canvas.setPointerCapture?.(e.pointerId); return; }
+    if (doigts.size > 2) return;
     down = { x: e.clientX, y: e.clientY, yaw: yawB, inc: incB, id: e.pointerId, b: false };
     canvas.setPointerCapture?.(e.pointerId);
   });
   canvas.addEventListener("pointermove", (e) => {
+    if (doigts.has(e.pointerId)) doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pince && doigts.size === 2) { zoom = Math.max(0.55, Math.min(1.35, pince.zoom * pince.d / Math.max(30, ecart()))); return; }
     if (!down || e.pointerId !== down.id) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (Math.hypot(dx, dy) > 8) down.b = true;
@@ -685,6 +695,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
   });
   const rayon = new Raycaster();
   canvas.addEventListener("pointerup", (e) => {
+    doigts.delete(e.pointerId); if (pince) { if (!doigts.size) pince = null; down = null; return; }
     const d = down;
     down = null;
     if (!d || d.b) return;
@@ -692,7 +703,8 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
     const p = new Vector3();
     if (rayon.ray.intersectSphere(new Sphere(V3(0, -1.2, 0), 4.9), p)) onPick?.();
   });
-  canvas.addEventListener("pointercancel", () => {
+  canvas.addEventListener("pointercancel", (e) => {
+    doigts.delete(e.pointerId); if (!doigts.size) pince = null;
     down = null;
   });
   canvas.addEventListener("wheel", (e) => {
@@ -700,7 +712,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
     zoom = Math.max(0.55, Math.min(1.35, zoom + e.deltaY * (e.deltaMode ? 0.03 : 8e-4)));
   }, { passive: false });
   charge.then(() => { vus = 0; lent = 0; });
-  const vue = { large: 5.35, haut: 5, y: 0.55, ...decor.vue }; // cadrage : demi-largeur, demi-hauteur, hauteur visée
+
   function image(ms) {
     if (!actif) {
       raf = 0;

@@ -9,7 +9,7 @@ export default {
   buissons: [[-2.4, 1.5, 0.3], [2.7, 0.2, 0.3], [-1.2, 1.7, 0.26], [2.4, 2.2, 0.26], [-2.7, -1, 0.3], [0.2, 1.6, 0.22]],
   construire({ THREE: T, V3, C, M, TAU, al, entre, mat, haut, avant, petit, pose, rb, bloc, cyl, groupe, tube, ecran, terminal, planche, lum, lumiere, modele, lanterne, mobile, anime, toile, toit2 }) {
     // L'épave échouée, penchée, sa coque enfoncée dans le sol
-    modele('dutch_ship_medium', [[0.25, -0.85, 0.165, 0.25, null, haut(0.25, -0.85) + 0.12, 0.17]], (m) => { m.side = T.DoubleSide; m.color?.multiplyScalar(1.25); });
+    modele('dutch_ship_medium', [[0.25, -0.85, 0.165, 0.25, null, haut(0.25, -0.85) + 0.12, 0.17]], (m) => { m.side = T.DoubleSide; m.color?.multiplyScalar(2.8); });
     for (let i = 0; i < 12; i++) { const x = entre(-2, 2.6), z = entre(0, 1), b = rb(entre(0.35, 0.85), 0.035, 0.1, 0.008, planche(['#e0c7a2', '#c9ab83'][i % 2]), 0, 0, 0); b.position.set(x, haut(x, z) + 0.03, z); b.rotation.set(entre(-0.1, 0.1), al() * 3, entre(-0.12, 0.12)); }
     { const p = new T.Group(); p.position.set(-1.7, haut(-1.7, 0.5) + 0.05, 0.55); p.rotation.set(0.1, 0.5, -0.1); const m = cyl(0.06, 0.045, 2, planche('#d9bd94'), 0, 0, 0, p, 12); m.rotation.z = Math.PI / 2; m.position.set(0, 0.05, 0); groupe(0, 0).add(p); p.parent.position.set(0, 0, 0); }
     // Le drapeau noir à cadenas, sur un mât planté

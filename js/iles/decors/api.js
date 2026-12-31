@@ -1,10 +1,10 @@
 // API : quatre îlots reliés par des passerelles de bois. Des colis y circulent dans les deux sens.
 export default {
-  graine: 383, quai: -0.1, rochers: 0.8, forme: 0.8, vue: { y: 0.45, haut: 4.7 },
+  graine: 383, quai: -0.1, rochers: 0.8, forme: 0.8, vue: { y: 0.25, haut: 5.4, inc: 0.5 },
   plats: [[-2, -0.9, 1], [0.35, -1.9, 1], [2.3, -0.5, 1], [-0.2, 1.4, 1.2]], collines: [],
   canaux: [[[-5.4, 1.2], [-2.6, 0.75], [-1, 0], [0.4, -0.35], [1.2, 0.45], [2.6, 1.35], [5.4, 2]], [[-1, 0], [-0.95, -1.5], [-1.5, -5.5]], [[0.4, -0.35], [1.35, -1.5], [2.2, -5.4]]], canal: 0.44,
   chemins: [[[-0.3, 2.2], [-0.2, 1.7]]],
-  places: [[-2.1, -0.9, 0.75], [0.3, -2, 0.75], [2.45, -0.4, 0.75], [-1.5, 1.75, 0.65], [1.45, 1.75, 0.35], [0, 1.1, 0.6]],
+  places: [[-2.1, -0.9, 0.75], [0.3, -2, 0.75], [2.45, -0.4, 0.75], [-1.75, 1.6, 0.6], [1.9, 1.95, 0.35], [0, 1.1, 0.6]],
   palmiers: [[-3.5, -0.4, 0.95, -0.4, 0.2], [3.55, 0.2, 0.95, 0.45, 0.2], [-3.1, 2.1, 0.85, -0.45, 0.25]],
   grands: [], petits: [[-2.7, -2.2, 0.4, 0.4], [2.9, -1.8, 0.4, 3]],
   buissons: [[0.6, 2.3, 0.2], [-0.75, 2.2, 0.2], [2.2, 2.2, 0.22], [-0.4, -2.7, 0.24], [3.1, -1.1, 0.24], [-1.5, -1.6, 0.2], [0.9, -2.7, 0.24]],
@@ -24,8 +24,8 @@ export default {
     { const g = socle(0.35, -2.1); for (let i = 0; i < 3; i++) { cyl(0.38, 0.38, 0.26, M('#e2a93c', 0.3, { metalness: 0.4 }), 0, 0.08 + i * 0.35, 0, g, 40); const l = cyl(0.35, 0.35, 0.09, lum('#ffd27a', 1.5), 0, 0.34 + i * 0.35, 0, g, 36); if (i === 2) l.scale.y = 0.2; l.castShadow = false; } lumiere(0, 1.1, 0.5, 1.4, 2.4, '#ffd27a', g); }
     { const c = cabane(2.55, -0.5, -0.45, { s: 0.78, porte: '#2f78d0' }); lumiere(0.3, 0.7, 0.9, 1.4, 2.4, '#ffcf90', c.g); }
     { // L'îlot d'entrée : un portique « API » qui contrôle la clé
-      const g = groupe(-1.5, 1.75, 0.35, undefined, 0.85), b = planche('#dcc09a'); for (const x of [-0.62, 0.62]) rb(0.11, 1.3, 0.11, 0.02, b, x, -0.06, 0, g); rb(1.55, 0.12, 0.13, 0.02, b, 0, 1.2, 0, g); const e = toile(512, 160, (c, l, h) => { c.fillStyle = '#123f5c'; c.fillRect(0, 0, l, h); c.fillStyle = '#fff'; c.font = '700 100px sans-serif'; c.textAlign = 'center'; c.fillText('API', l * 0.4, 116); c.strokeStyle = '#ffd24a'; c.lineWidth = 15; c.beginPath(); c.arc(l * 0.68, h / 2, 26, 0, TAU); c.moveTo(l * 0.68 + 26, h / 2); c.lineTo(l * 0.88, h / 2); c.lineTo(l * 0.88, h / 2 + 26); c.moveTo(l * 0.82, h / 2); c.lineTo(l * 0.82, h / 2 + 22); c.stroke(); }); rb(0.98, 0.35, 0.05, 0.02, b, 0, 0.83, 0.02, g); pose(new T.PlaneGeometry(0.9, 0.28), M('#ddd', 0.6, { map: e }), 0, 1.005, 0.047, g).castShadow = false; voyant(g, -0.62, 1.29, 0, '#46d07c', 0.05, 1.6); voyant(g, 0.62, 1.29, 0, '#46d07c', 0.05, 1.6);
-      const p = groupe(1.45, 1.75, -0.35); ecran(p, 0, 0.55, 0, 0.62, 0.4, terminal([['#8fd0ff', 'GET /tickets'], ['#7dff9d', '200 OK'], ['#ffd76a', '{ "total": 12 }'], ['#ff8f7a', '401 clé absente']], { taille: 48 }), { pied: 0.46 }); }
+      const g = groupe(-1.75, 1.6, 0.4, undefined, 0.75), b = planche('#dcc09a'); for (const x of [-0.62, 0.62]) rb(0.11, 1.3, 0.11, 0.02, b, x, -0.06, 0, g); rb(1.55, 0.12, 0.13, 0.02, b, 0, 1.2, 0, g); const e = toile(512, 160, (c, l, h) => { c.fillStyle = '#123f5c'; c.fillRect(0, 0, l, h); c.fillStyle = '#fff'; c.font = '700 100px sans-serif'; c.textAlign = 'center'; c.fillText('API', l * 0.4, 116); c.strokeStyle = '#ffd24a'; c.lineWidth = 15; c.beginPath(); c.arc(l * 0.68, h / 2, 26, 0, TAU); c.moveTo(l * 0.68 + 26, h / 2); c.lineTo(l * 0.88, h / 2); c.lineTo(l * 0.88, h / 2 + 26); c.moveTo(l * 0.82, h / 2); c.lineTo(l * 0.82, h / 2 + 22); c.stroke(); }); rb(0.98, 0.35, 0.05, 0.02, b, 0, 0.83, 0.02, g); pose(new T.PlaneGeometry(0.9, 0.28), M('#ddd', 0.6, { map: e }), 0, 1.005, 0.047, g).castShadow = false; voyant(g, -0.62, 1.29, 0, '#46d07c', 0.05, 1.6); voyant(g, 0.62, 1.29, 0, '#46d07c', 0.05, 1.6);
+      const p = groupe(1.9, 1.95, -0.4); ecran(p, 0, 0.55, 0, 0.62, 0.4, terminal([['#8fd0ff', 'GET /tickets'], ['#7dff9d', '200 OK'], ['#ffd76a', '{ "total": 12 }'], ['#ff8f7a', '401 clé absente']], { taille: 48 }), { pied: 0.46 }); }
     for (const [x, z, f] of [[-0.75, 0.95, 1.7], [0.75, 0.85, 0], [-1.1, -0.95, 0], [1.4, -0.95, 1.5]]) { const y = Math.max(haut(x, z), 0); lanterne(x, y, z, 0.6, al() * 3, f); }
   },
 };
