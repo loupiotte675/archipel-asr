@@ -26,12 +26,13 @@ function bruit(x, y) {
   return (h2(i, j) * (1 - f) + h2(i + 1, j) * f) * (1 - g) + (h2(i, j + 1) * (1 - f) + h2(i + 1, j + 1) * f) * g;
 }
 // ---------- La forme de l'île (une seule île à la fois : ces réglages sont remplacés à chaque ouverture) ----------
-let rive, PLATS, CHEMIN, COLLINES, QUAI;
+let rive, PLATS, CHEMIN, COLLINES, QUAI, CANAUX, LARGE;
 function regler(d) {
   graine = d.graine || 7;
   const k = Array.from({ length: 8 }, () => al() * TAU), f = d.forme || 1; // forme : 0 = ronde, 1 = normale, 1,5 = découpée
   rive = d.rive || ((a) => 4.72 + f * (0.34 * Math.sin(2 * a + k[0]) + 0.2 * Math.sin(3 * a + k[1]) + 0.13 * Math.sin(5 * a + k[2]) + 0.06 * Math.sin(9 * a + k[3])));
   PLATS = d.plats || [];
+  CANAUX = d.canaux || []; LARGE = d.canal || 0.45; // canaux : bras de mer creusés dans l'île, et leur demi-largeur
   COLLINES = d.collines || [[-0.3, -3, 0.55]];
   // Le ponton : dessiné vers le bas de l'écran, puis tourné et avancé jusqu'à la rive.
   const t = d.quai || 0, c = Math.cos(t), s = Math.sin(t), a0 = Math.atan2(4.6 * c + 0.55 * s, -0.55 * c + 4.6 * s), dz = rive(a0) - 4.75;
@@ -46,7 +47,9 @@ function haut(x, z) {
   let libre = 1;
   for (const [px2, pz2, pr3] of PLATS) libre *= doux(pr3 * 0.85, pr3 * 1.35, Math.hypot(x - px2, z - pz2));
   y += doux(0.82, 0.55, d) * libre * (0.16 * (bruit(x * 0.8 + 4, z * 0.8) - 0.4) + COLLINES.reduce((a, [cx, cz, h]) => a + h * Math.exp(-((x - cx) ** 2 * 0.22 + (z - cz) ** 2 * 1.1)), 0));
-  return y + 0.03 * bruit(x * 2.2, z * 2.2) * doux(1, 0.9, d);
+  y += 0.03 * bruit(x * 2.2, z * 2.2) * doux(1, 0.9, d);
+  if (CANAUX.length) { const c = Math.min(...CANAUX.flatMap((l) => l.slice(1).map((p, i) => seg(x, z, l[i], p)))) + 0.12 * (bruit(x * 1.7, z * 1.7) - 0.5); y += (-0.6 - y) * doux(LARGE + 0.5, LARGE * 0.55, c); }
+  return y;
 }
 var seg = (x, z, [ax, az], [bx, bz]) => {
   const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
@@ -511,6 +514,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
   const outils = { THREE: { AdditiveBlending, BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Group, IcosahedronGeometry, LatheGeometry, Mesh, Path, PlaneGeometry, RingGeometry, Shape, ShapeGeometry, SphereGeometry, Sprite, SpriteMaterial, TorusGeometry, Vector2 }, V3, C, M, TAU, al, entre, doux, bruit, haut, rive, petit, calme, uT, ile, scene: S, pose, rb, bloc, cyl, groupe, tube, toile, planches, photoTex, bois, boisN, matiere, planche, lum, lumiere, feuille, papier, tache, fumee, mobile, palmier, sapin, rocher, rocMat, ecorce, jets, ajoute, E,
     anime: (f) => anims.push(f), // f(temps, dt, nuit de 0 à 1)
     modele: (nom, L, regle, options) => modeles.push([nom, L, regle, options]), // L = [[x, z, taille, angle, teinte?, y?, inclinaison?]…]
+    barque: (x, z, ry) => { const b = barque.clone(); b.userData.mobile = true; b.position.set(x, 0, z); b.rotation.y = ry; ile.add(b); const k = al() * 6; anims.push((t) => { b.position.y = -0.03 + Math.sin(t * 1.2 + k) * 0.025; b.rotation.z = Math.sin(t + k) * 0.045; }); return b; },
     avant: (a, d, y = 0) => { const x = Math.cos(a) * rive(a) * d, z = Math.sin(a) * rive(a) * d; return V3(x, haut(x, z) + y, z); } };
   Object.assign(outils, kit(outils));
   for (const [x, z, s = 1, dx = 0.3, dz = 0.2] of decor.palmiers || []) palmier(x, z, s, dx, dz);
@@ -529,14 +533,17 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
   let drap = [];
   // Un drapeau par zone, quel que soit leur nombre, sur la plage de devant, sans gêner le ponton.
   function fanions(etat) {
+    let avantD = 0;
     drap.forEach((d) => { ile.remove(d.g); d.g.traverse((m) => m.geometry?.dispose()); });
     const A = 0.36, B = 2.8, a0 = Math.max(A, Math.min(B, QUAI.a)), trou = 0.24, n = etat.length, long = B - A - 2 * trou;
     drap = etat.map((ok, i) => {
       let a = A + (n > 1 ? i / (n - 1) : 0.2) * long; if (a > a0 - trou) a += 2 * trou;
+      for (let k = 0; k < 12 && CANAUX.length && haut(Math.cos(a) * rive(a) * 0.87, Math.sin(a) * rive(a) * 0.87) < 0.08; k++) a += 0.05; // pas dans un bras de mer
+      if (CANAUX.length) { a = Math.max(a, avantD + 0.12); avantD = a; }
       const r = rive(a) * 0.87, x = Math.cos(a) * r, z = Math.sin(a) * r, g = mobile(groupe(x, z));
       pose(new CylinderGeometry(0.014, 0.018, 0.72, 10), M("#c9a676", 0.8), 0, 0.34, 0, g);
       pose(new SphereGeometry(0.024, 12, 10), M("#e0b54a", 0.31), 0, 0.71, 0, g);
-      const t = pose(new PlaneGeometry(0.36, 0.22, 14, 4), M(ok ? "#2f9e4f" : "#c9502f", 0.9, { side: DoubleSide }), 0, 0.57, 0, g);
+      const t = pose(new PlaneGeometry(0.36, 0.22, 14, 4), M(ok ? "#2f9e4f" : "#c9502f", 0.9, { side: DoubleSide, emissive: ok ? "#2f9e4f" : "#c9502f", emissiveIntensity: 0 }), 0, 0.57, 0, g);
       return { g, t, o: Float32Array.from(t.geometry.attributes.position.array), i };
     });
     R.shadowMap.needsUpdate = true;
@@ -627,7 +634,7 @@ export function creerIle(canvas, decor, { zones = [], dossier = 'nature/', fond 
     uC.uSo.value.lerp(V3(...B.soleil), kk).normalize();
     eau.uniforms.uFond.value.lerp(C(B.fond), kk);
     eau.uniforms.uLag.value.lerp(C(B.lag), kk);
-    uC.uNuit.value = E.nuit = va(E.nuit, B.nuit, kk);
+    uC.uNuit.value = E.nuit = va(E.nuit, B.nuit, kk); drap.forEach((d) => { d.t.material.emissiveIntensity = E.nuit * 0.22; }); // drapeaux lisibles la nuit
     uJour.value = Math.max(0, 1 - E.nuit * 1.05);
     halo.strength = 0.12 + E.nuit * 0.2;
     soleil.color.lerp(C(B.cs), kk);

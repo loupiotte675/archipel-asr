@@ -388,12 +388,12 @@ void main() {
   float gris = vGris;
   if (vK > 1.5 && vK < 2.5) { // bord de plage : eau claire, puis lignes d'écume qui avancent vers le sable
     float t = vCol.x, a = vCol.y * 6.2832, bruit = 0.035 * sin(a * 7.0 + uTime * 0.7 + vCol.z * 40.0) + 0.025 * sin(a * 13.0 - uTime * 0.5);
-    float clair = pow(1.0 - t, 1.7) * 0.8;
+    float clair = pow(1.0 - t, 1.45) * 0.86;
     float bord = 1.0 - smoothstep(0.17, 0.235, t + bruit + 0.02 * sin(uTime * 0.9 + vCol.z * 9.0));
     float q = fract(t * 2.6 + bruit * 2.0 + uTime * 0.09 + vCol.z);
     float ligne = smoothstep(0.0, 0.05, q) * (1.0 - smoothstep(0.07, 0.13, q)) * smoothstep(0.95, 0.35, t) * (0.55 + 0.45 * sin(a * 5.0 + vCol.z * 30.0 + uTime * 0.3));
     float mousse = clamp(bord * 0.85 + max(ligne, 0.0) * 0.55, 0.0, 1.0), o = 0.96;
-    vec3 c = mix(vec3(0.36, 0.80, 0.80), vec3(1.0), mousse) * o * gris;
+    vec3 c = mix(vec3(0.30, 0.80, 0.78), vec3(1.0, 0.99, 0.96), mousse) * o * gris;
     gl_FragColor = vec4(mix(c, uFog, f), max(clair, mousse) * (1.0 - 0.6 * f)); return;
   }
   if (vK > 3.95 && vK < 4.5) { gl_FragColor = vec4(1.0, 1.0, 1.0, uAlpha * 0.3 * (1.0 - vCol.x)); return; }
@@ -402,7 +402,9 @@ void main() {
   vec3 c;
   if (vK > 0.5 && vK < 1.5) { // mer : facettes douces, reflets du soleil
     float d = max(dot(n, L), 0.0), g = sin(vW.x * 0.21 + 1.0) * sin(vW.z * 0.17 + 0.5);
-    c = mix(vCol, vec3(0.13, 0.44, 0.63), 0.35 + 0.25 * g) * (0.62 + 0.5 * d);
+    c = mix(vCol, vec3(0.05, 0.33, 0.56), 0.5 + 0.22 * g) * (0.62 + 0.5 * d); // bleu profond au large, comme autour des îles réalistes
+    float ride = sin(vW.x * 2.3 + vW.z * 4.1 + sin(vW.x * 1.7 - uTime * 0.5) * 1.6 + uTime * 0.6) * sin(vW.x * 3.7 - vW.z * 2.2 + sin(vW.z * 2.1) * 1.4 - uTime * 0.45);
+    c *= 1.0 + 0.09 * ride;
     vec2 r = vec2(sin(vW.x * 5.1 + uTime * 1.3 + sin(vW.z * 3.3)), cos(vW.z * 5.7 - uTime * 1.1 + sin(vW.x * 2.9)));
     float b = max(dot(normalize(n + vec3(r.x, 0.0, r.y) * 0.16), normalize(L + e)), 0.0); b *= b; b *= b; b *= b; b *= b; b *= b; b *= b;
     c += vec3(1.0, 0.97, 0.88) * b * 0.4;
@@ -411,7 +413,7 @@ void main() {
   } else {
     float o = ombre(vW + n * 0.03), d = max(dot(n, L), 0.0) * o;
     // Soleil un peu chaud, ciel bleuté dans les ombres
-    c = vCol * (mix(vec3(0.42, 0.47, 0.54), vec3(0.56, 0.61, 0.68), n.y * 0.5 + 0.5) * gris + vec3(0.66, 0.61, 0.52) * d * gris);
+    c = vCol * (mix(vec3(0.38, 0.44, 0.54), vec3(0.51, 0.57, 0.67), n.y * 0.5 + 0.5) * gris + vec3(0.76, 0.67, 0.53) * d * gris);
   }
   gl_FragColor = vec4(mix(c, uFog, f), uAlpha);
 }`;

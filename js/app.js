@@ -356,7 +356,8 @@ function openSettings() {
       h('button', { class: 'btn', onclick: () => fichier.click() }, '📂 Récupérer')),
     fichier, msg, secours,
     h('h3', {}, 'Repartir de zéro'),
-    h('button', { class: 'btn', onclick: ask }, '🔄 Remettre ma progression à zéro')); };
+    h('button', { class: 'btn', onclick: ask }, '🔄 Remettre ma progression à zéro'),
+    h('p', { class: 'muted credits' }, 'Îles en 3D : photos et objets de Poly Haven (domaine public, CC0), moteur three.js (licence MIT), ombres n8ao (CC0).')); };
   show();
   const close = modal([
     h('div', { class: 'sheet-head' }, h('h2', {}, '⚙️ Réglages'), h('button', { class: 'btn ghost icon', 'aria-label': 'Fermer', onclick: back }, '✕')),
