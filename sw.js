@@ -25,6 +25,7 @@ const FILES = [
   'js/iles/decors/imprimantes.js',
   'js/iles/decors/linux.js',
   'js/iles/decors/m365.js',
+  'js/iles/decors/parc.js',
   'js/iles/decors/poste.js',
   'js/iles/decors/ps.js',
   'js/iles/decors/reseau.js',
