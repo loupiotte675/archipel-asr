@@ -1054,3 +1054,8 @@ Légende : ✅ fait et testé · 🚧 en cours · ⬜ à faire
 - Corrigé : « Retrouver le login » (PowerShell) plantait une fois sur sept.
 - Reste : écrans du copieur et du pilote d'impression (pas de capture pour l'instant), actions dans les nouveaux menus Wazo, reste d'UniFi (voir « Chantier réalisme »).
 - Plus tard : Sewan, TinyMDM, UISP, Entra Connect, Wireshark, Veeam, pfSense et Stormshield, VMware et Proxmox, anglais technique, examen blanc.
+
+## v59 : les imprimantes comme au travail (2026-12-31)
+- `js/sim/copieurs.js` : pilote Sharp (« Gestion travaux ») et dossiers du copieur ; imprimante USB à deux bacs (Partage, Ports, Avancé) ; serveur (DHCP, invite de commandes, assistant avec « Disque fourni… », déploiement GPO) ; page web Brother (profils de scan, codes d'erreur) et écran tactile.
+- Zone « Comme au travail » (île Imprimantes, 7 missions). Règle d'équipe reprise : les deux cases de la GPO.
+- Faits à partir de procédures de travail : aucun nom, adresse, MAC ni partage réel dans le dépôt.

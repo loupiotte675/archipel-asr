@@ -14,6 +14,7 @@ export const POOL = {
   'm365-z9-boss': [1, 'Toute l’entreprise ne reçoit plus de mail.'], 'metier-z2-boss': [1, 'Plus personne ne travaille.'],
   'telephonie-z9-boss': [2, 'Des clients n’arrivent plus à joindre un site.'], 'poste-z9-visio': [2, 'Plusieurs personnes attendent, dans 5 minutes.'], 'metier-z1-signature': [2, 'Il y a une heure limite : midi.'],
   'imprimantes-z9-disparues': [3, 'Une personne gênée, sans heure limite.'], 'telephonie-z9-teletravail': [3, 'Une seule personne, joignable autrement.'], 'telephonie-z9-dect': [3, 'Un seul téléphone.'],
+  'imprimantes-z10-erreur': [3, 'Un seul bouton, celui des collègues marche.'], 'imprimantes-z10-sharp': [4, 'Ça imprime : il demande plus de confort.'],
   'poste-z10-vpn': [3, 'Une seule personne bloquée.'], 'poste-z10-ouvre': [3, 'Une seule personne bloquée.'], 'poste-z10-lecteurs': [3, 'Une seule personne bloquée.'],
   'telephonie-z9-ferme': [4, 'C’est une demande, pour plus tard.'], 'poste-z9-ecran': [4, 'Il peut travailler sur un écran.'], 'imprimantes-z9-bacs': [4, 'Ça imprime : c’est une gêne.'],
   'imprimantes-z9-boss': [4, 'Ça imprime : c’est une gêne.'], 'm365-z9-complement': [4, 'Outlook marche, il manque un bouton.'], 'poste-z9-dock': [4, 'Le Wi-Fi marche en attendant.'],

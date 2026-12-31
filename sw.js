@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Après chaque mise à jour de l'appli, changer le numéro de version ci-dessous.
-const CACHE = 'archipel-v58';
+const CACHE = 'archipel-v59';
 const FILES = [
   './',
   'index.html',
@@ -185,6 +185,7 @@ const FILES = [
   'js/missions/telephonie-z8-3cx.js',
   'js/missions/telephonie-z9-quotidien.js',
   'js/missions/imprimantes-z9-quotidien.js',
+  'js/sim/copieurs.js', 'js/missions/imprimantes-z10-terrain.js',
   'js/missions/poste-z9-quotidien.js',
   'js/missions/m365-z9-quotidien.js',
   'js/missions/metier-a.js',

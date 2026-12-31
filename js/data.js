@@ -25,7 +25,7 @@ export const ISLANDS = [
     id: 'imprimantes', label: 'Imprimantes', nick: "l'île de l'atelier", order: 3, x: 4.7, z: 4.9, r: 1.9,
     zero: true,
     blurb: "Les imprimantes et les copieurs : le réseau, les pilotes, le serveur d'impression, les GPO, les scans et le dépannage.",
-    zones: ['Les bases', 'L’imprimante sur le réseau', 'Les pilotes', 'Installer à la main sur un PC', 'Le serveur d’impression', 'Le déploiement par GPO', 'Les copieurs multifonctions', 'Scanner', 'Le dépannage', 'Le quotidien'],
+    zones: ['Les bases', 'L’imprimante sur le réseau', 'Les pilotes', 'Installer à la main sur un PC', 'Le serveur d’impression', 'Le déploiement par GPO', 'Les copieurs multifonctions', 'Scanner', 'Le dépannage', 'Le quotidien', 'Comme au travail'],
   },
   {
     id: 'support', label: 'Support', nick: "l'île du phare", order: 12, x: -9.8, z: 2.6, r: 1.7, labelY: 2.9,
@@ -172,6 +172,9 @@ export const MIST = [
 ];
 
 export const WORDS = {
+  archivagedoc: { t: 'Archivage de document (Sharp)', d: 'Le copieur garde l’impression dans le dossier de la personne. « Maintien uniquement » : rien ne sort avant qu’elle la lance.' },
+  portlocal: { t: 'Port local', d: 'Un port d’imprimante qui peut être un chemin, comme \\\\localhost\\RECUS. Sert à séparer deux imprimantes sur un seul appareil USB.' },
+  profilscan: { t: 'Profil de scan', d: 'Un bouton sur l’écran de l’imprimante, qui envoie le scan vers un dossier précis, avec son compte et ses réglages.' },
   bac: { t: 'Bac (source du papier)', d: 'Le tiroir où l’imprimante prend la feuille. Deux entrées Windows peuvent viser la même machine, avec un bac différent.' },
   modeprotege: { t: 'Mode d’impression protégé', d: 'Un réglage de Windows 11 qui refuse les pilotes des fabricants. Coupé, il faut réinstaller les imprimantes à la main.' },
   dock: { t: 'Station d’accueil (dock)', d: 'Un boîtier relié au portable par un seul câble : écrans, clavier, charge, et sa propre carte réseau.' },
